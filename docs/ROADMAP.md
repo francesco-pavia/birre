@@ -1,0 +1,57 @@
+# Roadmap
+
+**Status:** Initial proposal  
+Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
+
+## Phase 0 — Product and technical foundations
+- [x] Create initial repository documentation.
+- [ ] Confirm MVP scope and product open questions.
+- [ ] Approve technical stack and architecture decisions.
+- [ ] Approve visual identity direction.
+- [ ] Create initial GitHub issue backlog.
+
+## Phase 1 — PWA foundation
+- [ ] Initialize application and TypeScript configuration.
+- [ ] Add responsive app shell and navigation.
+- [ ] Configure PWA manifest, icons, and installability.
+- [ ] Add linting, formatting, type checking, and CI.
+- [ ] Configure local, preview, and production environments.
+
+## Phase 2 — Identity and private group
+- [ ] Implement authentication.
+- [ ] Implement member profiles.
+- [ ] Implement invitation and membership flow.
+- [ ] Add and test database authorization policies.
+
+## Phase 3 — Events
+- [ ] Event list and detail views.
+- [ ] Event creation, editing, and cancellation.
+- [ ] RSVP flow.
+- [ ] Home view with upcoming events and recent activity.
+
+## Phase 4 — Play and leaderboard
+- [ ] Agree scoring rules and challenge formats.
+- [ ] Implement challenge participation.
+- [ ] Implement point transaction ledger.
+- [ ] Implement leaderboard and member statistics.
+- [ ] Add anti-duplication and authorization tests.
+
+## Phase 5 — Polish and launch
+- [ ] Accessibility and responsive QA.
+- [ ] PWA install/update/offline QA.
+- [ ] Security and privacy review.
+- [ ] End-to-end tests for core journeys.
+- [ ] Invite initial group and collect feedback.
+
+## Later / candidate features
+- Rich trip itinerary planning.
+- Shared expenses and budgets.
+- Photo albums and event memories.
+- Comments and polls.
+- Push notifications.
+- More challenge types, teams, seasons, and achievements.
+- Multiple groups.
+
+## Current focus
+
+**Phase 0 — product definition.** Do not start broad parallel feature implementation until the MVP scope, data/privacy model, and core scoring decisions are sufficiently clear.
