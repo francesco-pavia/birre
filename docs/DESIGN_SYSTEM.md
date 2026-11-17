@@ -1,0 +1,74 @@
+# Design system
+
+**Status:** Directional draft — visual identity not yet approved
+
+## 1. Brand
+
+- Product name: **Birre Calde**
+- Product type: private social clubhouse / group coordination PWA.
+- Desired qualities: convivial, playful, warm, recognizable, and easy to use.
+- The interface should feel like a shared space for friends, not a corporate productivity tool.
+
+The exact logo, color palette, typography, and illustration style remain open decisions. Do not invent a final brand identity in production UI without recording the proposal for review.
+
+## 2. UX principles
+
+- Design mobile-first; desktop should enhance rather than dictate the experience.
+- Keep primary navigation and common actions easy to reach with one hand.
+- Prefer clear labels and recognizable icons over icon-only controls.
+- Make event creation and RSVP flows short.
+- Show useful empty states that explain what users can do next.
+- Provide visible feedback for loading, success, errors, and offline states.
+- Use confirmation for destructive or consequential actions.
+- Keep leaderboard and points information understandable and transparent.
+
+## 3. Layout direction
+
+Proposed mobile navigation areas:
+- Home
+- Events
+- Play
+- Ranking
+- Profile
+
+Evaluate a bottom navigation bar on mobile. On larger screens, use a compact sidebar or top navigation if it improves usability.
+
+## 4. Components to standardize
+
+As the UI is implemented, create reusable components for:
+- Buttons and icon buttons.
+- Text inputs, selects, text areas, and form validation.
+- Cards and section headers.
+- Avatar and member identity.
+- Event cards and RSVP controls.
+- Challenge cards and status labels.
+- Leaderboard rows and point indicators.
+- Empty, loading, error, and offline states.
+- Dialogs, sheets, and confirmation prompts.
+
+## 5. Accessibility
+
+- Use semantic HTML and logical heading order.
+- Ensure keyboard navigation and visible focus.
+- Maintain readable contrast.
+- Provide accessible names for icon-only controls.
+- Do not use color as the only way to communicate status.
+- Respect reduced-motion preferences.
+- Make touch targets comfortably sized.
+
+## 6. Responsive and PWA behavior
+
+- Support narrow mobile screens first.
+- Avoid horizontal scrolling for core workflows.
+- Test safe-area insets on modern phones.
+- Ensure install icons, splash/theme colors, and browser chrome feel coherent once the visual identity is approved.
+
+## 7. Tokens
+
+Do not hard-code a palette in this document yet. Once the brand direction is agreed, define design tokens for:
+- Brand and accent colors.
+- Background and surface colors.
+- Text and muted text.
+- Borders and focus states.
+- Semantic success, warning, and error colors.
+- Spacing, radii, typography scale, and elevation.
