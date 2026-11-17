@@ -1,0 +1,71 @@
+# Instructions for coding agents
+
+These instructions apply to every human or AI contributor working in this repository.
+
+## 1. Start with context
+
+Before changing code:
+
+1. Read `README.md`.
+2. Read `docs/PRODUCT_SPEC.md` and the relevant sections of `docs/FEATURES.md`.
+3. Read `docs/ARCHITECTURE.md` and `docs/DESIGN_SYSTEM.md` before making architectural or UI changes.
+4. Check `docs/ROADMAP.md` and the assigned issue/task.
+5. Inspect the existing implementation before proposing a new structure.
+
+The documentation is a working source of truth. If it conflicts with the code, do not silently choose one: report the conflict and ask for a decision or document the proposed resolution.
+
+## 2. Product principles
+
+- The product is **Birre Calde**, a private social app for a defined group of friends.
+- The primary experience is mobile-first and must work well as a PWA.
+- Prioritize clarity, speed, accessibility, and a playful but coherent experience.
+- Do not introduce public social-network features or monetization without an explicit product decision.
+- Do not assume that a proposed feature, stack, or data model is approved merely because it appears as a proposal in the docs.
+
+## 3. Engineering rules
+
+- Follow the established stack, conventions, and directory structure once implementation decisions are approved.
+- Prefer small, focused, maintainable changes over broad rewrites.
+- Reuse existing components and utilities; avoid unnecessary dependencies.
+- Keep TypeScript strict and avoid `any` unless there is a documented reason.
+- Validate untrusted input at system boundaries.
+- Enforce authorization on the server/database, not only in the UI.
+- Never trust client-submitted points, roles, membership, or permissions.
+- Never commit secrets, credentials, private keys, tokens, or real user data.
+- Keep environment variables documented in `.env.example`; never put actual secrets there.
+- Consider loading, empty, error, offline, and permission-denied states.
+- Keep accessibility and responsive behavior in scope.
+
+## 4. Data and security
+
+- Treat the group and its content as private by default.
+- Every read and write must be scoped to an authorized group member.
+- Define and test authorization policies before exposing database-backed features.
+- Use migrations for schema changes; do not rely on manual production-only edits.
+- Avoid destructive migrations and data deletion without explicit approval.
+- Do not log passwords, tokens, or sensitive personal information.
+
+## 5. Git workflow
+
+- Work on a dedicated branch for each task; do not work directly on `main`.
+- Keep a task focused. Do not bundle unrelated refactors.
+- Do not overwrite another agent's work. Check the current branch and repository state first.
+- Commit with clear, conventional messages.
+- Open a pull request against `main`; do not merge your own work unless explicitly instructed.
+- If a task overlaps with another active task, stop and coordinate rather than editing the same files concurrently.
+
+## 6. Definition of done
+
+Before reporting completion:
+
+- Implement only the agreed scope.
+- Run the relevant formatter, linter, type checker, and tests available in the project.
+- Add or update tests for behavior changes.
+- Check the mobile layout and relevant PWA behavior for user-facing changes.
+- Update documentation when behavior, setup, architecture, or decisions change.
+- Report: summary, changed files, checks run and results, known limitations, and follow-up work.
+- Do not claim a check passed if it was not run.
+
+## 7. When requirements are unclear
+
+Do not invent product behavior, scoring rules, privacy rules, or technical decisions. State the ambiguity, offer a small number of concrete options, and wait for the product owner when the choice affects users, data, security, or future architecture.
