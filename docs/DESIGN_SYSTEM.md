@@ -13,9 +13,11 @@
 
 The direction is approved at a high level only. The exact logo, color palette, typography, illustration style, and component styling remain open decisions and should be proposed for review before being treated as final.
 
-The weekly teams have permanent identities: **Birre** and **Salsicce**. Each team should have its own consistent color and visual identity, used throughout the app wherever team membership, team scores, challenges, or results appear. The exact colors and visual motifs remain open and should be proposed for review; do not assume specific colors yet.
+The weekly teams have permanent identities: **Birre** and **Salsicce**. Each team has a consistent visual identity throughout the app wherever team membership, team scores, challenges, or results appear. **Birre** uses a warm amber/golden-yellow identity; **Salsicce** uses a tomato-red/coral identity. Apply these colors consistently while maintaining accessible contrast, and do not rely on color alone to distinguish teams.
 
 ## 2. UX principles
+
+- **App language:** Italian is the language of the user interface and all user-facing copy for the initial release. Navigation, buttons, instructions, notifications, validation messages, dates, and activity content should be written in natural, consistent Italian. Avoid leaving English UI labels in the shipped experience unless they are proper names or intentionally retained game terms.
 
 - Design mobile-first; desktop should enhance rather than dictate the experience.
 - Keep primary navigation and common actions easy to reach with one hand.
