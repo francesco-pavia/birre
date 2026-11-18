@@ -98,7 +98,7 @@ Agreed capabilities:
 - Event detail page with the latest information.
 - Filter upcoming and past events.
 - **Members earn individual Birre for participating in events**, to encourage real-world socializing. Attendance is confirmed through an in-app QR-code check-in: the organizer presents the event's QR code and participants scan it with the app. A successful check-in records that member's attendance; an RSVP alone does not earn Birre. The check-in flow must prevent duplicate rewards for the same member at the same event.
-- **Organizers also earn individual Birre based on the number of participants who successfully check in.** This rewards members for bringing the group together. The exact reward amounts, calculation formula, and any cap remain to be defined.
+- **Organizers also earn individual Birre based on the number of participants who successfully check in:** 20 Birre per checked-in participant. Each participant who checks in earns **50 individual Birre**. For example, an event with 7 checked-in participants awards 50 Birre to each participant and 140 Birre to the organizer. Organizer rewards are calculated from successful participant check-ins, not RSVPs.
 - Optional comments, polls, reminders, and shared links (scope to be decided).
 
 Events include dinners, nights out, parties, day trips, and other group outings.
