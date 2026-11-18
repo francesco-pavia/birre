@@ -102,18 +102,7 @@ Agreed capabilities:
 - **Organizers also earn individual Birre based on the number of participants who successfully check in:** 20 Birre per checked-in participant. Each participant who checks in earns **50 individual Birre**. For example, an event with 7 checked-in participants awards 50 Birre to each participant and 140 Birre to the organizer. Organizer rewards are calculated from successful participant check-ins, not RSVPs. Event attendance and organizer rewards contribute only to individual Birre (and therefore the monthly and all-time individual rankings); they never contribute to the weekly team score, which is reserved exclusively for weekly team challenges.
 - Optional comments, polls, reminders, and shared links (scope to be decided).
 
-Events include dinners, nights out, parties, day trips, and other group outings.
-
-### Trips
-
-Trips are multi-day events that may need additional planning tools:
-- Trip dates, destination, organizer, and participants.
-- Itinerary with dated activities.
-- Shared notes and useful links.
-- Optional budget and expense tracking.
-- Packing or preparation checklist.
-
-Recommendation: initially model a trip as a specialized event or event collection only if the requirements stay simple. Build a separate trip domain when itinerary, costs, or multiple sub-events justify it.
+Events include dinners, nights out, parties, day trips, multi-day trips, and other group outings. In the initial version, trips are handled as ordinary events using the same event fields and lifecycle. There is no separate trip type, dedicated multi-day planning flow, itinerary, budget tracking, or packing checklist. These capabilities may be reconsidered in a future version.
 
 ## 4. Ranking
 
