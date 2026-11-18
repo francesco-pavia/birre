@@ -11,7 +11,7 @@
 - The visual language should use friendly colors, expressive illustrations or graphic details, and rounded, approachable cards and controls.
 - The interface should feel like a fun shared game for friends, not a corporate productivity tool or a generic messaging app.
 
-Use the existing design system as the MVP visual baseline. Defer a new logo or visual identity until a mobile prototype is reviewed. The exact color palette, typography, illustration style, and component styling can be refined through that review before being treated as final.
+Use the existing design system as the MVP visual baseline. The app logo and install icons are based on `public/birre-logo.png` (source artwork: `public/birre_logo.jpg`). The exact color palette, typography, illustration style, and component styling can still be refined through review before being treated as final.
 
 The weekly teams have permanent identities: **Birre** and **Salsicce**. Each team has a consistent visual identity throughout the app wherever team membership, team scores, challenges, or results appear. **Birre** uses a warm amber/golden-yellow identity; **Salsicce** uses a tomato-red/coral identity. Apply these colors consistently while maintaining accessible contrast, and do not rely on color alone to distinguish teams.
 
