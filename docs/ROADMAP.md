@@ -21,7 +21,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 ## Phase 2 — Identity and private group
 - [ ] Implement authentication.
 - [ ] Implement member profiles.
-- [ ] Implement invitation and membership flow.
+- [ ] Implement administrator-issued invitations and revocable shared invitation links, including optional use limits, plus membership flow.
 - [ ] Add and test database authorization policies.
 
 ## Phase 3 — Events
@@ -60,6 +60,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 ### Agreed so far
 - Five primary sections: Home, Play, Events, Ranking, Profile.
 - One private group only; no multi-group creation or switching.
+- Both administrator-issued individual invitations and shared invitation links; shared links are revocable and may optionally have a use limit.
 - One shared daily activity per Europe/Zurich calendar day, administered by admins; members can submit ideas.
 - Daily Quiz: five questions, randomized mixed difficulty, equal scoring, 20 XP per correct answer (100 XP maximum), individual XP only, one attempt.
 - Quiz feedback: correct answers and explanations appear after all five answers are submitted.
@@ -67,7 +68,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - Monthly individual seasons and weekly randomly assigned team competitions, with the agreed score distribution rules in the product specification.
 
 ### Still to do in Phase 0
-- Resolve remaining product questions in `PRODUCT_SPEC.md` (group count is decided: one group only).
+- Resolve remaining product questions in `PRODUCT_SPEC.md` (one group and both invitation methods are decided).
 - Confirm MVP scope and priorities.
 - Decide the technical stack and architecture; the current stack is still a proposal.
 - Agree visual identity and design direction.
