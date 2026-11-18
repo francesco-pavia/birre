@@ -115,6 +115,8 @@ Recommendation: initially model a trip as a specialized event or event collectio
 
 **Purpose:** Make individual progression and the weekly team competition transparent and fun.
 
+The Classifica section provides two clearly separated views, accessible through two tabs: **Mensile** and **All-time**. Mensile shows the active monthly season leaderboard; All-time shows the cumulative honorary leaderboard. Keep the two rankings distinct and make the currently selected period clear.
+
 ### Monthly individual leaderboard
 
 - A season starts on the first day of each calendar month and ends on the last day.
