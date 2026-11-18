@@ -207,7 +207,14 @@ Potential event notification triggers are:
 
 Members can customize which event notification types they receive. The exact recipient rules for new events and event updates, and the available preference granularity, should be defined during detailed design. Notifications should be useful and restrained rather than noisy.
 
-## 7. Administration and membership
+## 7. Authentication and account access
+
+- Members authenticate using their email address; the app does not require or store a user-created password.
+- Sign-in is passwordless and relies on an email-based verification step, such as a one-time sign-in link or code.
+- The exact verification method and session behavior remain to be decided during technical design.
+- Authentication alone does not grant access to the private group: users must also have an accepted, active membership or a valid invitation flow.
+
+## 8. Administration and membership
 
 The founding group consists of 8 members and is expected to remain stable. Membership onboarding and removal should work correctly, but frequent turnover is not a core product assumption. A newly accepted member can access the app immediately and starts accumulating individual monthly Birre from their membership start date, with no retroactive points. They enter the weekly team competition only at the next Monday team assignment after their membership becomes active; they are not added to a team mid-week. Members assigned to a team retain that week's reward even if they later leave or are removed.
 
