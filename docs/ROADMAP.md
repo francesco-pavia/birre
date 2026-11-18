@@ -22,6 +22,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [ ] Implement authentication.
 - [ ] Implement member profiles.
 - [ ] Implement administrator-issued invitations and revocable shared invitation links, including optional use limits, plus membership flow.
+- [ ] Implement Creator, Administrator, and Member roles with server-enforced role assignment permissions.
 - [ ] Add and test database authorization policies.
 
 ## Phase 3 — Events
@@ -61,6 +62,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - Five primary sections: Home, Play, Events, Ranking, Profile.
 - One private group only; no multi-group creation or switching.
 - Both administrator-issued individual invitations and shared invitation links; shared links are revocable and may optionally have a use limit.
+- Three roles: one Creator, Administrators appointed/revoked only by the Creator, and Members.
 - One shared daily activity per Europe/Zurich calendar day, administered by admins; members can submit ideas.
 - Daily Quiz: five questions, randomized mixed difficulty, equal scoring, 20 XP per correct answer (100 XP maximum), individual XP only, one attempt.
 - Quiz feedback: correct answers and explanations appear after all five answers are submitted.
