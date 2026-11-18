@@ -91,6 +91,19 @@ For example, if a weekly competition spans the end of November and the beginning
 - The ledger should identify the source of each award (individual activity, team-week reward, or an authorized correction).
 - The user interface must explain the scoring rules clearly.
 
+### 7.5 Daily activity
+
+- The group has exactly **one shared daily activity** available to all members for each calendar day.
+- The group timezone is **Europe/Zurich**. A new activity opens at 00:00 local group time, and the previous day's activity closes at that same boundary. Use the IANA timezone identifier so daylight-saving changes are handled automatically; do not use a permanently fixed UTC offset.
+- Each activity is available for that group's local calendar day (normally 24 hours; the elapsed UTC duration may vary at daylight-saving transitions).
+- The previous activity closes at midnight. Results are revealed after it closes. Missed activities do not carry over.
+- Initially, activities are created and scheduled by administrators. Members may submit ideas for future activities; administrators can review, edit, approve, or reject suggestions. Only administrators can publish or schedule an activity.
+- Supported initial formats are **Quiz**, **Guess Who?**, **Poll**, and **Daily Challenge**.
+- Each member has one official submission per activity: one quiz attempt, one final Guess Who? guess, one poll vote (which may be changed until closing), or one official challenge submission. Challenge evidence, such as a photo, may be required by the activity. Attempts and submissions must be enforced server-side.
+- Each activity can award individual XP. Activities explicitly configured as team challenges can also contribute to the current weekly team score. Team scoring is opt-in per activity, not automatic for every daily activity.
+- Correct answers and successful challenge outcomes can earn performance-based rewards. Activities without right or wrong answers, such as polls, can award participation points. Exact point values and detailed scoring curves remain open and must be configured transparently.
+- The daily activity should be prominent on Home and have a clear state (scheduled, open, closed/results available).
+
 ## 8. Core user journeys
 
 ### Join the group
@@ -99,10 +112,16 @@ For example, if a weekly competition spans the end of November and the beginning
 3. They see the group home and their profile.
 4. They can participate according to their membership permissions.
 
+### Open Home and complete the daily activity
+1. A member sees the one shared daily activity for the current Europe/Zurich calendar day.
+2. They can participate once, subject to the activity's format-specific rules.
+3. At 00:00 Europe/Zurich, the activity closes and its results become available.
+4. Individual XP and, when configured as a team challenge, team points are awarded according to the activity rules.
+
 ### Open Home and participate
 1. A member sees the active monthly season and their current individual position.
 2. They see the current week's teams, team scores, and available challenges.
-3. They can open a challenge or navigate to Play.
+3. They can open the daily activity or another challenge in Play.
 4. They can also see recent group activity and upcoming events.
 
 ### Participate in a challenge
@@ -165,11 +184,11 @@ These require product-owner decisions before the relevant features are fully imp
 
 1. Is there exactly one group, or should the data model support multiple groups from the beginning?
 2. Who can invite new members, and should invitations be links, email-based, or admin-created accounts?
-3. Which individual activities and challenge formats earn points, and what are their XP values?
+3. What exact XP values and performance-based scoring curves should each daily activity and challenge format use?
 4. How should ties be displayed in the monthly individual ranking and weekly team result?
 5. What happens if a member joins or leaves the group during a week or month?
 6. Should members be able to hide their ranking or opt out of competitions?
-7. Who can create, edit, or approve challenges?
+7. Who can create, edit, or approve non-daily challenges? Daily activity publishing is administrator-only; members may submit activity ideas for administrator review.
 8. Are event expenses and trip budgets part of the first release?
 9. Should events support comments, polls, photo uploads, or only RSVP?
 10. What visual personality should the brand have (e.g. warm and convivial, irreverent, retro, minimalist)?
