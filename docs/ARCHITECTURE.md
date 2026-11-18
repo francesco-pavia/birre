@@ -22,7 +22,7 @@ This stack is a recommendation, not yet an approved implementation decision. See
 ## 2. High-level components
 
 - **Presentation layer:** routes, layouts, accessible UI components, forms, and client-side interaction.
-- **Application layer:** use cases and business rules for events, membership, challenges, and scoring.
+- **Application layer:** use cases and business rules for events, membership, challenges, team assignment, season management, and scoring.
 - **Data layer:** typed database access, migrations, and server-side queries.
 - **Identity and authorization:** authentication plus group membership and role checks.
 - **PWA layer:** manifest, icons, service worker, caching, and update behavior.
@@ -46,6 +46,8 @@ src/
     members/
     events/
     challenges/
+    teams/
+    seasons/
     leaderboard/
   lib/
     supabase/          # Supabase clients and helpers
@@ -75,13 +77,28 @@ Likely entities:
 - `invitations`: controlled onboarding into a group.
 - `events`: shared plans and outings.
 - `event_responses`: RSVP per member and event.
-- `challenges`: rules, availability window, and challenge type.
+- `challenges`: rules, availability window, challenge type, and scoring mode (individual, team, or both).
 - `challenge_participations`: member submissions or participation records.
-- `point_transactions`: append-only record of awarded or adjusted points.
+- `seasons`: calendar-month individual scoring periods, with start/end dates and lifecycle status.
+- `team_weeks`: weekly competition periods running Monday through Sunday, with status and finalization metadata.
+- `team_assignments`: the team to which each member is assigned for a given team week.
+- `team_score_transactions` (or equivalent ledger entries): points earned by a team for a challenge during a team week.
+- `point_transactions`: append-only individual XP ledger, including individual awards and weekly team rewards distributed to members.
 - `achievements` and `member_achievements`: definitions and earned achievements.
 - `activity_items`: optional feed records derived from relevant actions.
 
-This model is conceptual. Confirm single-group versus multi-group scope and scoring rules before creating migrations.
+### Scoring invariants
+
+- Team assignment is generated once per team week and remains fixed until that week is finalized.
+- Two teams should be as balanced as possible; when membership is odd, their sizes may differ by one.
+- Each team's weekly points are accumulated independently.
+- At weekly finalization, the full team total is credited to every member assigned to that team. Do not divide the team total by the number of members.
+- Both teams receive their earned points. There is no winner bonus and no loser penalty.
+- Weekly rewards are credited to the monthly season active on the reward-distribution date, not necessarily the season active when the challenges took place.
+- Finalization and reward distribution must be atomic or safely retryable and idempotent. A team-week reward must never be credited twice to the same member.
+- The ledger should preserve source team, team week, source challenge, member, amount, and timestamp so rewards can be audited.
+
+This model is conceptual. Confirm single-group versus multi-group scope and the remaining scoring details before creating migrations.
 
 ## 5. Security and authorization
 
@@ -91,6 +108,7 @@ This model is conceptual. Confirm single-group versus multi-group scope and scor
 - Role-specific operations must be enforced in trusted server/database code.
 - Never rely on client-side route guards as the only protection.
 - Award points through trusted server-side operations with idempotency protections.
+- Team randomization, weekly finalization, and reward distribution must run in trusted server-side code or a database function, never in the client.
 - Keep service-role credentials server-side only.
 - Review storage policies for avatars and event media.
 - Test both allowed and denied access paths.
@@ -107,7 +125,7 @@ Do not promise full offline editing in the MVP. Start with:
 
 ## 7. Quality strategy
 
-- Unit tests for business rules (especially scoring and permissions).
+- Unit tests for business rules (especially scoring, weekly finalization, month-boundary allocation, random team balancing, and permissions).
 - Integration tests for database policies and data operations.
 - End-to-end tests for sign-in, event creation, RSVP, and challenge participation.
 - Type checking and linting in CI.
@@ -127,6 +145,7 @@ Use environment variables and provide a sanitized `.env.example`. Never commit r
 1. Confirm Next.js versus a lighter Vite-based React PWA.
 2. Confirm Supabase and Vercel as the backend/hosting providers.
 3. Decide whether to support multiple groups in the initial schema.
-4. Decide whether server actions, route handlers, or a separate API layer will own mutations.
-5. Select validation, form, and test libraries only when needed.
-6. Decide whether push notifications are required for the first release.
+4. Decide how scheduled Monday team assignment and weekly score finalization will be triggered and monitored.
+5. Decide whether server actions, route handlers, or a separate API layer will own mutations.
+6. Select validation, form, and test libraries only when needed.
+7. Decide whether push notifications are required for the first release.
