@@ -17,7 +17,7 @@ The weekly teams have permanent identities: **Birre** and **Salsicce**. Each tea
 
 ## 2. UX principles
 
-- **App language:** Italian is the language of the user interface and all user-facing copy for the initial release. Navigation, buttons, instructions, notifications, validation messages, dates, and activity content should be written in natural, consistent Italian. Avoid leaving English UI labels in the shipped experience unless they are proper names or intentionally retained game terms.
+- **App language:** Italian is the default language for the user interface and all user-facing copy in the initial release. Use natural, consistent Italian for navigation, buttons, instructions, notifications, validation messages, dates, and activity content, with two deliberate English-language exceptions: the primary navigation label **Home** stays in English, and the four daily game format names remain **Quiz**, **Guess Who?**, **Poll**, and **Daily Challenge**. Do not translate these agreed labels.
 
 - Design mobile-first; desktop should enhance rather than dictate the experience.
 - Keep primary navigation and common actions easy to reach with one hand.
@@ -34,13 +34,13 @@ The Home screen uses a **hybrid dashboard/game-lobby approach**: retain a clear 
 
 
 Proposed mobile navigation areas:
-- Home
-- Events
-- Play
-- Ranking
-- Profile
+- Home (keep this label in English)
+- Gioca
+- Eventi
+- Classifica
+- Profilo
 
-Use a **persistent bottom navigation bar on mobile** with five equally clear primary destinations: **Home, Play, Events, Ranking, and Profile**. Keep the navigation conventional and predictable rather than giving Play a separate floating or oversized navigation treatment. The five destinations should remain easy to reach with one hand. On larger screens, use a compact sidebar or top navigation if it improves usability. The **Play destination is one screen**, not separate navigation tabs for each game category. Organize its content into clearly differentiated sections for daily games, weekly team challenges, and special games, with cards or filters within the screen as needed.
+Use a **persistent bottom navigation bar on mobile** with five equally clear primary destinations: **Home, Gioca, Eventi, Classifica, and Profilo**. Keep the navigation conventional and predictable rather than giving Play a separate floating or oversized navigation treatment. The five destinations should remain easy to reach with one hand. On larger screens, use a compact sidebar or top navigation if it improves usability. The **Play destination is one screen**, not separate navigation tabs for each game category. Organize its content into clearly differentiated sections for daily games, weekly team challenges, and special games, with cards or filters within the screen as needed.
 
 ## 4. Components to standardize
 
