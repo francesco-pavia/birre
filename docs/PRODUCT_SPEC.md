@@ -31,7 +31,7 @@ Plans, conversations, events, photos, and friendly competitions often end up sca
 - **Administrators:** trusted members appointed by the Creator. They manage invitations, membership, daily activities, and shared app settings, but cannot grant or revoke administrator privileges or change the Creator role.
 - **Members:** everyone else in the group. They participate in activities, organize events, and can submit ideas for daily activities.
 
-Birre Calde serves **one private group only**. Members share the same events, daily activities, competitions, rankings, and group history. Users cannot create, join, or switch between multiple groups within the app. There is exactly one Creator; the Creator role is reserved and cannot be assigned or revoked by an administrator. The Creator can promote a member to Administrator or revoke an Administrator's privileges, returning that person to Member.
+The founding group consists of **8 members**, and the product is expected to serve this stable group rather than accommodate frequent membership turnover. Membership changes should still be handled correctly, but should remain a lightweight edge case rather than drive unnecessary product complexity.\n\nBirre Calde serves **one private group only**. Members share the same events, daily activities, competitions, rankings, and group history. Users cannot create, join, or switch between multiple groups within the app. There is exactly one Creator; the Creator role is reserved and cannot be assigned or revoked by an administrator. The Creator can promote a member to Administrator or revoke an Administrator's privileges, returning that person to Member.
 
 ## 5. Product principles
 
@@ -66,7 +66,7 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 - Eligible individual activities and weekly team rewards contribute to this score.
 - The individual ranking is based on the XP accumulated during the active month.
 - At the end of the month, the season is closed and its results should remain available as history; the next month's individual score starts from zero.
-- The precise XP values for individual activities and the level/achievement system remain to be designed.
+- A newly joined member starts accumulating individual monthly XP as soon as their membership becomes active. Their score begins at zero from that point; no points are awarded retroactively for activity before joining.\n- The precise XP values for individual activities and the level/achievement system remain to be designed.
 
 ### 7.2 Weekly team competition
 
@@ -196,7 +196,6 @@ These require product-owner decisions before the relevant features are fully imp
 
 1. How should ties be displayed in the monthly individual ranking and weekly team result?
 3. What exact XP values and performance-based scoring curves should each daily activity and challenge format use? Daily Quiz has five mixed-difficulty questions, equal points per correct answer (20 XP each; 100 XP maximum), and individual-only scoring.
-4. How should ties be displayed in the monthly individual ranking and weekly team result?
 5. How should monthly XP be handled for a newly joined member? Weekly team eligibility is settled: a new member can use the app immediately but joins the team competition at the next Monday assignment after their membership becomes active. Members who leave or are removed retain eligibility for the weekly reward for any week in which they were assigned to a team, even if they are no longer members at distribution time.
 6. Should members be able to hide their ranking or opt out of competitions?
 7. Who can create, edit, or approve non-daily challenges? Daily activity publishing is administrator-only; members may submit activity ideas for administrator review.
