@@ -120,6 +120,9 @@ Recommendation: initially model a trip as a specialized event or event collectio
 
 ### Weekly team competition
 
+Weekly team challenges are collaborative within each team. Members work together toward shared objectives and contribute to a common team score; the challenge mechanics should encourage cooperation rather than individual-versus-individual competition. The two teams' total scores are still compared at the end of the week as part of the existing weekly team competition.
+
+
 - The competition runs Monday through Sunday.
 - Every Monday morning, members are randomly assigned to two teams, split as evenly as possible (team sizes differ by no more than one when the member count is odd).
 - Team assignments remain fixed for the week.
