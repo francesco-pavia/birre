@@ -27,9 +27,9 @@ Plans, conversations, events, photos, and friendly competitions often end up sca
 
 - **Members:** invited friends who participate in the group.
 - **Organizers:** members who create and manage events or trips.
-- **Administrators:** trusted members who manage invitations, membership, and group settings.
+- **Administrators:** trusted members who manage invitations, membership, and shared app settings.
 
-A person may hold more than one role. Exact role permissions are to be defined before implementation.
+Birre Calde serves **one private group only**. Members share the same events, daily activities, competitions, rankings, and group history. Users cannot create, join, or switch between multiple groups within the app. A person may hold more than one role; exact role permissions are to be defined before implementation.
 
 ## 5. Product principles
 
