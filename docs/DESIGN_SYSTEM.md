@@ -33,7 +33,7 @@ Proposed mobile navigation areas:
 - Ranking
 - Profile
 
-Evaluate a bottom navigation bar on mobile. On larger screens, use a compact sidebar or top navigation if it improves usability.
+Use a **persistent bottom navigation bar on mobile** with five equally clear primary destinations: **Home, Play, Events, Ranking, and Profile**. Keep the navigation conventional and predictable rather than giving Play a separate floating or oversized navigation treatment. The five destinations should remain easy to reach with one hand. On larger screens, use a compact sidebar or top navigation if it improves usability.
 
 ## 4. Components to standardize
 
