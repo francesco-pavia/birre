@@ -47,11 +47,11 @@ The documentation is a working source of truth. If it conflicts with the code, d
 
 ## 5. Git workflow
 
-- Work on a dedicated branch for each task; do not work directly on `main`.
+- Use `main` for routine work; create a separate branch only when the user asks for isolation or parallel work makes it necessary.
 - Keep a task focused. Do not bundle unrelated refactors.
-- Do not overwrite another agent's work. Check the current branch and repository state first.
+- Check the current branch and repository state first. Do not overwrite another contributor's work.
 - Commit with clear, conventional messages.
-- Open a pull request against `main`; do not merge your own work unless explicitly instructed.
+- Open a pull request only when requested or when a task explicitly requires review before integration.
 - If a task overlaps with another active task, stop and coordinate rather than editing the same files concurrently.
 
 ## 6. Definition of done

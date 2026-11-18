@@ -47,4 +47,4 @@ At completion, report:
 3. Acceptance criteria status.
 4. Commands/tests run and results.
 5. Known limitations and follow-up items.
-6. Pull request link.
+6. Pull request link, or "not applicable" when no pull request was requested.

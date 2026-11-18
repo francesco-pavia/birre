@@ -15,13 +15,13 @@ GitHub Issues define the scope of an individual assignment. If an issue conflict
 
 1. Product owner creates or approves an issue.
 2. Orchestrator checks dependencies and identifies files/components affected.
-3. Agent claims one task and creates a dedicated branch.
+3. Agent claims one task and works on `main` by default. Create a separate branch only when the user asks for isolation or parallel work makes it necessary.
 4. Agent inspects the existing code and relevant documentation.
 5. Agent implements only the agreed scope.
 6. Agent runs relevant checks and updates docs/tests.
-7. Agent opens a pull request with a concise summary and test results.
-8. Product owner or reviewer checks behavior, security, and scope.
-9. Merge only after approval and passing required checks.
+7. Agent commits the completed change with a concise summary and verification results.
+8. Product owner or reviewer checks behavior, security, and scope as needed.
+9. Open a pull request only when requested or when the task explicitly requires review before integration. For isolated-branch work, merge only after approval and passing required checks.
 
 ## 3. Parallel work
 
@@ -38,9 +38,9 @@ Avoid:
 
 For shared files, assign one owner or serialize the work.
 
-## 4. Branch and pull request naming
+## 4. Main branch and optional pull request conventions
 
-Suggested branches:
+Routine work goes directly to `main`. If an isolated branch is needed, suggested names are:
 - `docs/<topic>`
 - `feat/<short-feature-name>`
 - `fix/<short-bug-name>`
