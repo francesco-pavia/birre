@@ -10,6 +10,7 @@ The following choices are approved:
 - **Language:** TypeScript.
 
 All other technologies in the table below remain proposals until explicitly approved.
+- **Backend platform and database:** Supabase, using its managed PostgreSQL database and starting on the Free plan. The project may be upgraded if production availability, capacity, or operational needs outgrow the free tier.
 
 | Layer | Proposed technology | Rationale |
 |---|---|---|
