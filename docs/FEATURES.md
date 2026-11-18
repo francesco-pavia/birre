@@ -17,6 +17,8 @@ The Home dashboard should bring together:
 
 Home should prioritize actionable and time-sensitive information. It should not become a complex algorithmic feed. The exact visual hierarchy can be refined during design.
 
+The **daily activity** must be a prominent Home item, showing its format, prompt/preview, open or closed state, participation status, deadline, and results when available. There is exactly one shared activity for each group-local calendar day.
+
 ## 2. Play
 
 **Purpose:** Host the interactive activities that make the group fun to use regularly.
@@ -28,6 +30,21 @@ Potential formats:
 - Weekly team missions and collaborative challenges.
 - One-to-one or team duels.
 - Time-limited special challenges.
+
+### Daily activity
+
+The daily activity is the shared daily ritual and initially supports four formats: Quiz, Guess Who?, Poll, and Daily Challenge.
+
+- Exactly one activity is available to the group per local calendar day.
+- The group timezone is **Europe/Zurich**. The activity opens at 00:00 and closes at the next 00:00 in that timezone. The IANA timezone must be used so daylight-saving changes are respected.
+- Results are revealed after closing; missed activities do not roll over.
+- Administrators create, edit, and schedule activities. Members can submit ideas; administrators can review, edit, approve, or reject them. Only administrators can publish/schedule.
+- One official submission is allowed per member per activity. Quiz: one attempt. Guess Who?: one final guess. Poll: one vote, editable until closing. Daily Challenge: one official submission, with evidence when required.
+- The server enforces participation limits and closing times.
+- Individual XP may be awarded for every format. A daily activity contributes team points only when explicitly configured as a team challenge.
+- Correct answers/successful outcomes can earn performance-based points. Polls and similar formats can award participation points. Exact point values remain undecided.
+
+### General challenge configuration
 
 Each challenge must define:
 - Who can create and participate.
@@ -145,7 +162,9 @@ Potential capabilities:
 - Invite and remove members.
 - Assign administrator privileges.
 - Manage group settings.
-- Create, schedule, and manage challenges.
+- Create, schedule, and manage challenges, including daily activities.
+- Review, edit, approve, or reject member-submitted daily activity ideas.
+- Only administrators can publish or schedule daily activities; all members may submit ideas.
 - Moderate or correct challenge results and point transactions.
 - Review membership and pending invitations.
 
