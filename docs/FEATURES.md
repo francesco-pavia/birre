@@ -127,6 +127,7 @@ Weekly team challenges are collaborative within each team. Members work together
 - Every Monday morning, members are randomly assigned to two teams, split as evenly as possible (team sizes differ by no more than one when the member count is odd).
 - Team assignments remain fixed for the week.
 - Team challenges add points to the team's shared weekly total.
+- Participation or contributions to collaborative weekly team challenges do not award additional individual Birre; they contribute only to the team's shared weekly score. Individual monthly Birre are credited through the existing weekly team reward distribution.
 - Both teams retain all points earned; neither team's score is discarded.
 - At the end of the week, each team's full accumulated score is awarded to every member of that team and added to their individual monthly Birre. The score is not divided by team size.
 - Reward eligibility follows the week's team assignment: everyone assigned to a team receives that team's weekly reward, even if they leave or are removed from the group before the reward is distributed.
