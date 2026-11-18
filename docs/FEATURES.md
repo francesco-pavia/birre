@@ -47,12 +47,13 @@ The daily activity is the shared daily ritual and initially supports four format
 #### Daily Quiz — agreed configuration
 
 - Five questions per daily quiz.
-- Mixed difficulty.
+- Randomized mix of easy, medium, and hard questions; the distribution may vary each day while aiming for a balanced experience over time.
 - Equal points for each correct answer; no speed-based scoring.
 - Awards individual XP only and does not contribute to the weekly team score.
 - One attempt per member.
+- After submitting all five answers, the member immediately sees the correct answers and explanations. This happens before the daily activity closes, so it does not reveal answers to members who have not played.
 
-Still to decide: the exact XP per correct answer, the easy/medium/hard question distribution, category rotation, whether answers/explanations are shown immediately or only after the quiz closes, and whether there is any per-question timer. Do not hardcode a point value before it is approved.
+Still to decide: the exact XP per correct answer, question categories/category rotation, and whether there is any per-question timer. Do not hardcode a point value before it is approved.
 
 ### General challenge configuration
 
