@@ -17,6 +17,7 @@ All other technologies in the table below remain proposals until explicitly appr
 - **PWA implementation:** use a web app manifest and Serwist for the service worker, installation support, and update handling, provided its Next.js integration is compatible with the selected Next.js version. Cache only the minimum static resources needed for startup and updates; do not cache private member/group data or enable offline gameplay. When offline, show a clear reconnect message.
 - **UI styling and component system:** Tailwind CSS with shadcn/ui components. Use the components as accessible, customizable primitives and adapt their visual styling to the approved Birre Calde design system rather than adopting an unmodified default theme.
 - **Testing:** Vitest for unit tests, Playwright for end-to-end browser tests across key mobile and desktop flows, and Supabase integration tests for database behavior, authorization policies, and security-sensitive workflows. Critical scoring and access-control rules must have automated tests.
+- **Git and deployment workflow:** develop changes on dedicated feature branches and open pull requests into `main`. Run automated checks and tests on pull requests and provide Vercel preview deployments for review. Protect `main` from direct agent commits; merge approved pull requests to trigger production deployment from `main`.
 
 | Layer | Proposed technology | Rationale |
 |---|---|---|
