@@ -10,7 +10,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [x] Approve the core stack, hosting region, authentication, mutation pattern, and scheduler.
 - [x] Use the existing design system as the MVP baseline; refine detailed tokens after a mobile prototype.
 - [x] Set daily activity labels, type-balanced draws, launch pool seeds, MVP challenge evidence formats, the minimum Bet participation, and the Impostor discussion flow.
-- [x] Create a standalone clickable, mobile-first mock-data prototype. Start with Home and Play, then cover Events, Classifica, and Profilo (`prototype/index.html`).
+- [x] Create a standalone clickable, mobile-first mock-data prototype to validate the flows (superseded by the Next.js app and removed).
 - [ ] Review the mobile-first flows on a phone; the first Next.js preview now provides the review target.
 - [ ] Create initial GitHub issue backlog.
 
@@ -78,7 +78,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - Monthly ranking ties display the same dense-ranking position with no opt-out; all-time ranking is deferred. Events use RSVP only; event check-in/rewards/QR codes, photos, discussion, budgets, and push notifications are deferred, while group polls live in Play. Season badges stay in the MVP; further levels and achievements are deferred.
 - The MVP includes the agreed core game features, private Birre history, monthly rankings and season badges, weekly team results, and basic event RSVP.
 - Supabase, Supabase Auth email magic links, PostgreSQL, Supabase Storage, Vercel, Frankfurt EU database region, Next.js Server Actions/Route Handlers, and a one-minute Supabase Cron job are approved core architecture decisions. App compute should be configured near Frankfurt where available; applicable privacy/legal requirements still need review.
-- The existing design system is the MVP visual baseline; defer a new logo or visual identity until review of a mobile prototype.
+- The existing design system is the MVP visual baseline; the current app logo and install icons live in `public/` and may still be refined through review.
 - Daily activity labels are Foto del giorno, Sondaggio, and Sfida del giorno. Select daily formats uniformly among types with eligible entries, then select an entry uniformly within the chosen type. Seed each of the three daily pools and two team challenge pools before launch.
 - MVP custom challenges use a numeric result with unit and target or a clearly defined completion task. Evidence is an in-app measurable result or text/photo proof reviewed by an Administrator; no GPS requirement.
 - Bet requires at least two distinct bettors other than the creator; refund all stakes if fewer bet by closing. Impostor discussion happens outside the app; players cast one secret in-app vote each.
