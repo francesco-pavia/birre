@@ -130,6 +130,7 @@ Recommendation: initially model a trip as a specialized event or event collectio
 - Provide a separate all-time individual leaderboard ranking members by the total individual Birre they have earned since joining the group.
 - The all-time total is cumulative and does not reset at the start of a new monthly season.
 - Keep this ranking distinct from the monthly seasonal leaderboard; weekly team rewards count toward both because they are credited as individual Birre.
+- The all-time leaderboard is honorary only: it does not unlock rewards, titles, badges, or other gameplay advantages.
 
 ### Weekly team competition
 
