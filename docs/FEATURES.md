@@ -91,7 +91,7 @@ The challenge experience should clearly show the reward before participation. A 
 
 Agreed capabilities:
 - **Every group member can create events**; event creation is not restricted to administrators.
-- The event creator is the organizer and can edit or cancel only the events they created. Other members cannot edit or cancel someone else's event.
+- The event creator is the organizer and can edit or cancel only the events they created. Other members cannot edit or cancel someone else's event. When an organizer cancels an event, it is removed from the member-facing event lists and does not appear as a cancelled item in event history.
 - Title, description, date/time, location, and optional cover image.
 - Organizer and participant list.
 - RSVP states such as Going, Maybe, and Can't go.
