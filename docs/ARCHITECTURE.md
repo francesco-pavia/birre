@@ -10,7 +10,7 @@ The following choices are approved:
 - **Language:** TypeScript.
 
 - **Backend platform and database:** Supabase, using managed PostgreSQL, Supabase Auth, and Supabase Storage.
-- **Authentication:** Supabase Auth passwordless email magic links. Preserve invitation context through verification. The server validates and redeems the invitation before activating membership; authentication alone does not grant group access. Use the provider's standard secure session behavior for the first release.
+- **Authentication:** Supabase Auth passwordless email magic links. Preserve invitation context through verification. The server validates and redeems the invitation before activating membership; authentication alone does not grant group access. Bootstrap the initial Creator from a server-only `CREATOR_EMAIL` allowlist on first sign-in. Use the provider's standard secure session behavior for the first release.
 - **Application hosting and deployment:** Vercel, connected to the GitHub repository for Next.js deployments. Configure app compute near Frankfurt where available; the production plan remains subject to capacity, availability, and eligibility requirements.
 - **Database region:** Supabase Frankfurt, EU (`eu-central-1`). Regional selection sets data location but does not by itself establish legal compliance. See [Supabase region documentation](https://supabase.com/docs/guides/platform/regions).
 - **Mutation pattern:** Next.js Server Actions for normal app mutations; Route Handlers for callbacks and scheduled requests. Database transactions/functions and Row Level Security remain authoritative for membership, permissions, Birre balances, scoring, and payouts.
@@ -97,7 +97,7 @@ Likely entities:
 - `group_settings` (or equivalent): configuration for the single private group, including its name and timezone. Do not introduce multi-group creation or group-switching abstractions.
 - `memberships` (or equivalent): membership and role for users in the one group, using the three roles `creator`, `admin`, and `member`. The founding group has 8 members and is expected to remain stable; support correct onboarding/removal without building unnecessary complexity for frequent turnover. Enforce exactly one Creator account.
 - The Creator role is a reserved singleton role. The Creator has all administrator permissions and is the only principal authorized to grant or revoke the `admin` role. Administrators cannot modify administrator assignments or the Creator role. Revoking `admin` returns the user to `member`.
-- `invitations` (or equivalent): support administrator-issued invitations to specific people and administrator-created shared invitation links. Shared links have no automatic expiry or use limit and can be revoked by an Administrator. Invitation acceptance must create membership in the single group; validate tokens and enforce all invitation rules server-side.
+- `invitations` (or equivalent): support administrator-issued invitations to specific people and administrator-created shared invitation links. Direct invitations are bound to the invitee's email, single-use, and have no expiry. Shared links are reusable, have no automatic expiry or use limit, and can be revoked by an Administrator. Invitation acceptance must create membership in the single group; validate tokens and enforce all invitation rules server-side.
 - `events`: shared plans and outings, with RSVP. Event check-in, attendance rewards, QR check-in, photos, comments, and budgets are deferred.
 - `event_responses`: RSVP per member and event.
 - `challenges` (or equivalent): member-created challenge definition, creator, eligibility/type (photo date, group poll, custom daily, head-to-head, within-team), completion criteria, Birre/team-point configuration, and pool status. Entries go directly into the pool; support creator edit/withdraw until first selection, then lock the selected version. Administrators can remove entries from future draws. Retain selected/played history.
@@ -180,6 +180,29 @@ This model is conceptual. Confirm the remaining domain and scoring details befor
 - Review storage policies for avatars, event media, and private game photos/evidence.
 - Test both allowed and denied access paths.
 
+### Identity implementation (current scaffold)
+
+The first migration (`supabase/migrations/20261118090000_identity_core.sql`) creates:
+
+- `profiles`: display name (required), nickname, bio, avatar path, timestamps.
+- `group_settings`: a singleton row with the group name and the `Europe/Rome` timezone.
+- `memberships`: one row per user with `creator` / `admin` / `member`, active/removed state, and removal history. A partial unique index enforces exactly one Creator.
+- `invitations`: individual or shared, optional email, a SHA-256 token hash, creator, and redemption/revocation metadata.
+- `invitation_redemptions`: one record per invitation/user redemption.
+
+RLS is enabled on every table. The `anon` role has no table access. `authenticated` receives only SELECT on memberships, invitations, and redemptions, SELECT/UPDATE on group settings, and SELECT/INSERT/UPDATE on its own profile. Memberships and invitations are never written directly by clients.
+
+Trusted workflows run through `SECURITY DEFINER` functions in `public`:
+
+- `complete_onboarding(token, display_name, bio)` validates the token hash, revocation, email binding, and single use, then creates the profile, membership, and redemption atomically.
+- `create_individual_invitation(email)` and `create_shared_invitation()` return a raw token once; only its hash is stored.
+- `revoke_invitation(id)`, `set_member_role(user_id, role)`, and `remove_member(user_id)` enforce Creator/Administrator boundaries.
+- `bootstrap_creator(user_id, display_name, bio)` is executable only by `service_role`. The Next.js server calls it after comparing the authenticated email with the server-only `CREATOR_EMAIL` value and confirming that no Creator exists.
+
+Authentication alone never reaches group screens: the `(main)` layout requires an active membership and redirects to onboarding or access denied. Invitation context is preserved through the magic-link callback using an allowlisted same-origin `next` path.
+
+Setup, local database commands, and the policy tests are documented in `supabase/README.md`.
+
 ## 6. PWA and offline behavior
 
 Initial PWA goal: installability and a reliable app-like shell. **All app functionality requires an active internet connection.**
@@ -207,8 +230,13 @@ Expected environments:
 
 Use environment variables and provide a sanitized `.env.example`. Never commit real credentials. Database migrations should be versioned and applied consistently across environments.
 
+Expected server-side variables include the Supabase project URL and publishable key, a server-only Supabase secret/service-role key, and `CREATOR_EMAIL` for one-time Creator bootstrap. Never expose the service-role key or `CREATOR_EMAIL` to the browser.
+
+Supabase's built-in email delivery may be used during development. Select and configure a production email/SMTP provider before launch.
+
 ## 9. Open technical decisions
 
 1. Select validation and form libraries when implementation needs them.
 2. Confirm the production Vercel plan and operational limits before launch.
 3. Define deployment, backup, monitoring, and alerting details.
+4. Select the production email/SMTP provider before launch.

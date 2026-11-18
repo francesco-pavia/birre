@@ -4,7 +4,7 @@
 
 The project is being designed as a **Progressive Web App (PWA)**: usable from a browser and installable on mobile devices.
 
-> Product status: app foundation in progress. The App Router interface is running on illustrative mock data. Authentication, Supabase, scoring, and persistent game actions are not connected yet.
+> Product status: app foundation in progress. Supabase authentication, membership, invitations, and row-level security are scaffolded. The screens still use illustrative mock data for events, scores, and game outcomes; scoring and persistent game actions are not connected yet.
 
 ## Product pillars
 
@@ -31,16 +31,37 @@ See [ROADMAP.md](docs/ROADMAP.md) for phases, open decisions, and progress.
 
 ## Run the app locally
 
-Requirements: Node.js 20.9 or newer.
+Requirements: Node.js 20.9 or newer, plus a Supabase project (or Docker and the Supabase CLI for a local stack).
 
 ```sh
 npm install
+Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. The app is designed mobile-first and can be reviewed in a browser. The manifest is present, but service-worker install/update behavior is not implemented yet.
+Then:
 
-All current names, scores, events, member actions, and game results are demonstrative mock data. Do not use this build as a source of real Birre balances or group records.
+1. Create the Supabase project in **Frankfurt (`eu-central-1`)**.
+2. Apply `supabase/migrations/` with `supabase link --project-ref <ref>` and `supabase db push`, or paste the migration into the SQL editor.
+3. In **Authentication → URL Configuration**, set the Site URL to the app origin and allow `<origin>/auth/callback`.
+4. Fill `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `CREATOR_EMAIL`, and `NEXT_PUBLIC_SITE_URL` in `.env.local`.
+5. Open `http://localhost:3000` and sign in with `CREATOR_EMAIL` to bootstrap the single Creator. Everyone else needs an invitation created from **Gestione** by the Creator or an Administrator.
+
+`SUPABASE_SECRET_KEY` and `CREATOR_EMAIL` are server-only. Never commit `.env.local` or expose those values to the browser. Until the public keys are present, every route shows the setup screen at `/setup`.
+
+See [`supabase/README.md`](supabase/README.md) for the local database workflow and the authorization model.
+
+## Checks
+
+```sh
+npm run lint
+npm run typecheck
+npm run build
+```
+
+Database policy tests require Docker: `supabase start`, `supabase db reset`, and `supabase test db`. CI runs the same checks on pull requests.
+
+All current names, scores, events, member actions, and game results remain demonstrative mock data. Do not use this build as a source of real Birre balances or group records.
 
 ## Contributing and coding agents
 

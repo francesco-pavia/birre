@@ -1,0 +1,160 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { messageForDataError } from "@/lib/auth/errors";
+import { requireAdmin } from "@/lib/auth/identity";
+import { getRequestOrigin } from "@/lib/auth/origin";
+import { createClient } from "@/lib/supabase/server";
+
+export type InvitationState = {
+  status: "idle" | "error" | "created";
+  message?: string;
+  link?: string;
+  email?: string | null;
+};
+
+export type MutationState = {
+  status: "idle" | "error" | "success";
+  message?: string;
+};
+
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function createIndividualInvitation(
+  _previous: InvitationState,
+  formData: FormData,
+): Promise<InvitationState> {
+  await requireAdmin();
+
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+
+  if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
+    return { status: "error", message: "Inserisci un indirizzo email valido." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_individual_invitation", {
+    p_email: email,
+  });
+
+  if (error) {
+    return { status: "error", message: messageForDataError(error) };
+  }
+
+  const origin = await getRequestOrigin();
+  revalidatePath("/admin");
+
+  return {
+    status: "created",
+    email,
+    link: `${origin}/join/${data}`,
+    message: "Invito personale creato. Copia il link e invialo alla persona.",
+  };
+}
+
+export async function createSharedInvitation(): Promise<InvitationState> {
+  await requireAdmin();
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_shared_invitation");
+
+  if (error) {
+    return { status: "error", message: messageForDataError(error) };
+  }
+
+  const origin = await getRequestOrigin();
+  revalidatePath("/admin");
+
+  return {
+    status: "created",
+    email: null,
+    link: `${origin}/join/${data}`,
+    message: "Link condiviso creato. Chi lo riceve può entrare nel gruppo.",
+  };
+}
+
+export async function revokeInvitation(
+  _previous: MutationState,
+  formData: FormData,
+): Promise<MutationState> {
+  await requireAdmin();
+
+  const invitationId = String(formData.get("invitationId") ?? "");
+  if (!UUID_PATTERN.test(invitationId)) {
+    return { status: "error", message: "Invito non valido." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("revoke_invitation", {
+    p_invitation_id: invitationId,
+  });
+
+  if (error) {
+    return { status: "error", message: messageForDataError(error) };
+  }
+
+  revalidatePath("/admin");
+  return { status: "success", message: "Invito revocato." };
+}
+
+export async function setMemberRole(
+  _previous: MutationState,
+  formData: FormData,
+): Promise<MutationState> {
+  const identity = await requireAdmin();
+  if (identity.membership.role !== "creator") {
+    return { status: "error", message: "Solo il Creator può modificare i ruoli." };
+  }
+
+  const userId = String(formData.get("userId") ?? "");
+  const role = String(formData.get("role") ?? "");
+
+  if (!UUID_PATTERN.test(userId) || (role !== "admin" && role !== "member")) {
+    return { status: "error", message: "Richiesta non valida." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_member_role", {
+    p_user_id: userId,
+    p_role: role,
+  });
+
+  if (error) {
+    return { status: "error", message: messageForDataError(error) };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Ruolo aggiornato." };
+}
+
+export async function removeMember(
+  _previous: MutationState,
+  formData: FormData,
+): Promise<MutationState> {
+  const identity = await requireAdmin();
+  const userId = String(formData.get("userId") ?? "");
+
+  if (!UUID_PATTERN.test(userId)) {
+    return { status: "error", message: "Richiesta non valida." };
+  }
+  if (userId === identity.userId) {
+    return { status: "error", message: "Non puoi rimuovere te stesso dal gruppo." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_member", { p_user_id: userId });
+
+  if (error) {
+    return { status: "error", message: messageForDataError(error) };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Membro rimosso." };
+}

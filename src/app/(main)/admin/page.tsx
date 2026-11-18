@@ -1,0 +1,132 @@
+import { PageHeading, SectionHeading } from "@/components/ui";
+import { requireAdmin } from "@/lib/auth/identity";
+import { ROLE_LABELS } from "@/lib/auth/roles";
+import { createClient } from "@/lib/supabase/server";
+
+import { InvitationManager, type InvitationRow } from "./invitation-manager";
+import { MemberControls } from "./member-controls";
+
+function formatDate(value: string): string {
+  return new Intl.DateTimeFormat("it-IT", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(value));
+}
+
+export default async function AdminPage() {
+  const identity = await requireAdmin();
+  const supabase = await createClient();
+
+  const [membershipResult, invitationResult] = await Promise.all([
+    supabase
+      .from("memberships")
+      .select("user_id, role, status, joined_at")
+      .order("joined_at", { ascending: true }),
+    supabase
+      .from("invitations")
+      .select("id, kind, email, created_at, redeemed_at, revoked_at")
+      .order("created_at", { ascending: false })
+      .limit(50),
+  ]);
+
+  if (membershipResult.error) throw new Error(membershipResult.error.message);
+  if (invitationResult.error) throw new Error(invitationResult.error.message);
+
+  const memberships = membershipResult.data;
+  const memberIds = memberships.map((membership) => membership.user_id);
+
+  const profileResult =
+    memberIds.length > 0
+      ? await supabase.from("profiles").select("id, display_name").in("id", memberIds)
+      : { data: [], error: null };
+
+  if (profileResult.error) throw new Error(profileResult.error.message);
+
+  const profiles = new Map(
+    profileResult.data.map((profile) => [profile.id, profile.display_name]),
+  );
+
+  const invitations: InvitationRow[] = invitationResult.data.map((invitation) => ({
+    id: invitation.id,
+    kind: invitation.kind,
+    email: invitation.email,
+    createdAt: invitation.created_at,
+    redeemedAt: invitation.redeemed_at,
+    revokedAt: invitation.revoked_at,
+  }));
+
+  const orderedMemberships = [...memberships].sort((a, b) => {
+    if (a.status === b.status) return 0;
+    return a.status === "active" ? -1 : 1;
+  });
+
+  const viewerIsCreator = identity.membership.role === "creator";
+
+  return (
+    <>
+      <PageHeading
+        eyebrow="AMMINISTRAZIONE"
+        title="Gestione"
+        action={<span className="season-chip">Solo Creator e Admin</span>}
+      />
+
+      <div className="admin-layout">
+        <section className="panel admin-panel">
+          <SectionHeading eyebrow="GRUPPO" title="Membri" />
+          <p className="panel-subtitle">
+            {memberships.filter((membership) => membership.status === "active").length} membri
+            attivi. Il Creator può nominare o revocare gli Admin.
+          </p>
+
+          <ul className="admin-member-list">
+            {orderedMemberships.map((membership) => {
+              const displayName = profiles.get(membership.user_id) ?? "Membro";
+              const initial = Array.from(displayName)[0]?.toUpperCase() ?? "?";
+              const isSelf = membership.user_id === identity.userId;
+              const isActive = membership.status === "active";
+              const canSetRole =
+                viewerIsCreator &&
+                isActive &&
+                !isSelf &&
+                membership.role !== "creator";
+              const canRemove =
+                isActive &&
+                !isSelf &&
+                membership.role !== "creator" &&
+                (viewerIsCreator || membership.role === "member");
+
+              return (
+                <li key={membership.user_id}>
+                  <span className="avatar avatar-gold">{initial}</span>
+                  <div className="admin-member-copy">
+                    <strong>
+                      {displayName}
+                      {isSelf ? " (tu)" : ""}
+                    </strong>
+                    <small>
+                      {ROLE_LABELS[membership.role]} · dal {formatDate(membership.joined_at)}
+                    </small>
+                  </div>
+                  {isActive ? (
+                    <MemberControls
+                      userId={membership.user_id}
+                      role={membership.role}
+                      displayName={displayName}
+                      canSetRole={canSetRole}
+                      canRemove={canRemove}
+                    />
+                  ) : (
+                    <span className="admin-status">Rimosso</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <InvitationManager invitations={invitations} />
+      </div>
+    </>
+  );
+}

@@ -20,15 +20,18 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [x] Add responsive app shell and five-section navigation.
 - [x] Add initial mobile layouts for Home, Gioca, Eventi, Classifica, and Profilo.
 - [x] Add an app manifest and initial icon; service-worker install/update behavior remains open.
-- [ ] Add linting, formatting, type checking, and CI.
-- [ ] Configure local, preview, and production environments.
+- [x] Add linting, type checking, and CI.
+- [ ] Add formatting and configure local, preview, and production environments.
 
 ## Phase 2 — Identity and private group
-- [ ] Implement authentication.
-- [ ] Implement member profiles.
-- [ ] Implement administrator-issued invitations and revocable shared invitation links with no automatic expiry or use limit, plus membership flow.
-- [ ] Implement Creator, Administrator, and Member roles with server-enforced role assignment permissions.
-- [ ] Add and test database authorization policies.
+- [x] Scaffold Supabase magic-link authentication, the callback route, and proxy session refresh.
+- [x] Add profiles, memberships, invitations, and redemption tables with enforced row-level security.
+- [x] Bootstrap the single Creator from the server-only `CREATOR_EMAIL` allowlist.
+- [x] Implement direct (email-bound, single-use) and shared (reusable, revocable) invitations.
+- [x] Add onboarding, the gated app shell, and a minimal administration screen for invitations, roles, and removal.
+- [ ] Apply the migration to the Frankfurt Supabase project and verify magic-link delivery end to end.
+- [ ] Run and pass the pgTAP policy suite with `supabase test db`.
+- [ ] Verify the invitation, role, and removal flows on a phone with real accounts.
 
 ## Phase 3 — Events
 - [ ] Basic event list and detail views (no event photos, check-in, or attendance rewards).
@@ -66,7 +69,9 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 ### Agreed so far
 - Five primary sections: Home, Play, Events, Ranking, Profile.
 - One private group only; no multi-group creation or switching.
-- Both administrator-issued individual invitations and shared invitation links; shared links are revocable and have no automatic expiry or use limit.
+- Both administrator-issued individual invitations and shared invitation links; direct invitations are single-use with no expiry, while shared links are reusable with no automatic expiry or use limit.
+- The initial Creator is bootstrapped from a server-side `CREATOR_EMAIL` allowlist on first sign-in.
+- Onboarding requires a display name; bio and profile photo are optional.
 - Three roles: one Creator, Administrators appointed/revoked only by the Creator, and Members.
 - Weekly team rewards go to everyone assigned to a team for that week, even if they leave or are removed before distribution.
 - Founding group: 8 members, expected to remain stable; membership changes are supported as edge cases rather than a central product flow.
