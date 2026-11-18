@@ -3,6 +3,8 @@
 **Status:** Draft — product structure and competition rules agreed; detailed scope remains open  
 This document describes intended behavior at a product level. Detailed acceptance criteria belong in individual implementation issues.
 
+**Product positioning:** Birre Calde is a game-first experience for one private group. Features should support gameplay, friendly competition, participation, rewards, and shared group activities. It complements the group's existing messaging app rather than replacing it; general-purpose chat and messaging are not core features.
+
 ## 1. Home
 
 **Purpose:** Be the daily starting point and show members what is happening, what needs attention, and how they can participate.
