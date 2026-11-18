@@ -38,6 +38,8 @@ The founding group consists of **8 members**, and the product is expected to ser
 ## 5. Product principles
 
 - **Private by default:** content is visible only to authorized members.
+- **Transparent gameplay:** game scores, Birre totals, rankings, team assignments, and challenge participation are visible to all members of the private group.
+- **Personal data stays private:** email addresses, account details, notification preferences, personal settings, and Birre transaction histories are not visible to other members. Profile information and shared group activity follow the visibility rules defined in the feature specification.
 - **Game first:** prioritize features that make the group experience more fun, competitive, or rewarding. Avoid duplicating general-purpose messaging and chat features that the group already handles elsewhere.
 - **Social, not noisy:** prioritize meaningful group activity over engagement gimmicks.
 - **Playful, not punitive:** rankings and challenges should create fun, not shame or pressure.
