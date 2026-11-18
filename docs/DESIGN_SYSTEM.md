@@ -26,6 +26,9 @@ The direction is approved at a high level only. The exact logo, color palette, t
 
 ## 3. Layout direction
 
+The Home screen uses a **hybrid dashboard/game-lobby approach**: retain a clear dashboard structure, while giving the daily activity strong visual prominence and using playful visual elements to make the experience feel like a game. The screen should surface the weekly team battle, monthly season progress, and upcoming events without competing with the daily activity for attention.
+
+
 Proposed mobile navigation areas:
 - Home
 - Events
