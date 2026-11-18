@@ -118,6 +118,7 @@ Recommendation: initially model a trip as a specialized event or event collectio
 - Team challenges add points to the team's shared weekly total.
 - Both teams retain all points earned; neither team's score is discarded.
 - At the end of the week, each team's full accumulated score is awarded to every member of that team and added to their individual monthly XP. The score is not divided by team size.
+- Reward eligibility follows the week's team assignment: everyone assigned to a team receives that team's weekly reward, even if they leave or are removed from the group before the reward is distributed.
 - There is no winner bonus and no loser penalty. The higher-scoring team is recognized as the weekly winner, but this recognition does not affect rewards.
 - Weekly team assignments and results remain available as history.
 
