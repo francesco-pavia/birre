@@ -6,7 +6,9 @@
 
 ## 1. Product vision
 
-Birre Calde is a private digital clubhouse for a group of friends. It should make it easier and more fun to stay connected, organize things together, keep track of shared experiences, and add a playful competitive layer to group life.
+Birre Calde is primarily a private multiplayer game for a group of friends. It turns the group's shared experience into friendly competition through games, challenges, team battles, Birre, rankings, and achievements. It also supports organizing outings and trips and preserving a shared history, but these are supporting features rather than the app's central purpose.
+
+The app is designed to complement, not replace, the group's existing messaging platform (such as WhatsApp). Everyday conversations and spontaneous chat stay there; Birre Calde focuses on gameplay, participation, competition, rewards, and group activities.
 
 It is not intended to be a public social network. The default audience is a known, invited group.
 
@@ -36,6 +38,7 @@ The founding group consists of **8 members**, and the product is expected to ser
 ## 5. Product principles
 
 - **Private by default:** content is visible only to authorized members.
+- **Game first:** prioritize features that make the group experience more fun, competitive, or rewarding. Avoid duplicating general-purpose messaging and chat features that the group already handles elsewhere.
 - **Social, not noisy:** prioritize meaningful group activity over engagement gimmicks.
 - **Playful, not punitive:** rankings and challenges should create fun, not shame or pressure.
 - **Mobile-first:** core flows must be comfortable on a phone.
