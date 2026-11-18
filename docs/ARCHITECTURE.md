@@ -73,7 +73,8 @@ Avoid creating empty abstractions before they are needed. This is a target organ
 Likely entities:
 - `users/profiles`: public-facing member profile linked to authenticated identity.
 - `group_settings` (or equivalent): configuration for the single private group, including its name and timezone. Do not introduce multi-group creation or group-switching abstractions.
-- `memberships` (or equivalent): membership and role for users in the one group.
+- `memberships` (or equivalent): membership and role for users in the one group, using the three roles `creator`, `admin`, and `member`. Enforce exactly one Creator account.
+- The Creator role is a reserved singleton role. The Creator has all administrator permissions and is the only principal authorized to grant or revoke the `admin` role. Administrators cannot modify administrator assignments or the Creator role. Revoking `admin` returns the user to `member`.
 - `invitations` (or equivalent): support both administrator-issued invitations to specific people and administrator-created shared invitation links. Shared links must be revocable and may optionally enforce a maximum use count. Invitation acceptance must create membership in the single group; validate tokens and enforce all invitation rules server-side.
 - `events`: shared plans and outings.
 - `event_responses`: RSVP per member and event.
@@ -118,7 +119,7 @@ This model is conceptual. Confirm the remaining domain and scoring details befor
 - All application data is private by default.
 - Use Supabase Row Level Security (RLS) for database access.
 - A member can access group data only if they have an active membership in that group.
-- Role-specific operations must be enforced in trusted server/database code.
+- Role-specific operations must be enforced in trusted server/database code. In particular, enforce the single-Creator invariant and authorize administrator promotion/demotion exclusively for the Creator; never rely on client-side role controls.
 - Never rely on client-side route guards as the only protection.
 - Award points through trusted server-side operations with idempotency protections.
 - Daily activity publication, participation validation, closing, result reveal, and reward calculation must be controlled by trusted server-side logic; never trust client timestamps or client-submitted scores.
