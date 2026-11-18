@@ -224,6 +224,7 @@ Potential capabilities:
 - Invite specific people directly.
 - Create a shared invitation link for easier onboarding. The shared link is long-lived and has no automatic expiry or scan/use limit, but administrators can revoke it at any time.
 - Provide a printable QR code that encodes the shared invitation link. Friends scan it to open the invitation/onboarding page, access the installable web app, authenticate with their email using passwordless verification, and join the private group.
+- Onboarding should explicitly guide every invited member to add Birre Calde to their phone's home screen as an installable PWA. Provide platform-appropriate instructions (including the manual Add to Home Screen flow on iOS) before or during first-time setup. The app should remain accessible in the browser if installation is temporarily unavailable.
 - The QR code is a convenient representation of the invitation link, not a separate authentication mechanism. It inherits the invitation link's revocation status.
 - Revoke or otherwise manage outstanding invitations and remove members.
 - Invitation creation and management are administrator-only.
