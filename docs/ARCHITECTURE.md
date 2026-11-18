@@ -145,13 +145,13 @@ This model is conceptual. Confirm the remaining domain and scoring details befor
 
 ## 6. PWA and offline behavior
 
-Initial PWA goal: installability and a reliable app-like shell.
+Initial PWA goal: installability and a reliable app-like shell. **All app functionality requires an active internet connection.**
 
-Do not promise full offline editing in the MVP. Start with:
-- Cached static assets and app shell where safe.
-- Network-aware loading and useful offline messaging.
-- Version/update handling.
-- No broad caching of private member or event responses until a deliberate strategy is designed.
+- Detect loss of connectivity and show a clear offline state explaining that the member must reconnect.
+- Do not support offline viewing, gameplay, event actions, or queued submissions.
+- Cache only the minimum static resources needed for PWA installation, startup handling, and updates; cached resources must not expose private member or group data.
+- Use network-aware loading and robust failure handling.
+- Handle application version updates so users are not left on stale versions.
 
 ## 7. Quality strategy
 
