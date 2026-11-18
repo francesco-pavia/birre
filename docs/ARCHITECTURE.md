@@ -100,7 +100,7 @@ Likely entities:
 - Enforce one official participation record per member per activity with a database uniqueness constraint (for example, unique `activity_id + member_id`). Poll votes may be updated until closing; other formats follow their single-attempt/final-submission rules.
 - Only administrators can publish/schedule daily activities. Members may create suggestions, but suggestions require administrator review and approval before publication.
 - A daily activity awards individual Birre according to its configured rules, with a hard maximum of **100 Birre per member per daily activity**. The configured reward must be visible before participation. It contributes to weekly team points only if explicitly designated as a team challenge.
-- For Guess Who?, all correct guesses receive the same configured Birre reward regardless of response speed; no speed-based bonus is permitted.
+- For Guess Who?, a correct final guess awards **100 Birre** and an incorrect guess awards **0 Birre**. All correct guesses receive the same reward regardless of response speed; no speed-based bonus is permitted.
 - Correct answers and successful challenge outcomes may receive performance-based points; polls and other non-graded activities may receive participation points. Keep point values configurable and auditable.
 
 ### Scoring invariants
