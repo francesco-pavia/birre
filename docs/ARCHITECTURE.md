@@ -72,15 +72,15 @@ Avoid creating empty abstractions before they are needed. This is a target organ
 
 Likely entities:
 - `users/profiles`: public-facing member profile linked to authenticated identity.
-- `groups`: private social group (even if launch begins with one).
-- `group_memberships`: user-to-group membership and role.
+- `group_settings` (or equivalent): configuration for the single private group, including its name and timezone. Do not introduce multi-group creation or group-switching abstractions.
+- `memberships` (or equivalent): membership and role for users in the one group.
 - `invitations`: controlled onboarding into a group.
 - `events`: shared plans and outings.
 - `event_responses`: RSVP per member and event.
 - `challenges`: rules, availability window, challenge type, and scoring mode (individual, team, or both), including the daily-activity flag and publication state.
 - `daily_activity_suggestions`: member-submitted ideas with review status and administrator moderation metadata.
 - `challenge_participations`: one official submission per member/activity, with format-specific answer or evidence data and timestamps.
-- `group_settings` (or equivalent): group timezone, initially set to the IANA identifier `Europe/Zurich`.
+- The single group's settings include its timezone, initially set to the IANA identifier `Europe/Zurich`.
 - `seasons`: calendar-month individual scoring periods, with start/end dates and lifecycle status.
 - `team_weeks`: weekly competition periods running Monday through Sunday, with status and finalization metadata.
 - `team_assignments`: the team to which each member is assigned for a given team week.
