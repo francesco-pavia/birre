@@ -1,40 +1,64 @@
 # Feature catalogue
 
-**Status:** Draft — proposed scope  
+**Status:** Draft — product structure and competition rules agreed; detailed scope remains open  
 This document describes intended behavior at a product level. Detailed acceptance criteria belong in individual implementation issues.
 
 ## 1. Home
 
-**Purpose:** Give members a quick overview of the group's current activity.
+**Purpose:** Be the daily starting point and show members what is happening, what needs attention, and how they can participate.
 
-Potential content:
-- Upcoming events and pending invitations.
-- Recent group activity (new event, RSVP, completed challenge).
-- Announcements or pinned information.
-- Shortcuts to create an event or open a challenge.
+The Home dashboard should bring together:
+- **Monthly season card:** current month, personal XP, individual position, and time remaining.
+- **Weekly team battle card:** the member's current team, both team scores, weekly progress, and time remaining.
+- **Active challenges:** available daily activities, team missions, deadlines, and shortcuts into Play.
+- **Group activity:** recent events, challenge completions, and other meaningful updates.
+- **Upcoming events:** the next dinners, nights out, parties, outings, and trips.
+- **Useful shortcuts:** create/propose an event, open a challenge, or view the rankings.
 
-MVP: upcoming events and a simple activity feed. Avoid building a complex algorithmic feed.
+Home should prioritize actionable and time-sensitive information. It should not become a complex algorithmic feed. The exact visual hierarchy can be refined during design.
 
-## 2. Events and outings
+## 2. Play
 
-**Purpose:** Coordinate shared plans.
+**Purpose:** Host the interactive activities that make the group fun to use regularly.
+
+Potential formats:
+- Daily quizzes and trivia.
+- Polls and predictions.
+- Individual challenges.
+- Weekly team missions and collaborative challenges.
+- One-to-one or team duels.
+- Time-limited special challenges.
+
+Each challenge must define:
+- Who can create and participate.
+- Whether it is individual, team-based, or both.
+- Start and end time.
+- Eligibility and attempt limits.
+- Scoring rules and tie handling.
+- Whether results are automatic or require organizer approval.
+- How duplicate submissions or retries are prevented.
+
+The challenge experience should clearly show the reward before participation. A challenge may award personal XP, team points, or both, depending on its rules. The exact activity catalogue and XP values are still to be designed.
+
+## 3. Events
+
+**Purpose:** Coordinate shared plans and bring members together offline.
 
 Proposed capabilities:
 - Create, edit, and cancel an event.
-- Title, description, date/time, location, optional cover image.
+- Title, description, date/time, location, and optional cover image.
 - Organizer and participant list.
 - RSVP states such as Going, Maybe, and Can't go.
-- Event detail page with latest information.
+- Event detail page with the latest information.
 - Filter upcoming and past events.
+- Optional comments, polls, reminders, and shared links (scope to be decided).
 
-Questions: Can all members edit an event? Are comments, polls, reminders, and expense tracking in scope?
+Events include dinners, nights out, parties, day trips, and other group outings.
 
-## 3. Trips
+### Trips
 
-**Purpose:** Support plans that span multiple days and contain multiple activities.
-
-Potential capabilities:
-- Trip dates, destination, organizer, participants.
+Trips are multi-day events that may need additional planning tools:
+- Trip dates, destination, organizer, and participants.
 - Itinerary with dated activities.
 - Shared notes and useful links.
 - Optional budget and expense tracking.
@@ -42,81 +66,92 @@ Potential capabilities:
 
 Recommendation: initially model a trip as a specialized event or event collection only if the requirements stay simple. Build a separate trip domain when itinerary, costs, or multiple sub-events justify it.
 
-## 4. Play and challenges
+## 4. Ranking
 
-**Purpose:** Add lightweight shared games and friendly competition.
+**Purpose:** Make individual progression and the weekly team competition transparent and fun.
 
-Possible formats:
-- Quizzes and trivia.
-- Polls and predictions.
-- Time-limited group challenges.
-- Attendance or participation challenges.
-- One-to-one or team duels.
+### Monthly individual leaderboard
 
-Each challenge must define:
-- Who can create and participate.
-- Start and end time.
-- Eligibility and attempt limits.
-- Scoring and tie-breaking rules.
-- Whether results are automatic or require organizer approval.
+- A season starts on the first day of each calendar month and ends on the last day.
+- Every member accumulates individual XP during the month.
+- The leaderboard ranks members by their XP for the active season.
+- At month-end, results are archived and the next season starts from zero.
+- Members should be able to inspect the transactions that make up their score.
 
-MVP recommendation: start with one or two simple challenge types. Do not implement a generic game engine prematurely.
+### Weekly team competition
 
-## 5. Leaderboard and progression
+- The competition runs Monday through Sunday.
+- Every Monday morning, members are randomly assigned to two teams, split as evenly as possible (team sizes differ by no more than one when the member count is odd).
+- Team assignments remain fixed for the week.
+- Team challenges add points to the team's shared weekly total.
+- Both teams retain all points earned; neither team's score is discarded.
+- At the end of the week, each team's full accumulated score is awarded to every member of that team and added to their individual monthly XP. The score is not divided by team size.
+- There is no winner bonus and no loser penalty. The higher-scoring team is recognized as the weekly winner, but this recognition does not affect rewards.
+- Weekly team assignments and results remain available as history.
 
-**Purpose:** Show playful recognition for participation.
+### Month-boundary handling
 
-Potential elements:
-- Total points (XP).
-- Ranking for a defined period.
-- Levels or titles.
-- Achievements and badges.
-- History explaining why points were earned.
+The season that receives a weekly team reward is determined by the date on which the reward is distributed. For example, if a week crosses from November into December and the reward is distributed on the first Monday in December, the reward counts towards December's season.
 
-Important requirements:
-- Store point changes in an auditable ledger.
-- Prevent duplicate awards for the same eligible action.
-- Calculate rankings from trusted server-side data.
-- Make scoring rules visible.
-- Define how corrections and disputes are handled.
+### Integrity and transparency
 
-The scoring formula, reset schedule, and opt-out behavior are open decisions.
+- Points must be awarded by trusted server-side logic.
+- Store every award in an auditable ledger with its source and timestamp.
+- Make reward distribution idempotent so a retry cannot award the same weekly score twice.
+- Keep team points and individual XP conceptually distinct, even though the weekly team score is added to each member's XP at distribution time.
+- Display the rules and point history to members.
 
-## 6. Member profiles
+### Levels and achievements
 
-**Purpose:** Give each member a recognizable identity in the group.
+Potential additions:
+- Levels or titles based on cumulative or seasonal progression (exact basis to be decided).
+- Badges for participation, consistency, achievements, or memorable group moments.
+- Monthly winners and season archive.
+- Personal activity and score history.
 
-Potential fields:
-- Display name and avatar.
-- Short bio or nickname.
+Avoid adding punitive streak mechanics or rewards that shame members for inactivity.
+
+## 5. Profile
+
+**Purpose:** Give each member a recognizable identity and a personal overview.
+
+Potential fields and views:
+- Display name, avatar, nickname, and short bio.
 - Join date.
-- Achievements and participation statistics.
-- Account and privacy settings.
+- Current monthly XP and ranking.
+- Personal participation statistics.
+- Earned achievements and badges.
+- XP transaction history.
+- Account, notification, and privacy settings.
 
 Do not expose private email addresses or account metadata to other members by default.
 
-## 7. Notifications
+## 6. Notifications
 
 Potential notification types:
 - Event invitation or update.
 - RSVP or organizer update.
-- New challenge.
+- New daily or weekly challenge.
+- Team assignment on Monday.
+- Weekly team result and points distribution.
 - Challenge deadline or result.
+- Monthly season ending or new season starting.
 
-MVP: in-app notifications or clear activity updates. Push notifications should be added only after the PWA deployment and permission experience are tested.
+MVP: in-app notifications or clear activity updates. Push notifications should be added only after the PWA deployment and permission experience are tested. Notifications should be configurable and not spammy.
 
-## 8. Administration and membership
+## 7. Administration and membership
 
 Potential capabilities:
 - Invite and remove members.
 - Assign administrator privileges.
 - Manage group settings.
-- Moderate or correct challenge results.
+- Create, schedule, and manage challenges.
+- Moderate or correct challenge results and point transactions.
 - Review membership and pending invitations.
 
 Permissions must be enforced on the backend/database, not merely hidden in the interface.
 
-## 9. PWA requirements
+## 8. PWA requirements
 
 - Responsive mobile-first interface.
 - Web app manifest with app name, icons, and theme colors.
