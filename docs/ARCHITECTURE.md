@@ -74,7 +74,7 @@ Likely entities:
 - `users/profiles`: public-facing member profile linked to authenticated identity.
 - `group_settings` (or equivalent): configuration for the single private group, including its name and timezone. Do not introduce multi-group creation or group-switching abstractions.
 - `memberships` (or equivalent): membership and role for users in the one group.
-- `invitations`: controlled onboarding into a group.
+- `invitations` (or equivalent): support both administrator-issued invitations to specific people and administrator-created shared invitation links. Shared links must be revocable and may optionally enforce a maximum use count. Invitation acceptance must create membership in the single group; validate tokens and enforce all invitation rules server-side.
 - `events`: shared plans and outings.
 - `event_responses`: RSVP per member and event.
 - `challenges`: rules, availability window, challenge type, and scoring mode (individual, team, or both), including the daily-activity flag and publication state.
@@ -158,7 +158,6 @@ Use environment variables and provide a sanitized `.env.example`. Never commit r
 
 1. Confirm Next.js versus a lighter Vite-based React PWA.
 2. Confirm Supabase and Vercel as the backend/hosting providers.
-3. Decide whether to support multiple groups in the initial schema.
 4. Decide how scheduled Monday team assignment and weekly score finalization will be triggered and monitored.
 5. Decide whether server actions, route handlers, or a separate API layer will own mutations.
 6. Select validation, form, and test libraries only when needed.
