@@ -104,6 +104,7 @@ Likely entities:
 ### Scoring invariants
 
 - Team assignment is generated once per team week and remains fixed until that week is finalized.
+- Include only members whose membership is active at the time the Monday assignment is generated. A member who joins after that assignment becomes eligible at the next Monday assignment; do not insert members into an in-progress team week.
 - Two teams should be as balanced as possible; when membership is odd, their sizes may differ by one.
 - Each team's weekly points are accumulated independently.
 - At weekly finalization, the full team total is credited to every member assigned to that team. Do not divide the team total by the number of members.
