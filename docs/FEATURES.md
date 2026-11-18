@@ -124,6 +124,13 @@ Recommendation: initially model a trip as a specialized event or event collectio
 - At the end of each season, every member receives a permanent badge showing their final position and the season month/year (for example, **“3rd — September 2027”**). Badges remain visible on member profiles and in season history.
 - Members should be able to inspect the transactions that make up their score.
 
+
+### All-time leaderboard
+
+- Provide a separate all-time individual leaderboard ranking members by the total individual Birre they have earned since joining the group.
+- The all-time total is cumulative and does not reset at the start of a new monthly season.
+- Keep this ranking distinct from the monthly seasonal leaderboard; weekly team rewards count toward both because they are credited as individual Birre.
+
 ### Weekly team competition
 
 Weekly team challenges are collaborative within each team. Members work together toward shared objectives and contribute to a common team score; the challenge mechanics should encourage cooperation rather than individual-versus-individual competition. The two teams' total scores are still compared at the end of the week as part of the existing weekly team competition. Support three collaborative mechanics: collective targets (the team reaches a shared measurable goal), combined contributions (members each complete a task toward a shared outcome), and team puzzles (members combine clues or answers to solve a problem). A team can succeed through the contributions of some members; every assigned teammate is not required to participate. Encourage broad participation without imposing a universal 100% participation requirement.
