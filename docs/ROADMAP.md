@@ -70,6 +70,8 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - Quiz feedback: correct answers and explanations appear after all five answers are submitted.
 - Quiz topics: mostly mixed topics, with occasional single-theme quizzes.
 - Monthly individual seasons and weekly randomly assigned team competitions, with the agreed score distribution rules in the product specification.
+- Equal monthly XP totals share the same final ranking position; every member receives a permanent end-of-season badge with their position and season month/year.
+- A tie in the weekly team competition does not change rewards: both teams receive their full accumulated points.
 
 ### Still to do in Phase 0
 - Resolve remaining product questions in `PRODUCT_SPEC.md` (one group and both invitation methods are decided).
