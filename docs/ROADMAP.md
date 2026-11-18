@@ -64,7 +64,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - Both administrator-issued individual invitations and shared invitation links; shared links are revocable and may optionally have a use limit.
 - Three roles: one Creator, Administrators appointed/revoked only by the Creator, and Members.
 - Weekly team rewards go to everyone assigned to a team for that week, even if they leave or are removed before distribution.
-- New members can access the app immediately but join the weekly team competition at the next Monday assignment after their membership becomes active.
+- Founding group: 8 members, expected to remain stable; membership changes are supported as edge cases rather than a central product flow.\n- New members can access the app immediately and start monthly individual XP from their membership start date, with no retroactive points; they join the weekly team competition at the next Monday assignment after their membership becomes active.
 - One shared daily activity per Europe/Zurich calendar day, administered by admins; members can submit ideas.
 - Daily Quiz: five questions, randomized mixed difficulty, equal scoring, 20 XP per correct answer (100 XP maximum), individual XP only, one attempt.
 - Quiz feedback: correct answers and explanations appear after all five answers are submitted.
