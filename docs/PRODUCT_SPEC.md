@@ -99,6 +99,8 @@ For example, if a weekly competition spans the end of November and the beginning
 - The previous activity closes at midnight. Results are revealed after it closes. Missed activities do not carry over.
 - Initially, activities are created and scheduled by administrators. Members may submit ideas for future activities; administrators can review, edit, approve, or reject suggestions. Only administrators can publish or schedule an activity.
 - Supported initial formats are **Quiz**, **Guess Who?**, **Poll**, and **Daily Challenge**.
+- **Daily Quiz rules agreed:** five questions per quiz, mixed difficulty, equal points for every correct answer, and individual XP only (no weekly team points). The one-attempt-per-member rule applies.
+- The exact XP award per correct answer, the distribution of easy/medium/hard questions, question categories, answer-reveal behavior, and any per-question time limit remain open. Do not assume a 20 XP award or a 100 XP maximum until approved.
 - Each member has one official submission per activity: one quiz attempt, one final Guess Who? guess, one poll vote (which may be changed until closing), or one official challenge submission. Challenge evidence, such as a photo, may be required by the activity. Attempts and submissions must be enforced server-side.
 - Each activity can award individual XP. Activities explicitly configured as team challenges can also contribute to the current weekly team score. Team scoring is opt-in per activity, not automatic for every daily activity.
 - Correct answers and successful challenge outcomes can earn performance-based rewards. Activities without right or wrong answers, such as polls, can award participation points. Exact point values and detailed scoring curves remain open and must be configured transparently.
@@ -184,7 +186,7 @@ These require product-owner decisions before the relevant features are fully imp
 
 1. Is there exactly one group, or should the data model support multiple groups from the beginning?
 2. Who can invite new members, and should invitations be links, email-based, or admin-created accounts?
-3. What exact XP values and performance-based scoring curves should each daily activity and challenge format use?
+3. What exact XP values and performance-based scoring curves should each daily activity and challenge format use? Daily Quiz has five mixed-difficulty questions, equal points per correct answer, and individual-only scoring; its point value is still open.
 4. How should ties be displayed in the monthly individual ranking and weekly team result?
 5. What happens if a member joins or leaves the group during a week or month?
 6. Should members be able to hide their ranking or opt out of competitions?
