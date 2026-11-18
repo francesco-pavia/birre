@@ -41,6 +41,7 @@ The daily activity is the shared daily ritual and initially supports four format
 - Administrators create, edit, and schedule activities. Members can submit ideas; administrators can review, edit, approve, or reject them. Only administrators can publish/schedule.
 - One official submission is allowed per member per activity. Quiz: one attempt. Guess Who?: one final guess. Poll: one vote, editable until closing; participation awards 20 Birre regardless of the selected option, with no winning-option bonus. Daily Challenge: one official submission, with evidence when required.
 - The server enforces participation limits and closing times.
+- **Daily Challenge submissions require administrator judgment.** An administrator reviews the member's official submission and any required evidence, then records whether the challenge criteria were met. Birre are awarded only after this review, according to the reward stated for the activity and capped at **100 Birre per member**.
 - Individual Birre may be awarded for every format. Each daily activity has a maximum individual reward of **100 Birre per member**; the actual reward may be lower and must be displayed before participation. A daily activity contributes team points only when explicitly configured as a team challenge.
 - Correct answers/successful outcomes can earn performance-based Birre. A Poll awards **20 Birre** for participation, regardless of the selected option; there is no winning-option bonus. Exact point values for other formats remain undecided.
 
