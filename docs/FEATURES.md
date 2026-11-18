@@ -220,7 +220,7 @@ The founding group consists of 8 members and is expected to remain stable. Membe
 
 Birre Calde supports one private group. There is no group creation, multi-group membership, or group switching. All members share the same group space, events, activities, competitions, rankings, and history.
 
-The app includes a dedicated **Admin panel** that is visible and accessible only to the Creator and Administrators. Members do not see administrative navigation or controls. The panel groups the tools for managing the private group and its activities; permissions within it still follow the Creator/Administrator hierarchy below.
+The app includes a dedicated **Admin panel** that is visible and accessible only to the Creator and Administrators. Members do not see administrative navigation or controls. The panel groups the tools for managing the private group and its activities; permissions within it still follow the Creator/Administrator hierarchy below. The panel also includes an administrative dashboard with group-level statistics: total membership, recent activity, daily-game participation, event participation, and weekly/monthly engagement. These are operational overview metrics, not additional member rankings or rewards.
 
 Potential capabilities:
 - Invite specific people directly.
