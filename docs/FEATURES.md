@@ -222,9 +222,9 @@ Birre Calde supports one private group. There is no group creation, multi-group 
 
 Potential capabilities:
 - Invite specific people directly.
-- Create shared invitation links for easier onboarding; links can be revoked and may optionally have a maximum number of uses.
-- Provide a printable QR code that encodes a shared invitation link. Friends scan it to open the invitation/onboarding page, access the installable web app, authenticate with their email using passwordless verification, and join the private group.
-- The QR code is a convenient representation of the invitation link, not a separate authentication mechanism. It inherits the invitation's validity, revocation, and optional use-limit rules.
+- Create a shared invitation link for easier onboarding. The shared link is long-lived and has no automatic expiry or scan/use limit, but administrators can revoke it at any time.
+- Provide a printable QR code that encodes the shared invitation link. Friends scan it to open the invitation/onboarding page, access the installable web app, authenticate with their email using passwordless verification, and join the private group.
+- The QR code is a convenient representation of the invitation link, not a separate authentication mechanism. It inherits the invitation link's revocation status.
 - Revoke or otherwise manage outstanding invitations and remove members.
 - Invitation creation and management are administrator-only.
 - The single Creator has all administrator permissions and is the only role allowed to promote Members to Administrator or revoke administrator privileges.
