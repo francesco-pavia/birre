@@ -89,8 +89,9 @@ The challenge experience should clearly show the reward before participation. A 
 
 **Purpose:** Coordinate shared plans and bring members together offline.
 
-Proposed capabilities:
-- Create, edit, and cancel an event.
+Agreed capabilities:
+- **Every group member can create events**; event creation is not restricted to administrators.
+- The event creator is the organizer and can edit or cancel their event.
 - Title, description, date/time, location, and optional cover image.
 - Organizer and participant list.
 - RSVP states such as Going, Maybe, and Can't go.
