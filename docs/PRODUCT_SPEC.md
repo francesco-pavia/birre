@@ -119,7 +119,8 @@ For example, if a weekly competition spans the end of November and the beginning
 1. An administrator can invite a specific person directly, and administrators can also create a shared invitation link.
 2. Shared invitation links can be revoked and may optionally have a maximum number of uses.
 3. A new member opens the invitation or link, authenticates, and accepts the invitation.
-4. They become a member of the single private group and can participate according to their membership permissions.
+4. They become a member of the single private group and can use the app immediately according to their membership permissions.
+5. They become eligible for weekly team competition at the next Monday team assignment after their membership becomes active; they are not added to a competition already underway.
 
 Both invitation methods are supported. Invitation creation and management are administrator-only.
 
@@ -196,7 +197,7 @@ These require product-owner decisions before the relevant features are fully imp
 1. How should ties be displayed in the monthly individual ranking and weekly team result?
 3. What exact XP values and performance-based scoring curves should each daily activity and challenge format use? Daily Quiz has five mixed-difficulty questions, equal points per correct answer (20 XP each; 100 XP maximum), and individual-only scoring.
 4. How should ties be displayed in the monthly individual ranking and weekly team result?
-5. When does a newly joined member become eligible for weekly team assignment, and how is their monthly XP handled? The rule for members who leave or are removed is settled: they retain eligibility for the weekly reward for any week in which they were assigned to a team, even if they are no longer members at distribution time.
+5. How should monthly XP be handled for a newly joined member? Weekly team eligibility is settled: a new member can use the app immediately but joins the team competition at the next Monday assignment after their membership becomes active. Members who leave or are removed retain eligibility for the weekly reward for any week in which they were assigned to a team, even if they are no longer members at distribution time.
 6. Should members be able to hide their ranking or opt out of competitions?
 7. Who can create, edit, or approve non-daily challenges? Daily activity publishing is administrator-only; members may submit activity ideas for administrator review.
 8. Are event expenses and trip budgets part of the first release?
