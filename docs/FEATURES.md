@@ -60,8 +60,8 @@ Each correct answer awards **20 Birre**, for a maximum of **100 Birre per quiz**
 #### Guess Who? — agreed rule
 
 - Each member submits one final guess.
-- Every member who guesses correctly receives the same Birre reward, regardless of response speed; there is no speed-based bonus.
-- The reward is capped at **100 Birre per member**. The exact amount remains to be decided.
+- Every member who guesses correctly receives **100 Birre**; an incorrect guess receives **0 Birre**.
+- All correct guesses receive the same reward regardless of response speed; there is no speed-based bonus.
 
 Still to decide: whether there is any per-question timer.
 
