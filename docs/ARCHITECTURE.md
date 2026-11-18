@@ -73,7 +73,7 @@ Avoid creating empty abstractions before they are needed. This is a target organ
 Likely entities:
 - `users/profiles`: public-facing member profile linked to authenticated identity.
 - `group_settings` (or equivalent): configuration for the single private group, including its name and timezone. Do not introduce multi-group creation or group-switching abstractions.
-- `memberships` (or equivalent): membership and role for users in the one group, using the three roles `creator`, `admin`, and `member`. Enforce exactly one Creator account.
+- `memberships` (or equivalent): membership and role for users in the one group, using the three roles `creator`, `admin`, and `member`. The founding group has 8 members and is expected to remain stable; support correct onboarding/removal without building unnecessary complexity for frequent turnover. Enforce exactly one Creator account.
 - The Creator role is a reserved singleton role. The Creator has all administrator permissions and is the only principal authorized to grant or revoke the `admin` role. Administrators cannot modify administrator assignments or the Creator role. Revoking `admin` returns the user to `member`.
 - `invitations` (or equivalent): support both administrator-issued invitations to specific people and administrator-created shared invitation links. Shared links must be revocable and may optionally enforce a maximum use count. Invitation acceptance must create membership in the single group; validate tokens and enforce all invitation rules server-side.
 - `events`: shared plans and outings.
@@ -110,7 +110,7 @@ Likely entities:
 - At weekly finalization, the full team total is credited to every member assigned to that team. Do not divide the team total by the number of members.
 - Determine reward recipients from the immutable team assignments for that week, not from current membership status at distribution time. A member who leaves or is removed after assignment remains eligible for that week's reward. Preserve the historical assignment and award in the ledger even though the former member's access is revoked.
 - Both teams receive their earned points. There is no winner bonus and no loser penalty.
-- Weekly rewards are credited to the monthly season active on the reward-distribution date, not necessarily the season active when the challenges took place.
+- Weekly rewards are credited to the monthly season active on the reward-distribution date, not necessarily the season active when the challenges took place. A member who joins mid-month starts earning individual XP from their membership start date; do not backfill XP for earlier activity.
 - Finalization and reward distribution must be atomic or safely retryable and idempotent. A team-week reward must never be credited twice to the same member.
 - The ledger should preserve source team, team week, source challenge, member, amount, and timestamp so rewards can be audited.
 
