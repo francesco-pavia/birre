@@ -53,7 +53,9 @@ The daily activity is the shared daily ritual and initially supports four format
 - One attempt per member.
 - After submitting all five answers, the member immediately sees the correct answers and explanations. This happens before the daily activity closes, so it does not reveal answers to members who have not played.
 
-Still to decide: the exact XP per correct answer, question categories/category rotation, and whether there is any per-question timer. Do not hardcode a point value before it is approved.
+Question categories use a hybrid approach: most quizzes mix different topics, while occasional quizzes may focus on a single daily theme.
+
+Still to decide: the exact XP per correct answer and whether there is any per-question timer. Do not hardcode a point value before it is approved.
 
 ### General challenge configuration
 
