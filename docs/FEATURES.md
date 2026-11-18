@@ -5,6 +5,8 @@ This document describes intended behavior at a product level. Detailed acceptanc
 
 **Product positioning:** Birre Calde is a game-first experience for one private group. Features should support gameplay, friendly competition, participation, rewards, and shared group activities. It complements the group's existing messaging app rather than replacing it; general-purpose chat and messaging are not core features.
 
+**Language:** Italian is the user-facing language for the initial release. All app navigation, interface copy, activity instructions, notifications, and system messages should be in natural, consistent Italian.
+
 ## 1. Home
 
 **Purpose:** Be the daily starting point and show members what is happening, what needs attention, and how they can participate.
