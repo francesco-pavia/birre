@@ -45,6 +45,7 @@ The founding group consists of **8 members**, and the product is expected to ser
 - **Low-friction:** creating an event or responding to an invitation should take very few steps.
 - **Transparent:** users should understand how points, rankings, and permissions work.
 - **Incremental:** launch a coherent MVP before adding complex features.
+- **Italian-first:** the initial app experience is in Italian, reflecting the language shared by the founding group.
 
 ## 6. Main navigation and product areas
 
