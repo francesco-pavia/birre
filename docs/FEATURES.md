@@ -245,8 +245,8 @@ Permissions must be enforced on the backend/database, not merely hidden in the i
 - Responsive mobile-first interface.
 - Web app manifest with app name, icons, and theme colors.
 - Installability on supported browsers.
-- Service worker and deliberate caching strategy.
-- Clear offline/failure behavior.
+- Service worker and deliberate caching strategy for installability and application updates.
+- An active internet connection is required for all app functionality. When offline, show a clear message explaining that the member must reconnect; do not offer offline access to cached app data or actions.
 - Update strategy that avoids leaving users on stale application versions.
 
-Do not cache private API responses or member data indiscriminately. Offline support should be designed around explicit privacy and synchronization rules.
+The PWA may cache the minimum static resources needed for installation and startup handling, but gameplay, events, profiles, rankings, and all other app features require an active connection. Do not cache private API responses or member data for offline use.
