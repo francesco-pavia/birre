@@ -27,9 +27,11 @@ Plans, conversations, events, photos, and friendly competitions often end up sca
 
 - **Members:** invited friends who participate in the group.
 - **Organizers:** members who create and manage events or trips.
-- **Administrators:** trusted members who manage invitations, membership, and shared app settings.
+- **Creator:** the single owner of Birre Calde. The Creator has all administrator powers and is the only person who can grant or revoke administrator privileges.
+- **Administrators:** trusted members appointed by the Creator. They manage invitations, membership, daily activities, and shared app settings, but cannot grant or revoke administrator privileges or change the Creator role.
+- **Members:** everyone else in the group. They participate in activities, organize events, and can submit ideas for daily activities.
 
-Birre Calde serves **one private group only**. Members share the same events, daily activities, competitions, rankings, and group history. Users cannot create, join, or switch between multiple groups within the app. A person may hold more than one role; exact role permissions are to be defined before implementation.
+Birre Calde serves **one private group only**. Members share the same events, daily activities, competitions, rankings, and group history. Users cannot create, join, or switch between multiple groups within the app. There is exactly one Creator; the Creator role is reserved and cannot be assigned or revoked by an administrator. The Creator can promote a member to Administrator or revoke an Administrator's privileges, returning that person to Member.
 
 ## 5. Product principles
 
