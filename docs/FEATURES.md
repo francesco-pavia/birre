@@ -188,7 +188,14 @@ The profile owner can also see their join date, Birre transaction history, and a
 
 Push notifications are initially limited to **event-related updates**. Do not send push notifications for daily games, weekly team challenges, team assignments, rankings, or season changes in the initial version.
 
-Members can customize their event notification preferences. The exact event triggers, preference granularity, and delivery rules remain to be defined. Notifications should be useful and restrained rather than noisy.
+Potential event notification triggers are:
+- A new event is created.
+- An event's date, time, or location changes.
+- An event is cancelled.
+- A comment is added to an event the member organizes or is attending.
+- An attendee changes their RSVP, notifying the event organizer.
+
+Members can customize which event notification types they receive. The exact recipient rules for new events and event updates, and the available preference granularity, should be defined during detailed design. Notifications should be useful and restrained rather than noisy.
 
 ## 7. Administration and membership
 
