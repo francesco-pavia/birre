@@ -183,7 +183,9 @@ Profile personalization:
 - Members can set and edit a short personal bio.
 - Members can set and edit their display name and nickname.
 
-Every member has a **profile page visible to other members of the private group**. Members can open one another's profiles to see their public group identity, avatar, nickname, bio, membership role (**Creator, Administrator, or Member**), current monthly Birre and ranking, assigned team, participation statistics, earned achievements, and permanent season badges. The membership role should be clearly visible on the profile, but it is informational and does not grant permissions by itself. Birre transaction history should remain personal by default unless a separate sharing decision is made. Do not expose private email addresses, account metadata, or other private settings to other members.
+Keep the profile's default view simple and uncluttered. It should show the member's photo, display name/nickname, short bio, membership role (**Creator, Administrator, or Member**), current team, and a concise summary of current monthly Birre and ranking. Include a clearly labelled **Inspect profile** action that opens a separate detailed view.
+
+The detailed profile inspection view is visible to every member of the private group and shows the selected member's statistics and history, including current and historical monthly rankings, all-time Birre total and all-time leaderboard position, participation statistics, earned achievements, and permanent season badges. The membership role should be clearly visible, but it is informational and does not grant permissions by itself. Birre transaction history should remain private to the profile owner by default unless a separate sharing decision is made. Do not expose private email addresses, account metadata, or other private settings to other members.
 
 The profile owner can also see their join date, Birre transaction history, and account, notification, and privacy settings.
 
