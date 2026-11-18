@@ -76,6 +76,7 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 - Challenges completed during the week add points to the relevant team's shared weekly score.
 - Each team's score is accumulated independently. Both teams keep all points they earn.
 - At the end of the week, the accumulated score of **each team is awarded in full to every member of that team** and added to each member's individual monthly XP. The team score is not divided among its members.
+- Reward eligibility is determined by the team assignment for that competition week, not by whether the person is still a group member when rewards are distributed. Every member assigned to a team for that week receives that team's full weekly reward, even if they leave or are removed before distribution.
 - There is **no winner bonus and no loser penalty**. The team with the higher score is identified as the weekly winner for recognition only; this does not change the points awarded.
 - Weekly results and team assignments should remain viewable after the week ends.
 
@@ -195,7 +196,7 @@ These require product-owner decisions before the relevant features are fully imp
 1. How should ties be displayed in the monthly individual ranking and weekly team result?
 3. What exact XP values and performance-based scoring curves should each daily activity and challenge format use? Daily Quiz has five mixed-difficulty questions, equal points per correct answer (20 XP each; 100 XP maximum), and individual-only scoring.
 4. How should ties be displayed in the monthly individual ranking and weekly team result?
-5. What happens if a member joins or leaves the group during a week or month?
+5. When does a newly joined member become eligible for weekly team assignment, and how is their monthly XP handled? The rule for members who leave or are removed is settled: they retain eligibility for the weekly reward for any week in which they were assigned to a team, even if they are no longer members at distribution time.
 6. Should members be able to hide their ranking or opt out of competitions?
 7. Who can create, edit, or approve non-daily challenges? Daily activity publishing is administrator-only; members may submit activity ideas for administrator review.
 8. Are event expenses and trip budgets part of the first release?
