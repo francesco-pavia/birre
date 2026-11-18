@@ -170,16 +170,14 @@ Avoid adding punitive streak mechanics or rewards that shame members for inactiv
 
 **Purpose:** Give each member a recognizable identity and a personal overview.
 
-Potential fields and views:
-- Display name, avatar, nickname, and short bio.
-- Join date.
-- Current monthly Birre and ranking.
-- Personal participation statistics.
-- Earned achievements and badges.
-- Birre transaction history.
-- Account, notification, and privacy settings.
+Profile personalization:
+- Members can choose a personal avatar from the available avatar images.
+- Members can set and edit a short personal bio.
+- Members can set and edit their display name and nickname.
 
-Every member has a **profile page visible to other members of the private group**. Members can open one another's profiles to see their public group identity, avatar, nickname, current monthly Birre and ranking, assigned team, participation statistics, earned achievements, and permanent season badges. Birre transaction history should remain personal by default unless a separate sharing decision is made. Do not expose private email addresses, account metadata, or other private settings to other members.
+Every member has a **profile page visible to other members of the private group**. Members can open one another's profiles to see their public group identity, avatar, nickname, bio, membership role (**Creator, Administrator, or Member**), current monthly Birre and ranking, assigned team, participation statistics, earned achievements, and permanent season badges. The membership role should be clearly visible on the profile, but it is informational and does not grant permissions by itself. Birre transaction history should remain personal by default unless a separate sharing decision is made. Do not expose private email addresses, account metadata, or other private settings to other members.
+
+The profile owner can also see their join date, Birre transaction history, and account, notification, and privacy settings.
 
 ## 6. Notifications
 
