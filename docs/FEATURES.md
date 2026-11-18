@@ -97,7 +97,8 @@ Agreed capabilities:
 - RSVP states such as Going, Maybe, and Can't go.
 - Event detail page with the latest information.
 - Filter upcoming and past events.
-- **Members earn individual Birre for participating in events**, to encourage real-world socializing. Birre are awarded for actual participation/attendance, not merely for marking themselves as Going. The reward amount and how attendance is confirmed remain to be defined.
+- **Members earn individual Birre for participating in events**, to encourage real-world socializing. Attendance is confirmed through an in-app QR-code check-in: the organizer presents the event's QR code and participants scan it with the app. A successful check-in records that member's attendance; an RSVP alone does not earn Birre. The check-in flow must prevent duplicate rewards for the same member at the same event.
+- **Organizers also earn individual Birre based on the number of participants who successfully check in.** This rewards members for bringing the group together. The exact reward amounts, calculation formula, and any cap remain to be defined.
 - Optional comments, polls, reminders, and shared links (scope to be decided).
 
 Events include dinners, nights out, parties, day trips, and other group outings.
