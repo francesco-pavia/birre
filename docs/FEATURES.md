@@ -140,7 +140,7 @@ Avoid adding punitive streak mechanics or rewards that shame members for inactiv
 Profile personalization:
 - Members can upload and use their own personal photos as profile pictures. Profile photos are visible to every member of the private group; there is no per-photo visibility setting. Do not provide a curated library of illustrated or pre-made avatars.
 - Members can set and edit a short personal bio.
-- Members can set and edit their display name and nickname.
+- Members can set and edit their display name and nickname. A display name is required during onboarding; bio and profile photo are optional.
 
 Keep the profile's default view simple and uncluttered. It should show the member's photo, display name/nickname, short bio, membership role (**Creator, Administrator, or Member**), current team, and a concise summary of current monthly Birre and ranking. Include a clearly labelled **Inspect profile** action that opens a separate detailed view.
 
@@ -176,6 +176,8 @@ Event notification triggers and preferences can be revisited if push notificatio
 - Sign-in uses Supabase Auth passwordless email magic links. Require email verification before activating membership.
 - Use the provider's standard secure session behavior for the first release.
 - Authentication alone does not grant access to group data. A valid invitation permits onboarding; the server must redeem it and activate membership before granting group access.
+- Direct invitations are bound to the invitee's email, single-use, and have no expiry. Shared links are reusable and have no expiry or use limit.
+- The initial Creator is bootstrapped from a server-side `CREATOR_EMAIL` allowlist on first sign-in; no other account can claim the Creator role.
 
 ## 8. Administration and membership
 
@@ -186,8 +188,8 @@ Birre Calde supports one private group. There is no group creation, multi-group 
 The app includes a dedicated **Admin panel** that is visible and accessible only to the Creator and Administrators. Members do not see administrative navigation or controls. The panel groups the tools for managing the private group and its activities; permissions within it still follow the Creator/Administrator hierarchy below. The panel also includes an administrative dashboard with group-level statistics: total membership, recent activity, daily-game participation, event participation, and weekly/monthly engagement. These are operational overview metrics, not additional member rankings or rewards.
 
 Potential capabilities:
-- Invite specific people directly.
-- Create a shared invitation link for easier onboarding. The shared link has no automatic expiry or use limit, but administrators can revoke it at any time.
+- Invite specific people directly. A direct invitation is bound to the invitee's email, is single-use, and has no expiry.
+- Create a shared invitation link for easier onboarding. The shared link is reusable, has no automatic expiry or use limit, but administrators can revoke it at any time.
 - Provide a printable QR code that encodes the shared invitation link. Friends scan it to open the invitation/onboarding page, access the installable web app, authenticate with their email using passwordless verification, and join the private group.
 - Onboarding should explicitly guide every invited member to add Birre Calde to their phone's home screen as an installable PWA. Provide platform-appropriate instructions (including the manual Add to Home Screen flow on iOS) before or during first-time setup. The app should remain accessible in the browser if installation is temporarily unavailable.
 - The QR code is a convenient representation of the invitation link, not a separate authentication mechanism. It inherits the invitation link's revocation status.

@@ -33,7 +33,7 @@ Plans, conversations, events, photos, and friendly competitions often end up sca
 - **Administrators:** trusted members appointed by the Creator. They manage invitations, membership, daily activities, and shared app settings, but cannot grant or revoke administrator privileges or change the Creator role.
 - **Members:** everyone else in the group. They participate in activities, organize events, and can create custom daily and team challenges for the challenge pool.
 
-The founding group consists of **8 members**, and the product is expected to serve this stable group rather than accommodate frequent membership turnover. Membership changes should still be handled correctly, but should remain a lightweight edge case rather than drive unnecessary product complexity.\n\nBirre Calde serves **one private group only**. Members share the same events, daily activities, competitions, rankings, and group history. Users cannot create, join, or switch between multiple groups within the app. There is exactly one Creator; the Creator role is reserved and cannot be assigned or revoked by an administrator. The Creator can promote a member to Administrator or revoke an Administrator's privileges, returning that person to Member.
+The founding group consists of **8 members**, and the product is expected to serve this stable group rather than accommodate frequent membership turnover. Membership changes should still be handled correctly, but should remain a lightweight edge case rather than drive unnecessary product complexity.\n\nBirre Calde serves **one private group only**. Members share the same events, daily activities, competitions, rankings, and group history. Users cannot create, join, or switch between multiple groups within the app. There is exactly one Creator; the Creator role is reserved and cannot be assigned or revoked by an administrator. The Creator can promote a member to Administrator or revoke an Administrator's privileges, returning that person to Member. The initial Creator is established from a server-side `CREATOR_EMAIL` allowlist on first sign-in; no other account can claim the Creator role.
 
 ## 5. Product principles
 
@@ -141,14 +141,14 @@ For example, if a weekly competition spans the end of November and the beginning
 ## 8. Core user journeys
 
 ### Join the group
-1. An administrator can invite a specific person directly, and administrators can also create a shared invitation link.
-2. Shared invitation links can be revoked and have no automatic expiry or use limit.
+1. An administrator can invite a specific person directly. A direct invitation is bound to the invitee's email, is single-use, and has no expiry. Administrators can also create a shared invitation link.
+2. Shared invitation links are reusable, can be revoked, and have no automatic expiry or use limit.
 3. A new member opens the invitation or link, verifies their email using a Supabase Auth magic link, and accepts the invitation. No user-created password is required.
 4. The server validates and redeems the invitation before activating membership; successful authentication alone does not grant group access.
 5. They can use the app immediately after membership becomes active according to their permissions.
 6. They become eligible for weekly team competition at the next Monday 00:00 Europe/Rome assignment after membership activation; they are not added to a competition already underway.
 
-Both invitation methods are supported. Invitation creation and management are administrator-only.
+Both invitation methods are supported. Invitation creation and management are administrator-only. Successful authentication does not grant access unless a valid direct invitation or shared link is redeemed.
 
 ### Open Home and complete the daily activity
 1. A member sees the one shared daily activity for the current Europe/Rome calendar day.
