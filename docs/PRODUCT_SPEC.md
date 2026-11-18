@@ -132,7 +132,7 @@ For example, if a weekly competition spans the end of November and the beginning
 ### Join the group
 1. An administrator can invite a specific person directly, and administrators can also create a shared invitation link.
 2. Shared invitation links can be revoked and may optionally have a maximum number of uses.
-3. A new member opens the invitation or link, authenticates, and accepts the invitation.
+3. A new member opens the invitation or link, authenticates using their email address through a passwordless email verification step, and accepts the invitation. No user-created password is required.
 4. They become a member of the single private group and can use the app immediately according to their membership permissions.
 5. They become eligible for weekly team competition at the next Monday team assignment after their membership becomes active; they are not added to a competition already underway.
 
