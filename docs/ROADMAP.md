@@ -63,6 +63,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - One private group only; no multi-group creation or switching.
 - Both administrator-issued individual invitations and shared invitation links; shared links are revocable and may optionally have a use limit.
 - Three roles: one Creator, Administrators appointed/revoked only by the Creator, and Members.
+- Weekly team rewards go to everyone assigned to a team for that week, even if they leave or are removed before distribution.
 - One shared daily activity per Europe/Zurich calendar day, administered by admins; members can submit ideas.
 - Daily Quiz: five questions, randomized mixed difficulty, equal scoring, 20 XP per correct answer (100 XP maximum), individual XP only, one attempt.
 - Quiz feedback: correct answers and explanations appear after all five answers are submitted.
