@@ -174,6 +174,8 @@ MVP: in-app notifications or clear activity updates. Push notifications should b
 
 ## 7. Administration and membership
 
+A newly accepted member can access the app immediately, but enters the weekly team competition only at the next Monday team assignment after their membership becomes active. They are not added to a team mid-week.
+
 Birre Calde supports one private group. There is no group creation, multi-group membership, or group switching. All members share the same group space, events, activities, competitions, rankings, and history.
 
 Potential capabilities:
