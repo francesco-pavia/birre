@@ -120,7 +120,7 @@ Recommendation: initially model a trip as a specialized event or event collectio
 
 ### Weekly team competition
 
-Weekly team challenges are collaborative within each team. Members work together toward shared objectives and contribute to a common team score; the challenge mechanics should encourage cooperation rather than individual-versus-individual competition. The two teams' total scores are still compared at the end of the week as part of the existing weekly team competition.
+Weekly team challenges are collaborative within each team. Members work together toward shared objectives and contribute to a common team score; the challenge mechanics should encourage cooperation rather than individual-versus-individual competition. The two teams' total scores are still compared at the end of the week as part of the existing weekly team competition. Support three collaborative mechanics: collective targets (the team reaches a shared measurable goal), combined contributions (members each complete a task toward a shared outcome), and team puzzles (members combine clues or answers to solve a problem).
 
 
 - The competition runs Monday through Sunday.
