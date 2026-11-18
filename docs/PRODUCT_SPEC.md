@@ -179,7 +179,7 @@ The first usable release should focus on:
 - A transparent, auditable points ledger.
 - Installable, responsive PWA foundations.
 
-The following should be considered later unless the product owner reprioritizes them: sophisticated trip itineraries, expense splitting, chat, rich media albums, automated push notifications, multiple groups, public profiles, and integrations with external social platforms.
+The following should be considered later unless the product owner reprioritizes them: sophisticated trip itineraries, expense splitting, chat, rich media albums, push notifications unrelated to events, multiple groups, public profiles, and integrations with external social platforms. The initial version may send configurable push notifications for event-related updates only.
 
 ## 10. Non-goals
 
