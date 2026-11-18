@@ -55,7 +55,9 @@ The daily activity is the shared daily ritual and initially supports four format
 
 Question categories use a hybrid approach: most quizzes mix different topics, while occasional quizzes may focus on a single daily theme.
 
-Still to decide: the exact XP per correct answer and whether there is any per-question timer. Do not hardcode a point value before it is approved.
+Each correct answer awards **20 XP**, for a maximum of **100 XP per quiz**. There is no speed-based bonus.
+
+Still to decide: whether there is any per-question timer.
 
 ### General challenge configuration
 
