@@ -16,6 +16,7 @@ All other technologies in the table below remain proposals until explicitly appr
 - **File storage:** Supabase Storage for member profile photos, event cover images, and Daily Challenge evidence. Access policies must follow group privacy and authorization rules; private submissions and other non-public files must not be exposed through unrestricted public URLs.
 - **PWA implementation:** use a web app manifest and Serwist for the service worker, installation support, and update handling, provided its Next.js integration is compatible with the selected Next.js version. Cache only the minimum static resources needed for startup and updates; do not cache private member/group data or enable offline gameplay. When offline, show a clear reconnect message.
 - **UI styling and component system:** Tailwind CSS with shadcn/ui components. Use the components as accessible, customizable primitives and adapt their visual styling to the approved Birre Calde design system rather than adopting an unmodified default theme.
+- **Testing:** Vitest for unit tests, Playwright for end-to-end browser tests across key mobile and desktop flows, and Supabase integration tests for database behavior, authorization policies, and security-sensitive workflows. Critical scoring and access-control rules must have automated tests.
 
 | Layer | Proposed technology | Rationale |
 |---|---|---|
