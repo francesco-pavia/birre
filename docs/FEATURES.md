@@ -184,6 +184,16 @@ The detailed profile inspection view is visible to every member of the private g
 
 The profile owner can also see their join date, Birre transaction history, and account, notification, and privacy settings.
 
+### Privacy and group visibility
+
+- Game-related information is transparent to all group members: individual Birre totals, monthly and all-time rankings, team assignments and scores, and participation in daily and weekly challenges.
+- Profile photos, display names/nicknames, bios, membership roles, and the agreed detailed profile statistics are visible to all group members. Members can choose what to write in their optional bio, but profile photos do not have per-photo visibility controls.
+- Event information and confirmed attendance records are visible to group members as part of the shared group experience.
+- Private account information, including email addresses and account settings, is never exposed to other members.
+- Birre transaction history is private to the profile owner.
+- Notification preferences and other personal settings are private to the profile owner.
+- Access to all group content is restricted to authorized members; this visibility policy does not make the group or its content public.
+
 ## 6. Notifications
 
 Push notifications are initially limited to **event-related updates**. Do not send push notifications for daily games, weekly team challenges, team assignments, rankings, or season changes in the initial version.
