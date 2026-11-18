@@ -11,6 +11,7 @@ The following choices are approved:
 
 All other technologies in the table below remain proposals until explicitly approved.
 - **Backend platform and database:** Supabase, using its managed PostgreSQL database and starting on the Free plan. The project may be upgraded if production availability, capacity, or operational needs outgrow the free tier.
+- **Authentication flow:** Supabase Auth passwordless email magic links. After a member opens a QR invitation, the app must preserve the invitation context through email verification and return the member to the onboarding flow before granting group access. The server must validate the invitation and create/activate membership; successful authentication alone does not grant group access.
 
 | Layer | Proposed technology | Rationale |
 |---|---|---|
