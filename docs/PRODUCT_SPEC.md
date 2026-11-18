@@ -72,6 +72,9 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 
 ### 7.2 Weekly team competition
 
+- Weekly team challenges are **collaborative within each team**: teammates work together toward a shared objective and contribute to their team's common weekly score. The challenges are not individual-versus-individual contests. The two teams' accumulated scores are still compared at the end of the week under the existing weekly competition rules.
+
+
 - Every week runs from **Monday to Sunday**.
 - On Monday morning, active group members are randomly assigned to **two teams**, split as evenly as possible. If the number of members is odd, team sizes may differ by one.
 - Team membership is fixed for that week's competition. A fresh random assignment is made the following Monday.
