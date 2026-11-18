@@ -1,11 +1,12 @@
 # Roadmap
 
-**Status:** Initial proposal  
+**Status:** Active — product definition  
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
 ## Phase 0 — Product and technical foundations
 - [x] Create initial repository documentation.
-- [ ] Confirm MVP scope and product open questions.
+- [ ] Confirm MVP scope and remaining product open questions.
+- [x] Record agreed product decisions in the specification and feature catalogue as they are made.
 - [ ] Approve technical stack and architecture decisions.
 - [ ] Approve visual identity direction.
 - [ ] Create initial GitHub issue backlog.
@@ -54,4 +55,21 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ## Current focus
 
-**Phase 0 — product definition.** Do not start broad parallel feature implementation until the MVP scope, data/privacy model, and core scoring decisions are sufficiently clear.
+**Phase 0 — product definition and documentation is the active task.** Product decisions are being discussed and recorded in `PRODUCT_SPEC.md` and `FEATURES.md`. This is deliberate project work, not merely note-taking.
+
+### Agreed so far
+- Five primary sections: Home, Play, Events, Ranking, Profile.
+- One shared daily activity per Europe/Zurich calendar day, administered by admins; members can submit ideas.
+- Daily Quiz: five questions, randomized mixed difficulty, equal scoring, 20 XP per correct answer (100 XP maximum), individual XP only, one attempt.
+- Quiz feedback: correct answers and explanations appear after all five answers are submitted.
+- Quiz topics: mostly mixed topics, with occasional single-theme quizzes.
+- Monthly individual seasons and weekly randomly assigned team competitions, with the agreed score distribution rules in the product specification.
+
+### Still to do in Phase 0
+- Resolve remaining product questions in `PRODUCT_SPEC.md`.
+- Confirm MVP scope and priorities.
+- Decide the technical stack and architecture; the current stack is still a proposal.
+- Agree visual identity and design direction.
+- Create GitHub Issues for implementation tasks once the MVP is sufficiently defined.
+
+Do not start broad feature implementation until the MVP scope, data/privacy model, and core scoring decisions are sufficiently clear. When a product decision is confirmed, update the relevant docs and keep this roadmap's summary current.
