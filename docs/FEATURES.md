@@ -19,7 +19,7 @@ The Home dashboard should bring together:
 
 Home should prioritize actionable and time-sensitive information. It should not become a complex algorithmic feed. The exact visual hierarchy can be refined during design.
 
-The **daily activity** must be a prominent Home item, showing its format, prompt/preview, open or closed state, participation status, deadline, and results when available. There is exactly one shared activity for each group-local calendar day.
+The **daily activity** must be a prominent Home item, showing its format, prompt/preview, open or closed state, participation status, deadline, and results when available. There is exactly one shared activity for each group-local calendar day. On the Play screen, the daily activity is the featured item and remains visible for the entire group-local day, including after a member completes it. For completed activities, show the member's completion state, result, and Birre earned instead of removing the activity; keep it visible until the daily activity closes at midnight.
 
 ## 2. Play
 
