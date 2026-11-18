@@ -171,7 +171,7 @@ Avoid adding punitive streak mechanics or rewards that shame members for inactiv
 **Purpose:** Give each member a recognizable identity and a personal overview.
 
 Profile personalization:
-- Members can choose a personal avatar from the available avatar images.
+- Members can upload and use their own personal photos as profile pictures. Do not provide a curated library of illustrated or pre-made avatars.
 - Members can set and edit a short personal bio.
 - Members can set and edit their display name and nickname.
 
