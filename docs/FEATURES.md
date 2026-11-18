@@ -106,8 +106,9 @@ Recommendation: initially model a trip as a specialized event or event collectio
 
 - A season starts on the first day of each calendar month and ends on the last day.
 - Every member accumulates individual XP during the month.
-- The leaderboard ranks members by their XP for the active season.
+- The leaderboard ranks members by their XP for the active season. Members with equal XP share the same final position.
 - At month-end, results are archived and the next season starts from zero.
+- At the end of each season, every member receives a permanent badge showing their final position and the season month/year (for example, **“3rd — September 2027”**). Badges remain visible on member profiles and in season history.
 - Members should be able to inspect the transactions that make up their score.
 
 ### Weekly team competition
@@ -119,7 +120,7 @@ Recommendation: initially model a trip as a specialized event or event collectio
 - Both teams retain all points earned; neither team's score is discarded.
 - At the end of the week, each team's full accumulated score is awarded to every member of that team and added to their individual monthly XP. The score is not divided by team size.
 - Reward eligibility follows the week's team assignment: everyone assigned to a team receives that team's weekly reward, even if they leave or are removed from the group before the reward is distributed.
-- There is no winner bonus and no loser penalty. The higher-scoring team is recognized as the weekly winner, but this recognition does not affect rewards.
+- There is no winner bonus and no loser penalty. The higher-scoring team is recognized as the weekly winner, but this recognition does not affect rewards. If both teams finish with equal points, the result is a tie; both teams still receive their full accumulated points.
 - Weekly team assignments and results remain available as history.
 
 ### Month-boundary handling
