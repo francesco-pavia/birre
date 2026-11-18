@@ -176,7 +176,10 @@ MVP: in-app notifications or clear activity updates. Push notifications should b
 Birre Calde supports one private group. There is no group creation, multi-group membership, or group switching. All members share the same group space, events, activities, competitions, rankings, and history.
 
 Potential capabilities:
-- Invite and remove members.
+- Invite specific people directly.
+- Create shared invitation links for easier onboarding; links can be revoked and may optionally have a maximum number of uses.
+- Revoke or otherwise manage outstanding invitations and remove members.
+- Invitation creation and management are administrator-only.
 - Assign administrator privileges.
 - Manage group settings.
 - Create, schedule, and manage challenges, including daily activities.
