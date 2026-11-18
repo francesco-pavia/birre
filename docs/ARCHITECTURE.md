@@ -13,6 +13,7 @@ All other technologies in the table below remain proposals until explicitly appr
 - **Backend platform and database:** Supabase, using its managed PostgreSQL database and starting on the Free plan. The project may be upgraded if production availability, capacity, or operational needs outgrow the free tier.
 - **Authentication flow:** Supabase Auth passwordless email magic links. After a member opens a QR invitation, the app must preserve the invitation context through email verification and return the member to the onboarding flow before granting group access. The server must validate the invitation and create/activate membership; successful authentication alone does not grant group access.
 - **Application hosting and deployment:** Vercel, connected to the GitHub repository for Next.js deployments. Begin with the Hobby plan, subject to its usage limits and eligibility; reassess the plan before production use if the app's usage or commercial status requires it.
+- **File storage:** Supabase Storage for member profile photos, event cover images, and Daily Challenge evidence. Access policies must follow group privacy and authorization rules; private submissions and other non-public files must not be exposed through unrestricted public URLs.
 
 | Layer | Proposed technology | Rationale |
 |---|---|---|
