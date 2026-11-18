@@ -39,10 +39,10 @@ The daily activity is the shared daily ritual and initially supports four format
 - The group timezone is **Europe/Zurich**. The activity opens at 00:00 and closes at the next 00:00 in that timezone. The IANA timezone must be used so daylight-saving changes are respected.
 - Results are revealed after closing; missed activities do not roll over.
 - Administrators create, edit, and schedule activities. Members can submit ideas; administrators can review, edit, approve, or reject them. Only administrators can publish/schedule.
-- One official submission is allowed per member per activity. Quiz: one attempt. Guess Who?: one final guess. Poll: one vote, editable until closing. Daily Challenge: one official submission, with evidence when required.
+- One official submission is allowed per member per activity. Quiz: one attempt. Guess Who?: one final guess. Poll: one vote, editable until closing; participation awards 20 Birre regardless of the selected option, with no winning-option bonus. Daily Challenge: one official submission, with evidence when required.
 - The server enforces participation limits and closing times.
 - Individual Birre may be awarded for every format. Each daily activity has a maximum individual reward of **100 Birre per member**; the actual reward may be lower and must be displayed before participation. A daily activity contributes team points only when explicitly configured as a team challenge.
-- Correct answers/successful outcomes can earn performance-based points. Polls and similar formats can award participation points. Exact point values remain undecided.
+- Correct answers/successful outcomes can earn performance-based Birre. A Poll awards **20 Birre** for participation, regardless of the selected option; there is no winning-option bonus. Exact point values for other formats remain undecided.
 
 #### Daily Quiz — agreed configuration
 
