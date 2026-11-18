@@ -91,12 +91,13 @@ The challenge experience should clearly show the reward before participation. A 
 
 Agreed capabilities:
 - **Every group member can create events**; event creation is not restricted to administrators.
-- The event creator is the organizer and can edit or cancel their event.
+- The event creator is the organizer and can edit or cancel only the events they created. Other members cannot edit or cancel someone else's event.
 - Title, description, date/time, location, and optional cover image.
 - Organizer and participant list.
 - RSVP states such as Going, Maybe, and Can't go.
 - Event detail page with the latest information.
 - Filter upcoming and past events.
+- **Members earn individual Birre for participating in events**, to encourage real-world socializing. Birre are awarded for actual participation/attendance, not merely for marking themselves as Going. The reward amount and how attendance is confirmed remain to be defined.
 - Optional comments, polls, reminders, and shared links (scope to be decided).
 
 Events include dinners, nights out, parties, day trips, and other group outings.
