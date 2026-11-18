@@ -64,7 +64,7 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 - A season starts on the **1st day of each calendar month** and ends on the last day of that month.
 - Each member has an individual monthly score, displayed as XP.
 - Eligible individual activities and weekly team rewards contribute to this score.
-- The individual ranking is based on the XP accumulated during the active month. Members with the same XP share the same final position.
+- The individual ranking is based on the XP accumulated during the active month. Members with the same XP share the same final position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th).
 - At the end of the month, the season is closed and its results should remain available as history; the next month's individual score starts from zero.
 - At the end of each season, every member receives a permanent season badge showing their final ranking position and the month/year, for example **“3rd — September 2027”**. The badge remains visible in the member's profile and season history.
 - A newly joined member starts accumulating individual monthly XP as soon as their membership becomes active. Their score begins at zero from that point; no points are awarded retroactively for activity before joining.
