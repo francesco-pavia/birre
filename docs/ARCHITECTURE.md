@@ -77,8 +77,10 @@ Likely entities:
 - `invitations`: controlled onboarding into a group.
 - `events`: shared plans and outings.
 - `event_responses`: RSVP per member and event.
-- `challenges`: rules, availability window, challenge type, and scoring mode (individual, team, or both).
-- `challenge_participations`: member submissions or participation records.
+- `challenges`: rules, availability window, challenge type, and scoring mode (individual, team, or both), including the daily-activity flag and publication state.
+- `daily_activity_suggestions`: member-submitted ideas with review status and administrator moderation metadata.
+- `challenge_participations`: one official submission per member/activity, with format-specific answer or evidence data and timestamps.
+- `group_settings` (or equivalent): group timezone, initially set to the IANA identifier `Europe/Zurich`.
 - `seasons`: calendar-month individual scoring periods, with start/end dates and lifecycle status.
 - `team_weeks`: weekly competition periods running Monday through Sunday, with status and finalization metadata.
 - `team_assignments`: the team to which each member is assigned for a given team week.
@@ -86,6 +88,17 @@ Likely entities:
 - `point_transactions`: append-only individual XP ledger, including individual awards and weekly team rewards distributed to members.
 - `achievements` and `member_achievements`: definitions and earned achievements.
 - `activity_items`: optional feed records derived from relevant actions.
+
+### Daily activity and scheduling invariants
+
+- There is exactly one shared daily activity per group-local calendar date.
+- The group timezone is the IANA timezone `Europe/Zurich`, not a fixed UTC offset. Calculate each local midnight boundary using timezone-aware date/time logic so daylight-saving transitions are correct.
+- The activity opens at local midnight and closes at the following local midnight. The actual elapsed UTC duration may be 23, 24, or 25 hours around daylight-saving transitions.
+- At the closing boundary, participation must stop and results/rewards must be finalized safely. Scheduled opening, closing, and result publication must be reliable if a job is delayed or retried.
+- Enforce one official participation record per member per activity with a database uniqueness constraint (for example, unique `activity_id + member_id`). Poll votes may be updated until closing; other formats follow their single-attempt/final-submission rules.
+- Only administrators can publish/schedule daily activities. Members may create suggestions, but suggestions require administrator review and approval before publication.
+- A daily activity awards individual XP according to its configured rules. It contributes to weekly team points only if explicitly designated as a team challenge.
+- Correct answers and successful challenge outcomes may receive performance-based points; polls and other non-graded activities may receive participation points. Keep point values configurable and auditable.
 
 ### Scoring invariants
 
@@ -108,6 +121,7 @@ This model is conceptual. Confirm single-group versus multi-group scope and the 
 - Role-specific operations must be enforced in trusted server/database code.
 - Never rely on client-side route guards as the only protection.
 - Award points through trusted server-side operations with idempotency protections.
+- Daily activity publication, participation validation, closing, result reveal, and reward calculation must be controlled by trusted server-side logic; never trust client timestamps or client-submitted scores.
 - Team randomization, weekly finalization, and reward distribution must run in trusted server-side code or a database function, never in the client.
 - Keep service-role credentials server-side only.
 - Review storage policies for avatars and event media.
