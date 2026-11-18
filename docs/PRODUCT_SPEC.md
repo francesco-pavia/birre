@@ -45,17 +45,17 @@ The founding group consists of **8 members**, and the product is expected to ser
 - **Low-friction:** creating an event or responding to an invitation should take very few steps.
 - **Transparent:** users should understand how points, rankings, and permissions work.
 - **Incremental:** launch a coherent MVP before adding complex features.
-- **Italian-first:** the initial app experience is in Italian, reflecting the language shared by the founding group.
+- **Italian-first:** the initial app experience is in Italian, reflecting the language shared by the founding group. Keep the primary navigation label **Home** in English and retain the daily game format names **Quiz**, **Guess Who?**, **Poll**, and **Daily Challenge** in English.
 
 ## 6. Main navigation and product areas
 
 The app is organized around five primary sections:
 
 1. **Home** — the daily dashboard. It highlights the active monthly season, the current weekly team battle, challenges that need attention, recent group activity, and upcoming events. It should quickly answer: "What is happening, and what can I do today?"
-2. **Play** — the interactive area for quizzes, polls, individual challenges, team missions, predictions, and friendly head-to-head games.
-3. **Events** — the social planning area for dinners, nights out, parties, outings, and trips, including invitations, RSVPs, and planning details.
-4. **Ranking** — individual monthly standings, weekly team results, levels, achievements, and previous season results.
-5. **Profile** — a member's identity, personal statistics, Birre history, achievements, and preferences.
+2. **Gioca** — the interactive area for quizzes, polls, individual challenges, team missions, predictions, and friendly head-to-head games.
+3. **Eventi** — the social planning area for dinners, nights out, parties, outings, and trips, including invitations, RSVPs, and planning details.
+4. **Classifica** — individual monthly standings, weekly team results, levels, achievements, and previous season results.
+5. **Profilo** — a member's identity, personal statistics, Birre history, achievements, and preferences.
 
 These are the agreed top-level product areas. Exact page layouts and the MVP scope within each area can evolve without changing the five-section structure.
 
