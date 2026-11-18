@@ -33,6 +33,8 @@ Potential formats:
 - One-to-one or team duels.
 - Time-limited special challenges.
 
+The Play area is a **single screen** that organizes activities into three clear sections: **Daily games**, **Weekly team challenges**, and **Special games**. These are sections within the Play screen, not separate primary-navigation tabs. The specific formats listed above remain subject to the detailed rules and scope defined elsewhere in this document.
+
 ### Daily activity
 
 The daily activity is the shared daily ritual and initially supports four formats: Quiz, Guess Who?, Poll, and Daily Challenge.
