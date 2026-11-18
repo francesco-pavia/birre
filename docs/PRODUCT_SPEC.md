@@ -64,9 +64,11 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 - A season starts on the **1st day of each calendar month** and ends on the last day of that month.
 - Each member has an individual monthly score, displayed as XP.
 - Eligible individual activities and weekly team rewards contribute to this score.
-- The individual ranking is based on the XP accumulated during the active month.
+- The individual ranking is based on the XP accumulated during the active month. Members with the same XP share the same final position.
 - At the end of the month, the season is closed and its results should remain available as history; the next month's individual score starts from zero.
-- A newly joined member starts accumulating individual monthly XP as soon as their membership becomes active. Their score begins at zero from that point; no points are awarded retroactively for activity before joining.\n- The precise XP values for individual activities and the level/achievement system remain to be designed.
+- At the end of each season, every member receives a permanent season badge showing their final ranking position and the month/year, for example **“3rd — September 2027”**. The badge remains visible in the member's profile and season history.
+- A newly joined member starts accumulating individual monthly XP as soon as their membership becomes active. Their score begins at zero from that point; no points are awarded retroactively for activity before joining.
+- The precise XP values for individual activities and the level/achievement system remain to be designed.
 
 ### 7.2 Weekly team competition
 
@@ -77,7 +79,7 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 - Each team's score is accumulated independently. Both teams keep all points they earn.
 - At the end of the week, the accumulated score of **each team is awarded in full to every member of that team** and added to each member's individual monthly XP. The team score is not divided among its members.
 - Reward eligibility is determined by the team assignment for that competition week, not by whether the person is still a group member when rewards are distributed. Every member assigned to a team for that week receives that team's full weekly reward, even if they leave or are removed before distribution.
-- There is **no winner bonus and no loser penalty**. The team with the higher score is identified as the weekly winner for recognition only; this does not change the points awarded.
+- There is **no winner bonus and no loser penalty**. The team with the higher score is identified as the weekly winner for recognition only; this does not change the points awarded. If the teams finish with equal scores, it is a tie; both teams still receive their full accumulated points.
 - Weekly results and team assignments should remain viewable after the week ends.
 
 ### 7.3 Month boundary rule
@@ -195,14 +197,14 @@ Quantitative targets (active members, event participation, retention) should be 
 These require product-owner decisions before the relevant features are fully implemented:
 
 1. How should ties be displayed in the monthly individual ranking and weekly team result?
-3. What exact XP values and performance-based scoring curves should each daily activity and challenge format use? Daily Quiz has five mixed-difficulty questions, equal points per correct answer (20 XP each; 100 XP maximum), and individual-only scoring.
+2. What exact XP values and performance-based scoring curves should each daily activity and challenge format use? Daily Quiz has five mixed-difficulty questions, equal points per correct answer (20 XP each; 100 XP maximum), and individual-only scoring.
 5. How should monthly XP be handled for a newly joined member? Weekly team eligibility is settled: a new member can use the app immediately but joins the team competition at the next Monday assignment after their membership becomes active. Members who leave or are removed retain eligibility for the weekly reward for any week in which they were assigned to a team, even if they are no longer members at distribution time.
-6. Should members be able to hide their ranking or opt out of competitions?
-7. Who can create, edit, or approve non-daily challenges? Daily activity publishing is administrator-only; members may submit activity ideas for administrator review.
-8. Are event expenses and trip budgets part of the first release?
-9. Should events support comments, polls, photo uploads, or only RSVP?
-10. What visual personality should the brand have (e.g. warm and convivial, irreverent, retro, minimalist)?
-11. Which languages are required at launch?
-12. Which hosting region and privacy/legal requirements apply to the group?
+3. Should members be able to hide their ranking or opt out of competitions?
+4. Who can create, edit, or approve non-daily challenges? Daily activity publishing is administrator-only; members may submit activity ideas for administrator review.
+5. Are event expenses and trip budgets part of the first release?
+6. Should events support comments, polls, photo uploads, or only RSVP?
+7. What visual personality should the brand have (e.g. warm and convivial, irreverent, retro, minimalist)?
+8. Which languages are required at launch?
+9. Which hosting region and privacy/legal requirements apply to the group?
 
 Do not silently resolve these questions in code. Record approved answers in the relevant feature or decision document.
