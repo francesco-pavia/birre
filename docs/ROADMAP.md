@@ -59,6 +59,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ### Agreed so far
 - Five primary sections: Home, Play, Events, Ranking, Profile.
+- One private group only; no multi-group creation or switching.
 - One shared daily activity per Europe/Zurich calendar day, administered by admins; members can submit ideas.
 - Daily Quiz: five questions, randomized mixed difficulty, equal scoring, 20 XP per correct answer (100 XP maximum), individual XP only, one attempt.
 - Quiz feedback: correct answers and explanations appear after all five answers are submitted.
@@ -66,7 +67,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - Monthly individual seasons and weekly randomly assigned team competitions, with the agreed score distribution rules in the product specification.
 
 ### Still to do in Phase 0
-- Resolve remaining product questions in `PRODUCT_SPEC.md`.
+- Resolve remaining product questions in `PRODUCT_SPEC.md` (group count is decided: one group only).
 - Confirm MVP scope and priorities.
 - Decide the technical stack and architecture; the current stack is still a proposal.
 - Agree visual identity and design direction.
