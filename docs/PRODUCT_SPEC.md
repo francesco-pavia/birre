@@ -31,7 +31,7 @@ Plans, conversations, events, photos, and friendly competitions often end up sca
 - **Organizers:** members who create and manage events or trips.
 - **Creator:** the single owner of Birre Calde. The Creator has all administrator powers and is the only person who can grant or revoke administrator privileges.
 - **Administrators:** trusted members appointed by the Creator. They manage invitations, membership, daily activities, and shared app settings, but cannot grant or revoke administrator privileges or change the Creator role.
-- **Members:** everyone else in the group. They participate in activities, organize events, and can submit ideas for daily activities.
+- **Members:** everyone else in the group. They participate in activities, organize events, and can create custom daily and team challenges for the challenge pool.
 
 The founding group consists of **8 members**, and the product is expected to serve this stable group rather than accommodate frequent membership turnover. Membership changes should still be handled correctly, but should remain a lightweight edge case rather than drive unnecessary product complexity.\n\nBirre Calde serves **one private group only**. Members share the same events, daily activities, competitions, rankings, and group history. Users cannot create, join, or switch between multiple groups within the app. There is exactly one Creator; the Creator role is reserved and cannot be assigned or revoked by an administrator. The Creator can promote a member to Administrator or revoke an Administrator's privileges, returning that person to Member.
 
@@ -39,6 +39,7 @@ The founding group consists of **8 members**, and the product is expected to ser
 
 - **Private by default:** content is visible only to authorized members.
 - **Transparent gameplay:** game scores, Birre totals, rankings, team assignments, and challenge participation are visible to all members of the private group.
+- No member can hide their ranking or opt out of competition in the initial release.
 - **Personal data stays private:** email addresses, account details, notification preferences, personal settings, and Birre transaction histories are not visible to other members. Profile information and shared group activity follow the visibility rules defined in the feature specification.
 - **Game first:** prioritize features that make the group experience more fun, competitive, or rewarding. Avoid duplicating general-purpose messaging and chat features that the group already handles elsewhere.
 - **Social, not noisy:** prioritize meaningful group activity over engagement gimmicks.
@@ -47,19 +48,19 @@ The founding group consists of **8 members**, and the product is expected to ser
 - **Low-friction:** creating an event or responding to an invitation should take very few steps.
 - **Transparent:** users should understand how points, rankings, and permissions work.
 - **Incremental:** launch a coherent MVP before adding complex features.
-- **Italian-first:** the initial app experience is in Italian, reflecting the language shared by the founding group. Keep the primary navigation label **Home** in English and retain the daily game format names **Quiz**, **Guess Who?**, **Poll**, and **Daily Challenge** in English.
+- **Italian-first:** the initial app experience is in Italian, reflecting the language shared by the founding group. Keep the primary navigation label **Home** in English. The daily activity labels are **Foto del giorno**, **Sondaggio**, and **Sfida del giorno**.
 
 ## 6. Main navigation and product areas
 
 The app is organized around five primary sections:
 
 1. **Home** — the daily dashboard. It highlights the active monthly season, the current weekly team battle, challenges that need attention, recent group activity, and upcoming events. It should quickly answer: "What is happening, and what can I do today?"
-2. **Gioca** — the interactive area for quizzes, polls, individual challenges, team missions, predictions, and friendly head-to-head games.
+2. **Gioca** — the interactive area for daily activities, team challenges, and special games.
 3. **Eventi** — the social planning area for dinners, nights out, parties, outings, and trips, including invitations, RSVPs, and planning details.
-4. **Classifica** — individual monthly standings, weekly team results, levels, achievements, and previous season results.
-5. **Profilo** — a member's identity, personal statistics, Birre history, achievements, and preferences.
+4. **Classifica** — individual monthly standings, weekly team results, permanent season badges, and previous season results.
+5. **Profilo** — a member's identity, personal statistics, private Birre transaction history, season badges, and preferences.
 
-These are the agreed top-level product areas. Exact page layouts and the MVP scope within each area can evolve without changing the five-section structure.
+These are the agreed top-level product areas. Exact page layouts can evolve without changing the five-section structure. MVP scope is defined in Section 9.
 
 ## 7. Competition and scoring rules
 
@@ -74,17 +75,18 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 - At the end of the month, the season is closed and its results should remain available as history; the next month's individual score starts from zero.
 - At the end of each season, every member receives a permanent season badge showing their final ranking position and the month/year, for example **“3rd — September 2027”**. The badge remains visible in the member's profile and season history.
 - A newly joined member starts accumulating individual monthly Birre as soon as their membership becomes active. Their score begins at zero from that point; no points are awarded retroactively for activity before joining.
-- The precise Birre values for individual activities and the level/achievement system remain to be designed.
+- Additional level and achievement systems are deferred; permanent season-ranking badges are included in the MVP.
 
 ### 7.2 Weekly team competition
 
-- Weekly team challenges are **collaborative within each team**: teammates work together toward a shared objective and contribute to their team's common weekly score. The challenges are not individual-versus-individual contests. The two teams' accumulated scores are still compared at the end of the week under the existing weekly competition rules. The initial supported collaborative mechanics should include (1) collective targets that the team reaches through combined effort, (2) combined-contribution challenges where each member completes a task toward a shared team outcome, and (3) team puzzles where members combine clues or answers to solve a problem. Team success must not require participation from every assigned member: the team may complete a shared objective through the contributions of only some members. Individual participation is encouraged, but there is no universal 100% participation requirement.
-
-
-- Every week runs from **Monday to Sunday**.
-- On Monday morning, active group members are randomly assigned to **two teams**, split as evenly as possible. If the number of members is odd, team sizes may differ by one.
+- Every game week runs from **Monday 00:00 through Sunday 23:59:59 Europe/Rome**, ending as the next Monday begins.
+- At Monday 00:00 Europe/Rome, active group members are randomly assigned to **two teams**, split as evenly as possible. If the number of members is odd, team sizes may differ by one. Assignment is random and does not use past scores.
 - Team membership is fixed for that week's competition. A fresh random assignment is made the following Monday.
-- Challenges completed during the week add points to the relevant team's shared weekly score.\n- Each team week should include **2–3 shorter collaborative team challenges**, plus **one overarching head-to-head team challenge active for the entire Monday–Sunday week**. Both teams face the same objective and compete directly on the same measurable outcome (for example, the team that collectively runs the most kilometres during the week). The result is determined by comparing the teams' combined performance at the end of the week; this is one direct contest between the teams, not a set of milestones. The challenge contributes to the weekly team competition and awards team points only, with no additional individual Birre. For now, administrators create the shorter weekly team challenges and the overarching weekly challenge manually; no automatic challenge generation or challenge library is part of the agreed scope. Each shorter challenge awards **100 team points (Birre) to its winning team**; the other team receives zero points for that challenge. The overarching weekly challenge awards **300 team points (Birre) to its winning team**; the other team receives zero points for that challenge. These are team-score awards, not individual Birre. With 2–3 shorter challenges, a team can earn up to **500–600 team points** across the week. Contributions to collaborative weekly team challenges award **team points only**; they do not grant additional individual Birre. The only individual Birre credited from the weekly team competition are each member's share of the team's full weekly score distributed at the end of the week.
+- Each week has exactly **two team challenges**, selected randomly from the challenge pool: one head-to-head competition between Birre and Salsicce, and one collaborative challenge completed within each team. Members create and submit these challenges; administrators can remove challenges from the pool.
+- The head-to-head challenge runs for the full Monday–Sunday week. Both teams work toward the same measurable outcome (for example, kilometres run), and the result is determined at the end of the week. The winning team receives **200 team points**; if the result is tied, both teams receive 200 points.
+- The within-team challenge is available during the team week and awards **200 team points** to each team as soon as that team completes the challenge. Each team's success is evaluated independently against the challenge's completion criteria; participation is not automatically required from every assigned member.
+- Team challenges must state measurable completion criteria and an evidence method before pool entry. Apply the same criteria to both teams in a head-to-head challenge. Use automatic validation when possible and administrator review for subjective evidence; do not require GPS tracking.
+- Both challenge types award team points only while underway; they do not award direct individual Birre for participation or victory. A team can earn up to 400 points from these two challenges in a week, before distribution.
 - Each team's score is accumulated independently. Both teams keep all points they earn.
 - At the end of the week, the accumulated score of **each team is awarded in full to every member of that team** and added to each member's individual monthly Birre. The team score is not divided among its members.
 - Reward eligibility is determined by the team assignment for that competition week, not by whether the person is still a group member when rewards are distributed. Every member assigned to a team for that week receives that team's full weekly reward, even if they leave or are removed before distribution.
@@ -108,41 +110,50 @@ For example, if a weekly competition spans the end of November and the beginning
 ### 7.5 Daily activity
 
 - The group has exactly **one shared daily activity** available to all members for each calendar day.
-- The group timezone is **Europe/Zurich**. A new activity opens at 00:00 local group time, and the previous day's activity closes at that same boundary. Use the IANA timezone identifier so daylight-saving changes are handled automatically; do not use a permanently fixed UTC offset.
+- The group timezone is **Europe/Rome**. A new activity opens at 00:00 local group time, and the previous day's activity closes at that same boundary. Use the IANA timezone identifier so daylight-saving changes are handled automatically; do not use a permanently fixed UTC offset.
 - Each activity is available for that group's local calendar day (normally 24 hours; the elapsed UTC duration may vary at daylight-saving transitions).
-- The previous activity closes at midnight. Results are revealed after it closes. Missed activities do not carry over.
-- Initially, activities are created and scheduled by administrators. Members may submit ideas for future activities; administrators can review, edit, approve, or reject suggestions. Only administrators can publish or schedule an activity.
-- Supported initial formats are **Quiz**, **Guess Who?**, **Poll**, and **Daily Challenge**.
-- **Daily Quiz rules agreed:** five questions per quiz, mixed difficulty, equal points for every correct answer, and individual Birre only (no weekly team points). The one-attempt-per-member rule applies.
-- The five questions use a **randomized mix of easy, medium, and hard difficulty**; the distribution may vary from day to day while maintaining a balanced experience over time.
-- After submitting all five answers, the member sees the correct answers and explanations immediately. This reveal happens before the activity closes, so members who have not yet played are not shown the answers.
-- **Question categories:** use a hybrid approach: most quizzes mix different topics, while occasional quizzes may focus on a single daily theme.
-- Each correct answer awards **20 Birre**, for a maximum of **100 Birre per quiz**. There is no speed-based bonus.
-- **All daily activity formats have a maximum individual reward of 100 Birre per member per activity.** The actual reward may be lower and must be shown before participation.
-- **Guess Who?** awards **100 Birre** for a correct final guess and **0 Birre** for an incorrect guess. Every correct guess receives the same reward regardless of response speed; there is no speed-based bonus.
-- Whether there is any per-question time limit remains open.
-- Each member has one official submission per activity: one quiz attempt, one final Guess Who? guess, one poll vote (which may be changed until closing; participation awards 20 Birre regardless of the selected option), or one official challenge submission. Challenge evidence, such as a photo, may be required by the activity. Attempts and submissions must be enforced server-side.
-- Each activity can award individual Birre. Activities explicitly configured as team challenges can also contribute to the current weekly team score. Team scoring is opt-in per activity, not automatic for every daily activity.
-- **Daily Challenge submissions are judged by administrators.** The administrator reviews the submitted response/evidence and determines whether the challenge requirements were met before the reward is awarded. The reward is configured per challenge (for example, 30, 60, or 100 Birre), must be displayed before participation, and cannot exceed **100 Birre per member**.
-- Correct answers and successful challenge outcomes can earn performance-based rewards. Activities without right or wrong answers, such as polls, can award participation points. Exact point values and detailed scoring curves remain open and must be configured transparently.
+- The daily activity closes when the next one starts at local midnight. A group poll can close earlier once every member who was active when it opened has voted. Members may change their vote until the poll closes. Daily activities reset each day; missed activities do not carry over.
+- There are exactly **three daily activity types** for now:
+  1. **Guess the photo date:** members guess the month and year a group photo was taken. A correct guess awards **50 Birre**; an incorrect guess awards zero. Each member gets one guess. The member who submitted the photo can participate and is scored by the same rule as everyone else.
+  2. **Group poll:** members vote on a question about the group. The option with the most votes is the correct answer; this is a plurality rule and does not require more than half of all votes. Each vote awards **25 Birre immediately**; after the poll closes, members who selected the leading option receive a **25 Birre bonus**. Members may change their vote until close. A tie for the lead has no bonus. Polls close when all members active at opening have voted or when the next daily activity starts.
+  3. **Custom challenge:** a member creates a daily challenge in the Play area and submits it to the daily challenge pool.
+- Any member can submit photo-date prompts, polls, and custom daily or team challenges from Play. Entries are tagged by type and enter the eligible pool directly without prior administrator approval. Each day, choose uniformly among the three daily activity types that have eligible entries, then choose uniformly among eligible entries of the selected type. For weekly team challenges, draw separately from the head-to-head and within-team pools. Shuffle each type's pool and allow repeats only after all its eligible entries have been used. Before launch, an Administrator seeds at least one eligible photo-date entry, poll, custom daily challenge, head-to-head challenge, and within-team challenge. If any required pool later has no eligible entry, pause that draw until an entry is restored. Administrators cannot remove the last eligible entry of a type unless a replacement is available.
+- Creators may edit or withdraw entries until the first draw. Once selected, an entry is locked. Administrators can remove it from future draws without changing a selected challenge or its history.
+- Custom daily challenge creators choose a reward from **25, 50, or 100 Birre** and provide the objective and evidence method before pool entry. MVP challenge objectives use one of two forms: a numeric result with a unit and target, or a clearly defined completion task. Evidence is either an in-app measurable result or text/photo proof reviewed by an Administrator. Use automatic validation only where the app can verify the objective; an Administrator reviews judgment-based results. Do not require GPS tracking. Creators may participate in and earn the reward from their own challenge under the same rules as other members.
+- Photos are manually selected/uploaded from the shared Apple Photos album. The submitter records the hidden month/year; store it privately, remove location metadata before making a photo available in the game, and delete the uploaded image 30 days after the activity closes. Keep the result and hidden month/year in game history.
+- Daily individual awards count toward the active monthly season and are separate from weekly team points. Award all Birre through trusted server-side logic and show rewards before participation.
+- Daily activity state and scoring must be finalized safely at the close boundary and must not award twice on retries.
+
+### 7.6 Special games
+
+- Special games are distinct from daily activities and team challenges.
+- Any member can start a special game and invite other group members. The game starts when the invited members accept. Maximum participant limits remain to be decided; the minimums for Wheel and Impostor are set below.
+- The special-game creator can set a Birre prize for the winner when the game supports a winner prize. Reserve creator-funded prizes from the creator's Birre balance when the game starts.
+- The initial special games are:
+  - **Bet:** a member creates a bet with options. The creator sets a closing time no more than seven days after betting opens and defines how the outcome will be determined. Members place one active Birre wager each, and may change its option or stake until close if their balance covers it. Displayed odds change with the pool until betting closes. Stakes are held in escrow. At least two distinct members other than the creator must place a wager by close; otherwise, refund all stakes. At resolution, winning bettors split the full pool in proportion to their winning stakes; there is no house cut or separate creator prize. If the result is tied, invalid, or has no winning bets, refund all stakes. The creator cannot wager on their own bet. The creator records the outcome after close; an administrator resolves disputes.
+  - **Wheel:** requires at least two participants. The participant list locks when the draw starts. The creator may enter before then. The creator-funded prize is reserved when the draw starts and paid to the selected member.
+  - **Impostor:** requires at least four players, randomly assigns one impostor, and privately assigns each player's role. Players discuss outside the app, using in-person conversation or their existing group messaging app; the game does not include chat. Each player casts one secret in-app vote. The group wins only if more than half of valid votes identify the impostor; otherwise, the impostor wins. The non-impostors split the creator-funded prize if they win; otherwise, the impostor receives it. The prize is capped at **100 Birre** and reserved when the game starts. Any indivisible remainder returns to the creator.
+- Special-game invitations, participation, outcomes, and Birre transactions must be scoped to active group members. Random role assignment and winner selection must use trusted server-side logic.
+- A special game starts when every invitee accepts. If someone declines, the creator may revise the invite list before starting. Unanswered invitations expire after 24 hours and cannot be extended; the creator can revise the invite list or replace an expired invite.
+- Before a special game resolves, cancelling it refunds escrowed bets and returns any reserved creator prize. Only an administrator can void a game after it has started.
 - The daily activity should be prominent on Home and have a clear state (scheduled, open, closed/results available).
 
 ## 8. Core user journeys
 
 ### Join the group
 1. An administrator can invite a specific person directly, and administrators can also create a shared invitation link.
-2. Shared invitation links can be revoked and may optionally have a maximum number of uses.
-3. A new member opens the invitation or link, authenticates using their email address through a passwordless email verification step, and accepts the invitation. No user-created password is required.
-4. They become a member of the single private group and can use the app immediately according to their membership permissions.
-5. They become eligible for weekly team competition at the next Monday team assignment after their membership becomes active; they are not added to a competition already underway.
+2. Shared invitation links can be revoked and have no automatic expiry or use limit.
+3. A new member opens the invitation or link, verifies their email using a Supabase Auth magic link, and accepts the invitation. No user-created password is required.
+4. The server validates and redeems the invitation before activating membership; successful authentication alone does not grant group access.
+5. They can use the app immediately after membership becomes active according to their permissions.
+6. They become eligible for weekly team competition at the next Monday 00:00 Europe/Rome assignment after membership activation; they are not added to a competition already underway.
 
 Both invitation methods are supported. Invitation creation and management are administrator-only.
 
 ### Open Home and complete the daily activity
-1. A member sees the one shared daily activity for the current Europe/Zurich calendar day.
-2. They can participate once, subject to the activity's format-specific rules.
-3. At 00:00 Europe/Zurich, the activity closes and its results become available.
-4. Individual Birre and, when configured as a team challenge, team points are awarded according to the activity rules.
+1. A member sees the one shared daily activity for the current Europe/Rome calendar day.
+2. They can participate, subject to the activity's format-specific rules.
+3. The member's completion Birre are awarded immediately. For a poll, award the participation Birre on voting and finalize the leading-option bonus after the poll closes. A poll also closes early if every member active when it opened has voted; otherwise the activity closes when the next daily activity starts.
 
 ### Open Home and participate
 1. A member sees the active monthly season and their current individual position.
@@ -170,18 +181,21 @@ Both invitation methods are supported. Invitation creation and management are ad
 
 ## 9. MVP boundary
 
-The first usable release should focus on:
+The MVP includes:
 
 - Private access and member identity.
 - The five-section navigation and a useful Home dashboard.
-- Event creation, listing, details, and RSVP.
-- A basic Play experience with a small set of challenge types.
+- Basic event creation, listing, details, and RSVP only.
+- A Play experience with the three daily activity types, two weekly team challenge types, and the initial special games Bet, Wheel, and Impostor.
 - Monthly individual Birre and leaderboard.
+- Private member-owned Birre transaction history and permanent season-ranking badges.
 - Weekly random team assignment, team challenge scoring, and weekly reward distribution.
 - A transparent, auditable points ledger.
 - Installable, responsive PWA foundations.
 
-The following should be considered later unless the product owner reprioritizes them: sophisticated trip itineraries, expense splitting, chat, rich media albums, push notifications unrelated to events, multiple groups, public profiles, and integrations with external social platforms. The initial version may send configurable push notifications for event-related updates only.
+Defer event check-in rewards and event check-in QR codes, event photos, event discussion, event budgets/expenses, the all-time leaderboard, levels and achievements beyond the agreed permanent season badges, and all push notifications. Also defer sophisticated trip itineraries, rich media albums, multiple groups, public profiles, and integrations with external social platforms.
+
+For the initial release, event details and RSVP are the event interaction. Do not add event photos, check-in/reward mechanics, comments, event polls, or expenses/budgets. Group polls are part of Play.
 
 ## 10. Non-goals
 
@@ -208,15 +222,10 @@ Quantitative targets (active members, event participation, retention) should be 
 
 These require product-owner decisions before the relevant features are fully implemented:
 
-1. How should ties be displayed in the monthly individual ranking and weekly team result?
-2. What exact Birre values and performance-based scoring curves should each daily activity and challenge format use? Daily Quiz has five mixed-difficulty questions, equal points per correct answer (20 Birre each; 100 Birre maximum), and individual-only scoring.
-5. How should monthly Birre be handled for a newly joined member? Weekly team eligibility is settled: a new member can use the app immediately but joins the team competition at the next Monday assignment after their membership becomes active. Members who leave or are removed retain eligibility for the weekly reward for any week in which they were assigned to a team, even if they are no longer members at distribution time.
-3. Should members be able to hide their ranking or opt out of competitions?
-4. Who can create, edit, or approve non-daily challenges? Daily activity publishing is administrator-only; members may submit activity ideas for administrator review.
-5. Are event expenses and trip budgets part of the first release?
-6. Should events support comments, polls, photo uploads, or only RSVP?
-7. What visual personality should the brand have (e.g. warm and convivial, irreverent, retro, minimalist)?
-8. Which languages are required at launch?
-9. Which hosting region and privacy/legal requirements apply to the group?
+### Games and scoring
+
+### Other product questions
+
+- Applicable privacy/legal requirements for the group still need review. The selected Supabase database region is Frankfurt, EU; regional hosting alone does not establish legal compliance.
 
 Do not silently resolve these questions in code. Record approved answers in the relevant feature or decision document.

@@ -4,7 +4,7 @@
 
 The project is being designed as a **Progressive Web App (PWA)**: usable from a browser and installable on mobile devices.
 
-> Product status: early definition. This repository currently contains product and engineering documentation; implementation has not started.
+> Product status: app foundation in progress. The App Router interface is running on illustrative mock data. Authentication, Supabase, scoring, and persistent game actions are not connected yet.
 
 ## Product pillars
 
@@ -28,6 +28,19 @@ The project is being designed as a **Progressive Web App (PWA)**: usable from a 
 ## Project status
 
 See [ROADMAP.md](docs/ROADMAP.md) for phases, open decisions, and progress.
+
+## Run the app locally
+
+Requirements: Node.js 20.9 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. The app is designed mobile-first and can be reviewed in a browser. The manifest is present, but service-worker install/update behavior is not implemented yet.
+
+All current names, scores, events, member actions, and game results are demonstrative mock data. Do not use this build as a source of real Birre balances or group records.
 
 ## Contributing and coding agents
 

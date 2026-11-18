@@ -11,13 +11,13 @@
 - The visual language should use friendly colors, expressive illustrations or graphic details, and rounded, approachable cards and controls.
 - The interface should feel like a fun shared game for friends, not a corporate productivity tool or a generic messaging app.
 
-The direction is approved at a high level only. The exact logo, color palette, typography, illustration style, and component styling remain open decisions and should be proposed for review before being treated as final.
+Use the existing design system as the MVP visual baseline. Defer a new logo or visual identity until a mobile prototype is reviewed. The exact color palette, typography, illustration style, and component styling can be refined through that review before being treated as final.
 
 The weekly teams have permanent identities: **Birre** and **Salsicce**. Each team has a consistent visual identity throughout the app wherever team membership, team scores, challenges, or results appear. **Birre** uses a warm amber/golden-yellow identity; **Salsicce** uses a tomato-red/coral identity. Apply these colors consistently while maintaining accessible contrast, and do not rely on color alone to distinguish teams.
 
 ## 2. UX principles
 
-- **App language:** Italian is the default language for the user interface and all user-facing copy in the initial release. Use natural, consistent Italian for navigation, buttons, instructions, notifications, validation messages, dates, and activity content, with two deliberate English-language exceptions: the primary navigation label **Home** stays in English, and the four daily game format names remain **Quiz**, **Guess Who?**, **Poll**, and **Daily Challenge**. Do not translate these agreed labels.
+- **App language:** Italian is the default language for the user interface and all user-facing copy in the initial release. Use natural, consistent Italian for navigation, buttons, instructions, notifications, validation messages, dates, and activity content. Keep the primary navigation label **Home** in English. Label daily activities **Foto del giorno**, **Sondaggio**, and **Sfida del giorno**.
 
 - Design mobile-first; desktop should enhance rather than dictate the experience.
 - Keep primary navigation and common actions easy to reach with one hand.
@@ -40,11 +40,11 @@ Proposed mobile navigation areas:
 - Classifica
 - Profilo
 
-Use a **persistent bottom navigation bar on mobile** with five equally clear primary destinations: **Home, Gioca, Eventi, Classifica, and Profilo**. Keep the navigation conventional and predictable rather than giving Play a separate floating or oversized navigation treatment. The five destinations should remain easy to reach with one hand. On larger screens, use a compact sidebar or top navigation if it improves usability. The **Play destination is one screen**, not separate navigation tabs for each game category. Organize its content into clearly differentiated sections for daily games, weekly team challenges, and special games, with cards or filters within the screen as needed.
+Use a **persistent bottom navigation bar on mobile** with five equally clear primary destinations: **Home, Gioca, Eventi, Classifica, and Profilo**. Keep the navigation conventional and predictable rather than giving Play a separate floating or oversized navigation treatment. The five destinations should remain easy to reach with one hand. On larger screens, use a compact sidebar or top navigation if it improves usability. The **Play destination is one screen**, not separate navigation tabs for each game category. Organize it into clearly differentiated sections for daily activities, team challenges, and special games. Give challenge creation and pool status a clear place in Play without obscuring the daily activity.
 
 ## 4. Game visual language
 
-Give each game format its own recognizable illustration and visual theme so activities feel distinctive, memorable, and playful. Keep these treatments within one coherent design system: shared typography, spacing, card structure, interaction patterns, and accessibility rules should remain consistent. Use format-specific artwork, motifs, and supporting accent colors as expressive variation, without making the interface feel like unrelated mini-apps. The exact illustration concepts and assets remain open for later design review.
+Give each game format its own recognizable illustration and visual theme so activities feel distinctive, memorable, and playful. The daily activity formats currently cover guessing the date of a group photo, group polls, and member-created custom challenges. Team challenges distinguish head-to-head competitions from within-team collaboration. Special games include Bet, Wheel, and Impostor. Keep all treatments within one coherent design system: shared typography, spacing, card structure, interaction patterns, and accessibility rules should remain consistent. The exact illustration concepts and assets remain open for later design review.
 
 ## 4. Components to standardize
 

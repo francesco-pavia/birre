@@ -5,35 +5,41 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ## Phase 0 — Product and technical foundations
 - [x] Create initial repository documentation.
-- [ ] Confirm MVP scope and remaining product open questions.
+- [x] Confirm MVP scope; keep the remaining product questions listed in `PRODUCT_SPEC.md`.
 - [x] Record agreed product decisions in the specification and feature catalogue as they are made.
-- [ ] Approve technical stack and architecture decisions.
-- [ ] Approve visual identity direction.
+- [x] Approve the core stack, hosting region, authentication, mutation pattern, and scheduler.
+- [x] Use the existing design system as the MVP baseline; refine detailed tokens after a mobile prototype.
+- [x] Set daily activity labels, type-balanced draws, launch pool seeds, MVP challenge evidence formats, the minimum Bet participation, and the Impostor discussion flow.
+- [x] Create a standalone clickable, mobile-first mock-data prototype. Start with Home and Play, then cover Events, Classifica, and Profilo (`prototype/index.html`).
+- [ ] Review the mobile-first flows on a phone; the first Next.js preview now provides the review target.
 - [ ] Create initial GitHub issue backlog.
 
 ## Phase 1 — PWA foundation
-- [ ] Initialize application and TypeScript configuration.
-- [ ] Add responsive app shell and navigation.
-- [ ] Configure PWA manifest, icons, and installability.
+- Build the approved prototype flows directly into the real Next.js project, using mock data until authentication and database features are ready.
+- [x] Initialize application and TypeScript configuration.
+- [x] Add responsive app shell and five-section navigation.
+- [x] Add initial mobile layouts for Home, Gioca, Eventi, Classifica, and Profilo.
+- [x] Add an app manifest and initial icon; service-worker install/update behavior remains open.
 - [ ] Add linting, formatting, type checking, and CI.
 - [ ] Configure local, preview, and production environments.
 
 ## Phase 2 — Identity and private group
 - [ ] Implement authentication.
 - [ ] Implement member profiles.
-- [ ] Implement administrator-issued invitations and revocable shared invitation links, including optional use limits, plus membership flow.
+- [ ] Implement administrator-issued invitations and revocable shared invitation links with no automatic expiry or use limit, plus membership flow.
 - [ ] Implement Creator, Administrator, and Member roles with server-enforced role assignment permissions.
 - [ ] Add and test database authorization policies.
 
 ## Phase 3 — Events
-- [ ] Event list and detail views.
+- [ ] Basic event list and detail views (no event photos, check-in, or attendance rewards).
 - [ ] Event creation, editing, and cancellation.
 - [ ] RSVP flow.
 - [ ] Home view with upcoming events and recent activity.
 
 ## Phase 4 — Play and leaderboard
-- [ ] Agree scoring rules and challenge formats.
-- [ ] Implement challenge participation.
+- [ ] Implement the approved numeric-result and completion-task challenge forms with their evidence/review paths.
+- [ ] Implement member-created challenge pools and type-balanced daily/weekly selections, including the five seeded draw types.
+- [ ] Implement daily activities, team challenges, and special-game sessions.
 - [ ] Implement point transaction ledger.
 - [ ] Implement leaderboard and member statistics.
 - [ ] Add anti-duplication and authorization tests.
@@ -47,37 +53,44 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ## Later / candidate features
 - Rich trip itinerary planning.
-- Shared expenses and budgets.
-- Photo albums and event memories.
-- Comments and polls.
+- Event check-in and check-in QR codes, attendance rewards, event photos, event discussion, and budgets/expenses.
+- All-time rankings, levels, and additional achievements beyond permanent season badges.
 - Push notifications.
-- More challenge types, teams, seasons, and achievements.
+- More challenge types, teams, and seasons.
 
 
 ## Current focus
 
-**Phase 0 — product definition and documentation is the active task.** Product decisions are being discussed and recorded in `PRODUCT_SPEC.md` and `FEATURES.md`. This is deliberate project work, not merely note-taking.
+**Phase 1 — app foundation and mobile review is active.** The approved Next.js App Router app now has mock-data screens for all five product areas. Product behavior is recorded in `PRODUCT_SPEC.md` and `FEATURES.md`.
 
 ### Agreed so far
 - Five primary sections: Home, Play, Events, Ranking, Profile.
 - One private group only; no multi-group creation or switching.
-- Both administrator-issued individual invitations and shared invitation links; shared links are revocable and may optionally have a use limit.
+- Both administrator-issued individual invitations and shared invitation links; shared links are revocable and have no automatic expiry or use limit.
 - Three roles: one Creator, Administrators appointed/revoked only by the Creator, and Members.
 - Weekly team rewards go to everyone assigned to a team for that week, even if they leave or are removed before distribution.
-- Founding group: 8 members, expected to remain stable; membership changes are supported as edge cases rather than a central product flow.\n- New members can access the app immediately and start monthly individual XP from their membership start date, with no retroactive points; they join the weekly team competition at the next Monday assignment after their membership becomes active.
-- One shared daily activity per Europe/Zurich calendar day, administered by admins; members can submit ideas.
-- Daily Quiz: five questions, randomized mixed difficulty, equal scoring, 20 XP per correct answer (100 XP maximum), individual XP only, one attempt.
-- Quiz feedback: correct answers and explanations appear after all five answers are submitted.
-- Quiz topics: mostly mixed topics, with occasional single-theme quizzes.
+- Founding group: 8 members, expected to remain stable; membership changes are supported as edge cases rather than a central product flow.
+- New members can access the app immediately and start monthly individual Birre from their membership start date, with no retroactive points; they join the weekly team competition at the next Monday assignment after their membership becomes active.
+- Exactly one shared daily activity is drawn randomly per Europe/Rome calendar day. Photo-date guesses use month/year and award 50 Birre when correct, including for the photo submitter; uploaded images are deleted 30 days after close while results remain in history. Polls award 25 Birre for participation plus a 25 Birre bonus for choosing the leading option; custom daily rewards are chosen from 25, 50, or 100 Birre. Photo and poll entries as well as custom challenges are member-submitted.
+- All members can submit photo-date, poll, and custom daily/team pool entries in Play. Entries are tagged by type, drawn uniformly without repetition until that type's pool is exhausted, then reshuffled. Creators may edit/withdraw until first selection and can participate in their own challenge; administrators can remove entries from future draws, but cannot remove the last eligible entry of a type without a replacement.
+- Each Monday 00:00 Europe/Rome, active members are randomly reshuffled into balanced teams without score balancing. Each Monday–Sunday team week draws one head-to-head team competition and one within-team collaborative challenge. Each is worth 200 team points; ties in the head-to-head award 200 to both teams, and within-team points are added when each team completes the challenge.
+- Initial special games: pari-mutuel Bet (winning bettors split the pool proportionally; refunds for ties/invalid outcomes/no winners), Wheel (minimum two participants and creator-funded prize), and Impostor (minimum four players, one random impostor, majority group vote; creator-funded prize capped at 100 Birre). Games start after invite acceptance; declined invites can be revised and unanswered invites expire after 24 hours. An Administrator can void a started game; cancellations return escrow and reserved prizes.
+- Monthly ranking ties display the same dense-ranking position with no opt-out; all-time ranking is deferred. Events use RSVP only; event check-in/rewards/QR codes, photos, discussion, budgets, and push notifications are deferred, while group polls live in Play. Season badges stay in the MVP; further levels and achievements are deferred.
+- The MVP includes the agreed core game features, private Birre history, monthly rankings and season badges, weekly team results, and basic event RSVP.
+- Supabase, Supabase Auth email magic links, PostgreSQL, Supabase Storage, Vercel, Frankfurt EU database region, Next.js Server Actions/Route Handlers, and a one-minute Supabase Cron job are approved core architecture decisions. App compute should be configured near Frankfurt where available; applicable privacy/legal requirements still need review.
+- The existing design system is the MVP visual baseline; defer a new logo or visual identity until review of a mobile prototype.
+- Daily activity labels are Foto del giorno, Sondaggio, and Sfida del giorno. Select daily formats uniformly among types with eligible entries, then select an entry uniformly within the chosen type. Seed each of the three daily pools and two team challenge pools before launch.
+- MVP custom challenges use a numeric result with unit and target or a clearly defined completion task. Evidence is an in-app measurable result or text/photo proof reviewed by an Administrator; no GPS requirement.
+- Bet requires at least two distinct bettors other than the creator; refund all stakes if fewer bet by closing. Impostor discussion happens outside the app; players cast one secret in-app vote each.
+- Use Birre consistently as the reward name.
 - Monthly individual seasons and weekly randomly assigned team competitions, with the agreed score distribution rules in the product specification.
-- Equal monthly XP totals share the same final ranking position, using dense ranking with no skipped positions (e.g. 1st, 2nd, 2nd, 3rd); every member receives a permanent end-of-season badge with their position and season month/year.
+- Equal monthly Birre totals share the same final ranking position, using dense ranking with no skipped positions (e.g. 1st, 2nd, 2nd, 3rd); every member receives a permanent end-of-season badge with their position and season month/year.
 - A tie in the weekly team competition does not change rewards: both teams receive their full accumulated points.
 
 ### Still to do in Phase 0
-- Resolve remaining product questions in `PRODUCT_SPEC.md` (one group and both invitation methods are decided).
-- Confirm MVP scope and priorities.
-- Decide the technical stack and architecture; the current stack is still a proposal.
-- Agree visual identity and design direction.
+- Review the new Next.js app on a phone and refine design tokens and flows before connecting live data.
+- Review applicable privacy/legal requirements before production; the Frankfurt region selection does not decide legal compliance.
+- Define the remaining supporting-library, hosting-plan, monitoring, and backup details in `ARCHITECTURE.md`.
 - Create GitHub Issues for implementation tasks once the MVP is sufficiently defined.
 
-Do not start broad feature implementation until the MVP scope, data/privacy model, and core scoring decisions are sufficiently clear. When a product decision is confirmed, update the relevant docs and keep this roadmap's summary current.
+Keep the first app phase focused on the approved screens and shell. Connect real accounts, private group data, scoring, and payouts only through the approved server/database rules. When a product decision is confirmed, update the relevant docs and keep this roadmap's summary current.

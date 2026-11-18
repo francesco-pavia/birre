@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f6f1" />
+    <meta name="description" content="Prototipo cliccabile di Birre Calde, con dati dimostrativi." />
+    <title>Birre Calde — prototipo</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="prototype-bar">
+      <span class="prototype-dot" aria-hidden="true"></span>
+      Prototipo · dati dimostrativi
+      <label class="preview-switch">Anteprima giornaliera
+        <select id="daily-preview" aria-label="Scegli il formato demo per l'attività giornaliera">
+          <option value="photo">Foto del giorno</option>
+          <option value="poll">Sondaggio</option>
+          <option value="custom">Sfida del giorno</option>
+        </select>
+      </label>
+      <button class="text-button" id="reset-demo" type="button">Azzera demo</button>
+      <details class="demo-tools"><summary>Stati demo</summary><div class="demo-menu"><button type="button" data-demo-state="normal">Normale</button><button type="button" data-demo-state="offline">Offline</button><button type="button" data-demo-state="error">Errore</button><button type="button" data-demo-state="access">Accesso</button><button type="button" data-demo-state="empty">Pool vuoto</button></div></details>
+    </div>
+
+    <div class="app-shell">
+      <aside class="desktop-rail" aria-label="Navigazione principale">
+        <a class="brand" href="#home" data-route="home" aria-label="Birre Calde, Home">
+          <span class="brand-mark">BC</span><span class="brand-name">Birre<br />Calde</span>
+        </a>
+        <nav class="rail-nav">
+          <button class="nav-link is-active" data-route="home" type="button"><span class="nav-icon" aria-hidden="true">⌂</span>Home</button>
+          <button class="nav-link" data-route="play" type="button"><span class="nav-icon" aria-hidden="true">✳</span>Gioca</button>
+          <button class="nav-link" data-route="events" type="button"><span class="nav-icon" aria-hidden="true">▦</span>Eventi</button>
+          <button class="nav-link" data-route="ranking" type="button"><span class="nav-icon" aria-hidden="true">↗</span>Classifica</button>
+          <button class="nav-link" data-route="profile" type="button"><span class="nav-icon" aria-hidden="true">◉</span>Profilo</button>
+        </nav>
+        <div class="rail-footer">
+          <div class="group-stamp"><span class="stamp-star">✳</span><div><strong>Il gruppo</strong><small>8 membri · privato</small></div></div>
+          <button class="rail-profile" type="button" data-route="profile">
+            <span class="avatar avatar-small">M</span><span><strong>Marco</strong><small>Birre · membro</small></span><span class="more">···</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-column">
+        <header class="mobile-header">
+          <a class="brand compact" href="#home" data-route="home"><span class="brand-mark">BC</span><span class="brand-name">Birre Calde</span></a>
+          <button class="avatar avatar-button" type="button" data-route="profile" aria-label="Apri il profilo di Marco">M</button>
+        </header>
+        <div class="topline">
+          <div><span class="eyebrow" id="page-kicker">MERCOLEDÌ 18 NOVEMBRE</span><h1 id="page-title">Home</h1></div>
+          <button class="season-pill" type="button" data-route="ranking"><span class="season-spark">✳</span>Stagione di novembre <span class="chevron">↗</span></button>
+        </div>
+        <div id="app-notice" class="app-notice" role="status" aria-live="polite" hidden></div>
+
+        <section class="page is-visible" id="page-home" aria-labelledby="page-title">
+          <div class="home-grid">
+            <div class="home-main">
+              <section class="score-strip" aria-label="Il tuo riepilogo">
+                <div class="score-total"><span class="score-label">LE TUE BIRRE</span><strong id="birre-total">860</strong><span class="score-unit">birre questo mese</span></div>
+                <div class="score-rank"><span class="score-label">CLASSIFICA</span><strong>3<span>°</span></strong><span class="score-unit">su 8 amici</span></div>
+                <div class="score-team"><span class="team-chip team-birre"><span class="team-dot"></span>Birre</span><strong>La tua squadra</strong><span class="score-unit">Settimana 47</span></div>
+              </section>
+
+              <section class="daily-focus" id="home-daily" aria-live="polite"></section>
+
+              <section class="team-board section-gap">
+                <div class="section-heading"><div><span class="eyebrow">FINO A DOMENICA</span><h2>La sfida tra squadre</h2></div><button class="inline-link" type="button" data-route="play">Apri Gioca <span aria-hidden="true">↗</span></button></div>
+                <div class="scoreboard">
+                  <div class="scoreboard-team birre-side"><div class="scoreboard-label"><span class="team-dot"></span>Birre <span class="you-tag">TU</span></div><strong>420</strong><small>punti squadra</small><div class="score-meter"><span style="width:62%"></span></div></div>
+                  <div class="scoreboard-vs">VS</div>
+                  <div class="scoreboard-team salsicce-side"><div class="scoreboard-label"><span class="team-dot"></span>Salsicce</div><strong>390</strong><small>punti squadra</small><div class="score-meter"><span style="width:57%"></span></div></div>
+                </div>
+                <div class="team-foot"><span><i class="status-dot"></i> 2 sfide in corso</span><span>La settimana finisce lunedì alle 00:00</span></div>
+              </section>
+
+              <section class="activity-section section-gap">
+                <div class="section-heading"><div><span class="eyebrow">DAL GRUPPO</span><h2>È successo</h2></div><button class="icon-link" type="button" aria-label="Apri il feed completo">···</button></div>
+                <div class="activity-list">
+                  <div class="activity-row"><span class="activity-face coral-face">L</span><p><strong>Lucia</strong> ha votato nel sondaggio<br /><small>12 minuti fa</small></p><span class="activity-mark">+25</span></div>
+                  <div class="activity-row"><span class="activity-face blue-face">G</span><p><strong>Giulia</strong> ha completato la sfida di squadra<br /><small>1 ora fa · Salsicce</small></p><span class="activity-mark team-mark">+200</span></div>
+                </div>
+              </section>
+            </div>
+
+            <aside class="home-side">
+              <section class="season-card">
+                <div class="season-card-head"><span>STAGIONE</span><span class="season-icon">✳</span></div>
+                <h2>Novembre<br /><em>2026</em></h2>
+                <div class="season-progress"><div><span>Giorni rimasti</span><strong>12</strong></div><div class="progress-track"><span style="width:60%"></span></div></div>
+                <button class="light-link" type="button" data-route="ranking">Vedi classifica <span aria-hidden="true">↗</span></button>
+              </section>
+              <section class="event-teaser">
+                <div class="section-heading compact-heading"><div><span class="eyebrow">PROSSIMO</span><h2>Una cosa bella</h2></div><span class="calendar-stamp"><b>28</b><small>NOV</small></span></div>
+                <h3>Aperitivo da Luca</h3><p>Sabato · 19:30<br />Navigli, Milano</p>
+                <div class="event-rsvp"><span>5 amici ci sono</span><button type="button" class="small-button rsvp-button" data-event="home-event">Ci sono</button></div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="page" id="page-play" aria-labelledby="page-title">
+          <div class="play-intro"><p>Una cosa al giorno, due sfide a settimana, una partita quando vuoi.</p><button class="primary-button create-challenge-open" type="button">＋ Crea una sfida</button></div>
+          <section class="play-section" aria-labelledby="daily-title"><div class="section-heading"><div><span class="eyebrow">OGGI · MERCOLEDÌ 18</span><h2 id="daily-title">Attività del giorno</h2></div><span class="live-pill"><i class="status-dot"></i> IN CORSO</span></div><div id="play-daily" aria-live="polite"></div></section>
+          <section class="play-section"><div class="section-heading"><div><span class="eyebrow">SETTIMANA 47 · 16—22 NOV</span><h2>Sfide di squadra</h2></div><span class="points-badge">200 punti ciascuna</span></div><div class="challenge-grid">
+            <article class="challenge-card head-to-head"><div class="challenge-top"><span class="challenge-icon run-icon" aria-hidden="true">↗</span><span class="challenge-kind">TESTA A TESTA</span></div><h3>Passi di squadra</h3><p>La squadra con più passi totali vince. Stesso obiettivo per tutti.</p><div class="challenge-metric"><div><strong>42.680</strong><small>Birre · passi</small></div><span class="metric-separator">/</span><div><strong>38.920</strong><small>Salsicce · passi</small></div></div><div class="card-progress"><span style="width:56%"></span></div><div class="challenge-foot"><span>Scade domenica alle 23:59</span><button class="small-button outline-button" type="button" data-action="add-progress">Aggiungi i tuoi passi</button></div></article>
+            <article class="challenge-card within-team"><div class="challenge-top"><span class="challenge-icon check-icon" aria-hidden="true">✓</span><span class="challenge-kind">TUTTI INSIEME</span></div><h3>La foto di squadra</h3><p>Una foto con almeno 3 persone della tua squadra, entro domenica.</p><div class="team-progress"><div class="mini-avatars"><span class="mini-avatar">M</span><span class="mini-avatar coral-face">L</span><span class="mini-avatar blue-face">G</span><span class="mini-avatar muted-avatar">+2</span></div><strong>Birre: quasi fatta</strong></div><div class="challenge-foot"><span>Premio alla squadra: 200 punti</span><button class="small-button outline-button" type="button" data-action="complete-team">Carica prova</button></div></article>
+          </div></section>
+          <section class="play-section special-section"><div class="section-heading"><div><span class="eyebrow">UNA PARTITA TRA AMICI</span><h2>Giochi speciali</h2></div><button class="inline-link" type="button" data-action="new-game">Nuova partita <span aria-hidden="true">＋</span></button></div><div class="special-grid">
+            <article class="special-card bet-card"><div class="special-icon">€</div><div><h3>Bet</h3><p>Punta Birre, segui le quote.</p><button class="text-button card-action" type="button" data-game="bet">Crea un Bet <span>↗</span></button></div></article>
+            <article class="special-card wheel-card"><div class="special-icon">◌</div><div><h3>La ruota</h3><p>Chi sarà il fortunato?</p><button class="text-button card-action" type="button" data-game="wheel">Gira la ruota <span>↗</span></button></div></article>
+            <article class="special-card impostor-card"><div class="special-icon">◈</div><div><h3>Impostore</h3><p>Uno di voi mente.</p><button class="text-button card-action" type="button" data-game="impostor">Crea una partita <span>↗</span></button></div></article>
+          </div><div class="created-game-status" id="created-game-status" hidden></div><div class="invite-notice"><span class="invite-icon">✉</span><div><strong>Una partita ti aspetta</strong><small>Giulia ti ha invitato a un Bet · scade tra 18 ore</small></div><button class="small-button" type="button" data-action="accept-invite">Apri invito</button></div></section>
+          <section class="play-section pool-section"><div class="section-heading"><div><span class="eyebrow">IDEA DEL GRUPPO</span><h2>Nel pool delle sfide</h2></div><button class="inline-link create-challenge-open" type="button">＋ Proponi <span aria-hidden="true">↗</span></button></div><div class="pool-list" id="pool-list"><div class="pool-row"><span class="pool-type photo-type">F</span><div><strong>Quando è stata scattata?</strong><small>Foto del giorno · proposta da Lucia</small></div><span class="pool-status">Nel pool</span></div><div class="pool-row"><span class="pool-type poll-type">S</span><div><strong>Chi arriva sempre per ultimo?</strong><small>Sondaggio · proposto da Marco</small></div><span class="pool-status">Nel pool</span></div><div class="pool-row"><span class="pool-type challenge-type">C</span><div><strong>Una passeggiata dopo cena</strong><small>Sfida del giorno · proposta da Giulia</small></div><span class="pool-status">Nel pool</span></div></div></section>
+        </section>
+
+        <section class="page" id="page-events" aria-labelledby="page-title"><div class="page-lead"><div><span class="eyebrow">FACCIAMO UN PIANO</span><h2>Ci vediamo?</h2><p>Le idee belle partono da qualcuno.</p></div><button class="primary-button" type="button" data-action="new-event">＋ Crea evento</button></div><div class="event-list" id="event-list"><article class="event-card"><div class="event-date"><b>28</b><span>NOV</span></div><div class="event-info"><span class="eyebrow">SABATO · 19:30</span><h3>Aperitivo da Luca</h3><p>Navigli, Milano · Organizza Luca</p><div class="event-count">5 amici hanno risposto Sì</div></div><button type="button" class="small-button rsvp-button" data-event="aperitivo">Ci sono</button></article><article class="event-card"><div class="event-date blue-date"><b>05</b><span>DIC</span></div><div class="event-info"><span class="eyebrow">SABATO · 20:00</span><h3>Cena di fine anno</h3><p>Da scegliere · Organizza Giulia</p><div class="event-count">3 amici hanno risposto Sì</div></div><button type="button" class="small-button rsvp-button" data-event="cena">Forse</button></article><div class="empty-hint"><span class="hint-icon">＋</span><span>Hai un’idea? Proponi il prossimo appuntamento.</span></div></div></section>
+
+        <section class="page" id="page-ranking" aria-labelledby="page-title"><div class="ranking-hero"><div><span class="eyebrow">STAGIONE ATTIVA</span><h2>Novembre 2026</h2><p>La classifica si azzera il 1° dicembre.</p></div><span class="season-icon big-spark">✳</span></div><div class="ranking-grid"><section class="ranking-panel"><div class="section-heading"><div><span class="eyebrow">1—30 NOVEMBRE</span><h2>Classifica mensile</h2></div><span class="dense-note">Parità = stessa posizione</span></div><div class="leaderboard" role="table" aria-label="Classifica mensile"><div class="leader-row leader-head" role="row"><span>POS.</span><span>MEMBRO</span><span>BIRRE</span></div><div class="leader-row" role="row"><span class="rank-number gold-rank">1</span><span class="member-cell"><span class="avatar member-avatar violet">A</span><strong>Andrea</strong></span><strong>1.240</strong></div><div class="leader-row" role="row"><span class="rank-number silver-rank">2</span><span class="member-cell"><span class="avatar member-avatar coral-avatar">L</span><strong>Lucia</strong></span><strong>1.060</strong></div><div class="leader-row self-row" role="row"><span class="rank-number bronze-rank">3</span><span class="member-cell"><span class="avatar member-avatar">M</span><strong>Marco <small>Tu</small></strong></span><strong>860</strong></div><div class="leader-row" role="row"><span class="rank-number">4</span><span class="member-cell"><span class="avatar member-avatar blue-avatar">G</span><strong>Giulia</strong></span><strong>790</strong></div><div class="leader-row" role="row"><span class="rank-number">5</span><span class="member-cell"><span class="avatar member-avatar olive-avatar">P</span><strong>Paolo</strong></span><strong>640</strong></div></div><button class="inline-link full-link" type="button">Vedi tutte le posizioni <span>↓</span></button></section><section class="team-ranking"><div class="section-heading"><div><span class="eyebrow">SETTIMANA 47</span><h2>La sfida tra squadre</h2></div></div><div class="team-rank-item team-rank-birre"><span class="team-rank-icon">B</span><div><strong>Birre</strong><small>Marco, Lucia, Paolo, Anna</small></div><b>420 <small>pt</small></b></div><div class="team-rank-item team-rank-salsicce"><span class="team-rank-icon">S</span><div><strong>Salsicce</strong><small>Giulia, Luca, Sara, Enzo</small></div><b>390 <small>pt</small></b></div><div class="badge-note"><span>✳</span><p>A fine mese, ogni posizione finale diventa un badge nel tuo profilo.</p></div></section></div></section>
+
+        <section class="page" id="page-profile" aria-labelledby="page-title"><div class="profile-hero"><div class="avatar profile-avatar">M</div><div><span class="eyebrow">MEMBRO DAL 2022</span><h2>Marco Rinaldi</h2><p>Birre · squadra fino a domenica</p></div><button class="icon-link" type="button" aria-label="Modifica profilo">✎</button></div><div class="profile-stats"><div><span>Questo mese</span><strong>860 <small>Birre</small></strong></div><div><span>Posizione</span><strong>3° <small>su 8</small></strong></div><div><span>Badge stagione</span><strong>4 <small>totali</small></strong></div></div><section class="ledger-panel"><div class="section-heading"><div><span class="eyebrow">VISIBILE SOLO A TE</span><h2>Movimenti Birre</h2></div><button class="inline-link" type="button">Questo mese⌄</button></div><div class="ledger-row"><span class="ledger-symbol positive">＋</span><div><strong>Voto al sondaggio</strong><small>Oggi · partecipazione</small></div><b>+25</b></div><div class="ledger-row"><span class="ledger-symbol positive">＋</span><div><strong>Sfida di squadra</strong><small>16 nov · premio Birre</small></div><b>+200</b></div><div class="ledger-row"><span class="ledger-symbol negative">−</span><div><strong>Puntata Bet</strong><small>15 nov · quota</small></div><b>−50</b></div><p class="private-note"><span aria-hidden="true">▣</span> La cronologia dei tuoi movimenti è privata.</p></section><section class="season-badges"><div class="section-heading"><div><span class="eyebrow">IL TUO PERCORSO</span><h2>Stagioni passate</h2></div></div><div class="badge-row"><div class="season-badge"><span>✳</span><strong>2° posto</strong><small>Ottobre 2026</small></div><div class="season-badge"><span>✳</span><strong>4° posto</strong><small>Settembre 2026</small></div><div class="season-badge"><span>✳</span><strong>1° posto</strong><small>Agosto 2026</small></div></div></section></section>
+      </main>
+
+      <nav class="mobile-nav" aria-label="Navigazione principale">
+        <button class="mobile-nav-link is-active" data-route="home" type="button"><span aria-hidden="true">⌂</span>Home</button>
+        <button class="mobile-nav-link" data-route="play" type="button"><span aria-hidden="true">✳</span>Gioca</button>
+        <button class="mobile-nav-link" data-route="events" type="button"><span aria-hidden="true">▦</span>Eventi</button>
+        <button class="mobile-nav-link" data-route="ranking" type="button"><span aria-hidden="true">↗</span>Classifica</button>
+        <button class="mobile-nav-link" data-route="profile" type="button"><span aria-hidden="true">◉</span>Profilo</button>
+      </nav>
+    </div>
+
+    <dialog class="app-dialog" id="action-dialog" aria-labelledby="dialog-title"><form method="dialog" class="dialog-dismiss"><button class="dialog-close" aria-label="Chiudi finestra" value="close">×</button></form><div class="dialog-content" id="dialog-content"></div></dialog>
+    <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  </body>
+</html>

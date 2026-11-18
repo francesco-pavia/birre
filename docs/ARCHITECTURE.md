@@ -1,37 +1,45 @@
 # Technical architecture
 
-**Status:** Partially approved — frontend framework and language selected; remaining stack components are proposals pending confirmation  
+**Status:** Core architecture decisions approved; supporting libraries and operational details remain proposals
 **Date:** 2026-11-18
 
-## 1. Proposed stack
+## 1. Stack decisions
 
 The following choices are approved:
 - **Web application:** Next.js with the App Router.
 - **Language:** TypeScript.
 
-All other technologies in the table below remain proposals until explicitly approved.
-- **Backend platform and database:** Supabase, using its managed PostgreSQL database and starting on the Free plan. The project may be upgraded if production availability, capacity, or operational needs outgrow the free tier.
-- **Authentication flow:** Supabase Auth passwordless email magic links. After a member opens a QR invitation, the app must preserve the invitation context through email verification and return the member to the onboarding flow before granting group access. The server must validate the invitation and create/activate membership; successful authentication alone does not grant group access.
-- **Application hosting and deployment:** Vercel, connected to the GitHub repository for Next.js deployments. Begin with the Hobby plan, subject to its usage limits and eligibility; reassess the plan before production use if the app's usage or commercial status requires it.
-- **File storage:** Supabase Storage for member profile photos, event cover images, and Daily Challenge evidence. Access policies must follow group privacy and authorization rules; private submissions and other non-public files must not be exposed through unrestricted public URLs.
+- **Backend platform and database:** Supabase, using managed PostgreSQL, Supabase Auth, and Supabase Storage.
+- **Authentication:** Supabase Auth passwordless email magic links. Preserve invitation context through verification. The server validates and redeems the invitation before activating membership; authentication alone does not grant group access. Use the provider's standard secure session behavior for the first release.
+- **Application hosting and deployment:** Vercel, connected to the GitHub repository for Next.js deployments. Configure app compute near Frankfurt where available; the production plan remains subject to capacity, availability, and eligibility requirements.
+- **Database region:** Supabase Frankfurt, EU (`eu-central-1`). Regional selection sets data location but does not by itself establish legal compliance. See [Supabase region documentation](https://supabase.com/docs/guides/platform/regions).
+- **Mutation pattern:** Next.js Server Actions for normal app mutations; Route Handlers for callbacks and scheduled requests. Database transactions/functions and Row Level Security remain authoritative for membership, permissions, Birre balances, scoring, and payouts.
+- **Scheduled processing:** Supabase Cron runs an idempotent database job every minute to process due polls, daily activities, Monday team assignments, and weekly challenge finalization. Enforce opening/closing timestamps in the database using `Europe/Rome`; a delayed job must not extend participation windows. Supabase Cron supports scheduled SQL/functions and records job runs for inspection. See [Supabase Cron documentation](https://supabase.com/docs/guides/cron).
+- **Poll closure:** Close a poll transactionally as soon as the last member active at opening casts a vote. The scheduled job finalizes polls at their deadline and recovers any due work; participation writes must reject submissions at or after the stored closing timestamp.
+- **File storage:** Supabase Storage for member profile photos and private game evidence. Event photos are deferred. For photo-date challenges, members manually select/upload images from Apple Photos; remove location metadata, retain the hidden answer month/year, and delete the uploaded image 30 days after the activity closes.
+
+The following supporting technologies remain proposals until confirmed during implementation planning.
 - **PWA implementation:** use a web app manifest and Serwist for the service worker, installation support, and update handling, provided its Next.js integration is compatible with the selected Next.js version. Cache only the minimum static resources needed for startup and updates; do not cache private member/group data or enable offline gameplay. When offline, show a clear reconnect message.
 - **UI styling and component system:** Tailwind CSS with shadcn/ui components. Use the components as accessible, customizable primitives and adapt their visual styling to the approved Birre Calde design system rather than adopting an unmodified default theme.
 - **Testing:** Vitest for unit tests, Playwright for end-to-end browser tests across key mobile and desktop flows, and Supabase integration tests for database behavior, authorization policies, and security-sensitive workflows. Critical scoring and access-control rules must have automated tests.
 - **Git and deployment workflow:** develop changes on dedicated feature branches and open pull requests into `main`. Run automated checks and tests on pull requests and provide Vercel preview deployments for review. Protect `main` from direct agent commits; merge approved pull requests to trigger production deployment from `main`.
 
-| Layer | Proposed technology | Rationale |
+| Layer | Technology | Status and rationale |
 |---|---|---|
-| Web application | Next.js (App Router) | React framework with routing and server-side capabilities |
-| Language | TypeScript | Safer refactoring and agent-friendly code |
-| UI | Tailwind CSS | Consistent responsive styling |
-| Backend platform | Supabase | Managed PostgreSQL, authentication, storage, and realtime |
-| Database | PostgreSQL | Relational data and strong authorization options |
-| Authentication | Supabase Auth | Managed identity and sessions |
-| File storage | Supabase Storage | Avatars and optional event media |
-| Hosting | Vercel | Straightforward Next.js deployment |
-| PWA | Web manifest + service worker | Installable web experience |
+| Web application | Next.js (App Router) | Approved; framework with routing and server-side capabilities |
+| Language | TypeScript | Approved; safer refactoring and strict typing |
+| UI | Tailwind CSS + shadcn/ui | Proposal; use accessible, customizable components adapted to the design system |
+| Backend platform | Supabase | Approved; managed PostgreSQL, authentication, and storage |
+| Database | PostgreSQL | Approved through Supabase; relational data and strong authorization options |
+| Authentication | Supabase Auth | Approved; passwordless email magic links |
+| File storage | Supabase Storage | Approved for avatars and private game evidence; event photos deferred |
+| Hosting | Vercel | Approved; production plan and operational limits remain to be confirmed |
+| Database region | Frankfurt, EU (`eu-central-1`) | Approved; regional location is not a legal-compliance guarantee |
+| PWA | Web manifest + service worker (Serwist proposal) | Installable web experience; confirm library compatibility during implementation |
+| Scheduled work | Supabase Cron | Approved; idempotent database job runs every minute |
+| Mutation entry points | Server Actions + Route Handlers | Approved; Actions for normal mutations, Handlers for callbacks/scheduled requests |
 
-This stack is a recommendation, not yet an approved implementation decision. See the decision records in `docs/decisions/`.
+The framework, language, backend, authentication, hosting provider, database region, mutation pattern, and scheduler are approved. Supporting UI, PWA, and test libraries remain proposals. See the decision records in `docs/decisions/`.
 
 ## 2. High-level components
 
@@ -89,43 +97,59 @@ Likely entities:
 - `group_settings` (or equivalent): configuration for the single private group, including its name and timezone. Do not introduce multi-group creation or group-switching abstractions.
 - `memberships` (or equivalent): membership and role for users in the one group, using the three roles `creator`, `admin`, and `member`. The founding group has 8 members and is expected to remain stable; support correct onboarding/removal without building unnecessary complexity for frequent turnover. Enforce exactly one Creator account.
 - The Creator role is a reserved singleton role. The Creator has all administrator permissions and is the only principal authorized to grant or revoke the `admin` role. Administrators cannot modify administrator assignments or the Creator role. Revoking `admin` returns the user to `member`.
-- `invitations` (or equivalent): support both administrator-issued invitations to specific people and administrator-created shared invitation links. Shared links must be revocable and may optionally enforce a maximum use count. Invitation acceptance must create membership in the single group; validate tokens and enforce all invitation rules server-side.
-- `events`: shared plans and outings.
+- `invitations` (or equivalent): support administrator-issued invitations to specific people and administrator-created shared invitation links. Shared links have no automatic expiry or use limit and can be revoked by an Administrator. Invitation acceptance must create membership in the single group; validate tokens and enforce all invitation rules server-side.
+- `events`: shared plans and outings, with RSVP. Event check-in, attendance rewards, QR check-in, photos, comments, and budgets are deferred.
 - `event_responses`: RSVP per member and event.
-- `challenges`: rules, availability window, challenge type, and scoring mode (individual, team, or both), including the daily-activity flag and publication state.
-- `daily_activity_suggestions`: member-submitted ideas with review status and administrator moderation metadata.
-- `challenge_participations`: one official submission per member/activity, with format-specific answer or evidence data and timestamps.
-- The single group's settings include its timezone, initially set to the IANA identifier `Europe/Zurich`.
+- `challenges` (or equivalent): member-created challenge definition, creator, eligibility/type (photo date, group poll, custom daily, head-to-head, within-team), completion criteria, Birre/team-point configuration, and pool status. Entries go directly into the pool; support creator edit/withdraw until first selection, then lock the selected version. Administrators can remove entries from future draws. Retain selected/played history.
+- `daily_activities`: the daily selection for a group-local date, chosen randomly from eligible daily pool entries, with its opening/closing state and outcome.
+- `challenge_participations`: official member/team contributions with format-specific answer or evidence data and timestamps. Enforce relevant per-member and per-team uniqueness/eligibility rules.
+- `special_games`: game session, game type, creator, invite/acceptance state, participant set, lifecycle, outcome, and creator-configured prize where applicable.
+- `special_game_bets` (or equivalent): member, selected option, stake in Birre, and escrow/payout state for pari-mutuel betting. Winning bettors share the full pool proportionally to winning stakes; ties, invalid results, and no winning bets refund all stakes. Bet creators cannot wager on their own bet.
+- `special_game_roles` (or equivalent): server-assigned role per participant for Impostor games. Do not disclose role assignments beyond the intended game flow.
+- The single group's settings include its timezone, set to the IANA identifier `Europe/Rome`.
 - `seasons`: calendar-month individual scoring periods, with start/end dates and lifecycle status.
 - `season_badges` (or equivalent): immutable end-of-season records associating every member with their final ranking position and the season month/year; these records power permanent profile badges and season history. Members with equal Birre share the same final position, using dense ranking with no skipped positions (1st, 2nd, 2nd, 3rd, 4th).
 - `team_weeks`: weekly competition periods running Monday through Sunday, with status and finalization metadata.
 - `team_assignments`: the team to which each member is assigned for a given team week.
 - `team_score_transactions` (or equivalent ledger entries): points earned by a team for a challenge during a team week.
-- `point_transactions`: append-only individual Birre ledger, including individual awards and weekly team rewards distributed to members.
-- `achievements` and `member_achievements`: definitions and earned achievements.
+- `point_transactions`: append-only individual Birre ledger, including individual awards and weekly team rewards distributed to members. Transaction history is visible only to its owner.
 - `activity_items`: optional feed records derived from relevant actions.
 
 ### Daily activity and scheduling invariants
 
+- There is exactly one shared daily activity per group-local calendar date. First choose uniformly among the daily types that have eligible entries (photo-date, poll, custom daily), then choose uniformly from the selected type's pool. Seed at least one entry in each of these three daily pools and the two team challenge pools (head-to-head and within-team) before launch. Pause a draw if its required pool becomes empty until an eligible entry is restored.
+- The group timezone is the IANA timezone `Europe/Rome`. Use timezone-aware midnight boundaries so daylight-saving transitions are correct.
+- Daily activities normally close when the next one opens. A group poll may close earlier after every member active when the poll opened has voted. Poll votes can be changed until closure.
+- A correct photo-date month/year guess awards 50 individual Birre; an incorrect guess awards zero. Poll votes award 25 Birre immediately, followed by a 25 Birre bonus to leading-option voters when the poll closes; a tie has no bonus.
+- Poll correctness uses plurality: the leading option wins without requiring more than half of all votes. Resolve eligible poll members from the active membership at poll opening.
+- Custom daily creators choose a reward from 25, 50, or 100 Birre before pool entry. MVP objectives use either a numeric result with a unit and target, or a clearly defined completion task. The creator selects an in-app measurable result or text/photo proof reviewed by an Administrator. Automatically validate only objectives the app can verify; use Administrator review for judgment-based results. Do not require GPS tracking. Creators may participate in and earn rewards from their own challenge under the same rules as other members.
+- Enforce one official participation per member per activity where applicable, and prevent duplicate score awards.
+- The photo submitter records the hidden month/year and is eligible for the same 50 Birre as other members. Remove location metadata from uploaded photos.
+- All members can submit photo-date prompts, polls, and custom daily/team challenges. Tag entries by type and select uniformly within the chosen pool. Do not repeat until all eligible entries of that type have been used, then shuffle and allow repeats. Administrators cannot remove the last eligible entry of a required type without a replacement.
+- Creators can edit or withdraw entries until their first draw. Selection locks the entry. Administrators can remove a selected entry from future draws without changing its history.
+- Daily activity rewards and eligibility must be clear to members before participation. Use trusted server-side logic for selection, validation, closing, and Birre awards.
+
 ### Weekly team challenge invariants
 
-- Weekly team challenges are collaborative within each assigned team: members contribute toward a shared objective and common team score, rather than competing against their own teammates individually.
-- The two teams' accumulated weekly scores are still compared at the end of the week; collaboration is within each team, while the existing weekly competition remains between the two teams. Implementations should be able to represent at least three collaborative mechanics: collective targets, combined member contributions, and team puzzles requiring members to combine clues or answers. Team-level success must not depend on every assigned member participating. Model challenge completion from the defined shared objective and valid contributions; do not impose a global all-members-must-contribute condition.
-- Contributions to collaborative weekly team challenges update the team's weekly score only; they must not create separate individual Birre awards. Individual Birre are credited to team members only through the established weekly score distribution.
-- Administrators manually create the weekly team challenges for now. Do not assume automatic challenge generation or a built-in challenge library in the initial implementation.
-- A team week supports 2–3 shorter collaborative challenges plus one overarching head-to-head challenge active for the full Monday–Sunday week. Both teams receive the same objective and are compared on the same measurable outcome (for example, combined kilometres run). Determine the result by comparing aggregate team performance at the end of the week, not by tracking milestone rewards. The challenge affects team points only and must not create separate individual Birre awards. Award **100 team points (Birre)** to the winning team for each shorter challenge and **300 team points (Birre)** to the winning team for the overarching weekly challenge; the other team receives zero points for that specific challenge. Store these awards in the team's shared weekly score ledger. Do not create direct individual Birre awards for challenge participation or victory. With 2–3 shorter challenges, the maximum a team can earn from the weekly challenge set is **500–600 team points**.
+- Team weeks run from Monday 00:00 through Sunday 23:59:59 Europe/Rome. Assign active members at Monday 00:00 to the two teams randomly, without score balancing; keep team sizes as even as possible and assignments fixed for the week.
+- Each week has exactly two random pool selections: one head-to-head challenge between the teams and one within-team collaborative challenge, both created by members. An Administrator seeds at least one eligible entry for each team challenge type before launch. If a required pool later has no eligible entry, pause that draw until an eligible entry is restored. Administrators can remove pool entries subject to the last-entry rule.
+- The head-to-head challenge compares the same measurable outcome for both teams and is finalized at week end; award 200 team points to the winner, or 200 to each team on a tie.
+- Evaluate within-team completion separately for each team and award 200 points to a team as soon as it completes the challenge during the week. Completion criteria and evidence methods must be stated before pool entry. Apply identical criteria to both sides of a head-to-head challenge. Do not require GPS tracking; use objective validation where possible and Administrator review for subjective evidence.
+- Challenge awards contribute to team points, not direct individual Birre. At week end, each team's accumulated score is credited in full to every member assigned to that team for that week, even if they later leave the group. Do not divide the score by team size.
+- Keep team score transactions separate from the individual Birre ledger; weekly distribution creates the individual ledger awards. Preserve source team, week, challenge, member, amount, and timestamp.
+- Each team can earn up to 400 points from the two weekly challenges. Do not use the superseded 100/300 point amounts or 2–3 short-challenge structure.
 
+### Special game invariants
 
-- There is exactly one shared daily activity per group-local calendar date.
-- The group timezone is the IANA timezone `Europe/Zurich`, not a fixed UTC offset. Calculate each local midnight boundary using timezone-aware date/time logic so daylight-saving transitions are correct.
-- The activity opens at local midnight and closes at the following local midnight. The actual elapsed UTC duration may be 23, 24, or 25 hours around daylight-saving transitions.
-- At the closing boundary, participation must stop and results/rewards must be finalized safely. Scheduled opening, closing, and result publication must be reliable if a job is delayed or retried.
-- Enforce one official participation record per member per activity with a database uniqueness constraint (for example, unique `activity_id + member_id`). Poll votes may be updated until closing; other formats follow their single-attempt/final-submission rules.
-- Only administrators can publish/schedule daily activities. Members may create suggestions, but suggestions require administrator review and approval before publication.
-- A daily activity awards individual Birre according to its configured rules, with a hard maximum of **100 Birre per member per daily activity**. The configured reward must be visible before participation. It contributes to weekly team points only if explicitly designated as a team challenge.
-- Daily Challenge submissions must be reviewed by an administrator. The server records the review outcome and awards the configured Birre only after approval; the client cannot self-certify completion or award points. Each challenge may configure its own reward, which must be visible before participation and must not exceed **100 Birre per member**.
-- For Guess Who?, a correct final guess awards **100 Birre** and an incorrect guess awards **0 Birre**. All correct guesses receive the same reward regardless of response speed; no speed-based bonus is permitted.
-- Correct answers and successful challenge outcomes may receive performance-based Birre. A Poll awards **20 Birre** for participation regardless of the selected option, with no winning-option bonus. Keep all awards auditable.
+- Any active group member can create a special-game session and invite members. Start it after all invitees accept; allow the creator to revise the invite list after a decline, and expire unanswered invitations after 24 hours.
+- Validate membership, participant set, wagers, role assignments, outcomes, and awards in trusted server/database logic. Never accept client-submitted odds, balances, roles, winners, or Birre amounts as authoritative.
+- Make game creation, bet placement/closing, random selection, role assignment, and payout idempotent where retries can occur. Record all Birre debits and credits in the auditable ledger.
+- For pari-mutuel bets, calculate displayed odds from the server's current wager pool and do not freeze them before betting closes. Escrow stakes and refund all wagers for tied/invalid results or when no one backed the outcome. Do not allow the creator to wager or set an additional prize.
+- Wheel prizes are funded from the creator's Birre balance and reserved at game start; the creator can enter before the draw. Impostor prizes are creator-funded, capped at 100 Birre, and reserved at game start. If the impostor is identified, non-impostors split the prize; otherwise the impostor gets it.
+- Set the Bet close time no more than seven days after opening. A member has one active wager and can change it until closing if their balance covers it. Require at least two distinct bettors other than the creator; if fewer place wagers by close, refund all stakes. The creator records the pre-defined outcome after closing; an Administrator resolves disputes.
+- Wheel requires at least two participants. Impostor requires at least four; the group only wins when more than half of valid votes identify the impostor. On a winning group split, return any indivisible remainder to the prize creator.
+- Before a game resolves, cancellation refunds escrowed bets and returns reserved creator prizes. Only an Administrator can void a started game.
+- Impostor discussion takes place outside the app, in person or in the group's existing messaging app; the game provides secret role assignment and one secret in-app vote per player, with no chat feature. Restrict role visibility to the intended participants and game phase. Wheel selections and Impostor role assignments must use trusted randomness.
 
 ### Scoring invariants
 
@@ -151,10 +175,9 @@ This model is conceptual. Confirm the remaining domain and scoring details befor
 - Role-specific operations must be enforced in trusted server/database code. In particular, enforce the single-Creator invariant and authorize administrator promotion/demotion exclusively for the Creator; never rely on client-side role controls.
 - Never rely on client-side route guards as the only protection.
 - Award points through trusted server-side operations with idempotency protections.
-- Daily activity publication, participation validation, closing, result reveal, and reward calculation must be controlled by trusted server-side logic; never trust client timestamps or client-submitted scores.
-- Team randomization, weekly finalization, and reward distribution must run in trusted server-side code or a database function, never in the client.
+- Daily activity pool selection, participation validation, poll closure, reward calculation, challenge-pool changes, team randomization, weekly finalization, special-game state transitions, random outcomes, and payouts must run in trusted server-side code or a database function, never in the client.
 - Keep service-role credentials server-side only.
-- Review storage policies for avatars and event media.
+- Review storage policies for avatars, event media, and private game photos/evidence.
 - Test both allowed and denied access paths.
 
 ## 6. PWA and offline behavior
@@ -186,9 +209,6 @@ Use environment variables and provide a sanitized `.env.example`. Never commit r
 
 ## 9. Open technical decisions
 
-1. Confirm Next.js versus a lighter Vite-based React PWA.
-2. Confirm Supabase and Vercel as the backend/hosting providers.
-4. Decide how scheduled Monday team assignment and weekly score finalization will be triggered and monitored.
-5. Decide whether server actions, route handlers, or a separate API layer will own mutations.
-6. Select validation, form, and test libraries only when needed.
-7. Decide whether push notifications are required for the first release.
+1. Select validation and form libraries when implementation needs them.
+2. Confirm the production Vercel plan and operational limits before launch.
+3. Define deployment, backup, monitoring, and alerting details.
