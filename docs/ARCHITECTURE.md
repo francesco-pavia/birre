@@ -107,6 +107,7 @@ Likely entities:
 - Two teams should be as balanced as possible; when membership is odd, their sizes may differ by one.
 - Each team's weekly points are accumulated independently.
 - At weekly finalization, the full team total is credited to every member assigned to that team. Do not divide the team total by the number of members.
+- Determine reward recipients from the immutable team assignments for that week, not from current membership status at distribution time. A member who leaves or is removed after assignment remains eligible for that week's reward. Preserve the historical assignment and award in the ledger even though the former member's access is revoked.
 - Both teams receive their earned points. There is no winner bonus and no loser penalty.
 - Weekly rewards are credited to the monthly season active on the reward-distribution date, not necessarily the season active when the challenges took place.
 - Finalization and reward distribution must be atomic or safely retryable and idempotent. A team-week reward must never be credited twice to the same member.
