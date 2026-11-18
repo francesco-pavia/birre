@@ -1,9 +1,15 @@
 # Technical architecture
 
-**Status:** Proposal — confirm before implementation  
+**Status:** Partially approved — frontend framework and language selected; remaining stack components are proposals pending confirmation  
 **Date:** 2026-11-18
 
 ## 1. Proposed stack
+
+The following choices are approved:
+- **Web application:** Next.js with the App Router.
+- **Language:** TypeScript.
+
+All other technologies in the table below remain proposals until explicitly approved.
 
 | Layer | Proposed technology | Rationale |
 |---|---|---|
