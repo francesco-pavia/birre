@@ -106,7 +106,7 @@ Recommendation: initially model a trip as a specialized event or event collectio
 
 - A season starts on the first day of each calendar month and ends on the last day.
 - Every member accumulates individual XP during the month.
-- The leaderboard ranks members by their XP for the active season. Members with equal XP share the same final position.
+- The leaderboard ranks members by their XP for the active season. Members with equal XP share the same final position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th).
 - At month-end, results are archived and the next season starts from zero.
 - At the end of each season, every member receives a permanent badge showing their final position and the season month/year (for example, **“3rd — September 2027”**). Badges remain visible on member profiles and in season history.
 - Members should be able to inspect the transactions that make up their score.
