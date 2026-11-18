@@ -78,7 +78,7 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 - Every week runs from **Monday to Sunday**.
 - On Monday morning, active group members are randomly assigned to **two teams**, split as evenly as possible. If the number of members is odd, team sizes may differ by one.
 - Team membership is fixed for that week's competition. A fresh random assignment is made the following Monday.
-- Challenges completed during the week add points to the relevant team's shared weekly score.
+- Challenges completed during the week add points to the relevant team's shared weekly score. Contributions to collaborative weekly team challenges award **team points only**; they do not grant additional individual Birre. The only individual Birre credited from the weekly team competition are each member's share of the team's full weekly score distributed at the end of the week.
 - Each team's score is accumulated independently. Both teams keep all points they earn.
 - At the end of the week, the accumulated score of **each team is awarded in full to every member of that team** and added to each member's individual monthly Birre. The team score is not divided among its members.
 - Reward eligibility is determined by the team assignment for that competition week, not by whether the person is still a group member when rewards are distributed. Every member assigned to a team for that week receives that team's full weekly reward, even if they leave or are removed before distribution.
