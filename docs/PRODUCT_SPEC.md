@@ -110,7 +110,7 @@ For example, if a weekly competition spans the end of November and the beginning
 - **Question categories:** use a hybrid approach: most quizzes mix different topics, while occasional quizzes may focus on a single daily theme.
 - Each correct answer awards **20 Birre**, for a maximum of **100 Birre per quiz**. There is no speed-based bonus.
 - **All daily activity formats have a maximum individual reward of 100 Birre per member per activity.** The actual reward may be lower and must be shown before participation.
-- **Guess Who?** awards the same reward to every member who guesses correctly, regardless of response speed. There is no speed-based bonus; the exact reward for a correct guess remains to be decided.
+- **Guess Who?** awards **100 Birre** for a correct final guess and **0 Birre** for an incorrect guess. Every correct guess receives the same reward regardless of response speed; there is no speed-based bonus.
 - Whether there is any per-question time limit remains open.
 - Each member has one official submission per activity: one quiz attempt, one final Guess Who? guess, one poll vote (which may be changed until closing), or one official challenge submission. Challenge evidence, such as a photo, may be required by the activity. Attempts and submissions must be enforced server-side.
 - Each activity can award individual Birre. Activities explicitly configured as team challenges can also contribute to the current weekly team score. Team scoring is opt-in per activity, not automatic for every daily activity.
