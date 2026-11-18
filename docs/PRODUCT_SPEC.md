@@ -51,7 +51,7 @@ The app is organized around five primary sections:
 2. **Play** — the interactive area for quizzes, polls, individual challenges, team missions, predictions, and friendly head-to-head games.
 3. **Events** — the social planning area for dinners, nights out, parties, outings, and trips, including invitations, RSVPs, and planning details.
 4. **Ranking** — individual monthly standings, weekly team results, levels, achievements, and previous season results.
-5. **Profile** — a member's identity, personal statistics, XP history, achievements, and preferences.
+5. **Profile** — a member's identity, personal statistics, Birre history, achievements, and preferences.
 
 These are the agreed top-level product areas. Exact page layouts and the MVP scope within each area can evolve without changing the five-section structure.
 
@@ -62,13 +62,13 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 ### 7.1 Monthly individual season
 
 - A season starts on the **1st day of each calendar month** and ends on the last day of that month.
-- Each member has an individual monthly score, displayed as XP.
+- Each member has an individual monthly score, displayed as Birre.
 - Eligible individual activities and weekly team rewards contribute to this score.
-- The individual ranking is based on the XP accumulated during the active month. Members with the same XP share the same final position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th).
+- The individual ranking is based on the Birre accumulated during the active month. Members with the same Birre share the same final position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th).
 - At the end of the month, the season is closed and its results should remain available as history; the next month's individual score starts from zero.
 - At the end of each season, every member receives a permanent season badge showing their final ranking position and the month/year, for example **“3rd — September 2027”**. The badge remains visible in the member's profile and season history.
-- A newly joined member starts accumulating individual monthly XP as soon as their membership becomes active. Their score begins at zero from that point; no points are awarded retroactively for activity before joining.
-- The precise XP values for individual activities and the level/achievement system remain to be designed.
+- A newly joined member starts accumulating individual monthly Birre as soon as their membership becomes active. Their score begins at zero from that point; no points are awarded retroactively for activity before joining.
+- The precise Birre values for individual activities and the level/achievement system remain to be designed.
 
 ### 7.2 Weekly team competition
 
@@ -77,7 +77,7 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 - Team membership is fixed for that week's competition. A fresh random assignment is made the following Monday.
 - Challenges completed during the week add points to the relevant team's shared weekly score.
 - Each team's score is accumulated independently. Both teams keep all points they earn.
-- At the end of the week, the accumulated score of **each team is awarded in full to every member of that team** and added to each member's individual monthly XP. The team score is not divided among its members.
+- At the end of the week, the accumulated score of **each team is awarded in full to every member of that team** and added to each member's individual monthly Birre. The team score is not divided among its members.
 - Reward eligibility is determined by the team assignment for that competition week, not by whether the person is still a group member when rewards are distributed. Every member assigned to a team for that week receives that team's full weekly reward, even if they leave or are removed before distribution.
 - There is **no winner bonus and no loser penalty**. The team with the higher score is identified as the weekly winner for recognition only; this does not change the points awarded. If the teams finish with equal scores, it is a tie; both teams still receive their full accumulated points.
 - Weekly results and team assignments should remain viewable after the week ends.
@@ -104,14 +104,16 @@ For example, if a weekly competition spans the end of November and the beginning
 - The previous activity closes at midnight. Results are revealed after it closes. Missed activities do not carry over.
 - Initially, activities are created and scheduled by administrators. Members may submit ideas for future activities; administrators can review, edit, approve, or reject suggestions. Only administrators can publish or schedule an activity.
 - Supported initial formats are **Quiz**, **Guess Who?**, **Poll**, and **Daily Challenge**.
-- **Daily Quiz rules agreed:** five questions per quiz, mixed difficulty, equal points for every correct answer, and individual XP only (no weekly team points). The one-attempt-per-member rule applies.
+- **Daily Quiz rules agreed:** five questions per quiz, mixed difficulty, equal points for every correct answer, and individual Birre only (no weekly team points). The one-attempt-per-member rule applies.
 - The five questions use a **randomized mix of easy, medium, and hard difficulty**; the distribution may vary from day to day while maintaining a balanced experience over time.
 - After submitting all five answers, the member sees the correct answers and explanations immediately. This reveal happens before the activity closes, so members who have not yet played are not shown the answers.
 - **Question categories:** use a hybrid approach: most quizzes mix different topics, while occasional quizzes may focus on a single daily theme.
-- Each correct answer awards **20 XP**, for a maximum of **100 XP per quiz**. There is no speed-based bonus.
+- Each correct answer awards **20 Birre**, for a maximum of **100 Birre per quiz**. There is no speed-based bonus.
+- **All daily activity formats have a maximum individual reward of 100 Birre per member per activity.** The actual reward may be lower and must be shown before participation.
+- **Guess Who?** awards the same reward to every member who guesses correctly, regardless of response speed. There is no speed-based bonus; the exact reward for a correct guess remains to be decided.
 - Whether there is any per-question time limit remains open.
 - Each member has one official submission per activity: one quiz attempt, one final Guess Who? guess, one poll vote (which may be changed until closing), or one official challenge submission. Challenge evidence, such as a photo, may be required by the activity. Attempts and submissions must be enforced server-side.
-- Each activity can award individual XP. Activities explicitly configured as team challenges can also contribute to the current weekly team score. Team scoring is opt-in per activity, not automatic for every daily activity.
+- Each activity can award individual Birre. Activities explicitly configured as team challenges can also contribute to the current weekly team score. Team scoring is opt-in per activity, not automatic for every daily activity.
 - Correct answers and successful challenge outcomes can earn performance-based rewards. Activities without right or wrong answers, such as polls, can award participation points. Exact point values and detailed scoring curves remain open and must be configured transparently.
 - The daily activity should be prominent on Home and have a clear state (scheduled, open, closed/results available).
 
@@ -130,7 +132,7 @@ Both invitation methods are supported. Invitation creation and management are ad
 1. A member sees the one shared daily activity for the current Europe/Zurich calendar day.
 2. They can participate once, subject to the activity's format-specific rules.
 3. At 00:00 Europe/Zurich, the activity closes and its results become available.
-4. Individual XP and, when configured as a team challenge, team points are awarded according to the activity rules.
+4. Individual Birre and, when configured as a team challenge, team points are awarded according to the activity rules.
 
 ### Open Home and participate
 1. A member sees the active monthly season and their current individual position.
@@ -164,7 +166,7 @@ The first usable release should focus on:
 - The five-section navigation and a useful Home dashboard.
 - Event creation, listing, details, and RSVP.
 - A basic Play experience with a small set of challenge types.
-- Monthly individual XP and leaderboard.
+- Monthly individual Birre and leaderboard.
 - Weekly random team assignment, team challenge scoring, and weekly reward distribution.
 - A transparent, auditable points ledger.
 - Installable, responsive PWA foundations.
@@ -197,8 +199,8 @@ Quantitative targets (active members, event participation, retention) should be 
 These require product-owner decisions before the relevant features are fully implemented:
 
 1. How should ties be displayed in the monthly individual ranking and weekly team result?
-2. What exact XP values and performance-based scoring curves should each daily activity and challenge format use? Daily Quiz has five mixed-difficulty questions, equal points per correct answer (20 XP each; 100 XP maximum), and individual-only scoring.
-5. How should monthly XP be handled for a newly joined member? Weekly team eligibility is settled: a new member can use the app immediately but joins the team competition at the next Monday assignment after their membership becomes active. Members who leave or are removed retain eligibility for the weekly reward for any week in which they were assigned to a team, even if they are no longer members at distribution time.
+2. What exact Birre values and performance-based scoring curves should each daily activity and challenge format use? Daily Quiz has five mixed-difficulty questions, equal points per correct answer (20 Birre each; 100 Birre maximum), and individual-only scoring.
+5. How should monthly Birre be handled for a newly joined member? Weekly team eligibility is settled: a new member can use the app immediately but joins the team competition at the next Monday assignment after their membership becomes active. Members who leave or are removed retain eligibility for the weekly reward for any week in which they were assigned to a team, even if they are no longer members at distribution time.
 3. Should members be able to hide their ranking or opt out of competitions?
 4. Who can create, edit, or approve non-daily challenges? Daily activity publishing is administrator-only; members may submit activity ideas for administrator review.
 5. Are event expenses and trip budgets part of the first release?
