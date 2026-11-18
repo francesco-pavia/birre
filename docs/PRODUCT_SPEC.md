@@ -1,6 +1,6 @@
 # Birre Calde — Product specification
 
-**Status:** Draft v0.1  
+**Status:** Draft v0.2  
 **Product owner:** Francesco  
 **Last updated:** 2026-11-18
 
@@ -21,6 +21,7 @@ Plans, conversations, events, photos, and friendly competitions often end up sca
 3. Encourage participation through lightweight games, challenges, and friendly rankings.
 4. Preserve a shared history of events and achievements.
 5. Feel excellent on a phone and be installable without requiring an app-store release.
+6. Give members a reason to return regularly through fresh daily activities and a changing weekly team competition.
 
 ## 4. Target users
 
@@ -40,19 +41,57 @@ A person may hold more than one role. Exact role permissions are to be defined b
 - **Transparent:** users should understand how points, rankings, and permissions work.
 - **Incremental:** launch a coherent MVP before adding complex features.
 
-## 6. Proposed information architecture
+## 6. Main navigation and product areas
 
-The initial navigation proposal has five areas:
+The app is organized around five primary sections:
 
-1. **Home** — group activity, announcements, upcoming events, and shortcuts.
-2. **Events** — outings, dinners, parties, trips, RSVPs, and event details.
-3. **Play** — quizzes, polls, challenges, and other group games.
-4. **Leaderboard** — points, rankings, levels, and achievements.
-5. **Profile** — member identity, personal statistics, preferences, and account settings.
+1. **Home** — the daily dashboard. It highlights the active monthly season, the current weekly team battle, challenges that need attention, recent group activity, and upcoming events. It should quickly answer: "What is happening, and what can I do today?"
+2. **Play** — the interactive area for quizzes, polls, individual challenges, team missions, predictions, and friendly head-to-head games.
+3. **Events** — the social planning area for dinners, nights out, parties, outings, and trips, including invitations, RSVPs, and planning details.
+4. **Ranking** — individual monthly standings, weekly team results, levels, achievements, and previous season results.
+5. **Profile** — a member's identity, personal statistics, XP history, achievements, and preferences.
 
-This is a starting proposal, not a frozen navigation decision. A dedicated trips area may be warranted if trip planning grows beyond event functionality.
+These are the agreed top-level product areas. Exact page layouts and the MVP scope within each area can evolve without changing the five-section structure.
 
-## 7. Core user journeys
+## 7. Competition and scoring rules
+
+Birre Calde has two connected competition cycles: an individual monthly season and a team competition that runs weekly.
+
+### 7.1 Monthly individual season
+
+- A season starts on the **1st day of each calendar month** and ends on the last day of that month.
+- Each member has an individual monthly score, displayed as XP.
+- Eligible individual activities and weekly team rewards contribute to this score.
+- The individual ranking is based on the XP accumulated during the active month.
+- At the end of the month, the season is closed and its results should remain available as history; the next month's individual score starts from zero.
+- The precise XP values for individual activities and the level/achievement system remain to be designed.
+
+### 7.2 Weekly team competition
+
+- Every week runs from **Monday to Sunday**.
+- On Monday morning, active group members are randomly assigned to **two teams**, split as evenly as possible. If the number of members is odd, team sizes may differ by one.
+- Team membership is fixed for that week's competition. A fresh random assignment is made the following Monday.
+- Challenges completed during the week add points to the relevant team's shared weekly score.
+- Each team's score is accumulated independently. Both teams keep all points they earn.
+- At the end of the week, the accumulated score of **each team is awarded in full to every member of that team** and added to each member's individual monthly XP. The team score is not divided among its members.
+- There is **no winner bonus and no loser penalty**. The team with the higher score is identified as the weekly winner for recognition only; this does not change the points awarded.
+- Weekly results and team assignments should remain viewable after the week ends.
+
+### 7.3 Month boundary rule
+
+The month in which weekly points are distributed determines the monthly season that receives them, not the dates on which the team earned them.
+
+For example, if a weekly competition spans the end of November and the beginning of December, and its points are distributed on the first Monday in December, those points count towards the December season.
+
+### 7.4 Scoring integrity
+
+- The server is the authority for calculating and awarding points.
+- Every award must be recorded in an auditable points ledger.
+- A weekly team reward must be awarded once per team member and once per week; retries must not duplicate it.
+- The ledger should identify the source of each award (individual activity, team-week reward, or an authorized correction).
+- The user interface must explain the scoring rules clearly.
+
+## 8. Core user journeys
 
 ### Join the group
 1. A new member receives an invitation.
@@ -60,37 +99,46 @@ This is a starting proposal, not a frozen navigation decision. A dedicated trips
 3. They see the group home and their profile.
 4. They can participate according to their membership permissions.
 
+### Open Home and participate
+1. A member sees the active monthly season and their current individual position.
+2. They see the current week's teams, team scores, and available challenges.
+3. They can open a challenge or navigate to Play.
+4. They can also see recent group activity and upcoming events.
+
+### Participate in a challenge
+1. A member sees an available challenge.
+2. They participate before its deadline.
+3. The app records the result according to explicit rules.
+4. Individual and/or team points are awarded according to the challenge's configured scoring rules, with no duplicate awards.
+
 ### Create and join an event
 1. A member proposes an event with a title, date/time, location, and description.
 2. Other members view the event and respond.
 3. The organizer can update details and communicate changes.
 4. Members can see the latest attendance status.
 
-### Participate in a challenge
-1. A member sees an available challenge.
-2. They participate before its deadline.
-3. The app records the result according to explicit rules.
-4. Points or achievements are awarded only once per eligible participation.
+### View rankings
+1. A member opens Ranking.
+2. They can inspect the individual monthly leaderboard and weekly team results.
+3. They can understand the ranking period and scoring basis.
+4. They can inspect how their own points were earned and review past seasons.
 
-### View group rankings
-1. A member opens the leaderboard.
-2. They can understand the ranking period and scoring basis.
-3. They can inspect how their own points were earned.
-
-## 8. MVP boundary
+## 9. MVP boundary
 
 The first usable release should focus on:
 
 - Private access and member identity.
-- A simple group home.
+- The five-section navigation and a useful Home dashboard.
 - Event creation, listing, details, and RSVP.
-- A basic leaderboard with a transparent, auditable points ledger.
-- A small set of manually configured challenges or activities.
+- A basic Play experience with a small set of challenge types.
+- Monthly individual XP and leaderboard.
+- Weekly random team assignment, team challenge scoring, and weekly reward distribution.
+- A transparent, auditable points ledger.
 - Installable, responsive PWA foundations.
 
-The following should be considered later unless the product owner reprioritizes them: sophisticated trip itineraries, expense splitting, chat, rich media albums, automated recurring competitions, push notifications, multiple groups, public profiles, and integrations with external social platforms.
+The following should be considered later unless the product owner reprioritizes them: sophisticated trip itineraries, expense splitting, chat, rich media albums, automated push notifications, multiple groups, public profiles, and integrations with external social platforms.
 
-## 9. Non-goals
+## 10. Non-goals
 
 At this stage, Birre Calde is not intended to be:
 - A public network for discovering strangers.
@@ -99,30 +147,33 @@ At this stage, Birre Calde is not intended to be:
 - A commercial beer marketplace.
 - A location-tracking application.
 
-## 10. Success criteria
+## 11. Success criteria
 
 The MVP is useful when invited members can reliably:
 - Access the private group from a phone.
 - Understand what is happening and what is planned.
 - Create an event and respond to it.
-- Participate in a challenge and see a fair, understandable score.
+- Participate in an individual or team challenge and see a fair, understandable score.
+- See their monthly individual position and the weekly team standings.
 - Install and reopen the PWA like an app.
 
 Quantitative targets (active members, event participation, retention) should be agreed after the first prototype.
 
-## 11. Open product questions
+## 12. Open product questions
 
 These require product-owner decisions before the relevant features are fully implemented:
 
 1. Is there exactly one group, or should the data model support multiple groups from the beginning?
 2. Who can invite new members, and should invitations be links, email-based, or admin-created accounts?
-3. Should the leaderboard be cumulative, seasonal, event-based, or offer multiple views?
-4. Which actions earn points, and who can create or approve challenges?
-5. Should members be able to hide their ranking or opt out of competitions?
-6. Are event expenses and trip budgets part of the first release?
-7. Should events support comments, polls, photo uploads, or only RSVP?
-8. What visual personality should the brand have (e.g. warm and convivial, irreverent, retro, minimalist)?
-9. Which languages are required at launch?
-10. Which hosting region and privacy/legal requirements apply to the group?
+3. Which individual activities and challenge formats earn points, and what are their XP values?
+4. How should ties be displayed in the monthly individual ranking and weekly team result?
+5. What happens if a member joins or leaves the group during a week or month?
+6. Should members be able to hide their ranking or opt out of competitions?
+7. Who can create, edit, or approve challenges?
+8. Are event expenses and trip budgets part of the first release?
+9. Should events support comments, polls, photo uploads, or only RSVP?
+10. What visual personality should the brand have (e.g. warm and convivial, irreverent, retro, minimalist)?
+11. Which languages are required at launch?
+12. Which hosting region and privacy/legal requirements apply to the group?
 
 Do not silently resolve these questions in code. Record approved answers in the relevant feature or decision document.
