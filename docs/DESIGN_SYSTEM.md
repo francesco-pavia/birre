@@ -13,6 +13,8 @@
 
 The direction is approved at a high level only. The exact logo, color palette, typography, illustration style, and component styling remain open decisions and should be proposed for review before being treated as final.
 
+The weekly teams have permanent identities: **Birre** and **Salsicce**. Each team should have its own consistent color and visual identity, used throughout the app wherever team membership, team scores, challenges, or results appear. The exact colors and visual motifs remain open and should be proposed for review; do not assume specific colors yet.
+
 ## 2. UX principles
 
 - Design mobile-first; desktop should enhance rather than dictate the experience.
