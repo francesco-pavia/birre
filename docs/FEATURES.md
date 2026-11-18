@@ -237,7 +237,7 @@ Potential capabilities:
 - Create, schedule, and manage challenges, including daily activities.
 - Review, edit, approve, or reject member-submitted daily activity ideas.
 - Only administrators can publish or schedule daily activities; all members may submit ideas.
-- Moderate or correct challenge results and point transactions.
+- Manually award or deduct individual Birre from a member's balance to correct mistakes or handle exceptional situations. Every adjustment must be recorded as an auditable transaction with the administrator, affected member, amount, timestamp, and a reason; existing transactions must not be silently overwritten or deleted.
 - Review membership and pending invitations.
 
 Permissions must be enforced on the backend/database, not merely hidden in the interface.
