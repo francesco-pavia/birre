@@ -26,7 +26,7 @@ The direction is approved at a high level only. The exact logo, color palette, t
 
 ## 3. Layout direction
 
-The Home screen uses a **hybrid dashboard/game-lobby approach**: retain a clear dashboard structure, while giving the daily activity strong visual prominence and using playful visual elements to make the experience feel like a game. The screen should surface the weekly team battle, monthly season progress, and upcoming events without competing with the daily activity for attention.
+The Home screen uses a **hybrid dashboard/game-lobby approach**: retain a clear dashboard structure, while giving the daily activity strong visual prominence and using playful visual elements to make the experience feel like a game. The screen should surface the weekly team battle, monthly season progress, and upcoming events without competing with the daily activity for attention. The Home screen is **personalized to the signed-in member**: show their assigned team, personal Birre and monthly position, participation status, and relevant progress. It should also retain a shared group perspective through both teams' scores, group activity, and upcoming events, so personalization does not hide what is happening across the group.
 
 
 Proposed mobile navigation areas:
