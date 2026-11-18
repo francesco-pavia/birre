@@ -179,7 +179,7 @@ Potential fields and views:
 - Birre transaction history.
 - Account, notification, and privacy settings.
 
-Do not expose private email addresses or account metadata to other members by default.
+Every member has a **profile page visible to other members of the private group**. Members can open one another's profiles to see their public group identity, avatar, nickname, current monthly Birre and ranking, assigned team, participation statistics, earned achievements, and permanent season badges. Birre transaction history should remain personal by default unless a separate sharing decision is made. Do not expose private email addresses, account metadata, or other private settings to other members.
 
 ## 6. Notifications
 
