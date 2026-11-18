@@ -174,7 +174,7 @@ MVP: in-app notifications or clear activity updates. Push notifications should b
 
 ## 7. Administration and membership
 
-A newly accepted member can access the app immediately, but enters the weekly team competition only at the next Monday team assignment after their membership becomes active. They are not added to a team mid-week.
+The founding group consists of 8 members and is expected to remain stable. Membership onboarding and removal should work correctly, but frequent turnover is not a core product assumption. A newly accepted member can access the app immediately and starts accumulating individual monthly XP from their membership start date, with no retroactive points. They enter the weekly team competition only at the next Monday team assignment after their membership becomes active; they are not added to a team mid-week. Members assigned to a team retain that week's reward even if they later leave or are removed.
 
 Birre Calde supports one private group. There is no group creation, multi-group membership, or group switching. All members share the same group space, events, activities, competitions, rankings, and history.
 
