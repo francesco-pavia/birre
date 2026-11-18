@@ -51,7 +51,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - Comments and polls.
 - Push notifications.
 - More challenge types, teams, seasons, and achievements.
-- Multiple groups.
+
 
 ## Current focus
 
