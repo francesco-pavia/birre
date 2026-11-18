@@ -1,15 +1,17 @@
 # Design system
 
-**Status:** Directional draft — visual identity not yet approved
+**Status:** Directional draft — playful/social visual direction approved; detailed visual tokens remain open
 
 ## 1. Brand
 
 - Product name: **Birre Calde**
-- Product type: private social clubhouse / group coordination PWA.
-- Desired qualities: convivial, playful, warm, recognizable, and easy to use.
-- The interface should feel like a shared space for friends, not a corporate productivity tool.
+- Product type: private multiplayer game for one group of friends, delivered as a mobile-first PWA.
+- Approved visual direction: **playful and social**.
+- Desired qualities: convivial, colorful, expressive, warm, humorous, recognizable, and easy to use.
+- The visual language should use friendly colors, expressive illustrations or graphic details, and rounded, approachable cards and controls.
+- The interface should feel like a fun shared game for friends, not a corporate productivity tool or a generic messaging app.
 
-The exact logo, color palette, typography, and illustration style remain open decisions. Do not invent a final brand identity in production UI without recording the proposal for review.
+The direction is approved at a high level only. The exact logo, color palette, typography, illustration style, and component styling remain open decisions and should be proposed for review before being treated as final.
 
 ## 2. UX principles
 
