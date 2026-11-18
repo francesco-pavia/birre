@@ -72,7 +72,7 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 
 ### 7.2 Weekly team competition
 
-- Weekly team challenges are **collaborative within each team**: teammates work together toward a shared objective and contribute to their team's common weekly score. The challenges are not individual-versus-individual contests. The two teams' accumulated scores are still compared at the end of the week under the existing weekly competition rules. The initial supported collaborative mechanics should include (1) collective targets that the team reaches through combined effort, (2) combined-contribution challenges where each member completes a task toward a shared team outcome, and (3) team puzzles where members combine clues or answers to solve a problem.
+- Weekly team challenges are **collaborative within each team**: teammates work together toward a shared objective and contribute to their team's common weekly score. The challenges are not individual-versus-individual contests. The two teams' accumulated scores are still compared at the end of the week under the existing weekly competition rules. The initial supported collaborative mechanics should include (1) collective targets that the team reaches through combined effort, (2) combined-contribution challenges where each member completes a task toward a shared team outcome, and (3) team puzzles where members combine clues or answers to solve a problem. Team success must not require participation from every assigned member: the team may complete a shared objective through the contributions of only some members. Individual participation is encouraged, but there is no universal 100% participation requirement.
 
 
 - Every week runs from **Monday to Sunday**.
