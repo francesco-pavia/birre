@@ -44,6 +44,16 @@ The daily activity is the shared daily ritual and initially supports four format
 - Individual XP may be awarded for every format. A daily activity contributes team points only when explicitly configured as a team challenge.
 - Correct answers/successful outcomes can earn performance-based points. Polls and similar formats can award participation points. Exact point values remain undecided.
 
+#### Daily Quiz — agreed configuration
+
+- Five questions per daily quiz.
+- Mixed difficulty.
+- Equal points for each correct answer; no speed-based scoring.
+- Awards individual XP only and does not contribute to the weekly team score.
+- One attempt per member.
+
+Still to decide: the exact XP per correct answer, the easy/medium/hard question distribution, category rotation, whether answers/explanations are shown immediately or only after the quiz closes, and whether there is any per-question timer. Do not hardcode a point value before it is approved.
+
 ### General challenge configuration
 
 Each challenge must define:
@@ -55,7 +65,7 @@ Each challenge must define:
 - Whether results are automatic or require organizer approval.
 - How duplicate submissions or retries are prevented.
 
-The challenge experience should clearly show the reward before participation. A challenge may award personal XP, team points, or both, depending on its rules. The exact activity catalogue and XP values are still to be designed.
+The challenge experience should clearly show the reward before participation. A challenge may award personal XP, team points, or both, depending on its rules. The exact XP values for activity formats remain to be designed.
 
 ## 3. Events
 
