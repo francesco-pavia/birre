@@ -96,7 +96,7 @@ Likely entities:
 ### Weekly team challenge invariants
 
 - Weekly team challenges are collaborative within each assigned team: members contribute toward a shared objective and common team score, rather than competing against their own teammates individually.
-- The two teams' accumulated weekly scores are still compared at the end of the week; collaboration is within each team, while the existing weekly competition remains between the two teams. Implementations should be able to represent at least three collaborative mechanics: collective targets, combined member contributions, and team puzzles requiring members to combine clues or answers.
+- The two teams' accumulated weekly scores are still compared at the end of the week; collaboration is within each team, while the existing weekly competition remains between the two teams. Implementations should be able to represent at least three collaborative mechanics: collective targets, combined member contributions, and team puzzles requiring members to combine clues or answers. Team-level success must not depend on every assigned member participating. Model challenge completion from the defined shared objective and valid contributions; do not impose a global all-members-must-contribute condition.
 
 
 - There is exactly one shared daily activity per group-local calendar date.
