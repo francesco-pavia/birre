@@ -83,11 +83,11 @@ Likely entities:
 - `challenge_participations`: one official submission per member/activity, with format-specific answer or evidence data and timestamps.
 - The single group's settings include its timezone, initially set to the IANA identifier `Europe/Zurich`.
 - `seasons`: calendar-month individual scoring periods, with start/end dates and lifecycle status.
-- `season_badges` (or equivalent): immutable end-of-season records associating every member with their final ranking position and the season month/year; these records power permanent profile badges and season history. Members with equal XP share the same final position, using dense ranking with no skipped positions (1st, 2nd, 2nd, 3rd, 4th).
+- `season_badges` (or equivalent): immutable end-of-season records associating every member with their final ranking position and the season month/year; these records power permanent profile badges and season history. Members with equal Birre share the same final position, using dense ranking with no skipped positions (1st, 2nd, 2nd, 3rd, 4th).
 - `team_weeks`: weekly competition periods running Monday through Sunday, with status and finalization metadata.
 - `team_assignments`: the team to which each member is assigned for a given team week.
 - `team_score_transactions` (or equivalent ledger entries): points earned by a team for a challenge during a team week.
-- `point_transactions`: append-only individual XP ledger, including individual awards and weekly team rewards distributed to members.
+- `point_transactions`: append-only individual Birre ledger, including individual awards and weekly team rewards distributed to members.
 - `achievements` and `member_achievements`: definitions and earned achievements.
 - `activity_items`: optional feed records derived from relevant actions.
 
@@ -99,7 +99,8 @@ Likely entities:
 - At the closing boundary, participation must stop and results/rewards must be finalized safely. Scheduled opening, closing, and result publication must be reliable if a job is delayed or retried.
 - Enforce one official participation record per member per activity with a database uniqueness constraint (for example, unique `activity_id + member_id`). Poll votes may be updated until closing; other formats follow their single-attempt/final-submission rules.
 - Only administrators can publish/schedule daily activities. Members may create suggestions, but suggestions require administrator review and approval before publication.
-- A daily activity awards individual XP according to its configured rules. It contributes to weekly team points only if explicitly designated as a team challenge.
+- A daily activity awards individual Birre according to its configured rules, with a hard maximum of **100 Birre per member per daily activity**. The configured reward must be visible before participation. It contributes to weekly team points only if explicitly designated as a team challenge.
+- For Guess Who?, all correct guesses receive the same configured Birre reward regardless of response speed; no speed-based bonus is permitted.
 - Correct answers and successful challenge outcomes may receive performance-based points; polls and other non-graded activities may receive participation points. Keep point values configurable and auditable.
 
 ### Scoring invariants
@@ -111,8 +112,8 @@ Likely entities:
 - At weekly finalization, the full team total is credited to every member assigned to that team. Do not divide the team total by the number of members.
 - Determine reward recipients from the immutable team assignments for that week, not from current membership status at distribution time. A member who leaves or is removed after assignment remains eligible for that week's reward. Preserve the historical assignment and award in the ledger even though the former member's access is revoked.
 - Both teams receive their earned points. There is no winner bonus and no loser penalty. Equal team totals are recorded as a tie and do not alter the full reward for either team.
-- At season close, calculate and persist every member's final position. Members with equal XP share the same position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th); issue each member a permanent badge containing that position and the season month/year.
-- Weekly rewards are credited to the monthly season active on the reward-distribution date, not necessarily the season active when the challenges took place. A member who joins mid-month starts earning individual XP from their membership start date; do not backfill XP for earlier activity.
+- At season close, calculate and persist every member's final position. Members with equal Birre share the same position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th); issue each member a permanent badge containing that position and the season month/year.
+- Weekly rewards are credited to the monthly season active on the reward-distribution date, not necessarily the season active when the challenges took place. A member who joins mid-month starts earning individual Birre from their membership start date; do not backfill Birre for earlier activity.
 - Finalization and reward distribution must be atomic or safely retryable and idempotent. A team-week reward must never be credited twice to the same member.
 - The ledger should preserve source team, team week, source challenge, member, amount, and timestamp so rewards can be audited.
 
