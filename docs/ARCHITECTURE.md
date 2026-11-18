@@ -93,6 +93,12 @@ Likely entities:
 
 ### Daily activity and scheduling invariants
 
+### Weekly team challenge invariants
+
+- Weekly team challenges are collaborative within each assigned team: members contribute toward a shared objective and common team score, rather than competing against their own teammates individually.
+- The two teams' accumulated weekly scores are still compared at the end of the week; collaboration is within each team, while the existing weekly competition remains between the two teams.
+
+
 - There is exactly one shared daily activity per group-local calendar date.
 - The group timezone is the IANA timezone `Europe/Zurich`, not a fixed UTC offset. Calculate each local midnight boundary using timezone-aware date/time logic so daylight-saving transitions are correct.
 - The activity opens at local midnight and closes at the following local midnight. The actual elapsed UTC duration may be 23, 24, or 25 hours around daylight-saving transitions.
