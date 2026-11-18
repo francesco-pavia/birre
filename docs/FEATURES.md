@@ -180,7 +180,9 @@ Potential capabilities:
 - Create shared invitation links for easier onboarding; links can be revoked and may optionally have a maximum number of uses.
 - Revoke or otherwise manage outstanding invitations and remove members.
 - Invitation creation and management are administrator-only.
-- Assign administrator privileges.
+- The single Creator has all administrator permissions and is the only role allowed to promote Members to Administrator or revoke administrator privileges.
+- Administrators cannot appoint other administrators, revoke another administrator's privileges, or assign/change the Creator role.
+- Revoking administrator privileges returns that person to the Member role. The Creator role is reserved for one account and cannot be changed through ordinary administrator controls.
 - Manage group settings.
 - Create, schedule, and manage challenges, including daily activities.
 - Review, edit, approve, or reject member-submitted daily activity ideas.
