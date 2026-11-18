@@ -111,7 +111,7 @@ Likely entities:
 - Finalization and reward distribution must be atomic or safely retryable and idempotent. A team-week reward must never be credited twice to the same member.
 - The ledger should preserve source team, team week, source challenge, member, amount, and timestamp so rewards can be audited.
 
-This model is conceptual. Confirm single-group versus multi-group scope and the remaining scoring details before creating migrations.
+This model is conceptual. Confirm the remaining domain and scoring details before creating migrations.
 
 ## 5. Security and authorization
 
