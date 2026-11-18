@@ -95,7 +95,7 @@ Agreed capabilities:
 - Title, description, date/time, location, and optional cover image.
 - Organizer and participant list, including a visible record of members who actually attended and successfully checked in.
 - RSVP states such as Going, Maybe, and Can't go.
-- Past events remain visible in the event history for a limited period after they take place, together with their confirmed attendee list; the exact retention period remains to be decided.
+- Past events remain visible in the event history for **30 days** after they take place, together with their confirmed attendee list. After this period, they are removed from the member-facing event history.
 - Event detail page with the latest information.
 - Filter upcoming and past events.
 - **Members earn individual Birre for participating in events**, to encourage real-world socializing. Attendance is confirmed through an in-app QR-code check-in: the organizer presents a **dynamic QR code** for the event and participants scan it with the app. The QR code changes over time and contains a short-lived, server-verifiable token, so a screenshot or previously shared code cannot be reused later. Check-in is accepted only during the event's configured attendance window. A successful check-in records that member's attendance; an RSVP alone does not earn Birre. The server must validate token freshness and event eligibility and prevent duplicate check-ins or rewards for the same member at the same event.
