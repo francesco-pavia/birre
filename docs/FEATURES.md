@@ -35,7 +35,7 @@ Potential formats:
 - One-to-one or team duels.
 - Time-limited special challenges.
 
-The Play area is a **single screen** that organizes activities into three clear sections: **Daily games**, **Weekly team challenges**, and **Special games**. These are sections within the Play screen, not separate primary-navigation tabs. The specific formats listed above remain subject to the detailed rules and scope defined elsewhere in this document. Within the screen, **Daily games appear first and receive the strongest visual emphasis**, followed by Weekly team challenges and then Special games. This ordering prioritizes the core daily engagement loop while keeping the other activities discoverable.
+The Play area is a **single screen** that organizes activities into three clear sections: **Daily games**, **Weekly team challenges**, and **Special games**. These are sections within the Play screen, not separate primary-navigation tabs. The specific formats listed above remain subject to the detailed rules and scope defined elsewhere in this document. Within the screen, **Daily games appear first and receive the strongest visual emphasis**, followed by Weekly team challenges and then Special games. This ordering prioritizes the core daily engagement loop while keeping the other activities discoverable. Give individual game formats their own recognizable illustrations and visual themes, while retaining consistent shared card layouts, typography, spacing, and interaction patterns across the Play screen.
 
 ### Daily activity
 
