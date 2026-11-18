@@ -5,7 +5,7 @@ This document describes intended behavior at a product level. Detailed acceptanc
 
 **Product positioning:** Birre Calde is a game-first experience for one private group. Features should support gameplay, friendly competition, participation, rewards, and shared group activities. It complements the group's existing messaging app rather than replacing it; general-purpose chat and messaging are not core features.
 
-**Language:** Italian is the user-facing language for the initial release. All app navigation, interface copy, activity instructions, notifications, and system messages should be in natural, consistent Italian.
+**Language:** Italian is the default user-facing language for the initial release. Keep the primary navigation label **Home** in English, and retain the four daily game format names **Quiz**, **Guess Who?**, **Poll**, and **Daily Challenge** in English. Other navigation labels, interface copy, activity instructions, notifications, and system messages should use natural, consistent Italian.
 
 ## 1. Home
 
@@ -39,7 +39,7 @@ The Play area is a **single screen** that organizes activities into three clear 
 
 ### Daily activity
 
-The daily activity is the shared daily ritual and initially supports four formats: Quiz, Guess Who?, Poll, and Daily Challenge.
+The daily activity is the shared daily ritual and initially supports four formats, retaining their English names: **Quiz**, **Guess Who?**, **Poll**, and **Daily Challenge**.
 
 - Exactly one activity is available to the group per local calendar day.
 - The group timezone is **Europe/Zurich**. The activity opens at 00:00 and closes at the next 00:00 in that timezone. The IANA timezone must be used so daylight-saving changes are respected.
