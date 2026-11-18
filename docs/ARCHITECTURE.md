@@ -83,7 +83,7 @@ Likely entities:
 - `challenge_participations`: one official submission per member/activity, with format-specific answer or evidence data and timestamps.
 - The single group's settings include its timezone, initially set to the IANA identifier `Europe/Zurich`.
 - `seasons`: calendar-month individual scoring periods, with start/end dates and lifecycle status.
-- `season_badges` (or equivalent): immutable end-of-season records associating every member with their final ranking position and the season month/year; these records power permanent profile badges and season history. Members with equal XP share the same final position.
+- `season_badges` (or equivalent): immutable end-of-season records associating every member with their final ranking position and the season month/year; these records power permanent profile badges and season history. Members with equal XP share the same final position, using dense ranking with no skipped positions (1st, 2nd, 2nd, 3rd, 4th).
 - `team_weeks`: weekly competition periods running Monday through Sunday, with status and finalization metadata.
 - `team_assignments`: the team to which each member is assigned for a given team week.
 - `team_score_transactions` (or equivalent ledger entries): points earned by a team for a challenge during a team week.
@@ -111,7 +111,7 @@ Likely entities:
 - At weekly finalization, the full team total is credited to every member assigned to that team. Do not divide the team total by the number of members.
 - Determine reward recipients from the immutable team assignments for that week, not from current membership status at distribution time. A member who leaves or is removed after assignment remains eligible for that week's reward. Preserve the historical assignment and award in the ledger even though the former member's access is revoked.
 - Both teams receive their earned points. There is no winner bonus and no loser penalty. Equal team totals are recorded as a tie and do not alter the full reward for either team.
-- At season close, calculate and persist every member's final position. Members with equal XP share the same position; issue each member a permanent badge containing that position and the season month/year.
+- At season close, calculate and persist every member's final position. Members with equal XP share the same position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th); issue each member a permanent badge containing that position and the season month/year.
 - Weekly rewards are credited to the monthly season active on the reward-distribution date, not necessarily the season active when the challenges took place. A member who joins mid-month starts earning individual XP from their membership start date; do not backfill XP for earlier activity.
 - Finalization and reward distribution must be atomic or safely retryable and idempotent. A team-week reward must never be credited twice to the same member.
 - The ledger should preserve source team, team week, source challenge, member, amount, and timestamp so rewards can be audited.
