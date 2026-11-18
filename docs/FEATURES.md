@@ -186,16 +186,9 @@ The profile owner can also see their join date, Birre transaction history, and a
 
 ## 6. Notifications
 
-Potential notification types:
-- Event invitation or update.
-- RSVP or organizer update.
-- New daily or weekly challenge.
-- Team assignment on Monday.
-- Weekly team result and points distribution.
-- Challenge deadline or result.
-- Monthly season ending or new season starting.
+Push notifications are initially limited to **event-related updates**. Do not send push notifications for daily games, weekly team challenges, team assignments, rankings, or season changes in the initial version.
 
-MVP: in-app notifications or clear activity updates. Push notifications should be added only after the PWA deployment and permission experience are tested. Notifications should be configurable and not spammy.
+Members can customize their event notification preferences. The exact event triggers, preference granularity, and delivery rules remain to be defined. Notifications should be useful and restrained rather than noisy.
 
 ## 7. Administration and membership
 
