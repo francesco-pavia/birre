@@ -21,8 +21,10 @@ Inbucket at `http://localhost:54324`. In `config.toml` that service is the
 
 `tests/identity_rls.test.sql` contains 44 pgTAP assertions covering the
 outsider, member, Administrator, and Creator boundaries, invitation redemption,
-the single-Creator invariant, and token storage. The whole file runs in one
-transaction and rolls back, so it never leaves data behind.
+the single-Creator invariant, and token storage. `tests/events_rls.test.sql`
+covers the 30-day history window, hidden cancelled events, organizer-only edits,
+RSVP ownership and deadline, and denial for removed members and outsiders. Each
+file runs in one transaction and rolls back, so it never leaves data behind.
 
 ```sh
 supabase test db

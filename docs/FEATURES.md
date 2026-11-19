@@ -69,9 +69,9 @@ Invitations, bets, roles, random selection, outcomes, and Birre transactions mus
 MVP capabilities:
 - **Every group member can create events**; event creation is not restricted to administrators.
 - The event creator is the organizer and can edit or cancel only the events they created. Other members cannot edit or cancel someone else's event. When an organizer cancels an event, it is removed from the member-facing event lists and does not appear as a cancelled item in event history.
-- Title, description, date/time, and location.
+- Title, description, start date/time with an optional end for multi-day trips, and location.
 - Organizer and RSVP list.
-- RSVP states such as Going, Maybe, and Can't go.
+- RSVP states such as Going, Maybe, and Can't go. A member can create or change their own RSVP until the event ends; after that the RSVP list stays visible with the event history.
 - Past events remain visible in the event history for **30 days** after they take place, together with their RSVP list. After this period, they are removed from the member-facing event history.
 - Event detail page with the latest information.
 - Filter upcoming and past events.

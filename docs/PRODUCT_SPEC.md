@@ -168,7 +168,7 @@ Both invitation methods are supported. Invitation creation and management are ad
 4. Individual and/or team points are awarded according to the challenge's configured scoring rules, with no duplicate awards.
 
 ### Create and join an event
-1. A member proposes an event with a title, date/time, location, and description.
+1. A member proposes an event with a title, start date/time (and an optional end for multi-day trips), location, and description.
 2. Other members view the event and respond.
 3. The organizer can update details and communicate changes.
 4. Members can see the latest attendance status.

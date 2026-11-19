@@ -1,6 +1,7 @@
 export type MemberRole = "creator" | "admin" | "member";
 export type MembershipStatus = "active" | "removed";
 export type InvitationKind = "individual" | "shared";
+export type RsvpStatus = "going" | "maybe" | "cant_go";
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
@@ -137,6 +138,64 @@ export type Database = {
         };
         Relationships: [];
       };
+      events: {
+        Row: {
+          id: string;
+          organizer_id: string;
+          title: string;
+          description: string | null;
+          location: string | null;
+          starts_at: string;
+          ends_at: string | null;
+          cancelled_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organizer_id?: string;
+          title: string;
+          description?: string | null;
+          location?: string | null;
+          starts_at: string;
+          ends_at?: string | null;
+          cancelled_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          organizer_id?: string;
+          title?: string;
+          description?: string | null;
+          location?: string | null;
+          starts_at?: string;
+          ends_at?: string | null;
+          cancelled_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      event_responses: {
+        Row: {
+          event_id: string;
+          user_id: string;
+          status: RsvpStatus;
+          responded_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          event_id: string;
+          user_id?: string;
+          status: RsvpStatus;
+          responded_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          status?: RsvpStatus;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -181,6 +240,7 @@ export type Database = {
       member_role: MemberRole;
       membership_status: MembershipStatus;
       invitation_kind: InvitationKind;
+      rsvp_status: RsvpStatus;
     };
     CompositeTypes: { [_ in never]: never };
   };
