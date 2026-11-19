@@ -181,7 +181,7 @@ Event notification triggers and preferences can be revisited if push notificatio
 
 ## 8. Administration and membership
 
-The founding group consists of 8 members and is expected to remain stable. Membership onboarding and removal should work correctly, but frequent turnover is not a core product assumption. A newly accepted member can access the app immediately and starts accumulating individual monthly Birre from their membership start date, with no retroactive points. They enter the weekly team competition only at the next Monday team assignment after their membership becomes active; they are not added to a team mid-week. Members assigned to a team retain that week's reward even if they later leave or are removed.
+The founding group consists of 8 members and is expected to remain stable. Membership onboarding and removal should work correctly, but frequent turnover is not a core product assumption. A newly accepted member can access the app immediately and starts accumulating individual monthly Birre from their membership start date, with no retroactive points. They enter the weekly team competition only at the next Monday team assignment after their membership becomes active; they are not added to a team mid-week. Members assigned to a team retain that week's reward even if they later leave or are removed. A removed member who is later re-invited is treated as a new membership: their membership start date resets and they start accumulating Birre from zero, entering the team competition at the next Monday assignment.
 
 Birre Calde supports one private group. There is no group creation, multi-group membership, or group switching. All members share the same group space, events, activities, competitions, rankings, and history.
 

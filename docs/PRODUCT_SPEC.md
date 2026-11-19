@@ -74,7 +74,7 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 - The individual ranking is based on the Birre accumulated during the active month. Members with the same Birre share the same final position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th).
 - At the end of the month, the season is closed and its results should remain available as history; the next month's individual score starts from zero.
 - At the end of each season, every member receives a permanent season badge showing their final ranking position and the month/year, for example **“3rd — September 2027”**. The badge remains visible in the member's profile and season history.
-- A newly joined member starts accumulating individual monthly Birre as soon as their membership becomes active. Their score begins at zero from that point; no points are awarded retroactively for activity before joining.
+- A newly joined member starts accumulating individual monthly Birre as soon as their membership becomes active. Their score begins at zero from that point; no points are awarded retroactively for activity before joining. A member who is removed and later re-invited is treated as a brand-new membership: their membership start date resets, they begin again at zero Birre, and they re-enter the weekly team competition only at the next Monday assignment.
 - Additional level and achievement systems are deferred; permanent season-ranking badges are included in the MVP.
 
 ### 7.2 Weekly team competition

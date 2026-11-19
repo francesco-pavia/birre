@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Active — identity and private group complete; Phase 3 (events) is next.
+**Status:** Active — Phase 2 complete and verified on a phone; Phase 3 (events) is next.
 
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
@@ -33,7 +33,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [x] Add onboarding, the gated app shell, and a minimal administration screen for invitations, roles, and removal.
 - [x] Apply the migration to the hosted Supabase project and verify magic-link delivery end to end.
 - [x] Run and pass the pgTAP policy suite with `supabase test db` (44 assertions, green in CI).
-- [ ] Verify the invitation, role, and removal flows on a phone with real accounts.
+- [x] Verify the invitation, role, and removal flows on a phone with real accounts.
 
 ## Phase 3 — Events
 - [ ] Basic event list and detail views (no event photos, check-in, or attendance rewards).
@@ -66,9 +66,14 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ## Current focus
 
-**Phase 2 — identity and the private group — is complete except for one manual check.** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Outstanding: verify invitations, role changes, and removal on a phone with real accounts.
+**Phase 2 — identity and the private group — is complete and verified on a phone (19 November 2026).** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Shared and personal invitations, email binding, revocation, role changes, removal, and re-joining were checked with real accounts.
 
 **Phase 3 — events is the next build milestone:** event list and detail views first, then creation/editing/cancellation, RSVP, and a Home section for upcoming events.
+
+Behaviours confirmed during phone verification:
+
+- A removed member loses app access on the next request and lands on the invite prompt (`/onboarding`) rather than a dedicated "access denied" screen. `/access-denied` exists but nothing redirects to it; decide later whether to wire it up or delete it.
+- Re-joining after removal resets the membership start date, so the member is treated as brand new for monthly Birre and weekly team eligibility (now recorded in `PRODUCT_SPEC.md` and `FEATURES.md`).
 
 Operational facts learned while going live:
 
