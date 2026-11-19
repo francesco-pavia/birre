@@ -30,7 +30,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [x] Implement direct (email-bound, single-use) and shared (reusable, revocable) invitations.
 - [x] Add onboarding, the gated app shell, and a minimal administration screen for invitations, roles, and removal.
 - [x] Apply the migration to the hosted Supabase project and verify magic-link delivery end to end.
-- [ ] Run and pass the pgTAP policy suite with `supabase test db`.
+- [x] Run and pass the pgTAP policy suite with `supabase test db` (44 assertions, green in CI).
 - [ ] Verify the invitation, role, and removal flows on a phone with real accounts.
 
 ## Phase 3 — Events
