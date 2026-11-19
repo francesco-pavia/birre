@@ -119,27 +119,17 @@ alter table public.event_responses enable row level security;
 revoke all on table public.events from anon, authenticated;
 revoke all on table public.event_responses from anon, authenticated;
 
-grant select, insert on table public.events to authenticated;
--- Cancellation is not a writable column: it goes through public.cancel_event()
--- so the soft delete can bypass the SELECT policy that hides cancelled rows.
-grant update (title, description, location, starts_at, ends_at)
-  on table public.events to authenticated;
+grant select, insert, update on table public.events to authenticated;
 grant select, insert, update, delete on table public.event_responses to authenticated;
 
 -- Events: active members read visible events; any active member can create one
--- and becomes its organizer; only the organizer can edit it.
---
--- Visibility is expressed on the row itself instead of calling
--- private.event_is_visible(): a STABLE function that reads events cannot see
--- the row being inserted, and INSERT ... RETURNING checks the new row against
--- this policy, which would reject a legitimate insert.
+-- and becomes its organizer; only the organizer can edit or cancel it.
 create policy events_select_members on public.events
   for select
   to authenticated
   using (
     (select private.is_active_member())
-    and cancelled_at is null
-    and coalesce(ends_at, starts_at) >= now() - interval '30 days'
+    and (select private.event_is_visible(id))
   );
 
 create policy events_insert_members on public.events
@@ -157,8 +147,7 @@ create policy events_update_organizer on public.events
   using (
     (select private.is_active_member())
     and organizer_id = (select auth.uid())
-    and cancelled_at is null
-    and coalesce(ends_at, starts_at) >= now() - interval '30 days'
+    and (select private.event_is_visible(id))
   )
   with check (
     organizer_id = (select auth.uid())
@@ -204,38 +193,3 @@ create policy event_responses_delete_own on public.event_responses
     and user_id = (select auth.uid())
     and (select private.event_accepts_rsvp(event_id))
   );
-
--- ---------------------------------------------------------------------------
--- Cancellation
--- ---------------------------------------------------------------------------
-
--- Cancelling is a soft delete. It runs as the table owner so that the new row
--- can be hidden by the SELECT policy without blocking the update itself; a
--- plain UPDATE ... SET cancelled_at would fail its own RETURNING check.
-create or replace function public.cancel_event(p_event_id uuid)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_actor uuid := (select auth.uid());
-begin
-  if not private.is_active_member() then
-    raise exception 'Active member required' using errcode = '42501';
-  end if;
-
-  update public.events
-  set cancelled_at = now(),
-      updated_at = now()
-  where id = p_event_id
-    and organizer_id = v_actor;
-
-  if not found then
-    raise exception 'Event not found' using errcode = 'P0002';
-  end if;
-end;
-$$;
-
-revoke all on function public.cancel_event(uuid) from public;
-grant execute on function public.cancel_event(uuid) to authenticated;
