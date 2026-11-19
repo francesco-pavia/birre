@@ -218,12 +218,12 @@ Initial PWA goal: installability and a reliable app-like shell. **All app functi
 ## 7. Quality strategy
 
 - Unit tests for business rules (especially scoring, weekly finalization, month-boundary allocation, random team balancing, and permissions).
-- Integration tests for database policies and data operations. Policies are tested with pgTAP (`supabase/tests/`, 44 assertions today) against a freshly migrated database, covering both allowed and denied paths for every role.
+- Integration tests for database policies and data operations. Policies are tested with pgTAP (`supabase/tests/`) against a freshly migrated database, covering both allowed and denied paths for every role.
 - End-to-end tests for sign-in, event creation, RSVP, and challenge participation.
 - Type checking, linting, and the production build in CI.
 - Manual mobile checks for installability, navigation, and responsive layouts.
 
-GitHub Actions runs the application checks and the policy suite on every push to `main` and every pull request. Vercel deploys independently, so a failing Actions run does not block a deployment; treat a red workflow as a stop signal before relying on `main`.
+GitHub Actions runs the application checks and the policy suite on every push to `main` and every pull request. Vercel deploys independently, so a failing Actions run does not block a deployment; treat a red workflow as a stop signal before relying on `main`. The Supabase GitHub integration's production deployment stays disabled: apply migrations with `supabase db push` only after the policy suite is green.
 
 ## 8. Environments and secrets
 

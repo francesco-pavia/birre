@@ -79,6 +79,7 @@ Operational facts learned while going live:
 
 - Supabase's built-in email sender cannot reach future members; custom SMTP is mandatory before inviting the group.
 - GitHub Actions only runs while the account's billing is in good standing. `npm run verify` is the local equivalent for lint, types, and build; the policy suite needs Docker or CI.
+- Supabase's GitHub integration once auto-deployed migrations on push to `main`, independently of CI. It applied `20261119130000` in its broken first form before the workflow reported, and `20261119140000` had to correct it. Auto-deploy is now disabled: push, wait for CI, then `supabase db push`. Applied migrations are immutable, so a deployed mistake gets a new corrective migration.
 - The policy suite proved its value immediately: its first run found a `profiles_select` policy that checked only the target's membership, letting any authenticated account read active members' profiles. The fix is `20261119120000_tighten_profiles_select.sql`.
 
 ### Agreed so far

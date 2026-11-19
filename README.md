@@ -57,7 +57,8 @@ Production runs on Vercel at `https://birre-six.vercel.app`, backed by the Supab
 
 - Vercel builds every push to `main`. `NEXT_PUBLIC_*` values are inlined at build time, so changing one requires a redeploy without build cache.
 - `NEXT_PUBLIC_SITE_URL` is `http://localhost:3000` in `.env.local` and `https://birre-six.vercel.app` in Vercel.
-- Database changes ship as migrations. A migration is applied to production with `supabase db push` after it passes CI; `supabase migration list` compares local files with the remote ledger.
+- Database changes ship as migrations. The Supabase GitHub integration's **Deploy to production** option is **off**: a push to `main` must not change the production schema. After CI is green, apply pending migrations with `supabase db push`; `supabase migration list` compares local files with the remote ledger.
+- Never edit a migration that has been applied. If a deployed migration is wrong, ship a new one that corrects it. Supabase auto-deploy was on once, applied `20261119130000` in its first broken form before CI reported, and `20261119140000` had to correct it.
 - Custom SMTP is configured in the hosted project. Supabase's built-in sender only delivers to addresses on the organisation and is capped at two emails per hour, so it cannot reach the group.
 
 ## Checks
@@ -70,7 +71,7 @@ That runs lint, type checking, and a production build in one go. The same comman
 
 Database policy tests require Docker: `supabase start`, `supabase db reset`, and `supabase test db`.
 
-`.github/workflows/ci.yml` repeats these checks on every push to `main` and on pull requests: lint, typecheck, build, and the pgTAP policy suite (44 assertions) against a freshly migrated database. Vercel deployments are independent of GitHub Actions, but Actions itself needs the GitHub account's billing to be in good standing. Run `npm run verify` before pushing anyway.
+`.github/workflows/ci.yml` repeats these checks on every push to `main` and on pull requests: lint, typecheck, build, and the pgTAP policy suites against a freshly migrated database. Vercel deployments are independent of GitHub Actions, but Actions itself needs the GitHub account's billing to be in good standing. Run `npm run verify` before pushing anyway.
 
 Account, profile, membership, and invitation data are real. Scores, events, challenges, and game results remain demonstrative mock data: do not rely on the app for real Birre balances or game records yet.
 
