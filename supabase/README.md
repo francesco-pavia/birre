@@ -14,23 +14,52 @@ supabase test db
 
 `supabase start` prints the local API URL and keys. Copy them into `.env.local`
 using `.env.example` as the template. The local magic-link emails are caught by
-Inbucket at `http://localhost:54324`.
+Inbucket at `http://localhost:54324`. In `config.toml` that service is the
+`[local_smtp]` section, renamed from `[inbucket]` by the CLI 3.x upgrade.
+
+## Policy tests
+
+`tests/identity_rls.test.sql` contains 44 pgTAP assertions covering the
+outsider, member, Administrator, and Creator boundaries, invitation redemption,
+the single-Creator invariant, and token storage. The whole file runs in one
+transaction and rolls back, so it never leaves data behind.
+
+```sh
+supabase test db
+```
+
+CI runs the same command after `supabase db reset`, applying every migration to
+an empty database first. Every policy change needs a migration plus a test that
+proves both the allowed and the denied path. When an assertion fails, decide
+which side is wrong: a test stating that a member cannot change their own role
+is correct even if the policy currently allows it.
 
 ## Hosted project
 
+The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
+(`eu-central-2`). Applied migrations: `20261118090000_identity_core` and
+`20261119120000_tighten_profiles_select`.
+
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.
-3. Apply the migration: `supabase db push`.
+3. Check what is pending with `supabase migration list`, then apply it with
+   `supabase db push`. Never run migration SQL through the SQL editor: the
+   remote ledger (`supabase_migrations.schema_migrations`) would not record it
+   and the next push would fail.
 4. In **Authentication → URL Configuration**, set the Site URL to the canonical
-   app origin and add `<origin>/auth/callback` to the redirect allow list.
+   app origin and add `<origin>/**` to the redirect allow list. The app appends
+   `/auth/callback?next=…`, and a single `*` stops at the first slash.
 5. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
    `SUPABASE_SECRET_KEY`, `CREATOR_EMAIL`, and `NEXT_PUBLIC_SITE_URL` to the
    local and Vercel environments.
-6. Sign in once with `CREATOR_EMAIL`. The server verifies the authenticated
+6. Configure **Authentication → Emails → SMTP Settings** with a custom provider,
+   then raise the email rate limit under **Authentication → Rate Limits**.
+7. Sign in once with `CREATOR_EMAIL`. The server verifies the authenticated
    email and bootstraps the single Creator.
 
-Supabase's built-in email delivery is acceptable during development. Configure a
-production SMTP provider before inviting the group.
+Supabase's built-in email delivery only reaches addresses on the Supabase
+organisation and is capped at two emails per hour. It is enough to bootstrap the
+Creator; a custom SMTP provider is required before inviting anyone else.
 
 Magic links use Supabase's PKCE flow, so the link must be opened in the same
 browser where the address was entered. If cross-device links become necessary,
@@ -48,6 +77,10 @@ customize the Magic Link email template to use `token_hash` and point it at
 - `bootstrap_creator` is executable only by `service_role`; the server calls it
   after verifying `CREATOR_EMAIL`.
 - There is exactly one Creator, enforced by a partial unique index.
+- Profiles are readable by their owner, by Administrators (including the rows of
+  removed members), and by active members only for other active members.
+  `20261119120000_tighten_profiles_select` corrected an earlier policy that
+  checked the target's membership but never the requester's.
 - All timestamps and future scheduling decisions use the `Europe/Rome` group
   timezone stored in `group_settings`.
 

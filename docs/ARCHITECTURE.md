@@ -192,6 +192,8 @@ The first migration (`supabase/migrations/20261118090000_identity_core.sql`) cre
 
 RLS is enabled on every table. The `anon` role has no table access. `authenticated` receives only SELECT on memberships, invitations, and redemptions, SELECT/UPDATE on group settings, and SELECT/INSERT/UPDATE on its own profile. Memberships and invitations are never written directly by clients.
 
+Profile reads require an active membership: an owner always sees their own row, an Administrator sees every row including removed members, and an active member sees other active members only. The correction lives in `supabase/migrations/20261119120000_tighten_profiles_select.sql`; the original policy checked whether the profile's owner was a member but never whether the requester was, which exposed active members' profiles to any authenticated account. The policy suite caught it on its first run.
+
 Trusted workflows run through `SECURITY DEFINER` functions in `public`:
 
 - `complete_onboarding(token, display_name, bio)` validates the token hash, revocation, email binding, and single use, then creates the profile, membership, and redemption atomically.
@@ -216,23 +218,25 @@ Initial PWA goal: installability and a reliable app-like shell. **All app functi
 ## 7. Quality strategy
 
 - Unit tests for business rules (especially scoring, weekly finalization, month-boundary allocation, random team balancing, and permissions).
-- Integration tests for database policies and data operations.
+- Integration tests for database policies and data operations. Policies are tested with pgTAP (`supabase/tests/`, 44 assertions today) against a freshly migrated database, covering both allowed and denied paths for every role.
 - End-to-end tests for sign-in, event creation, RSVP, and challenge participation.
-- Type checking and linting in CI.
+- Type checking, linting, and the production build in CI.
 - Manual mobile checks for installability, navigation, and responsive layouts.
+
+GitHub Actions runs the application checks and the policy suite on every push to `main` and every pull request. Vercel deploys independently, so a failing Actions run does not block a deployment; treat a red workflow as a stop signal before relying on `main`.
 
 ## 8. Environments and secrets
 
 Expected environments:
-- Local development.
-- Preview/staging.
-- Production.
+- Local development — configured through `.env.local`, Supabase local stack optional.
+- Preview/staging — not configured yet; Vercel previews inherit the Production variables.
+- Production — Vercel (`https://birre-six.vercel.app`) with Supabase in Zurich (`eu-central-2`).
 
 Use environment variables and provide a sanitized `.env.example`. Never commit real credentials. Database migrations should be versioned and applied consistently across environments.
 
-Expected server-side variables include the Supabase project URL and publishable key, a server-only Supabase secret/service-role key, and `CREATOR_EMAIL` for one-time Creator bootstrap. Never expose the service-role key or `CREATOR_EMAIL` to the browser.
+Expected server-side variables include the Supabase project URL and publishable key, a server-only Supabase secret/service-role key, and `CREATOR_EMAIL` for one-time Creator bootstrap. Never expose the service-role key or `CREATOR_EMAIL` to the browser. `NEXT_PUBLIC_SITE_URL` differs per environment because magic links must return to the origin that requested them.
 
-Supabase's built-in email delivery may be used during development. Select and configure a production email/SMTP provider before launch.
+Supabase's built-in email delivery may be used during development. Custom SMTP is configured in the hosted project and is required before inviting members, because the built-in sender only reaches organisation members and is capped at two emails per hour.
 
 ## 9. Open technical decisions
 

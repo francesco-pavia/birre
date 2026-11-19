@@ -1,6 +1,7 @@
 # Roadmap
 
-**Status:** Active — product definition  
+**Status:** Active — identity and private group complete; Phase 3 (events) is next.
+
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
 ## Phase 0 — Product and technical foundations
@@ -21,7 +22,8 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [x] Add initial mobile layouts for Home, Gioca, Eventi, Classifica, and Profilo.
 - [x] Add an app manifest and initial icon; service-worker install/update behavior remains open.
 - [x] Add linting, type checking, and CI.
-- [ ] Add formatting and configure local, preview, and production environments.
+- [x] Configure the local and production environments: Supabase project, Vercel deployment, Auth URL configuration, custom SMTP, and CI.
+- [ ] Add code formatting (Prettier or equivalent) and a dedicated preview environment.
 
 ## Phase 2 — Identity and private group
 - [x] Scaffold Supabase magic-link authentication, the callback route, and proxy session refresh.
@@ -64,7 +66,15 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ## Current focus
 
-**Phase 1 — app foundation and mobile review is active.** The approved Next.js App Router app now has mock-data screens for all five product areas. Product behavior is recorded in `PRODUCT_SPEC.md` and `FEATURES.md`.
+**Phase 2 — identity and the private group — is complete except for one manual check.** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Outstanding: verify invitations, role changes, and removal on a phone with real accounts.
+
+**Phase 3 — events is the next build milestone:** event list and detail views first, then creation/editing/cancellation, RSVP, and a Home section for upcoming events.
+
+Operational facts learned while going live:
+
+- Supabase's built-in email sender cannot reach future members; custom SMTP is mandatory before inviting the group.
+- GitHub Actions only runs while the account's billing is in good standing. `npm run verify` is the local equivalent for lint, types, and build; the policy suite needs Docker or CI.
+- The policy suite proved its value immediately: its first run found a `profiles_select` policy that checked only the target's membership, letting any authenticated account read active members' profiles. The fix is `20261119120000_tighten_profiles_select.sql`.
 
 ### Agreed so far
 - Five primary sections: Home, Play, Events, Ranking, Profile.

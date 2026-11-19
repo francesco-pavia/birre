@@ -4,7 +4,7 @@
 
 The project is being designed as a **Progressive Web App (PWA)**: usable from a browser and installable on mobile devices.
 
-> Product status: app foundation in progress. Supabase authentication, membership, invitations, and row-level security are scaffolded. The screens still use illustrative mock data for events, scores, and game outcomes; scoring and persistent game actions are not connected yet.
+> Product status: authentication, membership, invitations, and row-level security are applied to the hosted Supabase project and verified by the policy suite in CI. Events, scores, and game outcomes still use illustrative mock data; scoring and persistent game actions are not connected yet.
 
 ## Product pillars
 
@@ -42,14 +42,23 @@ npm run dev
 Then:
 
 1. Create the Supabase project in **Zurich, Switzerland (`eu-central-2`)**.
-2. Apply `supabase/migrations/` with `supabase link --project-ref <ref>` and `supabase db push`, or paste the migration into the SQL editor.
-3. In **Authentication → URL Configuration**, set the Site URL to the app origin and allow `<origin>/auth/callback`.
+2. Link the repository with `supabase link --project-ref <ref>` and apply every migration with `supabase db push`. The CLI records applied versions in `supabase_migrations.schema_migrations`; do not run the SQL by hand, or that history falls out of sync with the files.
+3. In **Authentication → URL Configuration**, set the Site URL to the app origin and allow `<origin>/**` (the app appends `/auth/callback?next=…`).
 4. Fill `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `CREATOR_EMAIL`, and `NEXT_PUBLIC_SITE_URL` in `.env.local`.
 5. Open `http://localhost:3000` and sign in with `CREATOR_EMAIL` to bootstrap the single Creator. Everyone else needs an invitation created from **Gestione** by the Creator or an Administrator.
 
 `SUPABASE_SECRET_KEY` and `CREATOR_EMAIL` are server-only. Never commit `.env.local` or expose those values to the browser. Until the public keys are present, every route shows the setup screen at `/setup`.
 
 See [`supabase/README.md`](supabase/README.md) for the local database workflow and the authorization model.
+
+## Deployment
+
+Production runs on Vercel at `https://birre-six.vercel.app`, backed by the Supabase project `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland (`eu-central-2`).
+
+- Vercel builds every push to `main`. `NEXT_PUBLIC_*` values are inlined at build time, so changing one requires a redeploy without build cache.
+- `NEXT_PUBLIC_SITE_URL` is `http://localhost:3000` in `.env.local` and `https://birre-six.vercel.app` in Vercel.
+- Database changes ship as migrations. A migration is applied to production with `supabase db push` after it passes CI; `supabase migration list` compares local files with the remote ledger.
+- Custom SMTP is configured in the hosted project. Supabase's built-in sender only delivers to addresses on the organisation and is capped at two emails per hour, so it cannot reach the group.
 
 ## Checks
 
@@ -61,7 +70,7 @@ That runs lint, type checking, and a production build in one go. The same comman
 
 Database policy tests require Docker: `supabase start`, `supabase db reset`, and `supabase test db`.
 
-`.github/workflows/ci.yml` repeats these checks on pull requests and pushes to `main`, but GitHub Actions only runs when the account's billing is in good standing. Run `npm run verify` manually and check the workflows' status before relying on CI. Deployment to Vercel is independent of GitHub Actions.
+`.github/workflows/ci.yml` repeats these checks on every push to `main` and on pull requests: lint, typecheck, build, and the pgTAP policy suite (44 assertions) against a freshly migrated database. Vercel deployments are independent of GitHub Actions, but Actions itself needs the GitHub account's billing to be in good standing. Run `npm run verify` before pushing anyway.
 
 All current names, scores, events, member actions, and game results remain demonstrative mock data. Do not use this build as a source of real Birre balances or group records.
 
