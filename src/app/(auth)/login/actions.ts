@@ -40,6 +40,14 @@ export async function requestMagicLink(
   });
 
   if (error) {
+    // Server-side only: never echo the submitted address to the client.
+    console.error("[auth] magic link request failed", {
+      status: error.status,
+      code: error.code,
+      message: error.message,
+      origin,
+    });
+
     // Do not surface provider details or echo the submitted address.
     return {
       status: "error",
