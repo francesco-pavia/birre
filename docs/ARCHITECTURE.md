@@ -203,6 +203,12 @@ Trusted workflows run through `SECURITY DEFINER` functions in `public`:
 
 Authentication alone never reaches group screens: the `(main)` layout requires an active membership and redirects to onboarding or access denied. Invitation context is preserved through the magic-link callback using an allowlisted same-origin `next` path.
 
+### Events implementation (current scaffold)
+
+`supabase/migrations/20261119130000_events.sql` and its corrective `20261119140000_fix_events_returning.sql` create `events` and `event_responses`. Visibility rules live in RLS: active members read events that are not cancelled and ended no more than 30 days ago; every active member can create an event and becomes its organizer; only the organizer can edit, and cancellation goes through the security-definer `cancel_event` function. RSVPs are visible with their event and can be written only by the responding member until the event ends.
+
+The read-only screens are server components under `/events` and `/events/[id]`. `src/lib/events/data.ts` loads visible events, organizer names, RSVP totals, and the viewer's own answer through the request-scoped Supabase client, so RLS remains the authorization boundary. The list splits upcoming and past rows in the app because visibility is already enforced by the query, and the detail page calls `notFound()` when RLS returns no row. A profile that the viewer cannot read (for example, a removed member's) falls back to a neutral label rather than exposing membership history.
+
 Setup, local database commands, and the policy tests are documented in `supabase/README.md`.
 
 ## 6. PWA and offline behavior

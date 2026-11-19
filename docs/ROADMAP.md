@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Active — Phase 2 complete and verified on a phone; Phase 3 (events) is next.
+**Status:** Active — Phase 2 complete and verified on a phone; Phase 3 (events) is in progress.
 
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
@@ -35,8 +35,8 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [x] Run and pass the pgTAP policy suite with `supabase test db` (44 assertions, green in CI).
 - [x] Verify the invitation, role, and removal flows on a phone with real accounts.
 
-## Phase 3 — Events
-- [ ] Basic event list and detail views (no event photos, check-in, or attendance rewards).
+## Phase 3 - Events
+- [x] Basic event list and detail views (no event photos, check-in, or attendance rewards).
 - [ ] Event creation, editing, and cancellation.
 - [ ] RSVP flow.
 - [ ] Home view with upcoming events and recent activity.
@@ -68,7 +68,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 **Phase 2 — identity and the private group — is complete and verified on a phone (19 November 2026).** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Shared and personal invitations, email binding, revocation, role changes, removal, and re-joining were checked with real accounts.
 
-**Phase 3 — events is the next build milestone:** event list and detail views first, then creation/editing/cancellation, RSVP, and a Home section for upcoming events.
+**Phase 3 — events is in progress:** the read-only list and detail views now read the real tables. Event creation/editing/cancellation is next, then the RSVP flow and a Home section for upcoming events.
 
 Behaviours confirmed during phone verification:
 
