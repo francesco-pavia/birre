@@ -130,6 +130,13 @@ select throws_ok(
   'an outsider cannot RSVP'
 );
 
+select throws_ok(
+  $$select public.cancel_event('aaaaaaaa-0000-0000-0000-000000000001')$$,
+  '42501',
+  null,
+  'an outsider cannot cancel an event'
+);
+
 reset role;
 
 -- ---------------------------------------------------------------------------
@@ -189,6 +196,31 @@ select throws_ok(
   '42501',
   null,
   'a member cannot create an event on behalf of someone else'
+);
+
+with inserted as (
+  insert into public.events (id, title, starts_at)
+  values ('bbbbbbbb-0000-0000-0000-000000000001',
+          'Evento annullabile', now() + interval '9 days')
+  returning id
+)
+select is(
+  (select count(*)::int from inserted),
+  1,
+  'a member can create an event with an explicit id'
+);
+
+select throws_ok(
+  $$update public.events set cancelled_at = now()
+    where id = 'bbbbbbbb-0000-0000-0000-000000000001'$$,
+  '42501',
+  null,
+  'cancellation cannot bypass the cancel_event function'
+);
+
+select lives_ok(
+  $$select public.cancel_event('bbbbbbbb-0000-0000-0000-000000000001')$$,
+  'a member can cancel an event they organize'
 );
 
 with updated as (
@@ -286,14 +318,8 @@ reset role;
 select public.test_claims('11111111-1111-1111-1111-111111111111', 'organizer@example.com');
 set local role authenticated;
 
-with updated as (
-  update public.events set cancelled_at = now()
-  where id = 'aaaaaaaa-0000-0000-0000-000000000004'
-  returning 1
-)
-select is(
-  (select count(*)::int from updated),
-  1,
+select lives_ok(
+  $$select public.cancel_event('aaaaaaaa-0000-0000-0000-000000000004')$$,
   'the organizer can cancel their own event'
 );
 
@@ -302,6 +328,13 @@ select is(
     where id = 'aaaaaaaa-0000-0000-0000-000000000004'),
   0,
   'a cancelled event disappears from the organizer''s list as well'
+);
+
+select throws_ok(
+  $$select public.cancel_event('aaaaaaaa-0000-0000-0000-000000000003')$$,
+  'P0002',
+  null,
+  'an organizer cannot cancel another member''s event'
 );
 
 with updated as (
@@ -341,6 +374,13 @@ select throws_ok(
   '42501',
   null,
   'a removed member cannot create an event'
+);
+
+select throws_ok(
+  $$select public.cancel_event('aaaaaaaa-0000-0000-0000-000000000001')$$,
+  '42501',
+  null,
+  'a removed member cannot cancel an event'
 );
 
 reset role;

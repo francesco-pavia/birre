@@ -235,6 +235,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      cancel_event: {
+        Args: { p_event_id: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       member_role: MemberRole;
