@@ -54,12 +54,14 @@ See [`supabase/README.md`](supabase/README.md) for the local database workflow a
 ## Checks
 
 ```sh
-npm run lint
-npm run typecheck
-npm run build
+npm run verify
 ```
 
-Database policy tests require Docker: `supabase start`, `supabase db reset`, and `supabase test db`. CI runs the same checks on pull requests.
+That runs lint, type checking, and a production build in one go. The same commands are available individually as `npm run lint`, `npm run typecheck`, and `npm run build`.
+
+Database policy tests require Docker: `supabase start`, `supabase db reset`, and `supabase test db`.
+
+`.github/workflows/ci.yml` repeats these checks on pull requests and pushes to `main`, but GitHub Actions only runs when the account's billing is in good standing. Run `npm run verify` manually and check the workflows' status before relying on CI. Deployment to Vercel is independent of GitHub Actions.
 
 All current names, scores, events, member actions, and game results remain demonstrative mock data. Do not use this build as a source of real Birre balances or group records.
 
