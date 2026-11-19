@@ -226,6 +226,6 @@ These require product-owner decisions before the relevant features are fully imp
 
 ### Other product questions
 
-- Applicable privacy/legal requirements for the group still need review. The selected Supabase database region is Frankfurt, EU; regional hosting alone does not establish legal compliance.
+- Applicable privacy/legal requirements for the group still need review. The selected Supabase database region is Zurich, Switzerland (`eu-central-2`); regional hosting alone does not establish legal compliance.
 
 Do not silently resolve these questions in code. Record approved answers in the relevant feature or decision document.

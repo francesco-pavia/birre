@@ -18,7 +18,7 @@ Inbucket at `http://localhost:54324`.
 
 ## Hosted project
 
-1. Create the project in **Frankfurt (`eu-central-1`)**.
+1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.
 3. Apply the migration: `supabase db push`.
 4. In **Authentication → URL Configuration**, set the Site URL to the canonical

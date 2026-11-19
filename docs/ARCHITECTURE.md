@@ -11,8 +11,8 @@ The following choices are approved:
 
 - **Backend platform and database:** Supabase, using managed PostgreSQL, Supabase Auth, and Supabase Storage.
 - **Authentication:** Supabase Auth passwordless email magic links. Preserve invitation context through verification. The server validates and redeems the invitation before activating membership; authentication alone does not grant group access. Bootstrap the initial Creator from a server-only `CREATOR_EMAIL` allowlist on first sign-in. Use the provider's standard secure session behavior for the first release.
-- **Application hosting and deployment:** Vercel, connected to the GitHub repository for Next.js deployments. Configure app compute near Frankfurt where available; the production plan remains subject to capacity, availability, and eligibility requirements.
-- **Database region:** Supabase Frankfurt, EU (`eu-central-1`). Regional selection sets data location but does not by itself establish legal compliance. See [Supabase region documentation](https://supabase.com/docs/guides/platform/regions).
+- **Application hosting and deployment:** Vercel, connected to the GitHub repository for Next.js deployments. Configure app compute near Zurich where available; the production plan remains subject to capacity, availability, and eligibility requirements.
+- **Database region:** Supabase Zurich, Switzerland (`eu-central-2`). Regional selection sets data location but does not by itself establish legal compliance. See [Supabase region documentation](https://supabase.com/docs/guides/platform/regions).
 - **Mutation pattern:** Next.js Server Actions for normal app mutations; Route Handlers for callbacks and scheduled requests. Database transactions/functions and Row Level Security remain authoritative for membership, permissions, Birre balances, scoring, and payouts.
 - **Scheduled processing:** Supabase Cron runs an idempotent database job every minute to process due polls, daily activities, Monday team assignments, and weekly challenge finalization. Enforce opening/closing timestamps in the database using `Europe/Rome`; a delayed job must not extend participation windows. Supabase Cron supports scheduled SQL/functions and records job runs for inspection. See [Supabase Cron documentation](https://supabase.com/docs/guides/cron).
 - **Poll closure:** Close a poll transactionally as soon as the last member active at opening casts a vote. The scheduled job finalizes polls at their deadline and recovers any due work; participation writes must reject submissions at or after the stored closing timestamp.
@@ -34,7 +34,7 @@ The following supporting technologies remain proposals until confirmed during im
 | Authentication | Supabase Auth | Approved; passwordless email magic links |
 | File storage | Supabase Storage | Approved for avatars and private game evidence; event photos deferred |
 | Hosting | Vercel | Approved; production plan and operational limits remain to be confirmed |
-| Database region | Frankfurt, EU (`eu-central-1`) | Approved; regional location is not a legal-compliance guarantee |
+| Database region | Zurich, Switzerland (`eu-central-2`) | Approved; regional location is not a legal-compliance guarantee |
 | PWA | Web manifest + service worker (Serwist proposal) | Installable web experience; confirm library compatibility during implementation |
 | Scheduled work | Supabase Cron | Approved; idempotent database job runs every minute |
 | Mutation entry points | Server Actions + Route Handlers | Approved; Actions for normal mutations, Handlers for callbacks/scheduled requests |

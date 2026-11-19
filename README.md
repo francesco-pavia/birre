@@ -41,7 +41,7 @@ npm run dev
 
 Then:
 
-1. Create the Supabase project in **Frankfurt (`eu-central-1`)**.
+1. Create the Supabase project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Apply `supabase/migrations/` with `supabase link --project-ref <ref>` and `supabase db push`, or paste the migration into the SQL editor.
 3. In **Authentication → URL Configuration**, set the Site URL to the app origin and allow `<origin>/auth/callback`.
 4. Fill `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `CREATOR_EMAIL`, and `NEXT_PUBLIC_SITE_URL` in `.env.local`.

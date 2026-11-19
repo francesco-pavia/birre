@@ -29,7 +29,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [x] Bootstrap the single Creator from the server-only `CREATOR_EMAIL` allowlist.
 - [x] Implement direct (email-bound, single-use) and shared (reusable, revocable) invitations.
 - [x] Add onboarding, the gated app shell, and a minimal administration screen for invitations, roles, and removal.
-- [ ] Apply the migration to the Frankfurt Supabase project and verify magic-link delivery end to end.
+- [x] Apply the migration to the hosted Supabase project and verify magic-link delivery end to end.
 - [ ] Run and pass the pgTAP policy suite with `supabase test db`.
 - [ ] Verify the invitation, role, and removal flows on a phone with real accounts.
 
@@ -82,7 +82,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - Initial special games: pari-mutuel Bet (winning bettors split the pool proportionally; refunds for ties/invalid outcomes/no winners), Wheel (minimum two participants and creator-funded prize), and Impostor (minimum four players, one random impostor, majority group vote; creator-funded prize capped at 100 Birre). Games start after invite acceptance; declined invites can be revised and unanswered invites expire after 24 hours. An Administrator can void a started game; cancellations return escrow and reserved prizes.
 - Monthly ranking ties display the same dense-ranking position with no opt-out; all-time ranking is deferred. Events use RSVP only; event check-in/rewards/QR codes, photos, discussion, budgets, and push notifications are deferred, while group polls live in Play. Season badges stay in the MVP; further levels and achievements are deferred.
 - The MVP includes the agreed core game features, private Birre history, monthly rankings and season badges, weekly team results, and basic event RSVP.
-- Supabase, Supabase Auth email magic links, PostgreSQL, Supabase Storage, Vercel, Frankfurt EU database region, Next.js Server Actions/Route Handlers, and a one-minute Supabase Cron job are approved core architecture decisions. App compute should be configured near Frankfurt where available; applicable privacy/legal requirements still need review.
+- Supabase, Supabase Auth email magic links, PostgreSQL, Supabase Storage, Vercel, Zurich (Switzerland) database region, Next.js Server Actions/Route Handlers, and a one-minute Supabase Cron job are approved core architecture decisions. App compute should be configured near Zurich where available; applicable privacy/legal requirements still need review.
 - The existing design system is the MVP visual baseline; the current app logo and install icons live in `public/` and may still be refined through review.
 - Daily activity labels are Foto del giorno, Sondaggio, and Sfida del giorno. Select daily formats uniformly among types with eligible entries, then select an entry uniformly within the chosen type. Seed each of the three daily pools and two team challenge pools before launch.
 - MVP custom challenges use a numeric result with unit and target or a clearly defined completion task. Evidence is an in-app measurable result or text/photo proof reviewed by an Administrator; no GPS requirement.
@@ -94,7 +94,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ### Still to do in Phase 0
 - Review the new Next.js app on a phone and refine design tokens and flows before connecting live data.
-- Review applicable privacy/legal requirements before production; the Frankfurt region selection does not decide legal compliance.
+- Review applicable privacy/legal requirements before production; the Zurich, Switzerland region selection does not decide legal compliance.
 - Define the remaining supporting-library, hosting-plan, monitoring, and backup details in `ARCHITECTURE.md`.
 - Create GitHub Issues for implementation tasks once the MVP is sufficiently defined.
 
