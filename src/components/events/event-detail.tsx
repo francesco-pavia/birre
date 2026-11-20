@@ -5,7 +5,6 @@ import type { EventDetail } from "@/lib/events/data";
 import {
   EVENT_PHASE_LABELS,
   RSVP_GROUPS,
-  RSVP_LABELS,
   avatarColor,
   eventDateStamp,
   eventPhase,
@@ -13,6 +12,7 @@ import {
 } from "@/lib/events/format";
 
 import { CancelEventForm } from "./cancel-event-form";
+import { RsvpPicker } from "./rsvp-picker";
 
 function initialOf(name: string): string {
   return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
@@ -92,12 +92,11 @@ export function EventDetailView({ event }: { event: EventDetail }) {
             title={total === 1 ? "1 risposta" : `${total} risposte`}
           />
 
-          <p className="event-self-rsvp">
-            La tua risposta:{" "}
-            <span className={`rsvp-badge rsvp-${event.ownStatus ?? "none"}`}>
-              {event.ownStatus ? RSVP_LABELS[event.ownStatus] : "Nessuna"}
-            </span>
-          </p>
+          <RsvpPicker
+            eventId={event.id}
+            ownStatus={event.ownStatus}
+            closed={phase === "past"}
+          />
 
           {groups.length === 0 ? (
             <p className="muted">Nessuno ha ancora risposto.</p>
@@ -123,10 +122,6 @@ export function EventDetailView({ event }: { event: EventDetail }) {
               </div>
             ))
           )}
-
-          <p className="event-rsvp-note">
-            Le risposte restano aperte fino alla fine dell&apos;evento.
-          </p>
         </aside>
       </div>
     </>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireMember } from "@/lib/auth/identity";
+import type { RsvpStatus } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 import { isEventId } from "./ids";
@@ -14,10 +15,20 @@ export type EventFormState = {
   message?: string;
 };
 
+export type RsvpState = {
+  status: "idle" | "error";
+  message?: string;
+};
+
 const TITLE_MAX = 120;
 const DESCRIPTION_MAX = 2000;
 const LOCATION_MAX = 200;
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+const RSVP_VALUES: readonly RsvpStatus[] = ["going", "maybe", "cant_go"];
+
+function isRsvpStatus(value: string): value is RsvpStatus {
+  return (RSVP_VALUES as readonly string[]).includes(value);
+}
 
 type EventInput = {
   title: string;
@@ -182,4 +193,46 @@ export async function cancelEvent(
   revalidatePath("/events");
   revalidatePath(`/events/${eventId}`);
   redirect("/events");
+}
+
+/**
+ * One row per member and event. Upserting keeps the write atomic when two
+ * answers race, and RLS checks both the insert and the conflicting update:
+ * the member can only write their own row, only before the event ends.
+ */
+export async function setRsvp(
+  _previous: RsvpState,
+  formData: FormData,
+): Promise<RsvpState> {
+  const identity = await requireMember();
+
+  const eventId = readEventId(formData);
+  if (!eventId) return { status: "error", message: "Evento non valido." };
+
+  const status = readText(formData, "status");
+  if (!isRsvpStatus(status)) {
+    return { status: "error", message: "Risposta non valida." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("event_responses").upsert(
+    { event_id: eventId, user_id: identity.userId, status },
+    { onConflict: "event_id,user_id" },
+  );
+
+  if (error) {
+    const denied =
+      error.code === "42501" || error.message.includes("row-level security");
+
+    return {
+      status: "error",
+      message: denied
+        ? "Non puoi più rispondere a questo evento."
+        : "Non è stato possibile salvare la risposta. Riprova.",
+    };
+  }
+
+  revalidatePath("/events");
+  revalidatePath(`/events/${eventId}`);
+  return { status: "idle" };
 }

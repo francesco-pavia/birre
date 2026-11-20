@@ -211,6 +211,8 @@ The read-only screens are server components under `/events` and `/events/[id]`. 
 
 Creation and editing use the same form at `/events/new` and `/events/[id]/edit`; the edit route redirects non-organizers to the detail page. Server actions in `src/lib/events/actions.ts` validate and normalize the input, never accept an organizer from the client, and write through the request-scoped client. `datetime-local` values are wall-clock times in `Europe/Rome`, converted to the stored instant by `src/lib/events/time.ts`, including daylight-saving transitions. Cancellation is a client-confirmed form that calls `cancel_event` and returns to the list. Both mutations revalidate `/events` and the affected detail route.
 
+RSVPs are written from the detail screen by `setRsvp`, which upserts the member's own row with `onConflict: event_id,user_id`. The database enforces one answer per member and event, allows writes only until the event ends, and carries the state through the existing insert/update policies. The picker is replaced by the stored answer once the event is past, and the RSVP list refreshes as part of the same revalidation.
+
 Setup, local database commands, and the policy tests are documented in `supabase/README.md`.
 
 ## 6. PWA and offline behavior

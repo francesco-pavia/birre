@@ -43,7 +43,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 - [X] Basic event list and detail views (no event photos, check-in, or attendance rewards).
 - [X] Event creation, editing, and cancellation.
-- [ ] RSVP flow.
+- [X] RSVP flow.
 - [ ] Home view with upcoming events and recent activity.
 
 ## Phase 4 — Play and leaderboard
@@ -76,7 +76,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 **Phase 2 — identity and the private group — is complete and verified on a phone (19 November 2026).** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Shared and personal invitations, email binding, revocation, role changes, removal, and re-joining were checked with real accounts.
 
-**Phase 3 — events is in progress:** the list, detail, creation, editing, and cancellation flows now work against the real tables. The RSVP flow is next, then a Home section for upcoming events.
+**Phase 3 — events is in progress:** list, detail, creation, editing, cancellation, and RSVP now work against the real tables. The Home section for upcoming events is the remaining Phase 3 item.
 
 Behaviours confirmed during phone verification:
 
