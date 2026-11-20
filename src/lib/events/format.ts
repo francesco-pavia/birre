@@ -1,7 +1,6 @@
 import type { RsvpStatus } from "@/lib/supabase/database.types";
 
-/** The group lives in Italy, so every date is rendered in Europe/Rome. */
-export const GROUP_TIME_ZONE = "Europe/Rome";
+import { GROUP_TIME_ZONE } from "./time";
 
 const longDateFormatter = new Intl.DateTimeFormat("it-IT", {
   timeZone: GROUP_TIME_ZONE,

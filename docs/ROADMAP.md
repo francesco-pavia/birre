@@ -5,43 +5,49 @@
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
 ## Phase 0 — Product and technical foundations
-- [x] Create initial repository documentation.
-- [x] Confirm MVP scope; keep the remaining product questions listed in `PRODUCT_SPEC.md`.
-- [x] Record agreed product decisions in the specification and feature catalogue as they are made.
-- [x] Approve the core stack, hosting region, authentication, mutation pattern, and scheduler.
-- [x] Use the existing design system as the MVP baseline; refine detailed tokens after a mobile prototype.
-- [x] Set daily activity labels, type-balanced draws, launch pool seeds, MVP challenge evidence formats, the minimum Bet participation, and the Impostor discussion flow.
-- [x] Create a standalone clickable, mobile-first mock-data prototype to validate the flows (superseded by the Next.js app and removed).
-- [ ] Review the mobile-first flows on a phone; the first Next.js preview now provides the review target.
+
+- [X] Create initial repository documentation.
+- [X] Confirm MVP scope; keep the remaining product questions listed in `PRODUCT_SPEC.md`.
+- [X] Record agreed product decisions in the specification and feature catalogue as they are made.
+- [X] Approve the core stack, hosting region, authentication, mutation pattern, and scheduler.
+- [X] Use the existing design system as the MVP baseline; refine detailed tokens after a mobile prototype.
+- [X] Set daily activity labels, type-balanced draws, launch pool seeds, MVP challenge evidence formats, the minimum Bet participation, and the Impostor discussion flow.
+- [X] Create a standalone clickable, mobile-first mock-data prototype to validate the flows (superseded by the Next.js app and removed).
+- [X] Review the mobile-first flows on a phone; the first Next.js preview now provides the review target.
 - [ ] Create initial GitHub issue backlog.
 
 ## Phase 1 — PWA foundation
+
 - Build the approved prototype flows directly into the real Next.js project, using mock data until authentication and database features are ready.
-- [x] Initialize application and TypeScript configuration.
-- [x] Add responsive app shell and five-section navigation.
-- [x] Add initial mobile layouts for Home, Gioca, Eventi, Classifica, and Profilo.
-- [x] Add an app manifest and initial icon; service-worker install/update behavior remains open.
-- [x] Add linting, type checking, and CI.
-- [x] Configure the local and production environments: Supabase project, Vercel deployment, Auth URL configuration, custom SMTP, and CI.
+
+- [X] Initialize application and TypeScript configuration.
+- [X] Add responsive app shell and five-section navigation.
+- [X] Add initial mobile layouts for Home, Gioca, Eventi, Classifica, and Profilo.
+- [X] Add an app manifest and initial icon; service-worker install/update behavior remains open.
+- [X] Add linting, type checking, and CI.
+- [X] Configure the local and production environments: Supabase project, Vercel deployment, Auth URL configuration, custom SMTP, and CI.
 - [ ] Add code formatting (Prettier or equivalent) and a dedicated preview environment.
 
 ## Phase 2 — Identity and private group
-- [x] Scaffold Supabase magic-link authentication, the callback route, and proxy session refresh.
-- [x] Add profiles, memberships, invitations, and redemption tables with enforced row-level security.
-- [x] Bootstrap the single Creator from the server-only `CREATOR_EMAIL` allowlist.
-- [x] Implement direct (email-bound, single-use) and shared (reusable, revocable) invitations.
-- [x] Add onboarding, the gated app shell, and a minimal administration screen for invitations, roles, and removal.
-- [x] Apply the migration to the hosted Supabase project and verify magic-link delivery end to end.
-- [x] Run and pass the pgTAP policy suite with `supabase test db` (44 assertions, green in CI).
-- [x] Verify the invitation, role, and removal flows on a phone with real accounts.
+
+- [X] Scaffold Supabase magic-link authentication, the callback route, and proxy session refresh.
+- [X] Add profiles, memberships, invitations, and redemption tables with enforced row-level security.
+- [X] Bootstrap the single Creator from the server-only `CREATOR_EMAIL` allowlist.
+- [X] Implement direct (email-bound, single-use) and shared (reusable, revocable) invitations.
+- [X] Add onboarding, the gated app shell, and a minimal administration screen for invitations, roles, and removal.
+- [X] Apply the migration to the hosted Supabase project and verify magic-link delivery end to end.
+- [X] Run and pass the pgTAP policy suite with `supabase test db` (44 assertions, green in CI).
+- [X] Verify the invitation, role, and removal flows on a phone with real accounts.
 
 ## Phase 3 - Events
-- [x] Basic event list and detail views (no event photos, check-in, or attendance rewards).
-- [ ] Event creation, editing, and cancellation.
+
+- [X] Basic event list and detail views (no event photos, check-in, or attendance rewards).
+- [X] Event creation, editing, and cancellation.
 - [ ] RSVP flow.
 - [ ] Home view with upcoming events and recent activity.
 
 ## Phase 4 — Play and leaderboard
+
 - [ ] Implement the approved numeric-result and completion-task challenge forms with their evidence/review paths.
 - [ ] Implement member-created challenge pools and type-balanced daily/weekly selections, including the five seeded draw types.
 - [ ] Implement daily activities, team challenges, and special-game sessions.
@@ -50,6 +56,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [ ] Add anti-duplication and authorization tests.
 
 ## Phase 5 — Polish and launch
+
 - [ ] Accessibility and responsive QA.
 - [ ] PWA install/update/offline QA.
 - [ ] Security and privacy review.
@@ -57,18 +64,19 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [ ] Invite initial group and collect feedback.
 
 ## Later / candidate features
+
 - Rich trip itinerary planning.
 - Event check-in and check-in QR codes, attendance rewards, event photos, event discussion, and budgets/expenses.
 - All-time rankings, levels, and additional achievements beyond permanent season badges.
 - Push notifications.
 - More challenge types, teams, and seasons.
-
+- New daily challenge: challenges to complete (e.g. take a photo of a member and post it on the whatsapp group; buy something for member x; etc.); they can be generated with ai and stay forever in the pool as they can be done again.
 
 ## Current focus
 
 **Phase 2 — identity and the private group — is complete and verified on a phone (19 November 2026).** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Shared and personal invitations, email binding, revocation, role changes, removal, and re-joining were checked with real accounts.
 
-**Phase 3 — events is in progress:** the read-only list and detail views now read the real tables. Event creation/editing/cancellation is next, then the RSVP flow and a Home section for upcoming events.
+**Phase 3 — events is in progress:** the list, detail, creation, editing, and cancellation flows now work against the real tables. The RSVP flow is next, then a Home section for upcoming events.
 
 Behaviours confirmed during phone verification:
 
@@ -83,6 +91,7 @@ Operational facts learned while going live:
 - The policy suite proved its value immediately: its first run found a `profiles_select` policy that checked only the target's membership, letting any authenticated account read active members' profiles. The fix is `20261119120000_tighten_profiles_select.sql`.
 
 ### Agreed so far
+
 - Five primary sections: Home, Play, Events, Ranking, Profile.
 - One private group only; no multi-group creation or switching.
 - Both administrator-issued individual invitations and shared invitation links; direct invitations are single-use with no expiry, while shared links are reusable with no automatic expiry or use limit.
@@ -109,6 +118,7 @@ Operational facts learned while going live:
 - A tie in the weekly team competition does not change rewards: both teams receive their full accumulated points.
 
 ### Still to do in Phase 0
+
 - Review the new Next.js app on a phone and refine design tokens and flows before connecting live data.
 - Review applicable privacy/legal requirements before production; the Zurich, Switzerland region selection does not decide legal compliance.
 - Define the remaining supporting-library, hosting-plan, monitoring, and backup details in `ARCHITECTURE.md`.

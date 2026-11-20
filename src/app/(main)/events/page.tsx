@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { EventList, type EventView } from "@/components/events/event-list";
 import { PageHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
@@ -23,13 +25,9 @@ export default async function EventsPage({
         eyebrow="PIANI DEL GRUPPO"
         title="Eventi"
         action={
-          <span className="season-chip">
-            {upcoming.length === 0
-              ? "Nessun evento"
-              : upcoming.length === 1
-                ? "1 in programma"
-                : `${upcoming.length} in programma`}
-          </span>
+          <Link className="button button-dark" href="/events/new">
+            ＋ Crea evento
+          </Link>
         }
       />
       <EventList events={events} view={selected} />

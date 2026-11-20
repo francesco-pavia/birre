@@ -209,6 +209,8 @@ Authentication alone never reaches group screens: the `(main)` layout requires a
 
 The read-only screens are server components under `/events` and `/events/[id]`. `src/lib/events/data.ts` loads visible events, organizer names, RSVP totals, and the viewer's own answer through the request-scoped Supabase client, so RLS remains the authorization boundary. The list splits upcoming and past rows in the app because visibility is already enforced by the query, and the detail page calls `notFound()` when RLS returns no row. A profile that the viewer cannot read (for example, a removed member's) falls back to a neutral label rather than exposing membership history.
 
+Creation and editing use the same form at `/events/new` and `/events/[id]/edit`; the edit route redirects non-organizers to the detail page. Server actions in `src/lib/events/actions.ts` validate and normalize the input, never accept an organizer from the client, and write through the request-scoped client. `datetime-local` values are wall-clock times in `Europe/Rome`, converted to the stored instant by `src/lib/events/time.ts`, including daylight-saving transitions. Cancellation is a client-confirmed form that calls `cancel_event` and returns to the list. Both mutations revalidate `/events` and the affected detail route.
+
 Setup, local database commands, and the policy tests are documented in `supabase/README.md`.
 
 ## 6. PWA and offline behavior

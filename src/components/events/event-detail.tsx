@@ -12,6 +12,8 @@ import {
   formatEventSchedule,
 } from "@/lib/events/format";
 
+import { CancelEventForm } from "./cancel-event-form";
+
 function initialOf(name: string): string {
   return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
 }
@@ -37,7 +39,7 @@ export function EventDetailView({ event }: { event: EventDetail }) {
           <strong>{stamp.day}</strong>
           <span>{stamp.month}</span>
         </div>
-        <div>
+        <div className="event-detail-heading-copy">
           <span className="eyebrow">{EVENT_PHASE_LABELS[phase]}</span>
           <h1>{event.title}</h1>
           <p className="muted">
@@ -45,6 +47,14 @@ export function EventDetailView({ event }: { event: EventDetail }) {
             {event.isOrganizer ? " (tu)" : ""}
           </p>
         </div>
+        {event.isOrganizer ? (
+          <div className="event-organizer-actions">
+            <Link className="button button-outline" href={`/events/${event.id}/edit`}>
+              Modifica
+            </Link>
+            <CancelEventForm eventId={event.id} />
+          </div>
+        ) : null}
       </header>
 
       <div className="event-detail-layout">

@@ -6,6 +6,7 @@ import type { Database, RsvpStatus } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 import { eventPhase } from "./format";
+import { isEventId } from "./ids";
 
 type Client = SupabaseClient<Database>;
 
@@ -43,9 +44,6 @@ export type EventOverview = {
   upcoming: EventListItem[];
   past: EventListItem[];
 };
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * A removed member keeps their events and RSVPs, but their profile is hidden
@@ -157,7 +155,7 @@ export async function getEventDetail(
   eventId: string,
   viewerId: string,
 ): Promise<EventDetail | null> {
-  if (!UUID_PATTERN.test(eventId)) return null;
+  if (!isEventId(eventId)) return null;
 
   const supabase = await createClient();
 

@@ -210,6 +210,20 @@ select is(
   'a member can create an event with an explicit id'
 );
 
+with updated as (
+  update public.events
+  set starts_at = now() + interval '10 days',
+      ends_at = now() + interval '12 days',
+      location = 'Rifugio'
+  where id = 'bbbbbbbb-0000-0000-0000-000000000001'
+  returning starts_at, ends_at
+)
+select is(
+  (select ends_at - starts_at from updated),
+  interval '2 days',
+  'the organizer can change the schedule and place of their event'
+);
+
 select throws_ok(
   $$update public.events set cancelled_at = now()
     where id = 'bbbbbbbb-0000-0000-0000-000000000001'$$,
