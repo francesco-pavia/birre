@@ -61,7 +61,7 @@ function UpcomingEventPanel({ event }: { event: EventListItem | null }) {
   if (!event) {
     return (
       <section className="panel event-panel">
-        <SectionHeading eyebrow="PROSSIMO EVENTO" title="Una cosa bella" link="/events" linkLabel="Tutti gli eventi" />
+        <SectionHeading eyebrow="PROSSIMO EVENTO" title="Il prossimo piano" link="/events" linkLabel="Tutti gli eventi" />
         <div className="event-empty">
           <span aria-hidden="true">✳</span>
           <p>Nessun evento in programma. Proponi tu il prossimo piano.</p>
@@ -79,7 +79,7 @@ function UpcomingEventPanel({ event }: { event: EventListItem | null }) {
 
   return (
     <section className="panel event-panel">
-      <SectionHeading eyebrow="PROSSIMO EVENTO" title="Una cosa bella" link="/events" linkLabel="Tutti gli eventi" />
+      <SectionHeading eyebrow="PROSSIMO EVENTO" title="Il prossimo piano" link="/events" linkLabel="Tutti gli eventi" />
       <div className="event-preview">
         <div className="date-stamp" aria-hidden="true">
           <strong>{stamp.day}</strong>
