@@ -26,6 +26,11 @@ const monthFormatter = new Intl.DateTimeFormat("it-IT", {
   month: "short",
 });
 
+const monthLongFormatter = new Intl.DateTimeFormat("it-IT", {
+  timeZone: GROUP_TIME_ZONE,
+  month: "long",
+});
+
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
@@ -45,6 +50,40 @@ export function eventDateStamp(value: string): { day: string; month: string } {
     day: dayFormatter.format(date),
     month: monthFormatter.format(date).replace(".", "").toUpperCase(),
   };
+}
+
+/** Today in the group timezone, shaped like the existing heading. */
+export function formatToday(now: Date = new Date()): string {
+  return longDate(now).toUpperCase();
+}
+
+/** Month name for the current season chip. */
+export function formatSeasonMonth(now: Date = new Date()): string {
+  return monthLongFormatter.format(now);
+}
+
+/** Short Italian "x minutes ago" label for recent activity. */
+export function formatRelativeTime(value: string, now: Date = new Date()): string {
+  const date = new Date(value);
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60000);
+
+  if (minutes < 1) return "adesso";
+
+  if (minutes < 60) {
+    return `${minutes} ${minutes === 1 ? "minuto" : "minuti"} fa`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `${hours} ${hours === 1 ? "ora" : "ore"} fa`;
+  }
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) {
+    return `${days} ${days === 1 ? "giorno" : "giorni"} fa`;
+  }
+
+  return longDate(date);
 }
 
 /**

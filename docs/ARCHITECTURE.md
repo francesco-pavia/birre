@@ -213,6 +213,8 @@ Creation and editing use the same form at `/events/new` and `/events/[id]/edit`;
 
 RSVPs are written from the detail screen by `setRsvp`, which upserts the member's own row with `onConflict: event_id,user_id`. The database enforces one answer per member and event, allows writes only until the event ends, and carries the state through the existing insert/update policies. The picker is replaced by the stored answer once the event is past, and the RSVP list refreshes as part of the same revalidation.
 
+Home reuses `getEventOverview` for two real widgets: the next upcoming event, with its organizer, schedule, place, RSVP totals, the viewer's answer, and a link to the detail page; and recent group activity, currently event proposals ordered by `created_at`. Season, Birre, leaderboard, team, and daily-activity widgets still use demo data until Play, scoring, and ranking are implemented, and the app banner says so.
+
 Setup, local database commands, and the policy tests are documented in `supabase/README.md`.
 
 ## 6. PWA and offline behavior

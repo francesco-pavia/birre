@@ -22,6 +22,7 @@ export type EventListItem = {
   location: string | null;
   startsAt: string;
   endsAt: string | null;
+  createdAt: string;
   organizerName: string;
   counts: RsvpCounts;
   ownStatus: RsvpStatus | null;
@@ -91,7 +92,7 @@ export async function getEventOverview(viewerId: string): Promise<EventOverview>
 
   const { data: events, error: eventsError } = await supabase
     .from("events")
-    .select("id, organizer_id, title, location, starts_at, ends_at")
+    .select("id, organizer_id, title, location, starts_at, ends_at, created_at")
     .order("starts_at", { ascending: true });
 
   if (eventsError) throw new Error(eventsError.message);
@@ -129,6 +130,7 @@ export async function getEventOverview(viewerId: string): Promise<EventOverview>
     location: event.location,
     startsAt: event.starts_at,
     endsAt: event.ends_at,
+    createdAt: event.created_at,
     organizerName: organizerNames.get(event.organizer_id) ?? UNKNOWN_MEMBER,
     counts: countsByEvent.get(event.id) ?? emptyCounts(),
     ownStatus: ownStatusByEvent.get(event.id) ?? null,
@@ -161,7 +163,7 @@ export async function getEventDetail(
 
   const { data: event, error: eventError } = await supabase
     .from("events")
-    .select("id, organizer_id, title, description, location, starts_at, ends_at")
+    .select("id, organizer_id, title, description, location, starts_at, ends_at, created_at")
     .eq("id", eventId)
     .maybeSingle();
 
@@ -203,6 +205,7 @@ export async function getEventDetail(
     location: event.location,
     startsAt: event.starts_at,
     endsAt: event.ends_at,
+    createdAt: event.created_at,
     organizerName: displayNames.get(event.organizer_id) ?? UNKNOWN_MEMBER,
     counts,
     ownStatus,

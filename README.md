@@ -73,7 +73,7 @@ Database policy tests require Docker: `supabase start`, `supabase db reset`, and
 
 `.github/workflows/ci.yml` repeats these checks on every push to `main` and on pull requests: lint, typecheck, build, and the pgTAP policy suites against a freshly migrated database. Vercel deployments are independent of GitHub Actions, but Actions itself needs the GitHub account's billing to be in good standing. Run `npm run verify` before pushing anyway.
 
-Account, profile, membership, and invitation data are real. Scores, events, challenges, and game results remain demonstrative mock data: do not rely on the app for real Birre balances or game records yet.
+Account, profile, membership, invitation, and event data are real, including RSVPs. Scores, challenges, and game results remain demonstrative mock data: do not rely on the app for real Birre balances or game records yet.
 
 ## Contributing and coding agents
 
