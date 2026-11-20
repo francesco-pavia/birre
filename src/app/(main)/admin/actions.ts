@@ -108,7 +108,7 @@ export async function setMemberRole(
 ): Promise<MutationState> {
   const identity = await requireAdmin();
   if (identity.membership.role !== "creator") {
-    return { status: "error", message: "Solo il Creator può modificare i ruoli." };
+    return { status: "error", message: "Solo il Mastro Birraio può modificare i ruoli." };
   }
 
   const userId = String(formData.get("userId") ?? "");

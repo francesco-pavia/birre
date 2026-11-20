@@ -13,7 +13,7 @@ export default async function JoinPage({ params }: JoinPageProps) {
   const token = normalizeInviteToken(rawToken);
 
   if (!token) {
-    return <InviteProblem title="Link non valido" message="Questo link non sembra completo. Chiedi un nuovo invito a un amministratore." />;
+    return <InviteProblem title="Link non valido" message="Questo link non sembra completo. Chiedi un nuovo invito a chi gestisce il gruppo." />;
   }
 
   const identity = await getIdentity();
@@ -24,11 +24,11 @@ export default async function JoinPage({ params }: JoinPageProps) {
   const invitation = await getInvitationPreview(token);
 
   if (!invitation) {
-    return <InviteProblem title="Invito non trovato" message="Questo invito non esiste più. Chiedi un nuovo link a un amministratore." />;
+    return <InviteProblem title="Invito non trovato" message="Questo invito non esiste più. Chiedi un nuovo link a chi gestisce il gruppo." />;
   }
 
   if (invitation.status === "revoked") {
-    return <InviteProblem title="Invito revocato" message="Questo invito è stato revocato. Chiedi un nuovo link a un amministratore." />;
+    return <InviteProblem title="Invito revocato" message="Questo invito è stato revocato. Chiedi un nuovo link a chi gestisce il gruppo." />;
   }
 
   if (invitation.status === "used") {
@@ -63,7 +63,7 @@ export default async function JoinPage({ params }: JoinPageProps) {
 
       <p className="auth-note">
         Useremo un link via email al posto della password. L&apos;invito resta valido finché
-        un amministratore non lo revoca.
+        chi gestisce il gruppo non lo revoca.
       </p>
     </>
   );

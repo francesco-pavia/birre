@@ -33,6 +33,8 @@ Plans, conversations, events, photos, and friendly competitions often end up sca
 - **Administrators:** trusted members appointed by the Creator. They manage invitations, membership, daily activities, and shared app settings, but cannot grant or revoke administrator privileges or change the Creator role.
 - **Members:** everyone else in the group. They participate in activities, organize events, and can create custom daily and team challenges for the challenge pool.
 
+The interface labels these roles **Mastro Birraio** (Creator), **Salsicciaro Maggiore** (Administrator), and **Bevitore Semplice** (Member). Database values and internal identifiers remain `creator`, `admin`, and `member`; the themed labels are presentation only and grant no additional permissions.
+
 The founding group consists of **8 members**, and the product is expected to serve this stable group rather than accommodate frequent membership turnover. Membership changes should still be handled correctly, but should remain a lightweight edge case rather than drive unnecessary product complexity.\n\nBirre Calde serves **one private group only**. Members share the same events, daily activities, competitions, rankings, and group history. Users cannot create, join, or switch between multiple groups within the app. There is exactly one Creator; the Creator role is reserved and cannot be assigned or revoked by an administrator. The Creator can promote a member to Administrator or revoke an Administrator's privileges, returning that person to Member. The initial Creator is established from a server-side `CREATOR_EMAIL` allowlist on first sign-in; no other account can claim the Creator role.
 
 ## 5. Product principles

@@ -35,25 +35,25 @@ export function messageForDataError(error: MaybeError): string {
     return "La bio può avere al massimo 500 caratteri.";
   }
   if (message.includes("Only the Creator can change roles")) {
-    return "Solo il Creator può modificare i ruoli.";
+    return "Solo il Mastro Birraio può modificare i ruoli.";
   }
   if (message.includes("The Creator cannot change their own role")) {
-    return "Il Creator non può cambiare il proprio ruolo.";
+    return "Il Mastro Birraio non può cambiare il proprio ruolo.";
   }
   if (message.includes("Role must be admin or member")) {
-    return "Il ruolo può essere solo Admin o Membro.";
+    return "Il ruolo può essere solo Salsicciaro Maggiore o Bevitore Semplice.";
   }
   if (message.includes("Only the Creator can remove an Administrator")) {
-    return "Solo il Creator può rimuovere un Admin.";
+    return "Solo il Mastro Birraio può rimuovere un Salsicciaro Maggiore.";
   }
   if (message.includes("Cannot remove yourself")) {
     return "Non puoi rimuovere te stesso dal gruppo.";
   }
   if (message.includes("Member not found")) {
-    return "Membro non trovato.";
+    return "Persona non trovata.";
   }
   if (message.includes("Administrator required")) {
-    return "Questa operazione è riservata agli amministratori.";
+    return "Questa operazione è riservata a Mastro Birraio e Salsicciari Maggiori.";
   }
   if (message.includes("Valid email required")) {
     return "Inserisci un indirizzo email valido.";
@@ -62,7 +62,7 @@ export function messageForDataError(error: MaybeError): string {
     return "Questa email appartiene già a un membro del gruppo.";
   }
   if (message.includes("Creator already exists")) {
-    return "Il Creator è già stato configurato.";
+    return "Il Mastro Birraio è già stato configurato.";
   }
   if (message.includes("User is already a member")) {
     return "Questa persona è già membro del gruppo.";

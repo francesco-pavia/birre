@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Active — Phase 2 complete and verified on a phone; Phase 3 (events) is in progress.
+**Status:** Active — Phase 3 (events) complete and verified on a phone; Phase 4 (Play and leaderboard) is next.
 
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
@@ -76,7 +76,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 **Phase 2 — identity and the private group — is complete and verified on a phone (19 November 2026).** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Shared and personal invitations, email binding, revocation, role changes, removal, and re-joining were checked with real accounts.
 
-**Phase 3 — events is in progress:** all four checklist items are implemented against the real tables and await phone verification. Home shows the next real event and recent event proposals; its season, Birre, team, and daily-activity widgets stay demonstrative until Phase 4.
+**Phase 3 — events is complete and verified on a phone (20 November 2026).** List, detail, creation, editing, cancellation, RSVP, and the Home widgets for the next event and recent event proposals run against the real tables. Home's season, Birre, team, and daily-activity widgets stay demonstrative until Phase 4.
 
 Behaviours confirmed during phone verification:
 
@@ -97,7 +97,7 @@ Operational facts learned while going live:
 - Both administrator-issued individual invitations and shared invitation links; direct invitations are single-use with no expiry, while shared links are reusable with no automatic expiry or use limit.
 - The initial Creator is bootstrapped from a server-side `CREATOR_EMAIL` allowlist on first sign-in.
 - Onboarding requires a display name; bio and profile photo are optional.
-- Three roles: one Creator, Administrators appointed/revoked only by the Creator, and Members.
+- Three roles: one Creator, Administrators appointed/revoked only by the Creator, and Members. The interface labels them **Mastro Birraio**, **Salsicciaro Maggiore**, and **Bevitore Semplice** while the stored identifiers stay `creator`, `admin`, and `member`.
 - Weekly team rewards go to everyone assigned to a team for that week, even if they leave or are removed before distribution.
 - Founding group: 8 members, expected to remain stable; membership changes are supported as edge cases rather than a central product flow.
 - New members can access the app immediately and start monthly individual Birre from their membership start date, with no retroactive points; they join the weekly team competition at the next Monday assignment after their membership becomes active.

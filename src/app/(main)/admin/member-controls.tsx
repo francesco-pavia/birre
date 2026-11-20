@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { ROLE_LABELS } from "@/lib/auth/roles";
 import type { MemberRole } from "@/lib/supabase/database.types";
 
 import { removeMember, setMemberRole, type MutationState } from "./actions";
@@ -38,8 +39,8 @@ export function MemberControls({
         <form action={roleAction} className="role-form">
           <input type="hidden" name="userId" value={userId} />
           <select name="role" defaultValue={role} aria-label={`Ruolo di ${displayName}`}>
-            <option value="member">Membro</option>
-            <option value="admin">Admin</option>
+            <option value="member">{ROLE_LABELS.member}</option>
+            <option value="admin">{ROLE_LABELS.admin}</option>
           </select>
           <button className="button button-outline" type="submit" disabled={rolePending}>
             {rolePending ? "Salvo…" : "Salva"}

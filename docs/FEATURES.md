@@ -142,7 +142,7 @@ Profile personalization:
 - Members can set and edit a short personal bio.
 - Members can set and edit their display name and nickname. A display name is required during onboarding; bio and profile photo are optional.
 
-Keep the profile's default view simple and uncluttered. It should show the member's photo, display name/nickname, short bio, membership role (**Creator, Administrator, or Member**), current team, and a concise summary of current monthly Birre and ranking. Include a clearly labelled **Inspect profile** action that opens a separate detailed view.
+Keep the profile's default view simple and uncluttered. It should show the member's photo, display name/nickname, short bio, membership role (**Mastro Birraio, Salsicciaro Maggiore, or Bevitore Semplice**, stored as `creator`, `admin`, or `member`), current team, and a concise summary of current monthly Birre and ranking. Include a clearly labelled **Inspect profile** action that opens a separate detailed view.
 
 The detailed profile inspection view is visible to every member of the private group and shows the selected member's statistics and history, including current and historical monthly rankings, participation statistics, and permanent season badges. The membership role should be clearly visible, but it is informational and does not grant permissions by itself. Birre transaction history is private to the profile owner. Do not expose private email addresses, account metadata, or other private settings to other members.
 

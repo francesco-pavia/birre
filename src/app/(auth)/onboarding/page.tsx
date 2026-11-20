@@ -39,7 +39,7 @@ export default async function OnboardingPage({
         <h1>{creatorEligible ? "Crea il gruppo" : "Benvenuto"}</h1>
         <p>
           {creatorEligible
-            ? "Sei il Creator di Birre Calde. Scegli come vuoi apparire agli altri membri: potrai cambiarlo quando vuoi."
+            ? "Sei il Mastro Birraio di Birre Calde. Scegli come vuoi apparire agli altri membri: potrai cambiarlo quando vuoi."
             : "Scegli il nome che vedranno gli altri membri. Bastano pochi secondi."}
         </p>
       </div>
@@ -68,8 +68,8 @@ function OnboardingProblem({ invitationExists }: { invitationExists: boolean }) 
         <h1>{invitationExists ? "Invito non utilizzabile" : "Serve un invito"}</h1>
         <p>
           {invitationExists
-            ? "Questo invito è riservato a un'altra email, è già stato usato o è stato revocato. Esci e accedi con l'indirizzo corretto, oppure chiedi un nuovo invito a un amministratore."
-            : "La tua email è verificata, ma non fai ancora parte del gruppo. Chiedi un invito a un amministratore e riapri il link che ti invierà."}
+            ? "Questo invito è riservato a un'altra email, è già stato usato o è stato revocato. Esci e accedi con l'indirizzo corretto, oppure chiedi un nuovo invito a chi gestisce il gruppo."
+            : "La tua email è verificata, ma non fai ancora parte del gruppo. Chiedi un invito a chi gestisce il gruppo e riapri il link che ti invierà."}
         </p>
       </div>
 

@@ -17,7 +17,7 @@ The weekly teams have permanent identities: **Birre** and **Salsicce**. Each tea
 
 ## 2. UX principles
 
-- **App language:** Italian is the default language for the user interface and all user-facing copy in the initial release. Use natural, consistent Italian for navigation, buttons, instructions, notifications, validation messages, dates, and activity content. Keep the primary navigation label **Home** in English. Label daily activities **Foto del giorno**, **Sondaggio**, and **Sfida del giorno**.
+- **App language:** Italian is the default language for the user interface and all user-facing copy in the initial release. Use natural, consistent Italian for navigation, buttons, instructions, notifications, validation messages, dates, and activity content. Keep the primary navigation label **Home** in English. Label daily activities **Foto del giorno**, **Sondaggio**, and **Sfida del giorno**. Membership roles appear as **Mastro Birraio**, **Salsicciaro Maggiore**, and **Bevitore Semplice**.
 
 - Design mobile-first; desktop should enhance rather than dictate the experience.
 - Keep primary navigation and common actions easy to reach with one hand.

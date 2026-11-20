@@ -68,7 +68,7 @@ export default async function AdminPage() {
       <PageHeading
         eyebrow="AMMINISTRAZIONE"
         title="Gestione"
-        action={<span className="season-chip">Solo Creator e Admin</span>}
+        action={<span className="season-chip">Solo Mastro Birraio e Salsicciari Maggiori</span>}
       />
 
       <div className="admin-layout">
@@ -76,7 +76,7 @@ export default async function AdminPage() {
           <SectionHeading eyebrow="GRUPPO" title="Membri" />
           <p className="panel-subtitle">
             {memberships.filter((membership) => membership.status === "active").length} membri
-            attivi. Il Creator può nominare o revocare gli Admin.
+            attivi. Il Mastro Birraio può nominare o revocare i Salsicciari Maggiori.
           </p>
 
           <ul className="admin-member-list">

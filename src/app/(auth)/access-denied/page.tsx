@@ -14,7 +14,7 @@ export default async function AccessDeniedPage() {
         <h1>Serve un invito</h1>
         <p>
           Birre Calde è un gruppo privato. Avere un account non basta: serve un invito
-          valido di un amministratore.
+          valido di chi gestisce il gruppo.
         </p>
       </div>
 
@@ -34,7 +34,7 @@ export default async function AccessDeniedPage() {
       )}
 
       <p className="auth-note">
-        Se pensi di dover avere accesso, chiedi un nuovo link a un amministratore del gruppo.
+        Se pensi di dover avere accesso, chiedi un nuovo link a chi gestisce il gruppo.
       </p>
     </>
   );
