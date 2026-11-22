@@ -57,7 +57,7 @@ The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
    it and the next push would fail.
 4. In **Authentication → URL Configuration**, set the Site URL to the canonical
    app origin and add `<origin>/**` to the redirect allow list. The app appends
-   `/auth/callback?next=…`, and a single `*` stops at the first slash.
+   `/auth/confirm?next=…`, and a single `*` stops at the first slash.
 5. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
    `SUPABASE_SECRET_KEY`, `CREATOR_EMAIL`, and `NEXT_PUBLIC_SITE_URL` to the
    local and Vercel environments.
@@ -70,10 +70,22 @@ Supabase's built-in email delivery only reaches addresses on the Supabase
 organisation and is capped at two emails per hour. It is enough to bootstrap the
 Creator; a custom SMTP provider is required before inviting anyone else.
 
-Magic links use Supabase's PKCE flow, so the link must be opened in the same
-browser where the address was entered. If cross-device links become necessary,
-customize the Magic Link email template to use `token_hash` and point it at
-`/auth/callback` instead of relying on the default `code` exchange.
+Magic links do not use Supabase's default PKCE `code` flow. The Magic Link
+template ([`templates/magic_link.html`](templates/magic_link.html)) appends
+`&token_hash=…&type=magiclink` to the `RedirectTo` URL, which points at
+`/auth/confirm?next=…`. That page shows a confirmation button and only
+exchanges the hash for a session after the user presses it. This keeps the link
+working when the email opens in a different browser or an installed PWA, which
+loses the PKCE code verifier, and stops mail scanners that prefetch links from
+spending the one-time token.
+
+The template is declared in `config.toml` under `[auth.email.template.magic_link]`
+so local development matches production. `config.toml` also holds
+local-development values such as `site_url = "http://localhost:3000"`, so do
+not push it directly to the hosted project. To update the hosted template, use a
+throwaway workdir containing only the template declaration and run
+`supabase config push --workdir <dir> --remote <project-ref>`. `config push`
+leaves undeclared remote properties unchanged.
 
 ## Security model
 

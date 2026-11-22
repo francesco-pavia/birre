@@ -17,8 +17,9 @@ export function LoginForm({ next, invite }: { next: string; invite: string | nul
         </span>
         <h2>Controlla la posta</h2>
         <p>
-          Ti abbiamo inviato un link di accesso. Aprilo su questo dispositivo per entrare
-          in Birre Calde. Se non lo trovi, controlla anche lo spam.
+          Ti abbiamo inviato un link di accesso. Aprilo dal telefono o dal computer e
+          premi il pulsante per entrare in Birre Calde. Se non lo trovi, controlla
+          anche lo spam.
         </p>
       </div>
     );

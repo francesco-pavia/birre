@@ -34,7 +34,10 @@ export async function requestMagicLink(
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(destination)}`,
+      // The email template appends token_hash and type to this URL. Verification
+      // happens behind a user gesture on /auth/confirm, so it works even when
+      // the link opens in a different browser or installed PWA.
+      emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(destination)}`,
       shouldCreateUser: true,
     },
   });

@@ -201,7 +201,9 @@ Trusted workflows run through `SECURITY DEFINER` functions in `public`:
 - `revoke_invitation(id)`, `set_member_role(user_id, role)`, and `remove_member(user_id)` enforce Creator/Administrator boundaries.
 - `bootstrap_creator(user_id, display_name, bio)` is executable only by `service_role`. The Next.js server calls it after comparing the authenticated email with the server-only `CREATOR_EMAIL` value and confirming that no Creator exists.
 
-Authentication alone never reaches group screens: the `(main)` layout requires an active membership and redirects to onboarding or access denied. Invitation context is preserved through the magic-link callback using an allowlisted same-origin `next` path.
+Authentication alone never reaches group screens: the `(main)` layout requires an active membership and redirects to onboarding or access denied. Invitation context is preserved through the magic-link confirmation page using an allowlisted same-origin `next` path.
+
+Magic links never rely on the PKCE `code` exchange. The email template links to `/auth/confirm?next=…&token_hash=…&type=magiclink`, and the page verifies the hash only after a button press. Because no code verifier is involved, the link works when the email opens in another browser or the installed PWA, and prefetching mail scanners cannot consume the one-time token. The legacy `/auth/callback` route remains for other Supabase auth flows.
 
 ### Events implementation (current scaffold)
 

@@ -43,7 +43,7 @@ Then:
 
 1. Create the Supabase project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository with `supabase link --project-ref <ref>` and apply every migration with `supabase db push`. The CLI records applied versions in `supabase_migrations.schema_migrations`; do not run the SQL by hand, or that history falls out of sync with the files.
-3. In **Authentication → URL Configuration**, set the Site URL to the app origin and allow `<origin>/**` (the app appends `/auth/callback?next=…`).
+3. In **Authentication → URL Configuration**, set the Site URL to the app origin and allow `<origin>/**` (the app appends `/auth/confirm?next=…`). The hosted Magic Link template must use `token_hash`, as described in [`supabase/README.md`](supabase/README.md).
 4. Fill `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `CREATOR_EMAIL`, and `NEXT_PUBLIC_SITE_URL` in `.env.local`.
 5. Open `http://localhost:3000` and sign in with `CREATOR_EMAIL` to bootstrap the single Creator. Everyone else needs an invitation created from **Gestione** by the Creator or an Administrator.
 
