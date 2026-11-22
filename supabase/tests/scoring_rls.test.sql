@@ -256,15 +256,17 @@ select throws_ok(
 -- Team week: balanced assignment, fixed rosters, member visibility
 -- ---------------------------------------------------------------------------
 
-create temporary table team_week_snapshot as
-select private.ensure_team_week('2026-11-18T10:00:00Z'::timestamptz) as week_id;
-
--- The snapshot is read again after switching to the authenticated role.
-grant select on table team_week_snapshot to authenticated;
+-- Keep the week id in a transaction-local setting: a temp table owned by
+-- postgres is not reliably readable after switching to the authenticated role.
+select set_config(
+  'test.team_week_id',
+  private.ensure_team_week('2026-11-18T10:00:00Z'::timestamptz)::text,
+  true
+);
 
 select is(
   (select count(*)::int from public.team_assignments
-    where team_week_id = (select week_id from team_week_snapshot)),
+    where team_week_id = current_setting('test.team_week_id')::uuid),
   3,
   'the Monday assignment includes every active member'
 );
@@ -285,14 +287,14 @@ select is(
 create temporary table assignment_digest as
 select md5(string_agg(user_id::text || ':' || team::text, ',' order by user_id)) as digest
 from public.team_assignments
-where team_week_id = (select week_id from team_week_snapshot);
+where team_week_id = current_setting('test.team_week_id')::uuid;
 
 select private.ensure_team_week('2026-11-19T10:00:00Z'::timestamptz);
 
 select is(
   (select md5(string_agg(user_id::text || ':' || team::text, ',' order by user_id))
     from public.team_assignments
-    where team_week_id = (select week_id from team_week_snapshot)),
+    where team_week_id = current_setting('test.team_week_id')::uuid),
   (select digest from assignment_digest),
   'calling the assignment again does not reshuffle the teams'
 );
@@ -302,7 +304,7 @@ set local role authenticated;
 
 select is(
   (select count(*)::int from public.team_assignments
-    where team_week_id = (select week_id from team_week_snapshot)),
+    where team_week_id = current_setting('test.team_week_id')::uuid),
   3,
   'a member can see the current team rosters'
 );
@@ -314,7 +316,7 @@ set local role authenticated;
 
 select is(
   (select count(*)::int from public.team_assignments
-    where team_week_id = (select week_id from team_week_snapshot)),
+    where team_week_id = current_setting('test.team_week_id')::uuid),
   0,
   'an outsider cannot see team rosters'
 );
