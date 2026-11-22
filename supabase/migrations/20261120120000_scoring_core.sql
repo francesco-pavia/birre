@@ -522,7 +522,7 @@ begin
       dense_rank() over (order by score desc) as rank_position
     from scored
   )
-  insert into public.season_badges (season_month, user_id, position, score)
+  insert into public.season_badges (season_month, user_id, "position", score)
   select p_month, user_id, rank_position::integer, score
   from ranked
   on conflict (season_month, user_id) do nothing;
@@ -620,7 +620,7 @@ returns table (
   user_id uuid,
   display_name text,
   score bigint,
-  position bigint,
+  "position" bigint,
   is_viewer boolean
 )
 language plpgsql
@@ -666,7 +666,7 @@ begin
     ranked.user_id,
     ranked.display_name,
     ranked.score,
-    ranked.rank_position as position,
+    ranked.rank_position as "position",
     ranked.user_id = (select auth.uid())
   from ranked
   order by ranked.rank_position, ranked.display_name;

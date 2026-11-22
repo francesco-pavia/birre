@@ -44,10 +44,8 @@ is correct even if the policy currently allows it.
 
 The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 (`eu-central-2`). Applied migrations: `20261118090000_identity_core`,
-`20261119120000_tighten_profiles_select`, `20261119130000_events`, and
-`20261119140000_fix_events_returning`. The scoring foundation
-(`20261120120000_scoring_core`) is pending until CI is green and
-`supabase db push` runs.
+`20261119120000_tighten_profiles_select`, `20261119130000_events`,
+`20261119140000_fix_events_returning`, and `20261120120000_scoring_core`.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.

@@ -78,7 +78,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 **Phase 3 — events is complete and verified on a phone (20 November 2026).** List, detail, creation, editing, cancellation, RSVP, and the Home widgets for the next event and recent event proposals run against the real tables. Home's season, Birre, team, and daily-activity widgets stay demonstrative until Phase 4.
 
-**Phase 4 — Play and leaderboard — is in progress.** The scoring foundation is written: an append-only Birre ledger, monthly seasons with dense ranking and end-of-month badges, and weekly team assignment, scoring, and idempotent reward distribution. Classifica, Profilo, and Home read real scores and team data. Until daily activities or games award points, every member legitimately shows zero Birre. The migration and its pgTAP suite must pass CI and be applied with `supabase db push` before phone verification; daily activities, team challenge scoring, and the Bet/Wheel/Impostor games remain.
+**Phase 4 — Play and leaderboard — is in progress.** The scoring foundation is written and applied: an append-only Birre ledger, monthly seasons with dense ranking and end-of-month badges, and weekly team assignment, scoring, and idempotent reward distribution. Classifica, Profilo, and Home read real scores and team data. Until daily activities or games award points, every member legitimately shows zero Birre. The pgTAP suite must still pass CI; daily activities, team challenge scoring, and the Bet/Wheel/Impostor games remain.
 
 Behaviours confirmed during phone verification:
 

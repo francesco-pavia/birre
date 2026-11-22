@@ -4,7 +4,7 @@
 
 The project is being designed as a **Progressive Web App (PWA)**: usable from a browser and installable on mobile devices.
 
-> Product status: authentication, membership, invitations, events, and the scoring foundation (Birre ledger, monthly seasons, weekly teams, badges) are applied or pending application to the hosted Supabase project and covered by the policy suites in CI. Daily activities and special games still use illustrative mock data.
+> Product status: authentication, membership, invitations, events, and the scoring foundation (Birre ledger, monthly seasons, weekly teams, badges) are applied to the hosted Supabase project and covered by the policy suites in CI. Daily activities and special games still use illustrative mock data.
 
 ## Product pillars
 
