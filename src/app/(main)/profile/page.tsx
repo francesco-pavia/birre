@@ -2,9 +2,29 @@ import { signOutAction } from "@/app/(auth)/actions";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
 import { ROLE_LABELS } from "@/lib/auth/roles";
+import {
+  getMyLedger,
+  getMySeasonBadges,
+  getScoringOverview,
+} from "@/lib/scoring/data";
+import {
+  POINT_REASON_LABELS,
+  TEAM_LABELS,
+  formatLedgerDate,
+  formatMonthLabel,
+  formatPoints,
+  formatRank,
+  formatSignedPoints,
+} from "@/lib/scoring/format";
 
 export default async function ProfilePage() {
   const identity = await requireMember();
+  const [scoring, ledger, badges] = await Promise.all([
+    getScoringOverview(),
+    getMyLedger(),
+    getMySeasonBadges(),
+  ]);
+
   const displayName = identity.profile?.displayName ?? identity.email ?? "Membro";
   const initial = Array.from(displayName)[0]?.toUpperCase() ?? "?";
 
@@ -28,15 +48,15 @@ export default async function ProfilePage() {
           </p>
           <div className="profile-stats">
             <div>
-              <strong>860</strong>
-              <span>Birre · novembre</span>
+              <strong>{formatPoints(scoring.score)}</strong>
+              <span>Birre · {formatMonthLabel(scoring.month)}</span>
             </div>
             <div>
-              <strong>3°</strong>
-              <span>Classifica mensile</span>
+              <strong>{scoring.position > 0 ? formatRank(scoring.position) : "—"}</strong>
+              <span>su {scoring.memberCount} membri</span>
             </div>
             <div>
-              <strong>Birre</strong>
+              <strong>{scoring.team ? TEAM_LABELS[scoring.team] : "—"}</strong>
               <span>Squadra questa settimana</span>
             </div>
           </div>
@@ -46,43 +66,55 @@ export default async function ProfilePage() {
             </button>
           </form>
         </section>
+
         <section className="panel ledger-panel">
           <SectionHeading eyebrow="PRIVATO · VISIBILE SOLO A TE" title="Movimenti Birre" />
-          <div className="ledger-row">
-            <span className="ledger-icon gold">✓</span>
-            <div>
-              <strong>Voto al sondaggio</strong>
-              <small>Oggi · 10:42</small>
-            </div>
-            <b>+25</b>
-          </div>
-          <div className="ledger-row">
-            <span className="ledger-icon coral">✦</span>
-            <div>
-              <strong>Bonus risposta più votata</strong>
-              <small>17 novembre · 21:10</small>
-            </div>
-            <b>+25</b>
-          </div>
-          <div className="ledger-row">
-            <span className="ledger-icon blue">◈</span>
-            <div>
-              <strong>Foto del giorno</strong>
-              <small>16 novembre · 09:03</small>
-            </div>
-            <b>+50</b>
-          </div>
+
+          {ledger.length === 0 ? (
+            <p className="muted">
+              Nessun movimento ancora. Le Birre delle attività compariranno qui.
+            </p>
+          ) : (
+            ledger.map((entry) => (
+              <div className="ledger-row" key={entry.id}>
+                <span className={`ledger-icon ${entry.amount > 0 ? "gold" : "coral"}`}>
+                  {entry.amount > 0 ? "✓" : "−"}
+                </span>
+                <div>
+                  <strong>{POINT_REASON_LABELS[entry.reason]}</strong>
+                  <small>
+                    {formatLedgerDate(entry.createdAt)}
+                    {entry.note ? ` · ${entry.note}` : ""}
+                  </small>
+                </div>
+                <b>{formatSignedPoints(entry.amount)}</b>
+              </div>
+            ))
+          )}
+
           <p className="muted privacy-note">La tua cronologia Birre resta privata.</p>
         </section>
+
         <section className="panel badge-panel">
           <SectionHeading eyebrow="STAGIONI" title="I tuoi distintivi" />
-          <div className="season-badge">
-            ✦{" "}
-            <span>
-              <strong>3° posto</strong>
-              <small>Ottobre 2026</small>
-            </span>
-          </div>
+
+          {badges.length === 0 ? (
+            <p className="muted">
+              Nessun distintivo ancora. A fine mese ricevi il badge con la tua posizione.
+            </p>
+          ) : (
+            <div className="badge-list">
+              {badges.map((badge) => (
+                <span className="season-badge" key={badge.seasonMonth}>
+                  ✦{" "}
+                  <span>
+                    <strong>{formatRank(badge.position)} posto</strong>
+                    <small>{formatMonthLabel(badge.seasonMonth)}</small>
+                  </span>
+                </span>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </>

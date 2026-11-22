@@ -4,7 +4,7 @@
 
 The project is being designed as a **Progressive Web App (PWA)**: usable from a browser and installable on mobile devices.
 
-> Product status: authentication, membership, invitations, and row-level security are applied to the hosted Supabase project and verified by the policy suite in CI. Events, scores, and game outcomes still use illustrative mock data; scoring and persistent game actions are not connected yet.
+> Product status: authentication, membership, invitations, events, and the scoring foundation (Birre ledger, monthly seasons, weekly teams, badges) are applied or pending application to the hosted Supabase project and covered by the policy suites in CI. Daily activities and special games still use illustrative mock data.
 
 ## Product pillars
 
@@ -73,7 +73,7 @@ Database policy tests require Docker: `supabase start`, `supabase db reset`, and
 
 `.github/workflows/ci.yml` repeats these checks on every push to `main` and on pull requests: lint, typecheck, build, and the pgTAP policy suites against a freshly migrated database. Vercel deployments are independent of GitHub Actions, but Actions itself needs the GitHub account's billing to be in good standing. Run `npm run verify` before pushing anyway.
 
-Account, profile, membership, invitation, and event data are real, including RSVPs. Scores, challenges, and game results remain demonstrative mock data: do not rely on the app for real Birre balances or game records yet.
+Account, profile, membership, invitation, event, and scoring data are real, including RSVPs, the private Birre ledger, monthly standings, weekly teams, and season badges. Daily activities, challenges, and game sessions remain demonstrative: until they award points, every member shows zero Birre for the month, which is expected rather than a bug.
 
 ## Contributing and coding agents
 

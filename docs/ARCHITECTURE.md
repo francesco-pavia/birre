@@ -161,11 +161,11 @@ Likely entities:
 - Determine reward recipients from the immutable team assignments for that week, not from current membership status at distribution time. A member who leaves or is removed after assignment remains eligible for that week's reward. Preserve the historical assignment and award in the ledger even though the former member's access is revoked.
 - Both teams receive their earned points. There is no winner bonus and no loser penalty. Equal team totals are recorded as a tie and do not alter the full reward for either team.
 - At season close, calculate and persist every member's final position. Members with equal Birre share the same position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th); issue each member a permanent badge containing that position and the season month/year.
-- Weekly rewards are credited to the monthly season active on the reward-distribution date, not necessarily the season active when the challenges took place. A member who joins mid-month starts earning individual Birre from their membership start date; do not backfill Birre for earlier activity.
+- Weekly rewards are credited to the monthly season active on the scheduled reward-distribution date, the Monday 00:00 Europe/Rome at which the team week ends, not necessarily the season active when the challenges took place. A late retry keeps that same month, so processing time cannot move a reward. A member who joins mid-month starts earning individual Birre from their membership start date; do not backfill Birre for earlier activity.
 - Finalization and reward distribution must be atomic or safely retryable and idempotent. A team-week reward must never be credited twice to the same member.
 - The ledger should preserve source team, team week, source challenge, member, amount, and timestamp so rewards can be audited.
 
-This model is conceptual. Confirm the remaining domain and scoring details before creating migrations.
+The individual ledger, monthly seasons, weekly teams, and season badges are implemented; daily activities, team challenges, and special games still need their migrations. Confirm the remaining domain details before creating each migration.
 
 ## 5. Security and authorization
 
@@ -213,7 +213,22 @@ Creation and editing use the same form at `/events/new` and `/events/[id]/edit`;
 
 RSVPs are written from the detail screen by `setRsvp`, which upserts the member's own row with `onConflict: event_id,user_id`. The database enforces one answer per member and event, allows writes only until the event ends, and carries the state through the existing insert/update policies. The picker is replaced by the stored answer once the event is past, and the RSVP list refreshes as part of the same revalidation.
 
-Home reuses `getEventOverview` for two real widgets: the next upcoming event, with its organizer, schedule, place, RSVP totals, the viewer's answer, and a link to the detail page; and recent group activity, currently event proposals ordered by `created_at`. Season, Birre, leaderboard, team, and daily-activity widgets still use demo data until Play, scoring, and ranking are implemented, and the app banner says so.
+Home reuses `getEventOverview` for two real widgets: the next upcoming event, with its organizer, schedule, place, RSVP totals, the viewer's answer, and a link to the detail page; and recent group activity, currently event proposals ordered by `created_at`. The season strip and weekly team board now read real scoring data; the daily-activity hero still uses demo data until Play is implemented.
+
+### Scoring implementation (current scaffold)
+
+`supabase/migrations/20261120120000_scoring_core.sql` creates the scoring foundation:
+
+- `seasons`: one row per calendar month, from the first to the last day, with an `active`/`closed` state.
+- `point_transactions`: the append-only individual Birre ledger. Each row records the member, signed amount, reason, optional source, season month, note, creator, and timestamp. A partial unique index on `(user_id, reason, source_id)` makes every sourced award idempotent; rows without a source are corrections or other one-offs.
+- `season_badges`: immutable end-of-season positions and scores, using dense ranking.
+- `team_weeks`, `team_assignments`, and `team_score_transactions`: the Monday–Sunday team period, its fixed roster, and team points. Each team can receive one head-to-head and one within-team award per week; only corrections may repeat.
+
+Calendar helpers under `private` derive the Rome date, day start, week start, month start, and current season from `now()`. `private.ensure_season`, `private.record_point`, `private.ensure_team_week`, `private.finalize_team_week`, and `private.close_season` contain the write logic. `private.record_point` inserts with `on conflict do nothing`, so retrying an award never duplicates it; `finalize_team_week` credits each assigned member the full team total under the team-week id and marks the week finalized once.
+
+Supabase Cron is not wired yet, so the scoring reads run lazy maintenance first: `process_due_team_weeks()` finalizes every open week whose end has passed, and `close_due_seasons()` closes every month whose last day has passed and writes its badges. Both, plus `ensure_current_team_week()` and `get_monthly_leaderboard(month)`, are `SECURITY DEFINER` functions that require an active membership. When Cron is enabled it will call the same idempotent functions; overlapping page loads and scheduled runs are safe.
+
+RLS is enabled on all six tables. The `authenticated` role receives only `SELECT`; `point_transactions` is further restricted to the caller's own rows, and every policy also requires an active membership. Clients cannot write scores, roles, or outcomes. `src/lib/scoring/data.ts` loads the leaderboard, current team week, private ledger, and badges through the request-scoped client, and `src/lib/scoring/format.ts` owns the Italian month, week, rank, and point labels. Classifica, Profilo, and Home call these modules; `src/lib/supabase/database.types.ts` mirrors the new tables, enums, and functions by hand.
 
 Setup, local database commands, and the policy tests are documented in `supabase/README.md`.
 

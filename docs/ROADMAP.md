@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Active — Phase 3 (events) complete and verified on a phone; Phase 4 (Play and leaderboard) is next.
+**Status:** Active — Phase 4 (Play and leaderboard) is in progress. The scoring foundation (ledger, seasons, weekly teams, badges) is implemented; daily activities and special games are next.
 
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
@@ -51,9 +51,9 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [ ] Implement the approved numeric-result and completion-task challenge forms with their evidence/review paths.
 - [ ] Implement member-created challenge pools and type-balanced daily/weekly selections, including the five seeded draw types.
 - [ ] Implement daily activities, team challenges, and special-game sessions.
-- [ ] Implement point transaction ledger.
-- [ ] Implement leaderboard and member statistics.
-- [ ] Add anti-duplication and authorization tests.
+- [X] Implement point transaction ledger.
+- [X] Implement leaderboard and member statistics.
+- [X] Add anti-duplication and authorization tests.
 
 ## Phase 5 — Polish and launch
 
@@ -77,6 +77,8 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 **Phase 2 — identity and the private group — is complete and verified on a phone (19 November 2026).** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Shared and personal invitations, email binding, revocation, role changes, removal, and re-joining were checked with real accounts.
 
 **Phase 3 — events is complete and verified on a phone (20 November 2026).** List, detail, creation, editing, cancellation, RSVP, and the Home widgets for the next event and recent event proposals run against the real tables. Home's season, Birre, team, and daily-activity widgets stay demonstrative until Phase 4.
+
+**Phase 4 — Play and leaderboard — is in progress.** The scoring foundation is written: an append-only Birre ledger, monthly seasons with dense ranking and end-of-month badges, and weekly team assignment, scoring, and idempotent reward distribution. Classifica, Profilo, and Home read real scores and team data. Until daily activities or games award points, every member legitimately shows zero Birre. The migration and its pgTAP suite must pass CI and be applied with `supabase db push` before phone verification; daily activities, team challenge scoring, and the Bet/Wheel/Impostor games remain.
 
 Behaviours confirmed during phone verification:
 

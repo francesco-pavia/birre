@@ -23,8 +23,12 @@ Inbucket at `http://localhost:54324`. In `config.toml` that service is the
 outsider, member, Administrator, and Creator boundaries, invitation redemption,
 the single-Creator invariant, and token storage. `tests/events_rls.test.sql`
 covers the 30-day history window, hidden cancelled events, organizer-only edits,
-RSVP ownership and deadline, and denial for removed members and outsiders. Each
-file runs in one transaction and rolls back, so it never leaves data behind.
+RSVP ownership and deadline, and denial for removed members and outsiders.
+`tests/scoring_rls.test.sql` covers ledger privacy and append-only rules, dense
+monthly ranking, balanced and fixed team assignment, full weekly rewards,
+distribution-month allocation, removed members, and season-badge idempotency.
+Each file runs in one transaction and rolls back, so it never leaves data
+behind.
 
 ```sh
 supabase test db
@@ -41,7 +45,9 @@ is correct even if the policy currently allows it.
 The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 (`eu-central-2`). Applied migrations: `20261118090000_identity_core`,
 `20261119120000_tighten_profiles_select`, `20261119130000_events`, and
-`20261119140000_fix_events_returning`.
+`20261119140000_fix_events_returning`. The scoring foundation
+(`20261120120000_scoring_core`) is pending until CI is green and
+`supabase db push` runs.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.
@@ -88,6 +94,10 @@ customize the Magic Link email template to use `token_hash` and point it at
   checked the target's membership but never the requester's.
 - All timestamps and future scheduling decisions use the `Europe/Rome` group
   timezone stored in `group_settings`.
+- `authenticated` receives only `SELECT` on scoring tables. The Birre ledger is
+  readable only by its owner, and every scoring policy also requires an active
+  membership. Awards and finalization run through `SECURITY DEFINER` functions
+  keyed for idempotency; clients cannot submit points.
 
 Do not grant `authenticated` or `anon` write access to the membership and
 invitation tables. If a new workflow needs such a write, add a function with

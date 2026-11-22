@@ -12,16 +12,43 @@ import {
   formatSeasonMonth,
   formatToday,
 } from "@/lib/events/format";
+import { getScoringOverview } from "@/lib/scoring/data";
+import {
+  TEAM_LABELS,
+  formatPoints,
+  formatWeekRange,
+} from "@/lib/scoring/format";
+import type { TeamName } from "@/lib/supabase/database.types";
+
+const TEAM_TEXT_CLASS: Record<TeamName, string> = {
+  birre: "birre-text",
+  salsicce: "salsicce-text",
+};
 
 export default async function HomePage() {
   const identity = await requireMember();
   const now = new Date();
 
-  const { upcoming, past } = await getEventOverview(identity.userId);
+  const [eventOverview, scoring] = await Promise.all([
+    getEventOverview(identity.userId),
+    getScoringOverview(),
+  ]);
+  const { upcoming, past } = eventOverview;
   const nextEvent = upcoming[0] ?? null;
   const recentEvents = [...upcoming, ...past]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 3);
+
+  const weekRange = formatWeekRange(scoring.teamWeek.startsAt, scoring.teamWeek.endsAt);
+  const totalTeamPoints = scoring.teamWeek.scores.birre + scoring.teamWeek.scores.salsicce;
+  const birreWidth =
+    totalTeamPoints > 0
+      ? Math.round((scoring.teamWeek.scores.birre / totalTeamPoints) * 100)
+      : 0;
+  const salsicceWidth =
+    totalTeamPoints > 0
+      ? Math.round((scoring.teamWeek.scores.salsicce / totalTeamPoints) * 100)
+      : 0;
 
   return (
     <>
@@ -31,9 +58,30 @@ export default async function HomePage() {
         action={<span className="season-chip">✦ Stagione di {formatSeasonMonth(now)}</span>}
       />
       <section className="summary-strip" aria-label="Il tuo riepilogo">
-        <div><span className="metric-label">LE TUE BIRRE</span><strong className="metric-value">860</strong><span className="muted">questo mese</span></div>
-        <div><span className="metric-label">CLASSIFICA</span><strong className="metric-value">3<span className="ordinal">°</span></strong><span className="muted">su 8 amici</span></div>
-        <div><span className="metric-label">SQUADRA</span><strong className="team-label birre-text">Birre</strong><span className="muted">Settimana 47</span></div>
+        <div>
+          <span className="metric-label">LE TUE BIRRE</span>
+          <strong className="metric-value">{formatPoints(scoring.score)}</strong>
+          <span className="muted">questo mese</span>
+        </div>
+        <div>
+          <span className="metric-label">CLASSIFICA</span>
+          <strong className="metric-value">
+            {scoring.position > 0 ? scoring.position : "—"}
+            {scoring.position > 0 ? <span className="ordinal">°</span> : null}
+          </strong>
+          <span className="muted">su {scoring.memberCount} amici</span>
+        </div>
+        <div>
+          <span className="metric-label">SQUADRA</span>
+          <strong
+            className={`team-label ${
+              scoring.team ? TEAM_TEXT_CLASS[scoring.team] : ""
+            }`}
+          >
+            {scoring.team ? TEAM_LABELS[scoring.team] : "—"}
+          </strong>
+          <span className="muted">{weekRange}</span>
+        </div>
       </section>
 
       <section className="daily-hero" aria-labelledby="daily-heading">
@@ -43,10 +91,44 @@ export default async function HomePage() {
 
       <div className="content-grid">
         <section className="panel team-panel">
-          <SectionHeading eyebrow="FINO A DOMENICA" title="La sfida tra squadre" link="/play" linkLabel="Apri Gioca" />
-          <p className="panel-subtitle">Passi di squadra · vince chi ne raccoglie di più</p>
-          <div className="versus-board"><div className="team-score"><span className="team-name birre-text"><i className="team-dot birre-dot"/>Birre <b className="you-tag">TU</b></span><strong>42.680</strong><small>passi</small><span className="score-line"><i style={{ width: "62%" }}/></span></div><span className="versus">VS</span><div className="team-score"><span className="team-name salsicce-text"><i className="team-dot salsicce-dot"/>Salsicce</span><strong>38.920</strong><small>passi</small><span className="score-line coral-line"><i style={{ width: "56%" }}/></span></div></div>
-          <div className="panel-foot"><span><i className="live-dot"/> 2 sfide in corso</span><span>Termina domenica alle 23:59</span></div>
+          <SectionHeading
+            eyebrow={`SETTIMANA · ${weekRange.toUpperCase()}`}
+            title="La sfida tra squadre"
+            link="/ranking"
+            linkLabel="Classifica"
+          />
+          <p className="panel-subtitle">
+            Punti di squadra · a fine settimana vanno a tutti i membri
+          </p>
+          <div className="versus-board">
+            <div className="team-score">
+              <span className="team-name birre-text">
+                <i className="team-dot birre-dot" />
+                Birre {scoring.team === "birre" ? <b className="you-tag">TU</b> : null}
+              </span>
+              <strong>{formatPoints(scoring.teamWeek.scores.birre)}</strong>
+              <small>punti</small>
+              <span className="score-line">
+                <i style={{ width: `${birreWidth}%` }} />
+              </span>
+            </div>
+            <span className="versus">VS</span>
+            <div className="team-score">
+              <span className="team-name salsicce-text">
+                <i className="team-dot salsicce-dot" />
+                Salsicce {scoring.team === "salsicce" ? <b className="you-tag">TU</b> : null}
+              </span>
+              <strong>{formatPoints(scoring.teamWeek.scores.salsicce)}</strong>
+              <small>punti</small>
+              <span className="score-line coral-line">
+                <i style={{ width: `${salsicceWidth}%` }} />
+              </span>
+            </div>
+          </div>
+          <div className="panel-foot">
+            <span><i className="live-dot" /> Le sfide arrivano dal pool</span>
+            <span>Termina domenica alle 23:59</span>
+          </div>
         </section>
 
         <UpcomingEventPanel event={nextEvent} />

@@ -2,6 +2,22 @@ export type MemberRole = "creator" | "admin" | "member";
 export type MembershipStatus = "active" | "removed";
 export type InvitationKind = "individual" | "shared";
 export type RsvpStatus = "going" | "maybe" | "cant_go";
+export type SeasonStatus = "active" | "closed";
+export type TeamName = "birre" | "salsicce";
+export type TeamWeekStatus = "open" | "finalized";
+export type TeamPointReason = "head_to_head" | "within_team" | "correction";
+export type PointReason =
+  | "daily_photo_correct"
+  | "daily_poll_vote"
+  | "daily_poll_bonus"
+  | "daily_custom_reward"
+  | "team_week_reward"
+  | "bet_stake"
+  | "bet_refund"
+  | "bet_payout"
+  | "wheel_prize"
+  | "impostor_prize"
+  | "correction";
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
@@ -196,6 +212,168 @@ export type Database = {
         };
         Relationships: [];
       };
+      seasons: {
+        Row: {
+          month_start: string;
+          month_end: string;
+          status: SeasonStatus;
+          closed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          month_start: string;
+          month_end: string;
+          status?: SeasonStatus;
+          closed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          status?: SeasonStatus;
+          closed_at?: string | null;
+        };
+        Relationships: [];
+      };
+      point_transactions: {
+        Row: {
+          id: string;
+          user_id: string;
+          amount: number;
+          reason: PointReason;
+          source_id: string | null;
+          season_month: string;
+          note: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          amount: number;
+          reason: PointReason;
+          source_id?: string | null;
+          season_month?: string;
+          note?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          amount?: number;
+          reason?: PointReason;
+          source_id?: string | null;
+          season_month?: string;
+          note?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      season_badges: {
+        Row: {
+          season_month: string;
+          user_id: string;
+          position: number;
+          score: number;
+          created_at: string;
+        };
+        Insert: {
+          season_month: string;
+          user_id: string;
+          position: number;
+          score: number;
+          created_at?: string;
+        };
+        Update: {
+          season_month?: string;
+          user_id?: string;
+          position?: number;
+          score?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      team_weeks: {
+        Row: {
+          id: string;
+          starts_at: string;
+          ends_at: string;
+          status: TeamWeekStatus;
+          finalized_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          starts_at: string;
+          ends_at: string;
+          status?: TeamWeekStatus;
+          finalized_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          starts_at?: string;
+          ends_at?: string;
+          status?: TeamWeekStatus;
+          finalized_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      team_assignments: {
+        Row: {
+          team_week_id: string;
+          user_id: string;
+          team: TeamName;
+          assigned_at: string;
+        };
+        Insert: {
+          team_week_id: string;
+          user_id: string;
+          team: TeamName;
+          assigned_at?: string;
+        };
+        Update: {
+          team_week_id?: string;
+          user_id?: string;
+          team?: TeamName;
+          assigned_at?: string;
+        };
+        Relationships: [];
+      };
+      team_score_transactions: {
+        Row: {
+          id: string;
+          team_week_id: string;
+          team: TeamName;
+          points: number;
+          reason: TeamPointReason;
+          source_id: string | null;
+          note: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          team_week_id: string;
+          team: TeamName;
+          points: number;
+          reason: TeamPointReason;
+          source_id?: string | null;
+          note?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          team_week_id?: string;
+          team?: TeamName;
+          points?: number;
+          reason?: TeamPointReason;
+          source_id?: string | null;
+          note?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -239,12 +417,39 @@ export type Database = {
         Args: { p_event_id: string };
         Returns: undefined;
       };
+      ensure_current_team_week: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      process_due_team_weeks: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      close_due_seasons: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      get_monthly_leaderboard: {
+        Args: { p_month?: string | null };
+        Returns: {
+          user_id: string;
+          display_name: string;
+          score: number;
+          position: number;
+          is_viewer: boolean;
+        }[];
+      };
     };
     Enums: {
       member_role: MemberRole;
       membership_status: MembershipStatus;
       invitation_kind: InvitationKind;
       rsvp_status: RsvpStatus;
+      season_status: SeasonStatus;
+      team_name: TeamName;
+      team_week_status: TeamWeekStatus;
+      team_point_reason: TeamPointReason;
+      point_reason: PointReason;
     };
     CompositeTypes: { [_ in never]: never };
   };

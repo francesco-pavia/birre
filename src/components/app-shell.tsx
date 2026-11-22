@@ -97,7 +97,7 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
       </aside>
       <div className="main-column">
         <div className="demo-banner">
-          <span className="demo-indicator" /> Anteprima · eventi reali, il resto dimostrativo
+          <span className="demo-indicator" /> Anteprima · eventi e punteggi reali, il resto dimostrativo
         </div>
         <header className="mobile-header">
           <Link className="brand-lockup compact" href="/">

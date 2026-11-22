@@ -1,6 +1,120 @@
-import { demoRanking } from "@/lib/demo-data";
 import { PageHeading, SectionHeading } from "@/components/ui";
+import { avatarColor } from "@/lib/events/format";
+import { getRankingOverview } from "@/lib/scoring/data";
+import {
+  TEAM_LABELS,
+  formatMonthEyebrow,
+  formatPoints,
+  formatWeekRange,
+} from "@/lib/scoring/format";
+import type { TeamName } from "@/lib/supabase/database.types";
 
-export default function RankingPage() {
-  return <><PageHeading eyebrow="STAGIONE · NOVEMBRE 2026" title="Classifica"/><div className="ranking-layout"><section className="panel ranking-panel"><SectionHeading eyebrow="INDIVIDUALE" title="Birre del mese"/><p className="muted">I pari merito condividono la posizione.</p><ol className="ranking-list">{demoRanking.map((member)=><li key={member.name}><span className="rank-number">{member.rank}</span><span className={`avatar avatar-${member.color}`}>{member.name[0]}</span><span className="rank-name">{member.name}{member.you&&<small>Tu</small>}</span><strong>{member.score}<small> Birre</small></strong></li>)}</ol></section><section className="panel weekly-panel"><SectionHeading eyebrow="SETTIMANA 47" title="Squadre"/><p className="muted">16–22 novembre · le assegnazioni cambiano ogni lunedì.</p><div className="weekly-team birre-team"><div><span className="team-name birre-text"><i className="team-dot birre-dot"/>Birre</span><strong>620 <small>punti</small></strong></div><p>Passi di squadra <span>in corso</span></p><p>Foto di squadra <span>completata · +200</span></p></div><div className="weekly-team salsicce-team"><div><span className="team-name salsicce-text"><i className="team-dot salsicce-dot"/>Salsicce</span><strong>590 <small>punti</small></strong></div><p>Passi di squadra <span>in corso</span></p><p>Foto di squadra <span>in corso</span></p></div></section></div></>;
+function initialOf(name: string): string {
+  return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
+}
+
+const TEAM_TEXT_CLASS: Record<TeamName, string> = {
+  birre: "birre-text",
+  salsicce: "salsicce-text",
+};
+
+const TEAM_DOT_CLASS: Record<TeamName, string> = {
+  birre: "birre-dot",
+  salsicce: "salsicce-dot",
+};
+
+const TEAM_CARD_CLASS: Record<TeamName, string> = {
+  birre: "birre-team",
+  salsicce: "salsicce-team",
+};
+
+export default async function RankingPage() {
+  const { month, leaderboard, teamWeek } = await getRankingOverview();
+  const weekRange = formatWeekRange(teamWeek.startsAt, teamWeek.endsAt);
+  const teamOrder: TeamName[] = ["birre", "salsicce"];
+
+  return (
+    <>
+      <PageHeading eyebrow={formatMonthEyebrow(month)} title="Classifica" />
+      <div className="ranking-layout">
+        <section className="panel ranking-panel">
+          <SectionHeading eyebrow="INDIVIDUALE" title="Birre del mese" />
+          <p className="muted">I pari merito condividono la posizione.</p>
+
+          {leaderboard.length === 0 ? (
+            <p className="muted">Nessun membro attivo da classificare.</p>
+          ) : (
+            <ol className="ranking-list">
+              {leaderboard.map((row) => (
+                <li key={row.userId}>
+                  <span className="rank-number">{row.position}</span>
+                  <span className={`avatar avatar-${avatarColor(row.displayName)}`}>
+                    {initialOf(row.displayName)}
+                  </span>
+                  <span className="rank-name">
+                    {row.displayName}
+                    {row.isViewer ? <small>Tu</small> : null}
+                  </span>
+                  <strong>
+                    {formatPoints(row.score)}
+                    <small> Birre</small>
+                  </strong>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          <p className="muted score-note">
+            Le Birre arrivano dalle attività del giorno, dalle sfide di squadra e dalle
+            partite speciali. La stagione riparte da zero il primo del mese.
+          </p>
+        </section>
+
+        <section className="panel weekly-panel">
+          <SectionHeading eyebrow={`SETTIMANA · ${weekRange.toUpperCase()}`} title="Squadre" />
+          <p className="muted">
+            {weekRange} · le assegnazioni cambiano ogni lunedì.
+            {teamWeek.status === "finalized" ? " Settimana chiusa." : ""}
+          </p>
+
+          {teamOrder.map((team) => {
+            const members = teamWeek.teams[team];
+
+            return (
+              <div className={`weekly-team ${TEAM_CARD_CLASS[team]}`} key={team}>
+                <div>
+                  <span className={`team-name ${TEAM_TEXT_CLASS[team]}`}>
+                    <i className={`team-dot ${TEAM_DOT_CLASS[team]}`} />
+                    {TEAM_LABELS[team]}
+                  </span>
+                  <strong>
+                    {formatPoints(teamWeek.scores[team])} <small>punti</small>
+                  </strong>
+                </div>
+                <p>
+                  <span>Membri</span>
+                  <span>
+                    {members.length === 0
+                      ? "Nessun membro assegnato"
+                      : members
+                          .map((member) =>
+                            member.isViewer
+                              ? `${member.displayName} (tu)`
+                              : member.displayName,
+                          )
+                          .join(" · ")}
+                  </span>
+                </p>
+              </div>
+            );
+          })}
+
+          <p className="muted score-note">
+            Le sfide assegnano punti alla squadra; a fine settimana il totale di ogni
+            squadra viene accreditato a tutti i suoi membri.
+          </p>
+        </section>
+      </div>
+    </>
+  );
 }
