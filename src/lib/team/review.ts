@@ -9,6 +9,37 @@ import { createClient } from "@/lib/supabase/server";
 
 import { signChallengeProofUrl } from "../daily/photos";
 
+export type PendingTeamContributionReview = {
+  id: string;
+  weekId: string;
+  team: TeamName;
+  displayName: string;
+  value: number;
+  note: string | null;
+  createdAt: string;
+  weekEndsAt: string;
+};
+
+/** Head-to-head contributions waiting for an Administrator. */
+export async function getPendingTeamContributionReviews(): Promise<
+  PendingTeamContributionReview[]
+> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("list_team_contribution_reviews");
+
+  if (error) throw new Error(error.message);
+
+  return data.map((row) => ({
+    id: row.contribution_id,
+    weekId: row.team_week_id,
+    team: row.team,
+    displayName: row.display_name,
+    value: row.value,
+    note: row.note,
+    createdAt: row.created_at,
+    weekEndsAt: row.week_ends_at,
+  }));
+}
 export type PendingTeamReview = {
   weekId: string;
   kind: TeamChallengeType;

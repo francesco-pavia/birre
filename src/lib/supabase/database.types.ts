@@ -790,6 +790,44 @@ export type Database = {
         Update: Record<PropertyKey, never>;
         Relationships: [];
       };
+      team_challenge_contributions: {
+        Row: {
+          id: string;
+          team_week_id: string;
+          team: TeamName;
+          user_id: string;
+          value: number;
+          note: string | null;
+          review_status: ChallengeReviewStatus;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          review_note: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          team_week_id: string;
+          team: TeamName;
+          user_id: string;
+          value: number;
+          note?: string | null;
+          review_status?: ChallengeReviewStatus;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          review_note?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          review_status?: ChallengeReviewStatus;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          review_note?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -1058,6 +1096,31 @@ export type Database = {
           creator_id: string;
           participants: number;
         }[];
+      };
+      submit_team_contribution: {
+        Args: { p_team_week_id: string; p_value: number; p_note?: string | null };
+        Returns: undefined;
+      };
+      list_team_contribution_reviews: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          contribution_id: string;
+          team_week_id: string;
+          team: TeamName;
+          display_name: string;
+          value: number;
+          note: string | null;
+          created_at: string;
+          week_ends_at: string;
+        }[];
+      };
+      review_team_contribution: {
+        Args: { p_contribution_id: string; p_approved: boolean; p_note?: string | null };
+        Returns: undefined;
+      };
+      get_team_progress: {
+        Args: { p_team_week_id: string };
+        Returns: Json;
       };
     };
     Enums: {

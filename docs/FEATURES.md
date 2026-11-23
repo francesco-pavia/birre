@@ -45,7 +45,7 @@ Any member can submit photo-date prompts, group polls, and custom daily or team 
 
 Each Monday–Sunday team week has two challenges drawn randomly from the pool: one **head-to-head competition** between Birre and Salsicce, and one **within-team collaborative challenge**. Both are custom challenges created by members; administrators can remove pool entries.
 
-- The head-to-head challenge stays open for the full week, compares the same numeric outcome, unit, and evidence rule for both teams, and awards **200 team points** to the winner when the week ends. If tied, both teams receive 200 points.
+- The head-to-head challenge stays open for the full week. Members add contributions whenever they have them (for example each batch of steps); an Administrator reviews each one, and the approved values are summed per team. The team with the larger total gets **200 team points** when the week ends. Equal totals pay both teams; a team with no approved contributions earns none.
 - Each team's within-team challenge is evaluated independently. A team earns **200 team points** as soon as it completes the challenge during the week.
 - Team challenge participation and completion award team points, not individual Birre. Weekly team points are still distributed in full to every member assigned to that team when the week ends.
 - A team can earn up to 400 points from the two weekly challenges. Challenge completion criteria and evidence methods must be stated in advance and need not require every assigned team member unless the challenge says otherwise. Apply identical criteria to both sides of a head-to-head challenge. Use objective validation where possible; an administrator reviews subjective evidence. Do not require GPS tracking.

@@ -221,6 +221,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .checkbox-field{display:flex;align-items:flex-start;gap:9px;font-size:11px;font-weight:700;color:#536156;line-height:1.4}
 .checkbox-field input{margin:2px 0 0;accent-color:#4f7659;width:16px;height:16px}
 .team-result-form{width:100%}
+.contribution-list{display:grid;gap:7px}
+.contribution-row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:11px;margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#fbfcfa}
+.contribution-status{font-size:10px;font-weight:700;color:var(--muted);margin-left:auto}
+.contribution-status.status-approved{color:#41684f}
+.contribution-status.status-rejected{color:#a44a3b}
 .create-game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .create-game-card{border:1px solid var(--line);border-radius:15px;padding:15px;background:#fbfcfa}
 .create-game-card h3{margin:5px 0;font:800 17px var(--display)}

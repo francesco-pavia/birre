@@ -7,6 +7,7 @@ import { resizeForUpload } from "@/lib/daily/resize";
 import { TEAM_LABELS, formatWeekRange } from "@/lib/scoring/format";
 import {
   proposeTeamChallenge,
+  submitTeamContribution,
   submitTeamResult,
 } from "@/lib/team/actions";
 import type {
@@ -88,13 +89,65 @@ function ResultForm({
   );
 }
 
+function ContributionForm({
+  view,
+  spec,
+}: {
+  view: TeamChallengesView;
+  spec: TeamChallengeDetail;
+}) {
+  const [state, setState] = useState<DailyActionState>(INITIAL);
+  const [pending, startTransition] = useTransition();
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+
+    startTransition(async () => {
+      const prepared = new FormData();
+      prepared.set("week_id", view.weekId);
+      prepared.set("value", String(data.get("value") ?? ""));
+      prepared.set("note", String(data.get("note") ?? ""));
+
+      const result = await submitTeamContribution(INITIAL, prepared);
+      setState(result);
+      if (result.status === "saved") form.reset();
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="form-stack team-result-form">
+      <label className="field">
+        <span>
+          Contributo {spec.unit ? `(${spec.unit})` : ""}
+        </span>
+        <input name="value" type="number" step="any" min="0.01" required />
+      </label>
+      <label className="field">
+        <span>Nota (facoltativa)</span>
+        <input name="note" maxLength={500} placeholder="Es. passeggiata di stasera" />
+      </label>
+      <button className="button button-outline" type="submit" disabled={pending}>
+        {pending ? "Invio…" : "Aggiungi al progresso"}
+      </button>
+      {state.status === "error" ? (
+        <p className="auth-alert" role="alert">{state.message}</p>
+      ) : null}
+      {state.status === "saved" ? (
+        <p className="auth-note" role="status">{state.message}</p>
+      ) : null}
+    </form>
+  );
+}
+
 function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: TeamChallengeDetail }) {
   const headToHead = detail.kind === "head_to_head";
   const submission = detail.mySubmission;
   const closed = view.status === "finalized";
 
   const rule = headToHead
-    ? "Entrambe le squadre inviano lo stesso risultato numerico: vince il valore più alto e prende 200 punti a fine settimana. Se entrambe riportano lo stesso valore, prendono 200 punti entrambe. Chi non invia il risultato non prende punti."
+    ? "Sfida di tutta la settimana: ogni membro può aggiungere più contributi quando ne ha. La squadra con il totale più alto prende 200 punti a fine settimana; in pareggio ne prendono 200 entrambe. Chi non registra contributi non prende punti. Ogni contributo è controllato da un Salsicciaro Maggiore."
     : "Ogni squadra viene valutata da sola: quando completa la sfida ottiene subito 200 punti.";
 
   return (
@@ -119,57 +172,95 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
 
       <div className="challenge-metric">
         <span>
-          <b>{view.scores.birre}</b>
-          <small>Birre · punti</small>
+          <b>
+            {headToHead && detail.progress
+              ? detail.progress.birre
+              : view.scores.birre}
+          </b>
+          <small>{headToHead ? "Birre · progresso" : "Birre · punti"}</small>
         </span>
         <i>VS</i>
         <span>
-          <b>{view.scores.salsicce}</b>
-          <small>Salsicce · punti</small>
+          <b>
+            {headToHead && detail.progress
+              ? detail.progress.salsicce
+              : view.scores.salsicce}
+          </b>
+          <small>{headToHead ? "Salsicce · progresso" : "Salsicce · punti"}</small>
         </span>
       </div>
 
-      <p className="muted">
-        Prova: {detail.evidence === "numeric_result" ? "risultato numerico" : "testo o foto"}
-        {" · "}controllata da un Salsicciaro Maggiore.
-      </p>
-
-      {submission?.status === "approved" ? (
-        <span className="live-pill">
-          <i className="live-dot" /> RISULTATO APPROVATO
-        </span>
-      ) : null}
-      {submission?.status === "pending" ? (
-        <span className="live-pill">
-          <i className="live-dot" /> IN REVISIONE
-        </span>
-      ) : null}
-      {submission?.status === "rejected" ? (
-        <p className="auth-alert" role="alert">
-          Risultato rifiutato
-          {submission.reviewNote ? `: ${submission.reviewNote}` : "."}{" "}
-          {closed ? "Settimana chiusa." : "La squadra può riprovare."}
+      {!headToHead ? (
+        <p className="muted">
+          Prova: {detail.evidence === "numeric_result" ? "risultato numerico" : "testo o foto"}
+          {" · "}controllata da un Salsicciaro Maggiore.
         </p>
       ) : null}
-      {submission?.proofUrl ? (
-        // Private, short-lived signed URL: keep it out of the image optimizer.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          className="challenge-proof-thumb"
-          src={submission.proofUrl}
-          alt="Prova fotografica della squadra"
-        />
-      ) : null}
 
-      {view.myTeam ? (
+      {headToHead && view.myTeam ? (
         <p className="muted">
           La tua squadra: <strong>{TEAM_LABELS[view.myTeam]}</strong>
         </p>
       ) : null}
 
-      {!closed && (!submission || submission.status === "rejected") ? (
-        <ResultForm view={view} detail={detail} />
-      ) : null}
+      {headToHead ? (
+        <div className="contribution-list">
+          {detail.myContributions.length === 0 ? (
+            <p className="muted">Non hai ancora aggiunto contributi questa settimana.</p>
+          ) : (
+            detail.myContributions.map((entry) => (
+              <p className="contribution-row" key={entry.id}>
+                <strong>{entry.value}{detail.unit ? ` ${detail.unit}` : ""}</strong>
+                {entry.note ? ` · ${entry.note}` : ""}
+                <span className={`contribution-status status-${entry.status}`}>
+                  {entry.status === "pending"
+                    ? "in revisione"
+                    : entry.status === "approved"
+                      ? "approvato"
+                      : `rifiutato${entry.reviewNote ? `: ${entry.reviewNote}` : ""}`}
+                </span>
+              </p>
+            ))
+          )}
+          {!closed ? <ContributionForm view={view} spec={detail} /> : null}
+        </div>
+      ) : (
+        <>
+          {submission?.status === "approved" ? (
+            <span className="live-pill">
+              <i className="live-dot" /> RISULTATO APPROVATO
+            </span>
+          ) : null}
+          {submission?.status === "pending" ? (
+            <span className="live-pill">
+              <i className="live-dot" /> IN REVISIONE
+            </span>
+          ) : null}
+          {submission?.status === "rejected" ? (
+            <p className="auth-alert" role="alert">
+              Risultato rifiutato
+              {submission.reviewNote ? `: ${submission.reviewNote}` : "."}{" "}
+              {closed ? "Settimana chiusa." : "La squadra può riprovare."}
+            </p>
+          ) : null}
+          {submission?.proofUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="challenge-proof-thumb"
+              src={submission.proofUrl}
+              alt="Prova fotografica della squadra"
+            />
+          ) : null}
+          {view.myTeam ? (
+            <p className="muted">
+              La tua squadra: <strong>{TEAM_LABELS[view.myTeam]}</strong>
+            </p>
+          ) : null}
+          {!closed && (!submission || submission.status === "rejected") ? (
+            <ResultForm view={view} detail={detail} />
+          ) : null}
+        </>
+      )}
     </article>
   );
 }

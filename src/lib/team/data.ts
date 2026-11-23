@@ -6,6 +6,7 @@ import type {
   ChallengeReviewStatus,
   TeamChallengeType,
   TeamName,
+  Json,
 } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,6 +21,14 @@ export type TeamSubmissionView = {
   reviewNote: string | null;
 };
 
+export type TeamContributionView = {
+  id: string;
+  value: number;
+  note: string | null;
+  status: ChallengeReviewStatus;
+  reviewNote: string | null;
+};
+
 export type TeamChallengeDetail = {
   kind: TeamChallengeType;
   objective: string;
@@ -29,6 +38,8 @@ export type TeamChallengeDetail = {
   target: number | null;
   requireAllMembers: boolean;
   mySubmission: TeamSubmissionView | null;
+  progress: { birre: number; salsicce: number } | null;
+  myContributions: TeamContributionView[];
 };
 
 export type TeamChallengesView = {
@@ -63,6 +74,8 @@ function toDetail(
       }
     | undefined,
   proofUrl: string | null,
+  progress: { birre: number; salsicce: number } | null,
+  myContributions: TeamContributionView[],
 ): TeamChallengeDetail {
   return {
     kind: row.kind,
@@ -72,6 +85,8 @@ function toDetail(
     unit: row.unit,
     target: row.target,
     requireAllMembers: row.require_all_members,
+    progress,
+    myContributions,
     mySubmission: own
       ? {
           team: own.team,
@@ -103,7 +118,7 @@ export async function getTeamChallenges(): Promise<TeamChallengesView | null> {
   if (weekError) throw new Error(weekError.message);
   if (!weekId) return null;
 
-  const [weekResult, assignmentResult, scoreResult, challengeResult, submissionResult] =
+  const [weekResult, assignmentResult, scoreResult, challengeResult, submissionResult, progressResult] =
     await Promise.all([
       supabase
         .from("team_weeks")
@@ -125,6 +140,7 @@ export async function getTeamChallenges(): Promise<TeamChallengesView | null> {
         .from("team_challenge_submissions")
         .select("kind, team, result_value, note, proof_path, review_status, review_note")
         .eq("team_week_id", weekId),
+      supabase.rpc("get_team_progress", { p_team_week_id: weekId }),
     ]);
 
   if (weekResult.error) throw new Error(weekResult.error.message);
@@ -132,6 +148,40 @@ export async function getTeamChallenges(): Promise<TeamChallengesView | null> {
   if (scoreResult.error) throw new Error(scoreResult.error.message);
   if (challengeResult.error) throw new Error(challengeResult.error.message);
   if (submissionResult.error) throw new Error(submissionResult.error.message);
+  if (progressResult.error) throw new Error(progressResult.error.message);
+
+  const progressRecord =
+    progressResult.data && typeof progressResult.data === "object" && !Array.isArray(progressResult.data)
+      ? (progressResult.data as Record<string, Json | undefined>)
+      : null;
+  const asNumber = (value: Json | undefined): number =>
+    typeof value === "number" && Number.isFinite(value) ? value : 0;
+  const progress = progressRecord
+    ? {
+        birre: asNumber(progressRecord.birre),
+        salsicce: asNumber(progressRecord.salsicce),
+      }
+    : null;
+  const myContributions: TeamContributionView[] = Array.isArray(progressRecord?.myContributions)
+    ? progressRecord.myContributions.flatMap((entry) => {
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) return [];
+        const row = entry as Record<string, Json | undefined>;
+        const id = row.id;
+        const value = row.value;
+        const status = row.status;
+        if (typeof id !== "string" || typeof value !== "number") return [];
+        if (status !== "pending" && status !== "approved" && status !== "rejected") return [];
+        return [
+          {
+            id,
+            value,
+            note: typeof row.note === "string" ? row.note : null,
+            status,
+            reviewNote: typeof row.reviewNote === "string" ? row.reviewNote : null,
+          },
+        ];
+      })
+    : [];
 
   const myTeam =
     assignmentResult.data.find((assignment) => assignment.user_id === user.id)?.team ?? null;
@@ -148,7 +198,7 @@ export async function getTeamChallenges(): Promise<TeamChallengesView | null> {
 
     const own = submissions.find((submission) => submission.kind === kind);
     const proofUrl = own?.proof_path ? await signChallengeProofUrl(own.proof_path) : null;
-    return toDetail(row, own, proofUrl);
+    return toDetail(row, own, proofUrl, kind === "head_to_head" ? progress : null, myContributions);
   }
 
   const [headToHead, withinTeam] = await Promise.all([

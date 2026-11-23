@@ -239,3 +239,98 @@ export async function reviewTeamChallenge(
     message: decision === "approve" ? "Risultato approvato." : "Risultato rifiutato.",
   };
 }
+
+export async function submitTeamContribution(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const weekId = String(formData.get("week_id") ?? "");
+  const valueRaw = String(formData.get("value") ?? "").trim();
+  const note = String(formData.get("note") ?? "").trim();
+
+  if (!weekId) return { status: "error", message: "Settimana non valida. Ricarica la pagina." };
+
+  const value = Number(valueRaw);
+  if (!Number.isFinite(value) || value <= 0) {
+    return { status: "error", message: "Inserisci un valore maggiore di zero." };
+  }
+
+  if (note.length > 500) {
+    return { status: "error", message: "La nota deve avere al massimo 500 caratteri." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_team_contribution", {
+    p_team_week_id: weekId,
+    p_value: value,
+    p_note: note.length > 0 ? note : null,
+  });
+
+  if (error) {
+    console.error("[team] contribution failed", { code: error.code, message: error.message });
+
+    return {
+      status: "error",
+      message: error.message.includes("closed")
+        ? "La settimana di squadra è chiusa."
+        : error.message.includes("assigned")
+          ? "Non hai un’assegnazione per questa settimana."
+          : "Non siamo riusciti a registrare il contributo. Riprova.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/play");
+  revalidatePath("/admin");
+
+  return { status: "saved", message: "Contributo inviato: è in attesa di revisione." };
+}
+
+export async function reviewTeamContribution(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const contributionId = String(formData.get("contribution_id") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  const note = String(formData.get("note") ?? "").trim();
+
+  if (!contributionId || (decision !== "approve" && decision !== "reject")) {
+    return { status: "error", message: "Revisione non valida. Ricarica la pagina." };
+  }
+
+  if (note.length > 500) {
+    return { status: "error", message: "La nota deve avere al massimo 500 caratteri." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("review_team_contribution", {
+    p_contribution_id: contributionId,
+    p_approved: decision === "approve",
+    p_note: note.length > 0 ? note : null,
+  });
+
+  if (error) {
+    console.error("[team] contribution review failed", {
+      code: error.code,
+      message: error.message,
+    });
+
+    return {
+      status: "error",
+      message: error.message.includes("already reviewed")
+        ? "Questo contributo è già stato revisionato."
+        : error.message.includes("closed")
+          ? "La settimana è chiusa: la revisione non è più possibile."
+          : "Non siamo riusciti a registrare la revisione. Riprova.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/play");
+  revalidatePath("/admin");
+
+  return {
+    status: "saved",
+    message: decision === "approve" ? "Contributo approvato." : "Contributo rifiutato.",
+  };
+}

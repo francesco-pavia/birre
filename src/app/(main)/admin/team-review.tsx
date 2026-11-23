@@ -5,8 +5,11 @@ import { useActionState } from "react";
 import { SectionHeading } from "@/components/ui";
 import type { DailyActionState } from "@/lib/daily/actions";
 import { TEAM_LABELS } from "@/lib/scoring/format";
-import { reviewTeamChallenge } from "@/lib/team/actions";
-import type { PendingTeamReview } from "@/lib/team/review";
+import { reviewTeamChallenge, reviewTeamContribution } from "@/lib/team/actions";
+import type {
+  PendingTeamContributionReview,
+  PendingTeamReview,
+} from "@/lib/team/review";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -91,6 +94,76 @@ function ReviewItem({ review }: { review: PendingTeamReview }) {
         ) : null}
       </form>
     </li>
+  );
+}
+
+function ContributionItem({ review }: { review: PendingTeamContributionReview }) {
+  const [state, action, pending] = useActionState(reviewTeamContribution, INITIAL);
+
+  return (
+    <li className="review-item">
+      <div className="review-copy">
+        <strong>
+          {review.displayName} · {TEAM_LABELS[review.team]}
+        </strong>
+        <span className="review-value">Contributo: {review.value}</span>
+        {review.note ? <span className="review-note">{review.note}</span> : null}
+        <small>
+          Entro il{" "}
+          {new Intl.DateTimeFormat("it-IT", {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(new Date(review.weekEndsAt))}
+        </small>
+      </div>
+
+      <form action={action} className="review-controls">
+        <input type="hidden" name="contribution_id" value={review.id} />
+        <input
+          name="note"
+          maxLength={500}
+          placeholder="Nota (facoltativa)"
+          aria-label={`Nota per il contributo di ${review.displayName}`}
+        />
+        <div className="review-buttons">
+          <button className="button button-dark" type="submit" name="decision" value="approve" disabled={pending}>
+            Approva
+          </button>
+          <button className="button button-outline" type="submit" name="decision" value="reject" disabled={pending}>
+            Rifiuta
+          </button>
+        </div>
+        {state.status === "error" ? (
+          <p className="auth-alert" role="alert">{state.message}</p>
+        ) : null}
+      </form>
+    </li>
+  );
+}
+
+export function TeamContributionReviewQueue({
+  reviews,
+}: {
+  reviews: PendingTeamContributionReview[];
+}) {
+  return (
+    <section className="panel admin-panel">
+      <SectionHeading eyebrow="SQUADRE" title="Contributi testa a testa da revisionare" />
+      <p className="panel-subtitle">
+        {reviews.length === 0
+          ? "Nessun contributo in attesa."
+          : `${reviews.length} in attesa. I contributi approvati si sommano al totale della squadra e vanno revisionati entro la chiusura della settimana.`}
+      </p>
+      {reviews.length > 0 ? (
+        <ul className="review-list">
+          {reviews.map((review) => (
+            <ContributionItem key={review.id} review={review} />
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }
 

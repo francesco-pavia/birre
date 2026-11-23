@@ -3,12 +3,12 @@ import { requireAdmin } from "@/lib/auth/identity";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { getPendingChallengeReviews } from "@/lib/daily/review";
 import { getStartedGames } from "@/lib/games/data";
-import { getPendingTeamReviews } from "@/lib/team/review";
+import { getPendingTeamContributionReviews, getPendingTeamReviews } from "@/lib/team/review";
 import { createClient } from "@/lib/supabase/server";
 
 import { AdminGameVoidList } from "@/components/special-games";
 import { ChallengeReviewQueue } from "./challenge-review";
-import { TeamReviewQueue } from "./team-review";
+import { TeamContributionReviewQueue, TeamReviewQueue } from "./team-review";
 import { InvitationManager, type InvitationRow } from "./invitation-manager";
 import { MemberControls } from "./member-controls";
 
@@ -24,7 +24,7 @@ export default async function AdminPage() {
   const identity = await requireAdmin();
   const supabase = await createClient();
 
-  const [membershipResult, invitationResult, challengeReviews, teamReviews, startedGames] =
+  const [membershipResult, invitationResult, challengeReviews, teamReviews, contributionReviews, startedGames] =
     await Promise.all([
       supabase
         .from("memberships")
@@ -37,6 +37,7 @@ export default async function AdminPage() {
         .limit(50),
       getPendingChallengeReviews(),
       getPendingTeamReviews(),
+      getPendingTeamContributionReviews(),
       getStartedGames(),
     ]);
 
@@ -140,6 +141,8 @@ export default async function AdminPage() {
         <ChallengeReviewQueue reviews={challengeReviews} />
 
         <TeamReviewQueue reviews={teamReviews} />
+
+        <TeamContributionReviewQueue reviews={contributionReviews} />
 
         <AdminGameVoidList games={startedGames} />
       </div>
