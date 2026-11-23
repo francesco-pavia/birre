@@ -1,0 +1,338 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import type { DailyActionState } from "@/lib/daily/actions";
+import { zurichWallClockToInstant } from "@/lib/events/time";
+import { createClient } from "@/lib/supabase/server";
+
+const OK = (message: string): DailyActionState => ({ status: "saved", message });
+const FAIL = (message: string): DailyActionState => ({ status: "error", message });
+
+function fail(error: { code?: string; message: string }, fallback: string): DailyActionState {
+  console.error("[games] action failed", { code: error.code, message: error.message });
+  return FAIL(fallback);
+}
+
+function refresh(): void {
+  revalidatePath("/play");
+  revalidatePath("/admin");
+}
+
+export async function createBet(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const title = String(formData.get("title") ?? "").trim();
+  const options = [1, 2, 3, 4]
+    .map((slot) => String(formData.get(`option_${slot}`) ?? "").trim())
+    .filter(Boolean);
+  const instant = zurichWallClockToInstant(String(formData.get("closes_at") ?? ""));
+
+  if (title.length < 3 || options.length < 2 || !instant) {
+    return FAIL("Servono un titolo, almeno due opzioni e una chiusura valida.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_bet", {
+    p_title: title,
+    p_options: options,
+    p_closes_at: instant.toISOString(),
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a creare la scommessa.");
+
+  refresh();
+  return OK("Scommessa creata. Invita gli altri membri.");
+}
+
+export async function createWheel(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const title = String(formData.get("title") ?? "").trim();
+  const prize = Number(formData.get("prize"));
+
+  if (title.length < 3 || !Number.isInteger(prize) || prize < 1) {
+    return FAIL("Servono un titolo e una posta in Birre.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_wheel", {
+    p_title: title,
+    p_prize: prize,
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a creare la ruota.");
+
+  refresh();
+  return OK("Ruota creata. Invita gli altri membri.");
+}
+
+export async function createImpostor(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const title = String(formData.get("title") ?? "").trim();
+  const prize = Number(formData.get("prize"));
+
+  if (title.length < 3 || !Number.isInteger(prize) || prize < 1 || prize > 100) {
+    return FAIL("La posta dell’Impostore deve essere tra 1 e 100 Birre.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_impostor", {
+    p_title: title,
+    p_prize: prize,
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a creare la partita.");
+
+  refresh();
+  return OK("Partita creata. Invita almeno altri tre membri.");
+}
+
+export async function inviteToGame(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const userId = String(formData.get("user_id") ?? "");
+
+  if (!gameId || !userId) return FAIL("Invito non valido.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("invite_to_game", {
+    p_game_id: gameId,
+    p_user: userId,
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a inviare l’invito.");
+
+  refresh();
+  return OK("Invito inviato.");
+}
+
+export async function respondToInvite(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const accept = String(formData.get("decision") ?? "") === "accept";
+
+  if (!gameId) return FAIL("Invito non valido.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("respond_game_invite", {
+    p_game_id: gameId,
+    p_accept: accept,
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a rispondere all’invito.");
+
+  refresh();
+  return OK(accept ? "Invito accettato." : "Invito rifiutato.");
+}
+
+export async function removeInvite(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const userId = String(formData.get("user_id") ?? "");
+
+  if (!gameId || !userId) return FAIL("Invito non valido.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_game_invite", {
+    p_game_id: gameId,
+    p_user: userId,
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a rimuovere l’invito.");
+
+  refresh();
+  return OK("Invito rimosso: puoi invitare un altro membro.");
+}
+
+export async function startGame(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  if (!gameId) return FAIL("Partita non valida.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("start_game", { p_game_id: gameId });
+
+  if (error) {
+    return fail(error, error.message.includes("pending")
+      ? "Ci sono ancora inviti in sospeso."
+      : error.message.includes("Birre")
+        ? "Non hai abbastanza Birre per la posta."
+        : "Non siamo riusciti ad avviare la partita.");
+  }
+
+  refresh();
+  return OK("Partita iniziata.");
+}
+
+export async function cancelGame(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  if (!gameId) return FAIL("Partita non valida.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cancel_game", { p_game_id: gameId });
+
+  if (error) return fail(error, "Non siamo riusciti ad annullare la partita.");
+
+  refresh();
+  return OK("Partita annullata: le Birre sono state restituite.");
+}
+
+export async function voidGame(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  if (!gameId) return FAIL("Partita non valida.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("void_game", { p_game_id: gameId });
+
+  if (error) return fail(error, "Non siamo riusciti ad annullare la partita.");
+
+  refresh();
+  return OK("Partita annullata dall’amministrazione: tutto rimborsato.");
+}
+
+export async function placeBet(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const option = Number(formData.get("option"));
+  const stake = Number(formData.get("stake"));
+
+  if (!gameId || !Number.isInteger(option) || !Number.isInteger(stake) || stake < 1) {
+    return FAIL("Puntata non valida.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("place_bet", {
+    p_game_id: gameId,
+    p_option: option,
+    p_stake: stake,
+  });
+
+  if (error) {
+    return fail(error, error.message.includes("Birre")
+      ? "Non hai abbastanza Birre per questa puntata."
+      : "Non siamo riusciti a registrare la puntata.");
+  }
+
+  refresh();
+  return OK("Puntata registrata.");
+}
+
+export async function closeBet(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  if (!gameId) return FAIL("Partita non valida.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("close_bet", { p_game_id: gameId });
+
+  if (error) return fail(error, "Non siamo riusciti a chiudere le puntate.");
+
+  refresh();
+  return OK("Puntate chiuse. Registra il risultato.");
+}
+
+export async function recordOutcome(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  const refund = decision === "refund";
+  const option = refund ? null : Number(decision);
+
+  if (!gameId || (!refund && !Number.isInteger(option))) {
+    return FAIL("Risultato non valido.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("record_bet_outcome", {
+    p_game_id: gameId,
+    p_option: option,
+    p_refund: refund,
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a registrare il risultato.");
+
+  refresh();
+  return OK(refund ? "Tutte le puntate sono state rimborsate." : "Risultato registrato.");
+}
+
+export async function drawWheel(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  if (!gameId) return FAIL("Partita non valida.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("draw_wheel", { p_game_id: gameId });
+
+  if (error) return fail(error, "Non siamo riusciti a girare la ruota.");
+
+  refresh();
+  return OK("Ruota girata: la posta è stata assegnata.");
+}
+
+export async function castVote(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const target = String(formData.get("target") ?? "");
+
+  if (!gameId || !target) return FAIL("Voto non valido.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cast_impostor_vote", {
+    p_game_id: gameId,
+    p_target: target,
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a registrare il voto.");
+
+  refresh();
+  return OK("Voto segreto registrato.");
+}
+
+export async function closeImpostor(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  if (!gameId) return FAIL("Partita non valida.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("close_impostor", { p_game_id: gameId });
+
+  if (error) {
+    return fail(error, error.message.includes("votes")
+      ? "Nessun voto valido: la partita non può essere chiusa."
+      : "Non siamo riusciti a chiudere la partita.");
+  }
+
+  refresh();
+  return OK("Voti chiusi: ruoli e risultati sono visibili.");
+}

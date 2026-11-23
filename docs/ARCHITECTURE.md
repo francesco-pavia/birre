@@ -267,6 +267,18 @@ Every result is reviewed by the Creator or an Administrator. `list_team_challeng
 
 Clients get only `SELECT`: pool entries and their own team result are owner-scoped, while the week's challenges and team scores are readable by active members. Proof images reuse the private `challenge-proof` bucket and the same one-hour signed URLs, 30-day retention sweep, and metadata stripping as custom daily challenges.
 
+### Special games implementation
+
+`supabase/migrations/20261123230000_special_games.sql` and `20261123240000_admin_game_list.sql` add the three special games:
+
+- `special_games` holds the kind, creator, title, status, prize, bet options and close time, recorded outcome, and the assigned impostor. `game_invitations` tracks one pending/accepted/declined/expired answer per invitee, with a 24-hour expiry. The creator can remove declined or expired invitations and replace them; `start_game()` refuses to start while any invitation is still pending and enforces the two-player minimum for Wheel/Bet and four for Impostor.
+- `game_participants` is the set locked at start. `game_bets`, `game_votes`, and `game_ledger_events` hold one wager, one secret vote, and one ledger-event id per member per game. Every Birre movement calls `private.game_move()`, which inserts a unique event and then a ledger row, so a retry cannot pay twice. Stakes and prizes are debited immediately and credited back on refunds.
+- Bet: `get_bet_odds()` computes live shares from the current stake pool; odds are never stored. `place_bet()` derives the bettor from the session, forbids the creator from betting, refunds the previous stake before deducting a changed one, and checks the balance from the ledger after locking the game row. `close_bet()` and `record_bet_outcome()` let the creator pick a winning option or an explicit refund. A tie/invalid outcome, no winning bets, cancellation, voiding, and an outcome left unrecorded for 24 hours all refund the pool; floor shares leave any remainder to the earliest winning bettor so the full pool is paid with no house cut.
+- Wheel: the prize is reserved from the creator's balance at start, then `draw_wheel()` selects a participant with trusted database randomness and pays them once.
+- Impostor: one participant is randomly assigned the hidden role at start. Each player sees only their own role until `close_impostor()`; votes are owner-visible RLS rows until then, and `get_impostor_reveal()` exposes roles and the tally only after the game finishes. More than half of valid votes identifying the impostor means the non-impostors split the prize, with any indivisible remainder returned to the creator; otherwise the impostor takes it.
+
+Clients have only `SELECT` on the game tables, scoped to their own invitation, bet, vote, and ledger events. All transitions that move Birre or reveal secrets run through `SECURITY DEFINER` functions; `get_my_games()` is scoped to the viewer, while `list_started_games()` is an Administrator-only view used to void started games. Expired invitations and overdue bets are swept lazily on page load, matching the daily activity cleanup.
+
 ## 6. PWA and offline behavior
 
 Initial PWA goal: installability and a reliable app-like shell. **All app functionality requires an active internet connection.**

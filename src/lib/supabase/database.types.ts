@@ -13,6 +13,15 @@ export type ChallengeForm = "numeric" | "task";
 export type ChallengeEvidence = "numeric_result" | "proof";
 export type ChallengeReviewStatus = "pending" | "approved" | "rejected";
 export type TeamChallengeType = "head_to_head" | "within_team";
+export type GameKind = "bet" | "wheel" | "impostor";
+export type GameStatus =
+  | "inviting"
+  | "active"
+  | "closed"
+  | "finished"
+  | "cancelled"
+  | "voided";
+export type GameInviteStatus = "pending" | "accepted" | "declined" | "expired";
 export type PointReason =
   | "daily_photo_correct"
   | "daily_poll_vote"
@@ -24,6 +33,10 @@ export type PointReason =
   | "bet_payout"
   | "wheel_prize"
   | "impostor_prize"
+  | "wheel_reserve"
+  | "wheel_refund"
+  | "impostor_reserve"
+  | "impostor_refund"
   | "correction";
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -654,6 +667,129 @@ export type Database = {
         };
         Relationships: [];
       };
+      special_games: {
+        Row: {
+          id: string;
+          kind: GameKind;
+          creator_id: string;
+          title: string;
+          status: GameStatus;
+          prize: number | null;
+          options: string[] | null;
+          closes_at: string | null;
+          closed_at: string | null;
+          resolved_at: string | null;
+          winning_option: number | null;
+          refunded: boolean;
+          impostor_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          kind: GameKind;
+          creator_id?: string;
+          title: string;
+          status?: GameStatus;
+          prize?: number | null;
+          options?: string[] | null;
+          closes_at?: string | null;
+          closed_at?: string | null;
+          resolved_at?: string | null;
+          winning_option?: number | null;
+          refunded?: boolean;
+          impostor_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          status?: GameStatus;
+          closed_at?: string | null;
+          resolved_at?: string | null;
+          winning_option?: number | null;
+          refunded?: boolean;
+          impostor_id?: string | null;
+        };
+        Relationships: [];
+      };
+      game_invitations: {
+        Row: {
+          game_id: string;
+          user_id: string;
+          status: GameInviteStatus;
+          created_at: string;
+          expires_at: string;
+          responded_at: string | null;
+        };
+        Insert: {
+          game_id: string;
+          user_id: string;
+          status?: GameInviteStatus;
+          created_at?: string;
+          expires_at?: string;
+          responded_at?: string | null;
+        };
+        Update: { status?: GameInviteStatus; responded_at?: string | null };
+        Relationships: [];
+      };
+      game_participants: {
+        Row: { game_id: string; user_id: string; joined_at: string };
+        Insert: { game_id: string; user_id: string; joined_at?: string };
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      game_bets: {
+        Row: {
+          game_id: string;
+          user_id: string;
+          option_index: number;
+          stake: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          game_id: string;
+          user_id: string;
+          option_index: number;
+          stake: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: { option_index?: number; stake?: number; updated_at?: string };
+        Relationships: [];
+      };
+      game_votes: {
+        Row: {
+          game_id: string;
+          voter_id: string;
+          target_id: string;
+          created_at: string;
+        };
+        Insert: {
+          game_id: string;
+          voter_id: string;
+          target_id: string;
+          created_at?: string;
+        };
+        Update: { target_id?: string; created_at?: string };
+        Relationships: [];
+      };
+      game_ledger_events: {
+        Row: {
+          id: string;
+          game_id: string;
+          user_id: string;
+          kind: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          game_id: string;
+          user_id: string;
+          kind: string;
+          created_at?: string;
+        };
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -866,6 +1002,63 @@ export type Database = {
         Args: { p_paths: string[] };
         Returns: undefined;
       };
+      create_bet: {
+        Args: { p_title: string; p_options: string[]; p_closes_at: string };
+        Returns: string;
+      };
+      create_wheel: { Args: { p_title: string; p_prize: number }; Returns: string };
+      create_impostor: { Args: { p_title: string; p_prize: number }; Returns: string };
+      invite_to_game: { Args: { p_game_id: string; p_user: string }; Returns: undefined };
+      respond_game_invite: {
+        Args: { p_game_id: string; p_accept: boolean };
+        Returns: undefined;
+      };
+      remove_game_invite: {
+        Args: { p_game_id: string; p_user: string };
+        Returns: undefined;
+      };
+      start_game: { Args: { p_game_id: string }; Returns: undefined };
+      cancel_game: { Args: { p_game_id: string }; Returns: undefined };
+      void_game: { Args: { p_game_id: string }; Returns: undefined };
+      get_bet_odds: {
+        Args: { p_game_id: string };
+        Returns: {
+          option_index: number;
+          label: string;
+          bettors: number;
+          stake: number;
+          share: number;
+        }[];
+      };
+      place_bet: {
+        Args: { p_game_id: string; p_option: number; p_stake: number };
+        Returns: undefined;
+      };
+      close_bet: { Args: { p_game_id: string }; Returns: undefined };
+      record_bet_outcome: {
+        Args: { p_game_id: string; p_option: number | null; p_refund: boolean };
+        Returns: undefined;
+      };
+      draw_wheel: { Args: { p_game_id: string }; Returns: string };
+      cast_impostor_vote: {
+        Args: { p_game_id: string; p_target: string };
+        Returns: undefined;
+      };
+      close_impostor: { Args: { p_game_id: string }; Returns: undefined };
+      get_my_games: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_impostor_reveal: { Args: { p_game_id: string }; Returns: Json };
+      sweep_games: { Args: Record<PropertyKey, never>; Returns: undefined };
+      list_started_games: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          game_id: string;
+          title: string;
+          kind: GameKind;
+          status: GameStatus;
+          creator_id: string;
+          participants: number;
+        }[];
+      };
     };
     Enums: {
       member_role: MemberRole;
@@ -884,6 +1077,9 @@ export type Database = {
       challenge_evidence: ChallengeEvidence;
       challenge_review_status: ChallengeReviewStatus;
       team_challenge_type: TeamChallengeType;
+      game_kind: GameKind;
+      game_status: GameStatus;
+      game_invite_status: GameInviteStatus;
     };
     CompositeTypes: { [_ in never]: never };
   };

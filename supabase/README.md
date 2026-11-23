@@ -42,6 +42,9 @@ idempotent reward, and proof retention.
 submissions, reviewer-only access, immediate within-team points, head-to-head
 scoring with a missing result and a tie, idempotent weekly distribution, and
 proof retention.
+`tests/special_games.test.sql` covers invitation response and expiry gating,
+stake escrow and changes, proportional payouts, automatic refunds, wheel draws,
+hidden Impostor roles, the vote tally and split, and administrator-only voiding.
 Each file runs in one transaction and rolls back, so it never leaves data
 behind.
 
@@ -65,8 +68,9 @@ The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 `20261123170000_daily_photos`, `20261123180000_daily_challenges`,
 `20261123190000_fix_challenge_review_status`,
 `20261123200000_team_challenges`,
-`20261123210000_no_award_without_results`, and
-`20261123220000_missing_result_loses`.
+`20261123210000_no_award_without_results`,
+`20261123220000_missing_result_loses`,
+`20261123230000_special_games`, and `20261123240000_admin_game_list`.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.

@@ -4,7 +4,7 @@
 
 The project is being designed as a **Progressive Web App (PWA)**: usable from a browser and installable on mobile devices.
 
-> Product status: authentication, membership, invitations, events, the scoring foundation (Birre ledger, monthly seasons, weekly teams, badges), the three daily formats, and weekly team challenges are applied to the hosted Supabase project and covered by the policy suites in CI. Special games still use illustrative mock data.
+> Product status: authentication, membership, invitations, events, the scoring foundation (Birre ledger, monthly seasons, weekly teams, badges), the three daily formats, weekly team challenges, and the special games Bet, Wheel, and Impostor are applied to the hosted Supabase project and covered by the policy suites in CI.
 
 ## Product pillars
 
@@ -73,7 +73,7 @@ Database policy tests require Docker: `supabase start`, `supabase db reset`, and
 
 `.github/workflows/ci.yml` repeats these checks on every push to `main` and on pull requests: lint, typecheck, build, and the pgTAP policy suites against a freshly migrated database. Vercel deployments are independent of GitHub Actions, but Actions itself needs the GitHub account's billing to be in good standing. Run `npm run verify` before pushing anyway.
 
-Account, profile, membership, invitation, event, and scoring data are real, including RSVPs, the private Birre ledger, monthly standings, weekly teams, and season badges. The three daily formats and the weekly team challenges are real too: members propose prompts and team challenges, one activity is drawn per day, and one head-to-head plus one within-team challenge are drawn per week. Completions are scored server-side and reviewed by an Administrator before points are paid. Special-game sessions remain demonstrative.
+Account, profile, membership, invitation, event, and scoring data are real, including RSVPs, the private Birre ledger, monthly standings, weekly teams, and season badges. The three daily formats, the weekly team challenges, and the special games are real too: members propose prompts and team challenges, one activity is drawn per day, and one head-to-head plus one within-team challenge are drawn per week. Completions are scored server-side and reviewed by an Administrator before points are paid. Special games run with invitations, escrowed stakes and prizes, secret Impostor roles, and administrator voiding.
 
 ## Contributing and coding agents
 

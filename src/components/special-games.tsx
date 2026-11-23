@@ -1,0 +1,449 @@
+"use client";
+
+import { useActionState, type ReactNode } from "react";
+
+import type { DailyActionState } from "@/lib/daily/actions";
+import {
+  cancelGame,
+  castVote,
+  closeBet,
+  closeImpostor,
+  createBet,
+  createImpostor,
+  createWheel,
+  drawWheel,
+  inviteToGame,
+  placeBet,
+  recordOutcome,
+  respondToInvite,
+  startGame,
+  voidGame,
+} from "@/lib/games/actions";
+import type { GameView, GamesView, StartedGame } from "@/lib/games/data";
+import { formatPoints } from "@/lib/scoring/format";
+
+const INITIAL: DailyActionState = { status: "idle" };
+
+type Action = (
+  previous: DailyActionState,
+  formData: FormData,
+) => Promise<DailyActionState>;
+
+function ActionForm({
+  action,
+  fields = [],
+  children,
+  buttons,
+  compact = false,
+}: {
+  action: Action;
+  fields?: { name: string; value: string }[];
+  children?: ReactNode;
+  buttons: { label: string; value?: string; name?: string; outline?: boolean }[];
+  compact?: boolean;
+}) {
+  const [state, formAction, pending] = useActionState(action, INITIAL);
+
+  return (
+    <form action={formAction} className={compact ? "game-inline-form" : "form-stack"}>
+      {fields.map((field) => (
+        <input key={field.name} type="hidden" name={field.name} value={field.value} />
+      ))}
+      {children}
+      <div className="review-buttons">
+        {buttons.map((button) => (
+          <button
+            key={button.label}
+            className={`button ${button.outline ? "button-outline" : "button-dark"}`}
+            type="submit"
+            name={button.name}
+            value={button.value}
+            disabled={pending}
+          >
+            {pending ? "…" : button.label}
+          </button>
+        ))}
+      </div>
+      {state.status === "error" ? (
+        <p className="auth-alert" role="alert">
+          {state.message}
+        </p>
+      ) : null}
+      {state.status === "saved" ? (
+        <p className="auth-note" role="status">
+          {state.message}
+        </p>
+      ) : null}
+    </form>
+  );
+}
+
+function CreatePanel({ view }: { view: GamesView }) {
+  return (
+    <details className="poll-proposal">
+      <summary>Crea una partita</summary>
+      <div className="create-game-grid">
+        <div className="create-game-card">
+          <span className="eyebrow">BET</span>
+          <h3>Scommessa</h3>
+          <p>Imposta le opzioni, la chiusura e lascia che il gruppo punti le Birre.</p>
+          <ActionForm
+            action={createBet}
+            buttons={[{ label: "Crea la scommessa" }]}
+          >
+            <label className="field"><span>Domanda</span><input name="title" required minLength={3} maxLength={140} /></label>
+            {[1, 2, 3, 4].map((slot) => (
+              <label className="field" key={slot}>
+                <span>Opzione {slot}{slot > 2 ? " (facoltativa)" : ""}</span>
+                <input name={`option_${slot}`} required={slot <= 2} maxLength={80} />
+              </label>
+            ))}
+            <label className="field">
+              <span>Chiusura (ora di Zurigo)</span>
+              <input name="closes_at" type="datetime-local" required />
+            </label>
+            <p className="daily-footnote">Entro sette giorni da adesso. Il tuo saldo: {formatPoints(view.balance)} Birre.</p>
+          </ActionForm>
+        </div>
+
+        <div className="create-game-card">
+          <span className="eyebrow">RUOTA</span>
+          <h3>Estrazione</h3>
+          <p>La posta viene trattenuta all’inizio e va a chi esce estratto.</p>
+          <ActionForm action={createWheel} buttons={[{ label: "Crea la ruota" }]}>
+            <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
+            <label className="field"><span>Posta in Birre</span><input name="prize" type="number" min="1" required /></label>
+          </ActionForm>
+        </div>
+
+        <div className="create-game-card">
+          <span className="eyebrow">IMPOSTORE</span>
+          <h3>Ruolo segreto</h3>
+          <p>Almeno quattro giocatori. La discussione avviene fuori dall’app.</p>
+          <ActionForm action={createImpostor} buttons={[{ label: "Crea la partita" }]}>
+            <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
+            <label className="field"><span>Posta in Birre (max 100)</span><input name="prize" type="number" min="1" max="100" required /></label>
+          </ActionForm>
+        </div>
+      </div>
+    </details>
+  );
+}
+
+function GameCard({ game, view }: { game: GameView; view: GamesView }) {
+  const odds = view.odds[game.id] ?? [];
+  const reveal = view.reveals[game.id];
+  const finished = game.status === "finished";
+  const cancelled = game.status === "cancelled" || game.status === "voided";
+  const pendingInvite = game.myInvite === "pending";
+  const participant = game.isCreator || game.myInvite === "accepted";
+
+  // The RPC validates duplicates and returns a clear message, so the picker can
+  // simply offer every other active member.
+  const available = view.members.filter((member) => member.id !== view.viewerId);
+
+  return (
+    <article className="game-card">
+      <div className="game-card-head">
+        <span className="eyebrow">
+          {game.kind === "bet" ? "BET" : game.kind === "wheel" ? "RUOTA" : "IMPOSTORE"} ·{" "}
+          {game.status.toUpperCase()}
+        </span>
+        <h3>{game.title}</h3>
+        <p className="muted">
+          {game.participants} partecipanti
+          {game.prize !== null ? ` · posta ${formatPoints(game.prize)} Birre` : ""}
+          {game.kind === "impostor" && game.myRole
+            ? ` · il tuo ruolo: ${game.myRole === "impostor" ? "impostore" : "membro"}`
+            : ""}
+        </p>
+      </div>
+
+      {pendingInvite ? (
+        <div className="game-invite">
+          <p>Sei stato invitato a questa partita.</p>
+          <ActionForm
+            action={respondToInvite}
+            compact
+            fields={[{ name: "game_id", value: game.id }]}
+            buttons={[
+              { label: "Accetta", value: "accept", name: "decision" },
+              { label: "Rifiuta", value: "decline", name: "decision", outline: true },
+            ]}
+          />
+        </div>
+      ) : null}
+
+      {game.isCreator && game.status === "inviting" ? (
+        <div className="game-invite">
+          <p className="muted">Invita i membri: la partita parte quando tutti accettano. Gli inviti scadono dopo 24 ore.</p>
+          {available.length > 0 ? (
+            <ActionForm
+              action={inviteToGame}
+              compact
+              fields={[{ name: "game_id", value: game.id }]}
+              buttons={[{ label: "Invita" }]}
+            >
+              <select name="user_id" required defaultValue="">
+                <option value="" disabled>Scegli un membro</option>
+                {available.map((member) => (
+                  <option key={member.id} value={member.id}>{member.displayName}</option>
+                ))}
+              </select>
+            </ActionForm>
+          ) : null}
+          <ActionForm
+            action={startGame}
+            compact
+            fields={[{ name: "game_id", value: game.id }]}
+            buttons={[{ label: "Avvia la partita" }]}
+          />
+          <ActionForm
+            action={cancelGame}
+            compact
+            fields={[{ name: "game_id", value: game.id }]}
+            buttons={[{ label: "Annulla", outline: true }]}
+          />
+        </div>
+      ) : null}
+
+      {game.kind === "bet" && game.status === "active" && participant && !game.isCreator ? (
+        <div className="game-invite">
+          <p className="muted">
+            Punta le tue Birre su un’opzione. Puoi cambiare puntata fino alla chiusura.
+          </p>
+          {odds.map((odd) => (
+            <div className="bet-row" key={odd.optionIndex}>
+              <span>{odd.label}</span>
+              <small>{odd.bettors} puntate · {odd.share}%</small>
+              <ActionForm
+                action={placeBet}
+                compact
+                fields={[
+                  { name: "game_id", value: game.id },
+                  { name: "option", value: String(odd.optionIndex) },
+                ]}
+                buttons={[{ label: "Punta" }]}
+              >
+                <input name="stake" type="number" min="1" placeholder="Birre" required />
+              </ActionForm>
+            </div>
+          ))}
+          {game.myBet ? (
+            <p className="daily-footnote">
+              La tua puntata: {game.options[game.myBet.option]} · {game.myBet.stake} Birre
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {game.kind === "bet" && game.status === "active" && game.isCreator ? (
+        <ActionForm
+          action={closeBet}
+          compact
+          fields={[{ name: "game_id", value: game.id }]}
+          buttons={[{ label: "Chiudi le puntate" }]}
+        />
+      ) : null}
+
+      {game.kind === "bet" && game.status === "closed" && game.isCreator ? (
+        <div className="game-invite">
+          <p>Raggiunta la chiusura. Chi ha vinto, o rimborsa tutti.</p>
+          <ActionForm
+            action={recordOutcome}
+            compact
+            fields={[{ name: "game_id", value: game.id }]}
+            buttons={[
+              ...game.options.map((label, index) => ({
+                label,
+                value: String(index),
+                name: "decision",
+              })),
+              { label: "Rimborsa tutti", value: "refund", name: "decision", outline: true },
+            ]}
+          />
+          <p className="daily-footnote">Se non registri nulla entro 24 ore, tutti vengono rimborsati.</p>
+        </div>
+      ) : null}
+
+      {game.kind === "wheel" && game.status === "active" && game.isCreator ? (
+        <ActionForm
+          action={drawWheel}
+          compact
+          fields={[{ name: "game_id", value: game.id }]}
+          buttons={[{ label: "Gira la ruota" }]}
+        />
+      ) : null}
+
+      {game.kind === "impostor" && game.status === "active" && participant ? (
+        <div className="game-invite">
+          <p className="muted">Vota chi pensi sia l’impostore. Il voto è segreto fino alla chiusura.</p>
+          <ActionForm
+            action={castVote}
+            compact
+            fields={[{ name: "game_id", value: game.id }]}
+            buttons={[{ label: game.myVote ? "Cambia voto" : "Vota" }]}
+          >
+            <select name="target" required defaultValue={game.myVote ?? ""}>
+              <option value="" disabled>Scegli un giocatore</option>
+              {view.members.map((member) => (
+                <option key={member.id} value={member.id}>{member.displayName}</option>
+              ))}
+            </select>
+          </ActionForm>
+          {game.isCreator ? (
+            <ActionForm
+              action={closeImpostor}
+              compact
+              fields={[{ name: "game_id", value: game.id }]}
+              buttons={[{ label: "Chiudi i voti e rivela" }]}
+            />
+          ) : null}
+        </div>
+      ) : null}
+
+      {finished || cancelled ? (
+        <div className="game-result">
+          {game.kind === "bet" ? (
+            <p>
+              {game.refunded
+                ? "Esito non valido o nessuna puntata vincente: tutte le puntate sono state rimborsate."
+                : `Ha vinto: ${game.options[game.winningOption ?? 0] ?? "—"}`}
+            </p>
+          ) : null}
+          {reveal?.revealed ? (
+            <div>
+              <p>
+                L’impostore era:{" "}
+                {view.members.find((member) => member.id === reveal.impostorId)?.displayName ?? "—"}
+              </p>
+              <ul className="vote-list">
+                {reveal.votes.map((vote) => (
+                  <li key={vote.voter}>
+                    {view.members.find((member) => member.id === vote.voter)?.displayName ?? "–"} →{" "}
+                    {view.members.find((member) => member.id === vote.target)?.displayName ?? "–"}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {cancelled ? <p>Partita annullata: le Birre sono state restituite.</p> : null}
+        </div>
+      ) : null}
+
+      {!finished && !cancelled && !pendingInvite && game.isCreator ? (
+        <ActionForm
+          action={cancelGame}
+          compact
+          fields={[{ name: "game_id", value: game.id }]}
+          buttons={[{ label: "Annulla", outline: true }]}
+        />
+      ) : null}
+    </article>
+  );
+}
+
+export function SpecialGames({ view }: { view: GamesView }) {
+  const invites = view.games.filter((game) => game.myInvite === "pending");
+  const active = view.games.filter(
+    (game) =>
+      game.myInvite === "accepted" ||
+      game.isCreator ||
+      (game.status !== "inviting" && game.status !== "finished"),
+  );
+  const past = view.games.filter(
+    (game) =>
+      game.status === "finished" ||
+      game.status === "cancelled" ||
+      game.status === "voided",
+  );
+
+  return (
+    <section className="play-section">
+      <div className="section-heading">
+        <div>
+          <span className="eyebrow">QUANDO VUOI</span>
+          <h2>Partite speciali</h2>
+        </div>
+        <span className="season-chip">{formatPoints(view.balance)} Birre</span>
+      </div>
+      <p className="muted section-description">
+        Crea una partita, invita chi vuoi e gioca con le Birre del gruppo.
+      </p>
+
+      {invites.length > 0 ? (
+        <div className="game-group">
+          <h3>Inviti per te</h3>
+          <div className="game-grid">
+            {invites.map((game) => <GameCard key={game.id} game={game} view={view} />)}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="game-group">
+        <h3>Partite in corso</h3>
+        {active.length > 0 ? (
+          <div className="game-grid">
+            {active.map((game) => <GameCard key={game.id} game={game} view={view} />)}
+          </div>
+        ) : (
+          <div className="empty-pool">
+            <span>✦</span>
+            <p>Nessuna partita in corso. Creane una qui sotto.</p>
+          </div>
+        )}
+      </div>
+
+      {past.length > 0 ? (
+        <div className="game-group">
+          <h3>Risultati</h3>
+          <div className="game-grid">
+            {past.slice(0, 6).map((game) => <GameCard key={game.id} game={game} view={view} />)}
+          </div>
+        </div>
+      ) : null}
+
+      <CreatePanel view={view} />
+    </section>
+  );
+}
+
+export function AdminGameVoidList({
+  games,
+}: {
+  games: StartedGame[];
+}) {
+  return (
+    <section className="panel admin-panel">
+      <div className="section-heading">
+        <div>
+          <span className="eyebrow">PARTITE</span>
+          <h2>Partite avviate</h2>
+        </div>
+      </div>
+      <p className="panel-subtitle">
+        {games.length === 0
+          ? "Nessuna partita avviata."
+          : "Solo un amministratore può annullare una partita dopo l’inizio: tutto viene rimborsato."}
+      </p>
+      {games.length > 0 ? (
+        <ul className="review-list">
+          {games.map((game) => (
+            <li className="review-item" key={game.id}>
+              <div className="review-copy">
+                <strong>{game.title}</strong>
+                <small>{game.kind} · {game.status}</small>
+              </div>
+              <ActionForm
+                action={voidGame}
+                compact
+                fields={[{ name: "game_id", value: game.id }]}
+                buttons={[{ label: "Annulla e rimborsa", outline: true }]}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
