@@ -1,0 +1,227 @@
+-- Pool management: creator edit/withdraw before first draw, administrator
+-- removal from future draws, and protection of the last entry per type (pgTAP).
+-- Run with: supabase test db
+--
+-- The whole file runs in one transaction and rolls back.
+
+begin;
+
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+
+select no_plan();
+
+-- ---------------------------------------------------------------------------
+-- Fixtures
+-- ---------------------------------------------------------------------------
+
+insert into auth.users (
+  id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change,
+  email_change_token_current, reauthentication_token
+)
+values
+  ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000',
+   'authenticated', 'authenticated', 'creator@example.com', '', now(),
+   '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
+   now(), now(), null, null, null, null, null, null),
+  ('22222222-2222-2222-2222-222222222222', '00000000-0000-0000-0000-000000000000',
+   'authenticated', 'authenticated', 'member@example.com', '', now(),
+   '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
+   now(), now(), null, null, null, null, null, null),
+  ('33333333-3333-3333-3333-333333333333', '00000000-0000-0000-0000-000000000000',
+   'authenticated', 'authenticated', 'admin@example.com', '', now(),
+   '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
+   now(), now(), null, null, null, null, null, null),
+  ('55555555-5555-5555-5555-555555555555', '00000000-0000-0000-0000-000000000000',
+   'authenticated', 'authenticated', 'outsider@example.com', '', now(),
+   '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
+   now(), now(), null, null, null, null, null, null);
+
+create or replace function public.test_claims(p_user_id uuid, p_email text)
+returns void
+language sql
+as $$
+  select set_config(
+    'request.jwt.claims',
+    json_build_object(
+      'sub', p_user_id,
+      'email', p_email,
+      'role', 'authenticated'
+    )::text,
+    true
+  );
+$$;
+
+insert into public.profiles (id, display_name)
+values
+  ('11111111-1111-1111-1111-111111111111', 'Alice'),
+  ('22222222-2222-2222-2222-222222222222', 'Bruno'),
+  ('33333333-3333-3333-3333-333333333333', 'Carla');
+
+insert into public.memberships (user_id, role, status)
+values
+  ('11111111-1111-1111-1111-111111111111', 'creator', 'active'),
+  ('22222222-2222-2222-2222-222222222222', 'member', 'active'),
+  ('33333333-3333-3333-3333-333333333333', 'admin', 'active');
+
+insert into public.daily_pool_entries (kind, created_by, title, options)
+values
+  ('poll', '11111111-1111-1111-1111-111111111111', 'Primo sondaggio', array['A', 'B']),
+  ('poll', '11111111-1111-1111-1111-111111111111', 'Secondo sondaggio', array['C', 'D']),
+  ('photo', '11111111-1111-1111-1111-111111111111', 'Quando è stata scattata questa foto?', null);
+
+insert into public.team_challenge_entries (kind, created_by, objective, form, evidence, unit)
+values
+  ('head_to_head', '11111111-1111-1111-1111-111111111111', 'Passi della squadra', 'numeric', 'numeric_result', 'passi'),
+  ('head_to_head', '11111111-1111-1111-1111-111111111111', 'Chilometri insieme', 'numeric', 'numeric_result', 'km'),
+  ('within_team', '11111111-1111-1111-1111-111111111111', 'Foto di gruppo', 'task', 'proof', null);
+
+-- ---------------------------------------------------------------------------
+-- Outsider and non-owner
+-- ---------------------------------------------------------------------------
+
+select public.test_claims('55555555-5555-5555-5555-555555555555', 'outsider@example.com');
+set local role authenticated;
+
+select throws_ok(
+  $$select public.list_admin_pool_entries()$$,
+  '42501', null, 'an outsider cannot list the pools'
+);
+
+select throws_ok(
+  $$select public.withdraw_daily_pool_entry((select id from public.daily_pool_entries where title = 'Primo sondaggio'))$$,
+  '42501', null, 'an outsider cannot withdraw an entry'
+);
+
+reset role;
+
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+
+select throws_ok(
+  $$select public.edit_daily_pool_entry(
+      (select id from public.daily_pool_entries where title = 'Primo sondaggio'),
+      'Titolo rubato', array['X', 'Y'], null, null, null, null)$$,
+  '42501', null, 'only the creator can edit an entry'
+);
+
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- Creator edit and withdraw before first draw
+-- ---------------------------------------------------------------------------
+
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+
+select lives_ok(
+  $$select public.edit_daily_pool_entry(
+      (select id from public.daily_pool_entries where title = 'Primo sondaggio'),
+      'Sondaggio aggiornato', array['Birre', 'Salsicce', 'Entrambi'], null, null, null, null)$$,
+  'the creator can edit a poll before its first draw'
+);
+
+select is(
+  (select array_length(options, 1) from public.daily_pool_entries
+    where title = 'Sondaggio aggiornato'),
+  3,
+  'the edited options are stored'
+);
+
+select throws_ok(
+  $$select public.edit_daily_pool_entry(
+      (select id from public.daily_pool_entries where kind = 'photo'),
+      'Foto aggiornata', null, null, null, null, null)$$,
+  '22023', null, 'photo entries must be withdrawn and re-submitted'
+);
+
+select throws_ok(
+  $$select public.withdraw_daily_pool_entry(
+      (select id from public.daily_pool_entries where kind = 'photo'))$$,
+  '55000', null, 'the last entry of a type cannot be withdrawn'
+);
+
+select lives_ok(
+  $$select public.withdraw_daily_pool_entry(
+      (select id from public.daily_pool_entries where title = 'Primo sondaggio'))$$,
+  'the creator can withdraw one of several polls'
+);
+
+select throws_ok(
+  $$select public.withdraw_daily_pool_entry(
+      (select id from public.daily_pool_entries where title = 'Secondo sondaggio'))$$,
+  '55000', null, 'the remaining poll cannot be withdrawn'
+);
+
+select lives_ok(
+  $$select public.edit_team_pool_entry(
+      (select id from public.team_challenge_entries where kind = 'within_team'),
+      'Foto di squadra aggiornata', null, null, true)$$,
+  'the creator can edit a team entry before its draw'
+);
+
+select ok(
+  (select require_all_members from public.team_challenge_entries
+    where kind = 'within_team'),
+  'the require-everyone flag is updated'
+);
+
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- Locking after first draw, administrator removal
+-- ---------------------------------------------------------------------------
+
+update public.daily_pool_entries
+set drawn_cycle = 1
+where title = 'Secondo sondaggio';
+
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+
+select throws_ok(
+  $$select public.edit_daily_pool_entry(
+      (select id from public.daily_pool_entries where title = 'Secondo sondaggio'),
+      'Troppo tardi', array['A', 'B'], null, null, null, null)$$,
+  '55000', null, 'a drawn entry is locked for its creator'
+);
+
+select throws_ok(
+  $$select public.withdraw_daily_pool_entry(
+      (select id from public.daily_pool_entries where title = 'Secondo sondaggio'))$$,
+  '55000', null, 'a drawn entry cannot be withdrawn by its creator'
+);
+
+reset role;
+
+select public.test_claims('33333333-3333-3333-3333-333333333333', 'admin@example.com');
+set local role authenticated;
+
+select is(
+  (select count(*)::int from public.list_admin_pool_entries()),
+  6,
+  'an administrator sees every pool entry'
+);
+
+select lives_ok(
+  $$select public.admin_withdraw_daily_pool_entry(
+      (select id from public.daily_pool_entries where title = 'Secondo sondaggio'))$$,
+  'an administrator can remove a drawn entry from future draws'
+);
+
+select throws_ok(
+  $$select public.admin_withdraw_team_pool_entry(
+      (select id from public.team_challenge_entries where kind = 'within_team'))$$,
+  '55000', null, 'an administrator cannot remove the last entry of a type'
+);
+
+select is(
+  (select status from public.daily_pool_entries where title = 'Secondo sondaggio'),
+  'withdrawn',
+  'administrator removal marks the entry withdrawn'
+);
+
+select * from finish();
+rollback;

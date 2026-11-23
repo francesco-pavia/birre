@@ -280,6 +280,10 @@ Clients get only `SELECT`: pool entries and their own team result are owner-scop
 
 Clients have only `SELECT` on the game tables, scoped to their own invitation, bet, vote, and ledger events. All transitions that move Birre or reveal secrets run through `SECURITY DEFINER` functions; `get_my_games()` is scoped to the viewer, while `list_started_games()` is an Administrator-only view used to void started games. Expired invitations and overdue bets are swept lazily on page load, matching the daily activity cleanup.
 
+### Pool management
+
+Creators can edit or withdraw their own daily and team pool entries only while `drawn_cycle` is null. After the first draw the entry is locked, so changing it cannot rewrite what members actually played. Photo entries are withdraw-and-resubmit because the image and hidden date are inseparable. Administrators can withdraw any entry from future draws; activities and team weeks that already reference it keep their snapshot. Both creator and administrator withdrawals are refused when the entry is the last active one of its type, so a draw always has a candidate. `list_admin_pool_entries()` gives administrators a combined view of both pools.
+
 ## 6. PWA and offline behavior
 
 Initial PWA goal: installability and a reliable app-like shell. **All app functionality requires an active internet connection.**

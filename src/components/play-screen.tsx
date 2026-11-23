@@ -5,19 +5,23 @@ import { DailyPhoto, PhotoProposal } from "@/components/daily-photo";
 import { DailyPoll, PollProposal } from "@/components/daily-poll";
 import { SectionHeading } from "@/components/ui";
 import { SpecialGames } from "@/components/special-games";
+import { MyPoolPanel } from "@/components/pool-manager";
 import { TeamChallenges } from "@/components/team-challenges";
 import type { DailyActivityView } from "@/lib/daily/data";
 import type { GamesView } from "@/lib/games/data";
+import type { PoolEntryView } from "@/lib/pool/data";
 import type { TeamChallengesView } from "@/lib/team/data";
 
 export function PlayScreen({
   daily,
   teamChallenges,
   games,
+  poolEntries,
 }: {
   daily: DailyActivityView | null;
   teamChallenges: TeamChallengesView | null;
   games: GamesView;
+  poolEntries: PoolEntryView[];
 }) {
   return (
     <>
@@ -52,6 +56,8 @@ export function PlayScreen({
       </section>
 
       <TeamChallenges view={teamChallenges} />
+
+      <MyPoolPanel entries={poolEntries} />
 
       <SpecialGames view={games} />
     </>

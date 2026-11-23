@@ -1122,6 +1122,45 @@ export type Database = {
         Args: { p_team_week_id: string };
         Returns: Json;
       };
+      edit_daily_pool_entry: {
+        Args: {
+          p_entry_id: string;
+          p_title: string;
+          p_options?: string[] | null;
+          p_objective?: string | null;
+          p_unit?: string | null;
+          p_target?: number | null;
+          p_reward?: number | null;
+        };
+        Returns: undefined;
+      };
+      withdraw_daily_pool_entry: { Args: { p_entry_id: string }; Returns: undefined };
+      admin_withdraw_daily_pool_entry: { Args: { p_entry_id: string }; Returns: undefined };
+      edit_team_pool_entry: {
+        Args: {
+          p_entry_id: string;
+          p_objective: string;
+          p_unit?: string | null;
+          p_target?: number | null;
+          p_require_all_members?: boolean | null;
+        };
+        Returns: undefined;
+      };
+      withdraw_team_pool_entry: { Args: { p_entry_id: string }; Returns: undefined };
+      admin_withdraw_team_pool_entry: { Args: { p_entry_id: string }; Returns: undefined };
+      list_admin_pool_entries: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          source: string;
+          entry_id: string;
+          kind: string;
+          label: string;
+          author: string;
+          status: PoolEntryStatus;
+          drawn_cycle: number | null;
+          created_at: string;
+        }[];
+      };
     };
     Enums: {
       member_role: MemberRole;
