@@ -1,10 +1,10 @@
 # Roadmap
 
-**Status:** Complete for the Phase 4 scope — scoring foundation, the three daily formats, weekly team challenges, and the Bet/Wheel/Impostor special games are implemented. Remaining work is polish, pool seeding before launch, and the deferred items listed below.
+**Status:** Complete for the Phase 4 scope — scoring foundation, the three daily formats, weekly team challenges, and the Bet/Wheel/Impostor special games are implemented. The four text-based pools are seeded; remaining work is photo-pool seeding, polish, and the deferred items listed below.
 
 ## Immediate next step (Phase 5 — polish and launch)
 
-1. Seed the five pools (photo, poll, custom daily, head-to-head, within-team) with real entries; until then, daily and weekly draws skip the empty types.
+1. Seed the photo pool with a real group photo and its hidden month/year; the other four pools were seeded on 23 November 2026.
 2. Verify Foto del giorno, Sfida del giorno, and the three special games on a phone with real accounts. Sondaggio, auth, invitations, and events are already phone-verified.
 3. Work through the Phase 5 checklist: accessibility and responsive QA, PWA install/update QA, security and privacy review, end-to-end tests, then invite the group.
 4. Decide before launch whether to build the agreed pool-management gap (creator edit/withdraw and administrator last-entry protection), configure the approved Supabase Cron job to replace lazy sweeps, or accept the current behaviour for the MVP.
@@ -119,7 +119,7 @@ Operational facts learned while going live:
 - The MVP includes the agreed core game features, private Birre history, monthly rankings and season badges, weekly team results, and basic event RSVP.
 - Supabase, Supabase Auth email magic links, PostgreSQL, Supabase Storage, Vercel, Zurich (Switzerland) database region, Next.js Server Actions/Route Handlers, and a one-minute Supabase Cron job are approved core architecture decisions. **Cron is approved but not configured**: daily draws/closes, invite expiry, overdue bet refunds, image retention, and week/season finalization currently run lazily on page load. App compute should be configured near Zurich where available; applicable privacy/legal requirements still need review.
 - The existing design system is the MVP visual baseline; the current app logo and install icons live in `public/` and may still be refined through review.
-- Daily activity labels are Foto del giorno, Sondaggio, and Sfida del giorno. Select daily formats uniformly among types with eligible entries, then select an entry uniformly within the chosen type. Seed each of the three daily pools and two team challenge pools before launch.
+- Daily activity labels are Foto del giorno, Sondaggio, and Sfida del giorno. Select daily formats uniformly among types with eligible entries, then select an entry uniformly within the chosen type. The poll and custom daily pools and both team pools were seeded on 23 November 2026; the photo pool still needs a real group image before launch.
 - MVP custom challenges use a numeric result with unit and target or a clearly defined completion task. Evidence is an in-app measurable result or text/photo proof reviewed by an Administrator; no GPS requirement.
 - Bet requires at least two distinct bettors other than the creator; refund all stakes if fewer bet by closing. The creator may also wager, under the same balance and one-wager rules as other members (decided 23 November 2026). Impostor discussion happens outside the app; players cast one secret in-app vote each.
 - Use Birre consistently as the reward name.
