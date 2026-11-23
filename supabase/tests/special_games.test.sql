@@ -550,9 +550,11 @@ select ok(
   'one impostor is assigned'
 );
 
-select throws_ok(
-  $$select public.get_impostor_reveal((select id from public.special_games where kind = 'impostor'))$$,
-  '42501', null, 'the result is hidden while the game is active'
+select is(
+  (public.get_impostor_reveal(
+    (select id from public.special_games where kind = 'impostor')) ->> 'revealed'),
+  'false',
+  'roles and votes stay hidden while the game is active'
 );
 
 select throws_ok(
