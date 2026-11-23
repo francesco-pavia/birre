@@ -1,0 +1,115 @@
+import "server-only";
+
+import type { Json, MemberRole } from "@/lib/supabase/database.types";
+import { createClient } from "@/lib/supabase/server";
+
+import { signProfilePhoto } from "./photos";
+
+export type MemberProfileView = {
+  id: string;
+  displayName: string;
+  nickname: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  role: MemberRole;
+  joinedAt: string;
+  score: number;
+  position: number;
+  team: string | null;
+  badges: { seasonMonth: string; position: number; score: number }[];
+  participation: { daily: number; teamContributions: number; games: number };
+};
+
+function record(value: Json | undefined): Record<string, Json | undefined> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value;
+}
+
+function num(value: Json | undefined): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function text(value: Json | undefined): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+/** The group-facing profile of one active member. Never includes email or ledger. */
+export async function getMemberProfile(userId: string): Promise<MemberProfileView | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_member_profile", {
+    p_user_id: userId,
+  });
+  if (error) throw new Error(error.message);
+
+  const row = record(data);
+  if (!row) return null;
+
+  const id = text(row.id);
+  const displayName = text(row.displayName);
+  const role = text(row.role);
+  const joinedAt = text(row.joinedAt);
+
+  if (!id || !displayName || !role || !joinedAt) return null;
+  if (role !== "creator" && role !== "admin" && role !== "member") return null;
+
+  const avatarPath = text(row.avatarPath);
+  const badges = Array.isArray(row.badges)
+    ? row.badges.flatMap((entry) => {
+        const badge = record(entry);
+        const seasonMonth = badge && text(badge.seasonMonth);
+        if (!seasonMonth) return [];
+        return [
+          {
+            seasonMonth,
+            position: num(badge?.position),
+            score: num(badge?.score),
+          },
+        ];
+      })
+    : [];
+
+  const participationRow = record(row.participation);
+
+  return {
+    id,
+    displayName,
+    nickname: text(row.nickname),
+    bio: text(row.bio),
+    avatarUrl: avatarPath ? await signProfilePhoto(avatarPath) : null,
+    role,
+    joinedAt,
+    score: num(row.score),
+    position: num(row.position),
+    team: text(row.team),
+    badges,
+    participation: {
+      daily: num(participationRow?.daily),
+      teamContributions: num(participationRow?.teamContributions),
+      games: num(participationRow?.games),
+    },
+  };
+}
+
+/** Active members for links to their inspectable profiles. */
+export async function getMemberDirectory(): Promise<
+  { id: string; displayName: string; nickname: string | null }[]
+> {
+  const supabase = await createClient();
+
+  const [memberships, profiles] = await Promise.all([
+    supabase.from("memberships").select("user_id").eq("status", "active"),
+    supabase.from("profiles").select("id, display_name, nickname"),
+  ]);
+
+  if (memberships.error) throw new Error(memberships.error.message);
+  if (profiles.error) throw new Error(profiles.error.message);
+
+  const activeIds = new Set(memberships.data.map((row) => row.user_id));
+  return profiles.data
+    .filter((row) => activeIds.has(row.id))
+    .map((row) => ({
+      id: row.id,
+      displayName: row.display_name,
+      nickname: row.nickname,
+    }));
+}

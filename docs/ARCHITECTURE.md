@@ -206,6 +206,14 @@ Authentication alone never reaches group screens: the `(main)` layout requires a
 
 Magic links never rely on the PKCE `code` exchange. The email templates link to `/auth/confirm?next=…&token_hash=…&type=magiclink` (or `type=signup` for the Confirm signup email Supabase sends when the address is new), and the page verifies the hash only after a button press. Because no code verifier is involved, the link works when the email opens in another browser or the installed PWA, and prefetching mail scanners cannot consume the one-time token. The legacy `/auth/callback` route remains for other Supabase auth flows.
 
+### Profile implementation
+
+Profilo lets a member edit display name, nickname and bio, and upload or remove a personal photo. Photos go through the same server-side re-encode as game images, so EXIF/GPS is stripped, and are stored in the private `profile-photos` bucket. Only the server signs or deletes them; the owner's `avatar_path` is written through the existing owner-only RLS policy, and replacing a photo deletes the old object.
+
+`get_member_profile()` is the read model for the inspectable profile at `/profile/[id]`. It returns only group-visible fields — name/nickname/bio/photo, role, join date, current score and position, team, participation counts and season badges — and explicitly excludes email and the private Birre ledger. It rejects outsiders and profiles of removed members. Ranking rows link to these views.
+
+Settings on Profilo show the join date, the fact that push notifications are not implemented in this version, a link to `/privacy`, PWA install guidance, and sign out.
+
 ### Events implementation (current scaffold)
 
 `supabase/migrations/20261119130000_events.sql` and its corrective `20261119140000_fix_events_returning.sql` create `events` and `event_responses`. Visibility rules live in RLS: active members read events that are not cancelled and ended no more than 30 days ago; every active member can create an event and becomes its organizer; only the organizer can edit, and cancellation goes through the security-definer `cancel_event` function. RSVPs are visible with their event and can be written only by the responding member until the event ends.

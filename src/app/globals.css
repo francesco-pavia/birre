@@ -342,6 +342,17 @@ body{color:var(--ink)}
 .privacy-copy section{border-top:1px solid var(--line);padding-top:11px}
 .privacy-copy h2{font:700 14px var(--display);margin:0 0 5px}
 .privacy-copy p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.settings-panel{display:grid;gap:16px}
+.settings-subsection{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px;justify-items:start}
+.settings-subsection h3{font:700 14px var(--display);margin:0}
+.profile-avatar-image,.profile-avatar-preview{object-fit:cover;border-radius:22px}
+.profile-avatar-preview{border-radius:16px}
+.settings-facts{display:grid;gap:10px;margin:12px 0 0}
+.settings-facts>div{display:grid;grid-template-columns:130px 1fr;gap:10px;border-top:1px solid var(--line-soft);padding-top:9px}
+.settings-facts dt{font:700 10px var(--mono);color:var(--muted);letter-spacing:.04em}
+.settings-facts dd{margin:0;font-size:11px;line-height:1.5}
+.rank-name a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.settings-facts>div{grid-template-columns:1fr;gap:2px}}
 .game-motif{display:block;width:32px;height:32px;flex:none;border-radius:8px;border:1px solid var(--line);background-color:var(--surface-sunk);box-shadow:var(--shadow-press)}
 .game-card-head{display:flex;align-items:center;gap:10px}
 .create-game-card>.game-motif{margin-bottom:8px}

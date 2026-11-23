@@ -99,6 +99,18 @@ test("a member votes in the daily poll and sees it on Home", async ({ page }) =>
   await expect(page.getByText(/hanno votato/)).toBeVisible();
 });
 
+test("a member can edit their profile", async ({ page }) => {
+  await signInAsMember(page);
+
+  const response = await page.goto("/profile");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toBeVisible();
+
+  await page.getByLabel("Nome visualizzato").fill("E2E nuovo nome");
+  await page.getByRole("button", { name: "Salva profilo" }).click();
+  await expect(page.getByText("Profilo aggiornato.")).toBeVisible();
+});
+
 test("a member can open the ranking and their profile", async ({ page }) => {
   await signInAsMember(page);
 

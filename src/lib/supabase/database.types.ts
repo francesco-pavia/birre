@@ -1161,6 +1161,10 @@ export type Database = {
           created_at: string;
         }[];
       };
+      get_member_profile: {
+        Args: { p_user_id: string };
+        Returns: Json;
+      };
     };
     Enums: {
       member_role: MemberRole;

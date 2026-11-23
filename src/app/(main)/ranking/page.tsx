@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { avatarColor } from "@/lib/events/format";
 import { getRankingOverview } from "@/lib/scoring/data";
@@ -52,7 +54,7 @@ export default async function RankingPage() {
                     {initialOf(row.displayName)}
                   </span>
                   <span className="rank-name">
-                    {row.displayName}
+                    <Link href={`/profile/${row.userId}`}>{row.displayName}</Link>
                     {row.isViewer ? <small>Tu</small> : null}
                   </span>
                   <strong>

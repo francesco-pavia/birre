@@ -54,6 +54,8 @@ Realtime publication, and the two scheduled cron jobs.
 first draw, locked entries, administrator removal, and the last-entry guard.
 `tests/invitation_pruning.test.sql` checks that redeemed and revoked invitations
 lose their email and live token while keeping the metadata.
+`tests/profile_view.test.sql` checks that the inspectable profile exposes only
+group-visible fields and denies outsiders and removed members.
 Each file runs in one transaction and rolls back, so it never leaves data
 behind.
 
@@ -82,8 +84,8 @@ The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 `20261123240000_admin_game_list`,
 `20261123250000_creator_bet_and_odds_fix`,
 `20261123260000_team_contributions`,
-`20261123270000_cron_and_realtime`, `20261123290000_pool_management`, and
-`20261123300000_prune_invitations`.
+`20261123290000_pool_management`, `20261123300000_prune_invitations`, and
+`20261123310000_profile_editing`.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.
