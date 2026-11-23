@@ -22,7 +22,7 @@ This document records what Birre Calde actually stores, who can see it, and how 
 
 - **Supabase** (EU Zurich, `eu-central-2`): database, auth, storage, scheduled jobs.
 - **Vercel**: app hosting and server-side execution; edge locations are outside the database region.
-- **Custom SMTP provider**: transactional magic-link and signup emails. Provider name and DPA details must be recorded before launch.
+- **Apple iCloud Mail**: transactional magic-link and signup emails, sent through `smtp.mail.me.com` on port 587. The mailbox and app-password live only in hosted Supabase Auth configuration, never in the repository. Because this is a personal consumer account, there is no conventional data-processing agreement; confirm whether that is acceptable for a private friends group or switch to a transactional provider with a DPA before inviting people.
 
 The group and all content are private by default: no public profiles, no multi-group support, and no general-purpose sharing.
 
@@ -42,7 +42,7 @@ The group and all content are private by default: no public profiles, no multi-g
 2. **Monitoring uses platform built-ins**: Supabase dashboard alerts and Vercel monitoring for 5xx/function errors, with no external service for now.
 3. **A short in-app privacy notice** is published at `/privacy` and linked from login and onboarding. The full inventory stays in this document.
 4. **No self-service export or deletion.** Admin removal blocks access; scoring and participation history are retained for fair rankings. Redeemed and revoked invitations lose their email address and live token hash, while keeping non-identifying redemption metadata.
-5. **SMTP provider details and platform DPAs** still need to be recorded before inviting the group.
+5. **Apple iCloud Mail is the current SMTP provider.** It has no conventional DPA; decide whether the personal consumer account is acceptable for the group or switch before inviting people.
 
 ## Retention now in force
 

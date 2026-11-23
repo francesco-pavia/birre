@@ -326,12 +326,12 @@ These are the recommended launch defaults; the product owner must confirm them a
 - **Monitoring:** platform built-ins are confirmed: Supabase dashboard alerts for database CPU, connections, disk usage and failed auth, plus Vercel monitoring for 5xx rates and function errors. No third-party monitoring service for now.
 - **Alert thresholds:** disk above 70%, CPU above 70% for 15 minutes, connection saturation above 80%, and app 5xx above 1% over 10 minutes. Alerts go to the project owner's email.
 - **Deployments:** Vercel deploys from GitHub on push to `main`; database migrations are applied manually with `supabase db push` only after CI is green. Hosted auth/config changes go through a throwaway worktree and `supabase config push`, never by pushing the repository config wholesale.
-- **Email:** custom SMTP remains mandatory for invitations; record the provider, DPA and bounce monitoring before launch.
+- **Email:** custom SMTP is mandatory for invitations. Hosted Supabase uses Apple iCloud Mail (`smtp.mail.me.com`, port 587) with credentials configured only in the hosted project. Record any switch to a DPA-backed provider in `docs/PRIVACY.md` before launch.
 - **Secrets:** store production values in Vercel environment variables, rotate the Supabase secret key on a schedule, and keep `.env.example` as documentation with placeholders only.
 - **Regions:** Supabase stays in Zurich (`eu-central-2`); host the Next.js app in the Vercel region closest to Zurich (Frankfurt/`fra1`) where available.
 
 ## 10. Remaining technical follow-ups
 
-1. Record the production SMTP provider and its data-processing terms before inviting the group.
+1. Decide whether the personal Apple iCloud SMTP account is acceptable or switch to a transactional provider with a DPA.
 2. Configure the platform alert recipients and check that Supabase/Vercel notifications reach them.
 3. Select validation and form libraries only when a feature needs them.
