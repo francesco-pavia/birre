@@ -6,7 +6,7 @@
 
 1. Phone verification of Foto del giorno, Sfida del giorno, cumulative team contributions, and the three special games is **deferred** until the newly seeded daily activities have had a chance to appear across days. These flows are live and independent of the daily draw, so they can be checked at any time; auth, invitations, events, and Sondaggio are already phone-verified.
 2. Work through the Phase 5 checklist: accessibility and responsive QA, PWA install/update QA, security and privacy review, end-to-end tests, then invite the group.
-3. Decide before launch whether to build the agreed pool-management gap (creator edit/withdraw and administrator last-entry protection), configure the approved Supabase Cron job to replace lazy sweeps, or accept the current behaviour for the MVP.
+3. Decide before launch whether to build the agreed pool-management gap (creator edit/withdraw and administrator last-entry protection), configure the approved Supabase Cron job to replace lazy sweeps, add confirmations to destructive actions (member removal, invitation revocation, game cancellation), add a service worker for install/update/offline shell behavior, or accept the current behaviour for the MVP.
 
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
@@ -65,7 +65,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 - [ ] Accessibility and responsive QA — code-level audit and Lighthouse check complete (login page scores 1.0 for accessibility, best practices, and SEO; console clean). On-device QA remains deferred with the other phone checks.
 - [ ] PWA install/update/offline QA.
-- [ ] Security and privacy review.
+- [X] Security and privacy review. RLS and grants, server-only secret handling, private storage buckets, and data passed to client components were audited; the only change needed was removing the viewer's email from the shell props. Remaining PWA/device checks are tracked separately.
 - [ ] End-to-end tests for core journeys.
 - [ ] Invite initial group and collect feedback.
 

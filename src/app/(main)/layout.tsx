@@ -7,9 +7,8 @@ export default async function MainLayout({ children }: Readonly<{ children: Reac
   return (
     <AppShell
       member={{
-        displayName: identity.profile?.displayName ?? identity.email ?? "Membro",
+        displayName: identity.profile?.displayName ?? "Membro",
         role: identity.membership.role,
-        email: identity.email,
       }}
     >
       {children}

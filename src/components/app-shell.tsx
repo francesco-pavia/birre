@@ -20,7 +20,6 @@ const destinations = [
 export type ShellMember = {
   displayName: string;
   role: MemberRole;
-  email: string | null;
 };
 
 function initialOf(name: string): string {
