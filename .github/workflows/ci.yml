@@ -49,6 +49,11 @@ jobs:
           echo "E2E_SUPABASE_URL=$(jq -r '.API_URL // .api_url' supabase-status.json)" >> "$GITHUB_ENV"
           echo "E2E_SUPABASE_ANON_KEY=$(jq -r '.anon_key // .ANON_KEY // .publishable_key' supabase-status.json)" >> "$GITHUB_ENV"
           echo "E2E_SUPABASE_SERVICE_KEY=$(jq -r '.service_role_key // .SERVICE_ROLE_KEY // .secret_key' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$(jq -r '.API_URL // .api_url' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(jq -r '.anon_key // .ANON_KEY // .publishable_key' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "SUPABASE_SECRET_KEY=$(jq -r '.service_role_key // .SERVICE_ROLE_KEY // .secret_key' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000" >> "$GITHUB_ENV"
+          echo "CREATOR_EMAIL=creator@example.com" >> "$GITHUB_ENV"
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e
