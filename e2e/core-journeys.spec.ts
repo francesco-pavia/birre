@@ -59,6 +59,7 @@ async function signInAsMember(page: Page): Promise<string> {
   );
   await page.getByRole("button", { name: "Entra in Birre Calde" }).click();
   await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
 
   return userId;
 }
@@ -81,7 +82,8 @@ test("a member votes in the daily poll and sees it on Home", async ({ page }) =>
   });
   if (entry.error) throw entry.error;
 
-  await page.goto("/play");
+  const response = await page.goto("/play");
+  expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Attività del giorno" })).toBeVisible();
   await page.getByRole("button", { name: /Birre/ }).first().click();
 
@@ -94,9 +96,11 @@ test("a member votes in the daily poll and sees it on Home", async ({ page }) =>
 test("a member can open the ranking and their profile", async ({ page }) => {
   await signInAsMember(page);
 
-  await page.goto("/ranking");
+  const ranking = await page.goto("/ranking");
+  expect(ranking?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Classifica", level: 1 })).toBeVisible();
 
-  await page.goto("/profile");
+  const profile = await page.goto("/profile");
+  expect(profile?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Profilo", level: 1 })).toBeVisible();
 });
