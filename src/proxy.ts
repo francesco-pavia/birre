@@ -70,6 +70,6 @@ export const config = {
      * Authorization is still enforced in the database and in server code;
      * this proxy only handles session refresh and coarse redirects.
      */
-    "/((?!_next/static|_next/image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest|txt|xml|js|html)$).*)",
   ],
 };
