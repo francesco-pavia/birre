@@ -138,7 +138,7 @@ select lives_ok(
 );
 
 select throws_ok(
-  $$select public.submit_team_challenge('head_to_head', 'Sfida corta', 'numeric', 'numeric_result', 'passi', null, false)$$,
+  $$select public.submit_team_challenge('head_to_head', 'Fai', 'numeric', 'numeric_result', 'passi', null, false)$$,
   '22023', null, 'a short objective is rejected'
 );
 
@@ -445,7 +445,7 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- Tie: no results on either side counts as zero-zero, so both teams get 200
+-- No results from either team: no head-to-head award at all
 -- ---------------------------------------------------------------------------
 
 insert into public.team_weeks (starts_at, ends_at, status, finalized_at)
@@ -484,18 +484,17 @@ select is(
     where team_week_id = (select id from public.team_weeks
                           where starts_at = '2026-01-05T00:00:00+01:00')
       and reason = 'head_to_head'),
-  2,
-  'a missing result on both sides ties and pays both teams'
+  0,
+  'a week with no results from either team pays no head-to-head points'
 );
 
 select is(
-  (select coalesce(sum(amount), 0)::int from public.point_transactions
-    where user_id = '11111111-1111-1111-1111-111111111111'
-      and reason = 'team_week_reward'
+  (select count(*)::int from public.point_transactions
+    where reason = 'team_week_reward'
       and source_id = (select id from public.team_weeks
                        where starts_at = '2026-01-05T00:00:00+01:00')),
-  200,
-  'the tie distributes 200 points to each assigned member'
+  0,
+  'no weekly reward is distributed when neither team earned points'
 );
 
 -- ---------------------------------------------------------------------------
