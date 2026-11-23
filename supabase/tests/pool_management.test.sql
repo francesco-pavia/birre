@@ -208,6 +208,11 @@ update public.daily_pool_entries
 set drawn_cycle = 1
 where title = 'Secondo sondaggio';
 
+-- The creator already withdrew one poll; add another so the administrator can
+-- remove the drawn one without leaving the type empty.
+insert into public.daily_pool_entries (kind, created_by, title, options)
+values ('poll', '11111111-1111-1111-1111-111111111111', 'Terzo sondaggio', array['X', 'Y']);
+
 select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
 set local role authenticated;
 
@@ -231,7 +236,7 @@ set local role authenticated;
 
 select is(
   (select count(*)::int from public.list_admin_pool_entries()),
-  6,
+  7,
   'an administrator sees every pool entry'
 );
 
