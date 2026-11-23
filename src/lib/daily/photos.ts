@@ -89,6 +89,10 @@ export function deleteChallengeProof(paths: string[]): Promise<void> {
   return remove(PROOF_BUCKET, paths);
 }
 
+export function deleteTeamProof(paths: string[]): Promise<void> {
+  return remove(PROOF_BUCKET, paths);
+}
+
 /** The buckets are private, so members only ever see a short-lived signed URL. */
 export function signDailyPhotoUrl(path: string): Promise<string | null> {
   return sign(PHOTO_BUCKET, path);
@@ -131,6 +135,23 @@ export async function sweepExpiredChallengeProof(
   await deleteChallengeProof(paths);
 
   const { error: markError } = await supabase.rpc("mark_challenge_proof_deleted", {
+    p_paths: paths,
+  });
+  if (markError) throw new Error(markError.message);
+}
+
+export async function sweepExpiredTeamProof(
+  supabase: SupabaseClient<Database>,
+): Promise<void> {
+  const { data, error } = await supabase.rpc("list_expired_team_proof");
+  if (error) throw new Error(error.message);
+
+  const paths = data.map((row) => row.proof_path);
+  if (paths.length === 0) return;
+
+  await deleteTeamProof(paths);
+
+  const { error: markError } = await supabase.rpc("mark_team_proof_deleted", {
     p_paths: paths,
   });
   if (markError) throw new Error(markError.message);

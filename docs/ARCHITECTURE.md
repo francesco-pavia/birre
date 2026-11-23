@@ -253,6 +253,20 @@ Photos live in the private `daily-photos` Supabase Storage bucket and challenge 
 
 Members see images through one-hour signed URLs created server-side. `list_expired_daily_photos()`/`mark_daily_photos_deleted()` and `list_expired_challenge_proof()`/`mark_challenge_proof_deleted()` implement the 30-day retention rule: `getDailyActivity()` sweeps both on page load, deletes the objects, then clears the paths while keeping the result, hidden answer, and review decision in history. Only rows whose window has really expired can be cleared, so a member cannot hide a live photo or proof. Cleanup failures are logged and retried on the next load rather than breaking the page.
 
+### Weekly team challenge implementation
+
+`supabase/migrations/20261123200000_team_challenges.sql` adds the weekly challenge layer on top of the existing `team_weeks`, `team_assignments`, and `team_score_transactions`:
+
+- `team_challenge_entries` is the member-created pool, tagged `head_to_head` or `within_team`, with the objective, measurable form, evidence rule, unit/target, and a `require_all_members` flag for within-team tasks. A head-to-head entry must compare numbers. `team_challenge_state` tracks the per-type shuffle cycle so an entry is not repeated until every active entry of its type has been drawn.
+- `team_week_challenges` snapshots one challenge of each type per week. `ensure_current_team_week()` still creates the week and its fixed random assignments, then draws the two challenges under an advisory lock so overlapping page loads cannot spend two pool entries. A type with an empty pool is skipped until an entry appears.
+- `team_challenge_submissions` holds one result per week, challenge type, and team. `submit_team_result()` derives the caller's team from that week's assignment — a client cannot choose a team — and allows a new submission while pending or rejected. An approved result is locked.
+
+Every result is reviewed by the Creator or an Administrator. `list_team_challenge_reviews()` and `src/app/(main)/admin/team-review.tsx` provide the queue, which must be cleared before the week ends because `review_team_challenge()` rejects late decisions: once finalization starts, the team ledger closes and a late approval could not be distributed. Approval of a within-team result inserts 200 team points immediately; head-to-head points are deferred to week end.
+
+`private.finalize_team_week()` now computes the head-to-head award before summing and distributing. An approved numeric result is compared with the other team's; a missing result counts as zero, so an explicit zero ties with it and both teams receive 200 points. The winner (or both teams on a tie) receives 200 team points. All awards are append-only and keyed by week/team/reason, so retries cannot duplicate them. The existing distribution then credits each team's full score to every member assigned for that week, in the season active at the Monday boundary.
+
+Clients get only `SELECT`: pool entries and their own team result are owner-scoped, while the week's challenges and team scores are readable by active members. Proof images reuse the private `challenge-proof` bucket and the same one-hour signed URLs, 30-day retention sweep, and metadata stripping as custom daily challenges.
+
 ## 6. PWA and offline behavior
 
 Initial PWA goal: installability and a reliable app-like shell. **All app functionality requires an active internet connection.**

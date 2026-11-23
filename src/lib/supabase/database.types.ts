@@ -12,6 +12,7 @@ export type PoolEntryStatus = "active" | "withdrawn";
 export type ChallengeForm = "numeric" | "task";
 export type ChallengeEvidence = "numeric_result" | "proof";
 export type ChallengeReviewStatus = "pending" | "approved" | "rejected";
+export type TeamChallengeType = "head_to_head" | "within_team";
 export type PointReason =
   | "daily_photo_correct"
   | "daily_poll_vote"
@@ -542,6 +543,117 @@ export type Database = {
         };
         Relationships: [];
       };
+      team_challenge_entries: {
+        Row: {
+          id: string;
+          kind: TeamChallengeType;
+          created_by: string;
+          objective: string;
+          form: ChallengeForm;
+          evidence: ChallengeEvidence;
+          unit: string | null;
+          target: number | null;
+          require_all_members: boolean;
+          status: PoolEntryStatus;
+          drawn_cycle: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          kind: TeamChallengeType;
+          created_by?: string;
+          objective: string;
+          form: ChallengeForm;
+          evidence: ChallengeEvidence;
+          unit?: string | null;
+          target?: number | null;
+          require_all_members?: boolean;
+          status?: PoolEntryStatus;
+          drawn_cycle?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          objective?: string;
+          status?: PoolEntryStatus;
+          drawn_cycle?: number | null;
+        };
+        Relationships: [];
+      };
+      team_challenge_state: {
+        Row: { kind: TeamChallengeType; cycle: number };
+        Insert: { kind: TeamChallengeType; cycle?: number };
+        Update: { cycle?: number };
+        Relationships: [];
+      };
+      team_week_challenges: {
+        Row: {
+          team_week_id: string;
+          kind: TeamChallengeType;
+          pool_entry_id: string;
+          objective: string;
+          form: ChallengeForm;
+          evidence: ChallengeEvidence;
+          unit: string | null;
+          target: number | null;
+          require_all_members: boolean;
+        };
+        Insert: {
+          team_week_id: string;
+          kind: TeamChallengeType;
+          pool_entry_id: string;
+          objective: string;
+          form: ChallengeForm;
+          evidence: ChallengeEvidence;
+          unit?: string | null;
+          target?: number | null;
+          require_all_members?: boolean;
+        };
+        Update: { objective?: string };
+        Relationships: [];
+      };
+      team_challenge_submissions: {
+        Row: {
+          team_week_id: string;
+          kind: TeamChallengeType;
+          team: TeamName;
+          submitted_by: string | null;
+          result_value: number | null;
+          note: string | null;
+          proof_path: string | null;
+          review_status: ChallengeReviewStatus;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          review_note: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          team_week_id: string;
+          kind: TeamChallengeType;
+          team: TeamName;
+          submitted_by?: string | null;
+          result_value?: number | null;
+          note?: string | null;
+          proof_path?: string | null;
+          review_status: ChallengeReviewStatus;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          review_note?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          result_value?: number | null;
+          note?: string | null;
+          proof_path?: string | null;
+          review_status?: ChallengeReviewStatus;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          review_note?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -695,6 +807,65 @@ export type Database = {
         Args: { p_paths: string[] };
         Returns: undefined;
       };
+      submit_team_challenge: {
+        Args: {
+          p_kind: TeamChallengeType;
+          p_objective: string;
+          p_form: ChallengeForm;
+          p_evidence: ChallengeEvidence;
+          p_unit?: string | null;
+          p_target?: number | null;
+          p_require_all_members?: boolean | null;
+        };
+        Returns: string;
+      };
+      submit_team_result: {
+        Args: {
+          p_team_week_id: string;
+          p_kind: TeamChallengeType;
+          p_result_value?: number | null;
+          p_note?: string | null;
+          p_proof_path?: string | null;
+        };
+        Returns: undefined;
+      };
+      list_team_challenge_reviews: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          team_week_id: string;
+          kind: TeamChallengeType;
+          team: TeamName;
+          display_name: string;
+          objective: string;
+          evidence: ChallengeEvidence;
+          unit: string | null;
+          target: number | null;
+          require_all_members: boolean;
+          result_value: number | null;
+          note: string | null;
+          proof_path: string | null;
+          submitted_at: string;
+          week_ends_at: string;
+        }[];
+      };
+      review_team_challenge: {
+        Args: {
+          p_team_week_id: string;
+          p_kind: TeamChallengeType;
+          p_team: TeamName;
+          p_approved: boolean;
+          p_note?: string | null;
+        };
+        Returns: undefined;
+      };
+      list_expired_team_proof: {
+        Args: Record<PropertyKey, never>;
+        Returns: { proof_path: string }[];
+      };
+      mark_team_proof_deleted: {
+        Args: { p_paths: string[] };
+        Returns: undefined;
+      };
     };
     Enums: {
       member_role: MemberRole;
@@ -712,6 +883,7 @@ export type Database = {
       challenge_form: ChallengeForm;
       challenge_evidence: ChallengeEvidence;
       challenge_review_status: ChallengeReviewStatus;
+      team_challenge_type: TeamChallengeType;
     };
     CompositeTypes: { [_ in never]: never };
   };

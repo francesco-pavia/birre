@@ -38,6 +38,10 @@ idempotent re-close, and the 30-day image retention rule.
 `tests/daily_challenges.test.sql` covers challenge validation, one completion
 per member, resubmission after rejection, Administrator-only review, the
 idempotent reward, and proof retention.
+`tests/team_challenges.test.sql` covers the weekly pool draw, team-derived
+submissions, reviewer-only access, immediate within-team points, head-to-head
+scoring with a missing result and a tie, idempotent weekly distribution, and
+proof retention.
 Each file runs in one transaction and rolls back, so it never leaves data
 behind.
 
@@ -58,8 +62,9 @@ The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 `20261119120000_tighten_profiles_select`, `20261119130000_events`,
 `20261119140000_fix_events_returning`, `20261120120000_scoring_core`,
 `20261123120000_daily_activities`, `20261123160000_zurich_timezone`,
-`20261123170000_daily_photos`, `20261123180000_daily_challenges`, and
-`20261123190000_fix_challenge_review_status`.
+`20261123170000_daily_photos`, `20261123180000_daily_challenges`,
+`20261123190000_fix_challenge_review_status`, and
+`20261123200000_team_challenges`.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.

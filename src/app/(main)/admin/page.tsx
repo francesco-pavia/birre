@@ -2,9 +2,11 @@ import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/identity";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { getPendingChallengeReviews } from "@/lib/daily/review";
+import { getPendingTeamReviews } from "@/lib/team/review";
 import { createClient } from "@/lib/supabase/server";
 
 import { ChallengeReviewQueue } from "./challenge-review";
+import { TeamReviewQueue } from "./team-review";
 import { InvitationManager, type InvitationRow } from "./invitation-manager";
 import { MemberControls } from "./member-controls";
 
@@ -20,18 +22,20 @@ export default async function AdminPage() {
   const identity = await requireAdmin();
   const supabase = await createClient();
 
-  const [membershipResult, invitationResult, challengeReviews] = await Promise.all([
-    supabase
-      .from("memberships")
-      .select("user_id, role, status, joined_at")
-      .order("joined_at", { ascending: true }),
-    supabase
-      .from("invitations")
-      .select("id, kind, email, created_at, redeemed_at, revoked_at")
-      .order("created_at", { ascending: false })
-      .limit(50),
-    getPendingChallengeReviews(),
-  ]);
+  const [membershipResult, invitationResult, challengeReviews, teamReviews] =
+    await Promise.all([
+      supabase
+        .from("memberships")
+        .select("user_id, role, status, joined_at")
+        .order("joined_at", { ascending: true }),
+      supabase
+        .from("invitations")
+        .select("id, kind, email, created_at, redeemed_at, revoked_at")
+        .order("created_at", { ascending: false })
+        .limit(50),
+      getPendingChallengeReviews(),
+      getPendingTeamReviews(),
+    ]);
 
   if (membershipResult.error) throw new Error(membershipResult.error.message);
   if (invitationResult.error) throw new Error(invitationResult.error.message);
@@ -131,6 +135,8 @@ export default async function AdminPage() {
         <InvitationManager invitations={invitations} />
 
         <ChallengeReviewQueue reviews={challengeReviews} />
+
+        <TeamReviewQueue reviews={teamReviews} />
       </div>
     </>
   );

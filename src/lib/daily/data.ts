@@ -14,6 +14,7 @@ import {
   signDailyPhotoUrl,
   sweepExpiredChallengeProof,
   sweepExpiredDailyPhotos,
+  sweepExpiredTeamProof,
 } from "./photos";
 
 export type DailyPollOption = {
@@ -212,6 +213,7 @@ export async function getDailyActivity(): Promise<DailyActivityView | null> {
   try {
     await sweepExpiredDailyPhotos(supabase);
     await sweepExpiredChallengeProof(supabase);
+    await sweepExpiredTeamProof(supabase);
   } catch (cleanupError) {
     // Retention cleanup must never break the page; it retries on the next load.
     console.error("[daily] image retention sweep failed", {
