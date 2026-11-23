@@ -194,6 +194,30 @@ set revoked_at = now(),
     revoked_by = '11111111-1111-1111-1111-111111111111'
 where token_hash = encode(digest(repeat('c', 64), 'sha256'), 'hex');
 
+-- Keep ids and the original hashes before pruning replaces them. Session-level
+-- settings survive the role switches below.
+select set_config(
+  'test.direct_invitation_id',
+  (select id::text from public.invitations
+   where token_hash = encode(digest(repeat('a', 64), 'sha256'), 'hex')),
+  false
+);
+select set_config(
+  'test.direct_hash_before',
+  encode(digest(repeat('a', 64), 'sha256'), 'hex'),
+  false
+);
+select set_config(
+  'test.revoked_invitation_id',
+  (select id::text from public.invitations where revoked_at is not null),
+  false
+);
+select set_config(
+  'test.revoked_hash_before',
+  encode(digest(repeat('c', 64), 'sha256'), 'hex'),
+  false
+);
+
 select is(
   (select count(*)::int from public.memberships where role = 'creator'),
   1,
@@ -471,9 +495,23 @@ select is(
 
 select is(
   (select redeemed_by from public.invitations
-   where token_hash = encode(digest(repeat('a', 64), 'sha256'), 'hex')),
+    where id = current_setting('test.direct_invitation_id')::uuid),
   '55555555-5555-5555-5555-555555555555'::uuid,
   'the direct invitation is marked as redeemed'
+);
+
+select is(
+  (select email from public.invitations
+    where id = current_setting('test.direct_invitation_id')::uuid),
+  null,
+  'a redeemed invitation clears the invitee email'
+);
+
+select ok(
+  (select token_hash <> current_setting('test.direct_hash_before')
+    from public.invitations
+    where id = current_setting('test.direct_invitation_id')::uuid),
+  'a redeemed invitation replaces its live token hash'
 );
 
 -- A direct invitation cannot be used twice.
@@ -488,9 +526,9 @@ set local role authenticated;
 
 select throws_ok(
   $$select public.complete_onboarding(repeat('a', 64), 'Invitee', null)$$,
-  '23505',
-  'Invitation already used',
-  'a direct invitation cannot be redeemed twice'
+  'P0002',
+  'Invitation not found',
+  'a redeemed invitation no longer resolves by its original token'
 );
 
 reset role;
@@ -553,12 +591,26 @@ set local role authenticated;
 
 select throws_ok(
   $$select public.complete_onboarding(repeat('c', 64), 'Outsider', null)$$,
-  '42501',
-  'Invitation revoked',
-  'a revoked invitation cannot be redeemed'
+  'P0002',
+  'Invitation not found',
+  'a revoked invitation no longer resolves by its original token'
 );
 
 reset role;
+
+select is(
+  (select email from public.invitations
+    where id = current_setting('test.revoked_invitation_id')::uuid),
+  null,
+  'a revoked invitation clears its email'
+);
+
+select ok(
+  (select token_hash <> current_setting('test.revoked_hash_before')
+    from public.invitations
+    where id = current_setting('test.revoked_invitation_id')::uuid),
+  'a revoked invitation replaces its live token hash'
+);
 
 -- Invitation tokens are never stored in plain text.
 select is(
