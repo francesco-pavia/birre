@@ -323,7 +323,7 @@ These are the recommended launch defaults; the product owner must confirm them a
 
 - **Supabase plan:** keep the Free tier for now. The owner accepts that the project can pause after a week of inactivity and that platform backups are not included. Revisit before the group depends on continuous availability.
 - **Backups:** no automated platform backups on the Free tier. Take a logical dump with `supabase db dump --remote` before risky changes and store it outside the repository. Never rely on manual production SQL edits; migrations remain the only schema path.
-- **Monitoring:** platform built-ins are confirmed: Supabase dashboard alerts for database CPU, connections, disk usage and failed auth, plus Vercel monitoring for 5xx rates and function errors. No third-party monitoring service for now.
+- **Monitoring:** platform built-ins are confirmed: Supabase dashboard alerts for database CPU, connections, disk usage and failed auth, plus Vercel monitoring for 5xx rates and function errors. No third-party monitoring service for now. The recipient is the same mailbox used for hosted SMTP; the address lives only in dashboard settings. Exact thresholds and checks are in `docs/OPERATIONS.md`.
 - **Alert thresholds:** disk above 70%, CPU above 70% for 15 minutes, connection saturation above 80%, and app 5xx above 1% over 10 minutes. Alerts go to the project owner's email.
 - **Deployments:** Vercel deploys from GitHub on push to `main`; database migrations are applied manually with `supabase db push` only after CI is green. Hosted auth/config changes go through a throwaway worktree and `supabase config push`, never by pushing the repository config wholesale.
 - **Email:** custom SMTP is mandatory for invitations. Hosted Supabase uses Apple iCloud Mail (`smtp.mail.me.com`, port 587) with credentials configured only in the hosted project. Record any switch to a DPA-backed provider in `docs/PRIVACY.md` before launch.
@@ -332,6 +332,5 @@ These are the recommended launch defaults; the product owner must confirm them a
 
 ## 10. Remaining technical follow-ups
 
-1. Apple iCloud Mail is accepted for the MVP; revisit if the group grows or a DPA becomes necessary.
-2. Configure the platform alert recipients and check that Supabase/Vercel notifications reach them.
-3. Select validation and form libraries only when a feature needs them.
+1. Apple iCloud Mail is accepted for the MVP; revisit if the group grows or a DPA becomes necessary. Alert thresholds, recipients and restore steps are in `docs/OPERATIONS.md`; the dashboard switches still need to be set by the project owner.
+2. Select validation and form libraries only when a feature needs them.

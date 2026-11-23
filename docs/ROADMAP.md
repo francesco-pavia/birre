@@ -131,7 +131,7 @@ Operational facts learned while going live:
 ### Still to do in Phase 0
 
 - Review the new Next.js app on a phone and refine design tokens and flows before connecting live data.
-- Privacy inventory and decisions are recorded in `docs/PRIVACY.md`; the short in-app notice is live at `/privacy`. Hosted email uses a personal Apple iCloud SMTP account, accepted for the MVP with the personal-sender/no-DPA risk documented. The Zurich region does not decide legal compliance.
+- Operational alerts use the hosted SMTP mailbox as recipient; thresholds and dashboard steps are in `docs/OPERATIONS.md` and need to be enabled by the project owner. The Zurich region does not decide legal compliance.
 - Operational defaults are confirmed in `docs/ARCHITECTURE.md` §9 (Free tier accepted, logical dumps before risky changes, platform built-in monitoring).
 - Create GitHub Issues for implementation tasks once the MVP is sufficiently defined.
 
