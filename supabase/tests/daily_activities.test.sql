@@ -187,8 +187,7 @@ select is(
 select is(
   jsonb_array_length(public.get_daily_activity(null) -> 'options'),
   (select coalesce(array_length(options, 1), 0)
-    from public.daily_activities
-    where activity_date = private.current_rome_date()),
+    from public.daily_activities),
   'the activity exposes every poll option'
 );
 
@@ -288,6 +287,17 @@ select is(
   'the plurality option is the winner'
 );
 
+select throws_ok(
+  $$select public.vote_daily_poll((select id from public.daily_activities), 0)$$,
+  '55000',
+  null,
+  'a closed poll rejects further votes'
+);
+
+reset role;
+
+-- Members only see their own ledger rows, so cross-member totals are checked
+-- after dropping the authenticated role.
 select is(
   (select coalesce(sum(amount), 0)::int from public.point_transactions
     where user_id = '11111111-1111-1111-1111-111111111111'),
@@ -315,15 +325,6 @@ select is(
   2,
   'the bonus is paid once per winning voter'
 );
-
-select throws_ok(
-  $$select public.vote_daily_poll((select id from public.daily_activities), 0)$$,
-  '55000',
-  null,
-  'a closed poll rejects further votes'
-);
-
-reset role;
 
 -- ---------------------------------------------------------------------------
 -- Tie: no plurality bonus
