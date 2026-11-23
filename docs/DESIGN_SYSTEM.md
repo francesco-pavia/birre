@@ -44,7 +44,7 @@ Use a **persistent bottom navigation bar on mobile** with five equally clear pri
 
 ## 4. Game visual language
 
-Give each game format its own recognizable illustration and visual theme so activities feel distinctive, memorable, and playful. The daily activity formats currently cover guessing the date of a group photo, group polls, and member-created custom challenges. Team challenges distinguish head-to-head competitions from within-team collaboration. Special games include Bet, Wheel, and Impostor. Keep all treatments within one coherent design system: shared typography, spacing, card structure, interaction patterns, and accessibility rules should remain consistent. The exact illustration concepts and assets remain open for later design review.
+Give each game format its own recognizable illustration and visual theme so activities feel distinctive, memorable, and playful. The daily activity formats currently cover guessing the date of a group photo, group polls, and member-created custom challenges. Team challenges distinguish head-to-head competitions from within-team collaboration. Special games include Bet, Wheel, and Impostor. Keep all treatments within one coherent design system: shared typography, spacing, card structure, interaction patterns, and accessibility rules. Decision (23 November 2026): use lightweight inline CSS/SVG motifs per format — photo frame, ballot, target, team flag, wheel and mask — rather than generated or licensed artwork. The motifs should be decorative (`aria-hidden`), use the existing palette, and be implemented after the group's first feedback; final detailed visual tokens remain open.
 
 ## 4. Components to standardize
 

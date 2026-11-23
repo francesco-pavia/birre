@@ -29,7 +29,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Initialize application and TypeScript configuration.
 - [X] Add responsive app shell and five-section navigation.
 - [X] Add initial mobile layouts for Home, Gioca, Eventi, Classifica, and Profilo.
-- [X] Add an app manifest and initial icon; service-worker install/update behavior remains open.
+- [X] Add an app manifest and initial icon; service worker with offline shell and update prompt implemented. On-device update-prompt check deferred with the other phone QA.
 - [X] Add linting, type checking, and CI.
 - [X] Configure the local and production environments: Supabase project, Vercel deployment, Auth URL configuration, custom SMTP, and CI.
 - [ ] Add code formatting (Prettier or equivalent) and a dedicated preview environment.
