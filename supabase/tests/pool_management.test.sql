@@ -66,11 +66,14 @@ values
   ('22222222-2222-2222-2222-222222222222', 'member', 'active'),
   ('33333333-3333-3333-3333-333333333333', 'admin', 'active');
 
-insert into public.daily_pool_entries (kind, created_by, title, options)
+insert into public.daily_pool_entries (
+  kind, created_by, title, options, photo_path, answer_month, answer_year
+)
 values
-  ('poll', '11111111-1111-1111-1111-111111111111', 'Primo sondaggio', array['A', 'B']),
-  ('poll', '11111111-1111-1111-1111-111111111111', 'Secondo sondaggio', array['C', 'D']),
-  ('photo', '11111111-1111-1111-1111-111111111111', 'Quando è stata scattata questa foto?', null);
+  ('poll', '11111111-1111-1111-1111-111111111111', 'Primo sondaggio', array['A', 'B'], null, null, null),
+  ('poll', '11111111-1111-1111-1111-111111111111', 'Secondo sondaggio', array['C', 'D'], null, null, null),
+  ('photo', '11111111-1111-1111-1111-111111111111', 'Quando è stata scattata questa foto?', null,
+   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg', 6, 2026);
 
 insert into public.team_challenge_entries (kind, created_by, objective, form, evidence, unit)
 values
