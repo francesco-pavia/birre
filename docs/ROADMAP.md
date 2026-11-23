@@ -63,7 +63,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ## Phase 5 — Polish and launch
 
-- [ ] Accessibility and responsive QA.
+- [ ] Accessibility and responsive QA — code-level audit and Lighthouse check complete (login page scores 1.0 for accessibility, best practices, and SEO; console clean). On-device QA remains deferred with the other phone checks.
 - [ ] PWA install/update/offline QA.
 - [ ] Security and privacy review.
 - [ ] End-to-end tests for core journeys.
