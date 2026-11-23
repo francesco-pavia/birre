@@ -4,7 +4,7 @@
 
 ## Immediate next step (Phase 5 — polish and launch)
 
-1. Verify Foto del giorno, Sfida del giorno, and the three special games on a phone with real accounts. Sondaggio, auth, invitations, and events are already phone-verified.
+1. Phone verification of Foto del giorno, Sfida del giorno, cumulative team contributions, and the three special games is **deferred** until the newly seeded daily activities have had a chance to appear across days. These flows are live and independent of the daily draw, so they can be checked at any time; auth, invitations, events, and Sondaggio are already phone-verified.
 2. Work through the Phase 5 checklist: accessibility and responsive QA, PWA install/update QA, security and privacy review, end-to-end tests, then invite the group.
 3. Decide before launch whether to build the agreed pool-management gap (creator edit/withdraw and administrator last-entry protection), configure the approved Supabase Cron job to replace lazy sweeps, or accept the current behaviour for the MVP.
 
