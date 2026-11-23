@@ -52,6 +52,22 @@ export default async function HomePage() {
       ? Math.round((scoring.teamWeek.scores.salsicce / totalTeamPoints) * 100)
       : 0;
 
+  const isPhoto = daily?.kind === "photo";
+  const dailyLabel = isPhoto ? "FOTO DEL GIORNO" : "SONDAGGIO";
+  const dailyPitch = isPhoto
+    ? "Indovina mese e anno della foto: 50 Birre se ci prendi."
+    : "25 Birre per votare, altre 25 se scegli l’opzione più votata.";
+  const dailyAction = daily
+    ? daily.status === "closed"
+      ? "Guarda com’è andata"
+      : isPhoto
+        ? "Fai la tua ipotesi"
+        : "Vota ora"
+    : "Proponi un’attività";
+  const dailyProgress = daily
+    ? `${daily.totalVotes} di ${daily.eligible} ${isPhoto ? "hanno risposto" : "hanno votato"}`
+    : "Un’attività al giorno, scelta dal pool";
+
   return (
     <>
       <PageHeading
@@ -87,34 +103,39 @@ export default async function HomePage() {
       </section>
 
       <section className="daily-hero" aria-labelledby="daily-heading">
-        <div className="daily-poll-art" aria-hidden="true">
-          <strong>{daily?.status === "closed" ? "✓" : "25+25"}</strong>
-          <small>{daily?.status === "closed" ? "RISULTATO PRONTO" : "BIRRE IN PALIO"}</small>
-        </div>
+        {isPhoto && daily?.photoUrl ? (
+          // Private, short-lived signed URL: keep it out of the image optimizer.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="daily-photo-image daily-hero-photo"
+            src={daily.photoUrl}
+            alt="Foto del gruppo da datare"
+          />
+        ) : (
+          <div className="daily-poll-art" aria-hidden="true">
+            <strong>
+              {daily?.status === "closed" ? "✓" : isPhoto ? "50" : "25+25"}
+            </strong>
+            <small>
+              {daily?.status === "closed" ? "RISULTATO PRONTO" : "BIRRE IN PALIO"}
+            </small>
+          </div>
+        )}
         <div className="daily-copy">
           <div className="eyebrow">
-            SONDAGGIO <span className="live-dot" />{" "}
+            {dailyLabel} <span className="live-dot" />{" "}
             {daily?.status === "closed" ? "CHIUSO" : "IN CORSO"}
           </div>
-          <h2 id="daily-heading">{daily?.title ?? "Nessuna domanda, per ora"}</h2>
+          <h2 id="daily-heading">{daily?.title ?? "Nessuna attività, per ora"}</h2>
           <p>
             {daily
-              ? "25 Birre per votare, altre 25 se scegli l’opzione più votata."
-              : "Il pool è vuoto: proponi tu la domanda del giorno e il sorteggio la assegnerà al gruppo."}
+              ? dailyPitch
+              : "Il pool è vuoto: proponi tu la foto o la domanda del giorno e il sorteggio la assegnerà al gruppo."}
           </p>
           <Link className="button button-dark" href="/play">
-            {daily
-              ? daily.status === "closed"
-                ? "Guarda com’è andata"
-                : "Vota ora"
-              : "Proponi un sondaggio"}{" "}
-            <span aria-hidden="true">↗</span>
+            {dailyAction} <span aria-hidden="true">↗</span>
           </Link>
-          <span className="daily-footnote">
-            {daily
-              ? `${daily.totalVotes} di ${daily.eligible} hanno votato`
-              : "Un’attività al giorno, scelta dal pool"}
-          </span>
+          <span className="daily-footnote">{dailyProgress}</span>
         </div>
       </section>
 

@@ -4,7 +4,7 @@
 
 The project is being designed as a **Progressive Web App (PWA)**: usable from a browser and installable on mobile devices.
 
-> Product status: authentication, membership, invitations, events, and the scoring foundation (Birre ledger, monthly seasons, weekly teams, badges) are applied to the hosted Supabase project and covered by the policy suites in CI. Daily activities and special games still use illustrative mock data.
+> Product status: authentication, membership, invitations, events, the scoring foundation (Birre ledger, monthly seasons, weekly teams, badges), and the daily **Sondaggio** and **Foto del giorno** are applied to the hosted Supabase project and covered by the policy suites in CI. Team challenges and special games still use illustrative mock data.
 
 ## Product pillars
 
@@ -73,7 +73,7 @@ Database policy tests require Docker: `supabase start`, `supabase db reset`, and
 
 `.github/workflows/ci.yml` repeats these checks on every push to `main` and on pull requests: lint, typecheck, build, and the pgTAP policy suites against a freshly migrated database. Vercel deployments are independent of GitHub Actions, but Actions itself needs the GitHub account's billing to be in good standing. Run `npm run verify` before pushing anyway.
 
-Account, profile, membership, invitation, event, and scoring data are real, including RSVPs, the private Birre ledger, monthly standings, weekly teams, and season badges. Daily activities, challenges, and game sessions remain demonstrative: until they award points, every member shows zero Birre for the month, which is expected rather than a bug.
+Account, profile, membership, invitation, event, and scoring data are real, including RSVPs, the private Birre ledger, monthly standings, weekly teams, and season badges. The daily activity is real too: members propose polls and photos, one activity is drawn per group-local day, and voting or guessing awards Birre. Team challenges and special-game sessions remain demonstrative.
 
 ## Contributing and coding agents
 

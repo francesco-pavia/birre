@@ -2,7 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 
+import { getIdentity } from "@/lib/auth/identity";
 import { createClient } from "@/lib/supabase/server";
+
+import {
+  MAX_PHOTO_BYTES,
+  deleteDailyPhotos,
+  normalizePhoto,
+  uploadDailyPhoto,
+} from "./photos";
 
 export type DailyActionState = {
   status: "idle" | "saved" | "error";
@@ -89,4 +97,144 @@ export async function proposePoll(
   revalidatePath("/play");
 
   return { status: "saved", message: "Sondaggio aggiunto al pool." };
+}
+
+export async function guessDailyPhoto(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const activityId = String(formData.get("activity_id") ?? "");
+  const month = Number(formData.get("month"));
+  const year = Number(formData.get("year"));
+
+  if (
+    !activityId ||
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12 ||
+    !Number.isInteger(year) ||
+    year < 1900 ||
+    year > 2100
+  ) {
+    return { status: "error", message: "Ipotesi non valida. Ricarica la pagina." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("guess_daily_photo", {
+    p_activity_id: activityId,
+    p_month: month,
+    p_year: year,
+  });
+
+  if (error) {
+    console.error("[daily] photo guess failed", {
+      code: error.code,
+      message: error.message,
+    });
+
+    return {
+      status: "error",
+      message: error.message.includes("already recorded")
+        ? "Hai già risposto: l’ipotesi non si può cambiare."
+        : error.message.includes("closed")
+          ? "La foto del giorno è chiusa."
+          : "Non siamo riusciti a registrare l’ipotesi. Riprova.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/play");
+
+  return { status: "saved" };
+}
+
+export async function proposePhoto(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const file = formData.get("photo");
+  const month = Number(formData.get("month"));
+  const year = Number(formData.get("year"));
+
+  if (!(file instanceof File) || file.size === 0) {
+    return { status: "error", message: "Scegli una foto del gruppo." };
+  }
+
+  if (file.size > MAX_PHOTO_BYTES) {
+    return {
+      status: "error",
+      message: "La foto è troppo grande. Riprova: l’app la ridimensiona prima dell’invio.",
+    };
+  }
+
+  if (file.type && !file.type.startsWith("image/")) {
+    return { status: "error", message: "Il file deve essere un’immagine." };
+  }
+
+  if (
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12 ||
+    !Number.isInteger(year) ||
+    year < 1900 ||
+    year > 2100
+  ) {
+    return { status: "error", message: "Indica mese e anno della foto." };
+  }
+
+  const identity = await getIdentity();
+  if (!identity || identity.membership?.status !== "active") {
+    return {
+      status: "error",
+      message: "Solo i membri del gruppo possono proporre una foto.",
+    };
+  }
+
+  let path: string;
+  try {
+    const normalized = await normalizePhoto(Buffer.from(await file.arrayBuffer()));
+    path = await uploadDailyPhoto(normalized);
+  } catch (uploadError) {
+    console.error("[daily] photo upload failed", {
+      message: uploadError instanceof Error ? uploadError.message : "unknown",
+    });
+
+    return {
+      status: "error",
+      message:
+        "Non siamo riusciti a elaborare la foto. Prova con un’immagine JPEG o PNG.",
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_photo", {
+    p_path: path,
+    p_month: month,
+    p_year: year,
+  });
+
+  if (error) {
+    // The image is already stored; do not leave an orphan behind.
+    try {
+      await deleteDailyPhotos([path]);
+    } catch (cleanupError) {
+      console.error("[daily] orphan photo cleanup failed", {
+        message: cleanupError instanceof Error ? cleanupError.message : "unknown",
+      });
+    }
+
+    console.error("[daily] photo proposal failed", {
+      code: error.code,
+      message: error.message,
+    });
+
+    return {
+      status: "error",
+      message: "Non siamo riusciti ad aggiungere la foto al pool. Riprova.",
+    };
+  }
+
+  revalidatePath("/play");
+
+  return { status: "saved", message: "Foto aggiunta al pool." };
 }

@@ -234,18 +234,24 @@ RLS is enabled on all six tables. The `authenticated` role receives only `SELECT
 
 Setup, local database commands, and the policy tests are documented in `supabase/README.md`.
 
-### Daily activities implementation (poll slice)
+### Daily activities implementation (poll and photo)
 
-`supabase/migrations/20261123120000_daily_activities.sql` adds the shared daily activity:
+`supabase/migrations/20261123120000_daily_activities.sql` adds the shared daily activity, and `20261123170000_daily_photos.sql` adds the photo format:
 
-- `daily_pool_entries`: member-submitted prompts tagged `photo`, `poll`, or `custom`. Polls store two to six options. Entries are never deleted; a `withdrawn` status will hide them from future draws once that management flow ships.
+- `daily_pool_entries`: member-submitted prompts tagged `photo`, `poll`, or `custom`. Polls store two to six options; a photo stores its private object path plus the hidden `answer_month`/`answer_year`. Entries are never deleted; a `withdrawn` status hides them from future draws, and image retention withdraws a photo entry automatically once its image is gone.
 - `daily_pool_state`: one shuffle cycle per activity type. Each draw uses an entry whose `drawn_cycle` is older than the current cycle, so a type never repeats until every active entry has been used, then the cycle advances.
-- `daily_activities`: exactly one row per `Europe/Zurich` calendar day, unique on `activity_date`, with the prompt snapshot, open/close instants, the member count captured at opening, and an `open`/`closed` state.
-- `daily_participations`: one row per member and activity. A poll stores the chosen option and can be updated until close.
+- `daily_activities`: exactly one row per `Europe/Zurich` calendar day, unique on `activity_date`, with the prompt snapshot (including the photo path and hidden answer), open/close instants, the member count captured at opening, and an `open`/`closed` state.
+- `daily_participations`: one row per member and activity, holding either a poll option or a photo guess, never both. A poll vote can be updated until close; a photo guess is immutable.
 
-`ensure_daily_activity()` closes every activity whose window has passed, then draws today's activity inside an advisory transaction lock, so overlapping page loads cannot create two activities or spend two pool entries. It returns `null` while no pool has an eligible entry. `private.close_daily_activity()` is idempotent: it pays the plurality bonus once per winning voter through `private.record_point()` keyed by the activity id, pays nothing on a tie, and marks the activity closed. `vote_daily_poll()` stores or changes a vote, awards 25 Birre only on the first vote, and closes the poll early when every member counted at opening has voted. `submit_poll()` validates and adds a poll to the pool for any active member.
+`ensure_daily_activity()` closes every activity whose window has passed, then draws today's activity inside an advisory transaction lock, so overlapping page loads cannot create two activities or spend two pool entries. It returns `null` while no pool has an eligible entry. `private.close_daily_activity()` is idempotent and keyed by activity id through `private.record_point()`: a poll pays the plurality bonus once per winning voter and nothing on a tie, and a photo pays 50 Birre to each member whose month/year matches the hidden answer. `vote_daily_poll()` stores or changes a vote, awards 25 Birre only on the first vote, and closes the poll early when every member counted at opening has voted. `guess_daily_photo()` stores one immutable guess and awards nothing, because correctness is only known at close; a photo never closes early. `submit_poll()` and `submit_photo()` validate and add entries to the pool for any active member.
 
-Clients receive only `SELECT`: activities are readable by active members, while pool entries and participations are restricted to their owner. `src/lib/daily/data.ts` parses the `get_daily_activity()` payload, and `src/components/daily-poll.tsx` renders voting and poll proposals on Gioca; Home shows the same activity as its daily hero. Only the poll type is implemented; a drawn `photo` or `custom` entry shows a placeholder until those formats ship.
+Clients receive only `SELECT`: activities are readable by active members, while pool entries and participations are restricted to their owner. `get_daily_activity()` returns the hidden month/year and the correct-guess count only once the activity is closed. `src/lib/daily/data.ts` parses the payload, `src/components/daily-poll.tsx` and `src/components/daily-photo.tsx` render the two formats and their proposal forms on Gioca, and Home shows the same activity as its daily hero. A drawn `custom` entry still shows a placeholder until that format ships.
+
+### Daily photo storage and retention
+
+Photo images live in the private `daily-photos` Supabase Storage bucket, which has no client policies: only the server, using the secret key, uploads, signs, and deletes. The browser resizes the chosen image to a 1600px JPEG before upload so the request stays under the platform body limit and an iPhone HEIC becomes a format the server accepts; that step is a convenience, not a trust boundary. `src/lib/daily/photos.ts` then re-encodes with `sharp`, which applies the orientation tag and writes no EXIF, ICC, or XMP, so GPS location cannot survive. `submit_photo()` only registers an object that already exists under an unguessable UUID name.
+
+Members see the image through a one-hour signed URL created server-side. `list_expired_daily_photos()` and `mark_daily_photos_deleted()` implement the 30-day retention rule: `getDailyActivity()` sweeps expired images on page load, deletes the objects, then clears the path while keeping the result and hidden answer in history. Only rows whose window has really expired can be cleared, so a member cannot hide a live photo. Cleanup failures are logged and retried on the next load rather than breaking the page.
 
 ## 6. PWA and offline behavior
 

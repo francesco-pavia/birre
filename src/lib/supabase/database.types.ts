@@ -384,6 +384,9 @@ export type Database = {
           created_by: string;
           title: string;
           options: string[] | null;
+          photo_path: string | null;
+          answer_month: number | null;
+          answer_year: number | null;
           status: PoolEntryStatus;
           drawn_cycle: number | null;
           created_at: string;
@@ -394,6 +397,9 @@ export type Database = {
           created_by?: string;
           title: string;
           options?: string[] | null;
+          photo_path?: string | null;
+          answer_month?: number | null;
+          answer_year?: number | null;
           status?: PoolEntryStatus;
           drawn_cycle?: number | null;
           created_at?: string;
@@ -401,6 +407,7 @@ export type Database = {
         Update: {
           title?: string;
           options?: string[] | null;
+          photo_path?: string | null;
           status?: PoolEntryStatus;
           drawn_cycle?: number | null;
         };
@@ -428,6 +435,9 @@ export type Database = {
           pool_entry_id: string;
           title: string;
           options: string[] | null;
+          photo_path: string | null;
+          answer_month: number | null;
+          answer_year: number | null;
           status: DailyActivityStatus;
           opens_at: string;
           closes_at: string;
@@ -442,6 +452,9 @@ export type Database = {
           pool_entry_id: string;
           title: string;
           options?: string[] | null;
+          photo_path?: string | null;
+          answer_month?: number | null;
+          answer_year?: number | null;
           status?: DailyActivityStatus;
           opens_at: string;
           closes_at: string;
@@ -452,6 +465,7 @@ export type Database = {
         Update: {
           status?: DailyActivityStatus;
           closed_at?: string | null;
+          photo_path?: string | null;
         };
         Relationships: [];
       };
@@ -460,6 +474,8 @@ export type Database = {
           activity_id: string;
           user_id: string;
           option_index: number | null;
+          guess_month: number | null;
+          guess_year: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -467,6 +483,8 @@ export type Database = {
           activity_id: string;
           user_id?: string;
           option_index?: number | null;
+          guess_month?: number | null;
+          guess_year?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -556,6 +574,22 @@ export type Database = {
       submit_poll: {
         Args: { p_question: string; p_options: string[] };
         Returns: string;
+      };
+      submit_photo: {
+        Args: { p_path: string; p_month: number; p_year: number };
+        Returns: string;
+      };
+      guess_daily_photo: {
+        Args: { p_activity_id: string; p_month: number; p_year: number };
+        Returns: Json | null;
+      };
+      list_expired_daily_photos: {
+        Args: Record<PropertyKey, never>;
+        Returns: { photo_path: string }[];
+      };
+      mark_daily_photos_deleted: {
+        Args: { p_paths: string[] };
+        Returns: undefined;
       };
     };
     Enums: {

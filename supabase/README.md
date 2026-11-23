@@ -32,6 +32,9 @@ vote changes without duplicate awards, early close, the plurality bonus, tie
 behaviour, poll submission limits, and denial for removed members and outsiders.
 `tests/timezone.test.sql` covers the `Europe/Zurich` day, week, and season
 boundaries, including the 23- and 25-hour daylight-saving days.
+`tests/daily_photos.test.sql` covers photo submission guards, the hidden answer,
+one immutable guess, no early close, 50 Birre per correct guess at close,
+idempotent re-close, and the 30-day image retention rule.
 Each file runs in one transaction and rolls back, so it never leaves data
 behind.
 
@@ -50,8 +53,9 @@ is correct even if the policy currently allows it.
 The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 (`eu-central-2`). Applied migrations: `20261118090000_identity_core`,
 `20261119120000_tighten_profiles_select`, `20261119130000_events`,
-`20261119140000_fix_events_returning`, `20261120120000_scoring_core`, and
-`20261123120000_daily_activities`.
+`20261119140000_fix_events_returning`, `20261120120000_scoring_core`,
+`20261123120000_daily_activities`, `20261123160000_zurich_timezone`, and
+`20261123170000_daily_photos`.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.

@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Active — Phase 4 (Play and leaderboard) is in progress. The scoring foundation (ledger, seasons, weekly teams, badges) and the shared daily poll are implemented; photo-date and custom daily activities, team challenges, and special games are next.
+**Status:** Active - Phase 4 (Play and leaderboard) is in progress. The scoring foundation (ledger, seasons, weekly teams, badges) and the daily **Sondaggio** and **Foto del giorno** are implemented; the custom daily challenge, team challenges, and special games are next.
 
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
@@ -78,7 +78,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 **Phase 3 — events is complete and verified on a phone (20 November 2026).** List, detail, creation, editing, cancellation, RSVP, and the Home widgets for the next event and recent event proposals run against the real tables. Home's season, Birre, team, and daily-activity widgets stay demonstrative until Phase 4.
 
-**Phase 4 — Play and leaderboard — is in progress.** The scoring foundation is written and applied: an append-only Birre ledger, monthly seasons with dense ranking and end-of-month badges, and weekly team assignment, scoring, and idempotent reward distribution. Classifica, Profilo, and Home read real scores and team data. The shared daily activity now runs end to end for the **Sondaggio** format: a member-submitted poll is drawn per Europe/Zurich day from a no-repeat pool, voting awards 25 Birre with idempotent retries, the plurality earns a 25 Birre bonus at close, and tied leads pay none. Gioca and the Home hero read it. **Foto del giorno**, **Sfida del giorno**, team challenges, and the Bet/Wheel/Impostor games remain. Until a poll is proposed the pool is empty, so the daily card stays empty.
+**Phase 4 — Play and leaderboard — is in progress.** The scoring foundation is written and applied: an append-only Birre ledger, monthly seasons with dense ranking and end-of-month badges, and weekly team assignment, scoring, and idempotent reward distribution. Classifica, Profilo, and Home read real scores and team data. The shared daily activity now runs end to end for the **Sondaggio** format: a member-submitted poll is drawn per Europe/Zurich day from a no-repeat pool, voting awards 25 Birre with idempotent retries, the plurality earns a 25 Birre bonus at close, and tied leads pay none. Gioca and the Home hero read it. **Foto del giorno** now runs end to end too: a member uploads a group photo and records the hidden month/year, the image is stripped of location metadata and served from a private bucket through signed URLs, each member gets one immutable guess, a correct guess earns 50 Birre at close, and the image is deleted 30 days after close while the result stays in history. **Sfida del giorno**, team challenges, and the Bet/Wheel/Impostor games remain. Until a poll or photo is proposed the pool is empty, so the daily card stays empty.
 
 Behaviours confirmed during phone verification:
 
