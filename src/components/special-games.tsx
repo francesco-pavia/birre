@@ -3,6 +3,7 @@
 import { useActionState, type ReactNode } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
+import { ConfirmAction } from "@/components/confirm-action";
 import {
   cancelGame,
   castVote,
@@ -198,11 +199,13 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
             fields={[{ name: "game_id", value: game.id }]}
             buttons={[{ label: "Avvia la partita" }]}
           />
-          <ActionForm
+          <ConfirmAction
             action={cancelGame}
-            compact
-            fields={[{ name: "game_id", value: game.id }]}
-            buttons={[{ label: "Annulla", outline: true }]}
+            initial={INITIAL}
+            label="Annulla"
+            confirmLabel="Annulla la partita"
+            description="Annullare la partita? Tutte le puntate e la posta verranno restituite ai membri."
+            fields={{ game_id: game.id }}
           />
         </div>
       ) : null}
@@ -332,11 +335,13 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
       ) : null}
 
       {!finished && !cancelled && !pendingInvite && game.isCreator ? (
-        <ActionForm
+        <ConfirmAction
           action={cancelGame}
-          compact
-          fields={[{ name: "game_id", value: game.id }]}
-          buttons={[{ label: "Annulla", outline: true }]}
+          initial={INITIAL}
+          label="Annulla"
+          confirmLabel="Annulla la partita"
+          description="Annullare la partita? Tutte le puntate e la posta verranno restituite ai membri."
+          fields={{ game_id: game.id }}
         />
       ) : null}
     </article>
@@ -434,11 +439,14 @@ export function AdminGameVoidList({
                 <strong>{game.title}</strong>
                 <small>{game.kind} · {game.status}</small>
               </div>
-              <ActionForm
+              <ConfirmAction
                 action={voidGame}
-                compact
-                fields={[{ name: "game_id", value: game.id }]}
-                buttons={[{ label: "Annulla e rimborsa", outline: true }]}
+                initial={INITIAL}
+                label="Annulla e rimborsa"
+                confirmLabel="Annulla la partita"
+                description="Solo un amministratore può annullare una partita avviata. Tutte le puntate e la posta saranno restituite."
+                fields={{ game_id: game.id }}
+                className="button button-outline"
               />
             </li>
           ))}

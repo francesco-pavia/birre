@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 
+import { ConfirmAction } from "@/components/confirm-action";
 import { SectionHeading } from "@/components/ui";
 import type { InvitationKind } from "@/lib/supabase/database.types";
 
@@ -67,18 +68,15 @@ function CopyField({ link }: { link: string }) {
 }
 
 function RevokeButton({ invitationId }: { invitationId: string }) {
-  const [state, formAction, pending] = useActionState(revokeInvitation, initialMutationState);
-
   return (
-    <form action={formAction} className="revoke-form">
-      <input type="hidden" name="invitationId" value={invitationId} />
-      <button className="text-link danger" type="submit" disabled={pending}>
-        {pending ? "Revoco…" : "Revoca"}
-      </button>
-      {state.status === "error" ? (
-        <span className="admin-inline-error">{state.message}</span>
-      ) : null}
-    </form>
+    <ConfirmAction
+      action={revokeInvitation}
+      initial={initialMutationState}
+      label="Revoca"
+      confirmLabel="Revoca invito"
+      description="Revocare questo invito? Il link smetterà di funzionare subito."
+      fields={{ invitationId }}
+    />
   );
 }
 

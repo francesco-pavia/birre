@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import type { MemberRole } from "@/lib/supabase/database.types";
+import { ConfirmAction } from "@/components/confirm-action";
 
 import { removeMember, setMemberRole, type MutationState } from "./actions";
 
@@ -28,10 +29,6 @@ export function MemberControls({
     setMemberRole,
     initialMutationState,
   );
-  const [removeState, removeAction, removePending] = useActionState(
-    removeMember,
-    initialMutationState,
-  );
 
   return (
     <div className="member-controls">
@@ -49,26 +46,18 @@ export function MemberControls({
       ) : null}
 
       {canRemove ? (
-        <form
-          action={removeAction}
-          onSubmit={(event) => {
-            if (!window.confirm(`Rimuovere ${displayName} dal gruppo?`)) {
-              event.preventDefault();
-            }
-          }}
-        >
-          <input type="hidden" name="userId" value={userId} />
-          <button className="text-link danger" type="submit" disabled={removePending}>
-            {removePending ? "Rimuovo…" : "Rimuovi"}
-          </button>
-        </form>
+        <ConfirmAction
+          action={removeMember}
+          initial={initialMutationState}
+          label="Rimuovi"
+          confirmLabel="Rimuovi dal gruppo"
+          description={`Rimuovere ${displayName} dal gruppo? Perderà l’accesso alla prossima richiesta.`}
+          fields={{ userId }}
+        />
       ) : null}
 
       {roleState.status === "error" ? (
         <span className="admin-inline-error">{roleState.message}</span>
-      ) : null}
-      {removeState.status === "error" ? (
-        <span className="admin-inline-error">{removeState.message}</span>
       ) : null}
     </div>
   );

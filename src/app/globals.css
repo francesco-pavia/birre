@@ -11,6 +11,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .skip-link:focus{top:12px}
 .main-content{scroll-margin-top:12px}
 .modal-sheet{overscroll-behavior:contain}
+.confirm-dialog{border:1px solid var(--line);border-radius:18px;padding:22px;max-width:min(92vw,420px);box-shadow:0 20px 70px rgba(20,35,27,.22);color:var(--ink);background:#fff}
+.confirm-dialog::backdrop{background:rgba(28,40,32,.45)}
+.confirm-dialog h2{font:800 18px var(--display);margin:0 0 8px}
+.confirm-dialog p{font-size:12px;color:var(--muted);margin:0 0 16px}
 ::selection{background:#f4db9f;color:#26342d}
 .app-frame{min-height:100vh}
 .desktop-sidebar{position:fixed;inset:0 auto 0 0;width:242px;background:#fbfcf9;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:30px 18px 22px;z-index:20}
