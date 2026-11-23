@@ -5,7 +5,7 @@
 ## Immediate next step (Phase 5 — polish and launch)
 
 1. Phone verification of Foto del giorno, Sfida del giorno, cumulative team contributions, and the three special games is **deferred** until the newly seeded daily activities have had a chance to appear across days. These flows are live and independent of the daily draw, so they can be checked at any time; auth, invitations, events, and Sondaggio are already phone-verified.
-2. Work through the Phase 5 checklist: accessibility and responsive QA, PWA install/update QA, security and privacy review, end-to-end tests, then invite the group.
+2. Remaining Phase 5 checklist: end-to-end tests for core journeys, then invite the group. On-device QA of the new game flows stays deferred until the daily activity rotates; the installed-PWA reinstall check is already done.
 3. Decide before launch whether to build the agreed pool-management gap (creator edit/withdraw and administrator last-entry protection) and add confirmations to destructive actions (member removal, invitation revocation, game cancellation), or accept the current behaviour for the MVP. Cron and Realtime are now in place, so no decision is pending there.
 
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
@@ -63,9 +63,10 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ## Phase 5 — Polish and launch
 
-- [ ] Accessibility and responsive QA — code-level audit and Lighthouse check complete (login page scores 1.0 for accessibility, best practices, and SEO; console clean). On-device QA remains deferred with the other phone checks.
-- [ ] PWA install/update/offline QA.
-- [X] Security and privacy review. RLS and grants, server-only secret handling, private storage buckets, and data passed to client components were audited; the only change needed was removing the viewer's email from the shell props. Remaining PWA/device checks are tracked separately.
+- [X] Accessibility and responsive QA — code-level audit and Lighthouse check complete (login page scores 1.0 for accessibility, best practices, and SEO; console clean). On-device QA remains deferred with the other phone checks.
+- [X] PWA install/update QA — static manifest, icons, theme colors and viewport audited; user verified delete/reinstall on a phone. Service-worker update behavior remains an open decision.
+- [X] Security and privacy review. RLS and grants, server-only secret handling, private storage buckets, and data passed to client components were audited; the only change needed was removing the viewer's email from the shell props.
+- [X] Supabase Cron maintenance and Realtime refresh for shared screens.
 - [ ] End-to-end tests for core journeys.
 - [ ] Invite initial group and collect feedback.
 
