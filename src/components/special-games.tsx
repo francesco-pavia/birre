@@ -184,7 +184,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
               fields={[{ name: "game_id", value: game.id }]}
               buttons={[{ label: "Invita" }]}
             >
-              <select name="user_id" required defaultValue="">
+              <select name="user_id" required defaultValue="" aria-label="Scegli il membro da invitare">
                 <option value="" disabled>Scegli un membro</option>
                 {available.map((member) => (
                   <option key={member.id} value={member.id}>{member.displayName}</option>
@@ -225,7 +225,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
                 ]}
                 buttons={[{ label: "Punta" }]}
               >
-                <input name="stake" type="number" min="1" placeholder="Birre" required />
+                <input name="stake" type="number" min="1" placeholder="Birre…" aria-label={`Birre da puntare su ${odd.label}`} required />
               </ActionForm>
             </div>
           ))}
@@ -284,7 +284,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
             fields={[{ name: "game_id", value: game.id }]}
             buttons={[{ label: game.myVote ? "Cambia voto" : "Vota" }]}
           >
-            <select name="target" required defaultValue={game.myVote ?? ""}>
+            <select name="target" required defaultValue={game.myVote ?? ""} aria-label="Scegli chi votare come impostore">
               <option value="" disabled>Scegli un giocatore</option>
               {view.members.map((member) => (
                 <option key={member.id} value={member.id}>{member.displayName}</option>

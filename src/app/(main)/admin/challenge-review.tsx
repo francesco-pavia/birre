@@ -40,6 +40,8 @@ function ReviewItem({ review }: { review: PendingChallengeReview }) {
             className="challenge-proof-thumb"
             src={review.proofUrl}
             alt={`Prova inviata da ${review.displayName}`}
+            width={1200}
+            height={900}
           />
         ) : null}
       </div>

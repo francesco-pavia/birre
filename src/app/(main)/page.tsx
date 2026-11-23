@@ -121,6 +121,8 @@ export default async function HomePage() {
             className="daily-photo-image daily-hero-photo"
             src={daily.photoUrl}
             alt="Foto del gruppo da datare"
+            width={1200}
+            height={900}
           />
         ) : (
           <div className="daily-poll-art" aria-hidden="true">

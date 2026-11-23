@@ -161,6 +161,8 @@ export function DailyChallenge({ activity }: { activity: DailyActivityView }) {
               className="challenge-proof-thumb"
               src={submission.proofUrl}
               alt="La tua prova fotografica"
+              width={1200}
+              height={900}
             />
           ) : null}
         </div>

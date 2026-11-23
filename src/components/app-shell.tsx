@@ -34,6 +34,9 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
 
   return (
     <div className="app-frame">
+      <a className="skip-link" href="#main-content">
+        Vai al contenuto
+      </a>
       <aside className="desktop-sidebar">
         <Link className="brand-lockup" href="/" aria-label="Birre Calde, Home">
           <Image className="brand-logo" src="/birre-logo.png" alt="" width={42} height={42} />
@@ -75,7 +78,7 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
         </nav>
         <div className="sidebar-bottom">
           <div className="group-stamp">
-            <span>✳</span>
+            <span aria-hidden="true">✳</span>
             <div>
               <strong>Il gruppo</strong>
               <small>Privato · su invito</small>
@@ -97,7 +100,7 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
       </aside>
       <div className="main-column">
         <div className="demo-banner">
-          <span className="demo-indicator" /> Anteprima · eventi e punteggi reali, il resto dimostrativo
+          <span className="demo-indicator" /> Gruppo privato · giochi e punteggi reali
         </div>
         <header className="mobile-header">
           <Link className="brand-lockup compact" href="/">
@@ -115,9 +118,9 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
             </Link>
           </div>
         </header>
-        <main className="main-content">
+        <main className="main-content" id="main-content" tabIndex={-1}>
           {children}
-          <footer className="app-footer">Birre Calde · anteprima privata del gruppo</footer>
+          <footer className="app-footer">Birre Calde · gruppo privato</footer>
         </main>
         <nav className="bottom-nav" aria-label="Navigazione principale">
           {destinations.map((item) => {

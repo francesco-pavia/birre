@@ -44,6 +44,8 @@ function ReviewItem({ review }: { review: PendingTeamReview }) {
             className="challenge-proof-thumb"
             src={review.proofUrl}
             alt={`Prova della squadra ${TEAM_LABELS[review.team]}`}
+            width={1200}
+            height={900}
           />
         ) : null}
         <small>

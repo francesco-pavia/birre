@@ -83,6 +83,8 @@ export function DailyPhoto({ activity }: { activity: DailyActivityView }) {
             className="daily-photo-image"
             src={activity.photoUrl}
             alt="Foto del gruppo da datare"
+            width={1200}
+            height={900}
           />
         ) : (
           <div className="photo-missing" role="img" aria-label="Foto non più disponibile">
