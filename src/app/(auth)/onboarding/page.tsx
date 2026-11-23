@@ -56,6 +56,12 @@ export default async function OnboardingPage({
           Non sei tu? Esci
         </button>
       </form>
+
+      <p className="auth-note">
+        <Link className="text-link" href="/privacy">
+          Privacy del gruppo
+        </Link>
+      </p>
     </>
   );
 }
@@ -82,6 +88,11 @@ function OnboardingProblem({ invitationExists }: { invitationExists: boolean }) 
       <p className="auth-note">
         <Link className="text-link" href="/login">
           Torna all&apos;accesso
+        </Link>
+      </p>
+      <p className="auth-note">
+        <Link className="text-link" href="/privacy">
+          Privacy del gruppo
         </Link>
       </p>
     </>

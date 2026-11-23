@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { normalizeInviteToken } from "@/lib/auth/invite-token";
 import { safeNextPath } from "@/lib/auth/safe-next";
 
@@ -37,6 +39,12 @@ export default async function LoginPage({
       ) : null}
 
       <LoginForm next={next} invite={invite} />
+
+      <p className="auth-note">
+        <Link className="text-link" href="/privacy">
+          Come gestiamo i dati del gruppo
+        </Link>
+      </p>
     </>
   );
 }

@@ -64,6 +64,12 @@ async function signInAsMember(page: Page): Promise<string> {
   return userId;
 }
 
+test("the privacy notice is public", async ({ page }) => {
+  const response = await page.goto("/privacy");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Privacy del gruppo" })).toBeVisible();
+});
+
 test("a member signs in and reaches Home", async ({ page }) => {
   await signInAsMember(page);
   await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();

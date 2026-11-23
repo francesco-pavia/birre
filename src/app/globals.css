@@ -338,6 +338,10 @@ body{color:var(--ink)}
 .motif-wheel{background-image:conic-gradient(from 0deg,var(--gold-pale) 0 25%,var(--coral-pale) 25% 50%,var(--gold-pale) 50% 75%,var(--coral-pale) 75% 100%)}
 .motif-impostor{background-image:radial-gradient(circle at 32% 45%,var(--ink) 0 2px,transparent 3px),radial-gradient(circle at 68% 45%,var(--ink) 0 2px,transparent 3px)}
 .motif-bet,.motif-wheel,.motif-impostor{color:transparent;text-shadow:none}
+.privacy-copy{display:grid;gap:14px;margin:6px 0 22px}
+.privacy-copy section{border-top:1px solid var(--line);padding-top:11px}
+.privacy-copy h2{font:700 14px var(--display);margin:0 0 5px}
+.privacy-copy p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
 .game-motif{display:block;width:32px;height:32px;flex:none;border-radius:8px;border:1px solid var(--line);background-color:var(--surface-sunk);box-shadow:var(--shadow-press)}
 .game-card-head{display:flex;align-items:center;gap:10px}
 .create-game-card>.game-motif{margin-bottom:8px}

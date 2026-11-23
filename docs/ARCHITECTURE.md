@@ -317,22 +317,21 @@ Expected server-side variables include the Supabase project URL and publishable 
 
 Supabase's built-in email delivery may be used during development. Custom SMTP is configured in the hosted project and is required before inviting members, because the built-in sender only reaches organisation members and is capped at two emails per hour.
 
-## 9. Operational defaults (proposed)
+## 9. Operational defaults (confirmed 23 November 2026)
 
 These are the recommended launch defaults; the product owner must confirm them against budget and policy.
 
-- **Supabase plan:** Pro (or equivalent paid tier). The Free tier pauses after a week of inactivity, which would break magic links, cron jobs and the private group; paid projects also include automated backups and log retention.
-- **Backups:** automated daily backups with 7-day retention, plus point-in-time recovery only if the group decides historical scores justify the extra cost. Restore from a backup into a new project and verify before any destructive operation; never rely on manual production SQL edits.
-- **Monitoring:** use Supabase dashboard alerts for database CPU, connections, disk usage and failed auth, and Vercel monitoring for 5xx rates and function errors. No third-party monitoring service by default; add an external uptime check only if the group wants off-platform alerting.
+- **Supabase plan:** keep the Free tier for now. The owner accepts that the project can pause after a week of inactivity and that platform backups are not included. Revisit before the group depends on continuous availability.
+- **Backups:** no automated platform backups on the Free tier. Take a logical dump with `supabase db dump --remote` before risky changes and store it outside the repository. Never rely on manual production SQL edits; migrations remain the only schema path.
+- **Monitoring:** platform built-ins are confirmed: Supabase dashboard alerts for database CPU, connections, disk usage and failed auth, plus Vercel monitoring for 5xx rates and function errors. No third-party monitoring service for now.
 - **Alert thresholds:** disk above 70%, CPU above 70% for 15 minutes, connection saturation above 80%, and app 5xx above 1% over 10 minutes. Alerts go to the project owner's email.
 - **Deployments:** Vercel deploys from GitHub on push to `main`; database migrations are applied manually with `supabase db push` only after CI is green. Hosted auth/config changes go through a throwaway worktree and `supabase config push`, never by pushing the repository config wholesale.
 - **Email:** custom SMTP remains mandatory for invitations; record the provider, DPA and bounce monitoring before launch.
 - **Secrets:** store production values in Vercel environment variables, rotate the Supabase secret key on a schedule, and keep `.env.example` as documentation with placeholders only.
 - **Regions:** Supabase stays in Zurich (`eu-central-2`); host the Next.js app in the Vercel region closest to Zurich (Frankfurt/`fra1`) where available.
 
-## 10. Open technical decisions
+## 10. Remaining technical follow-ups
 
-1. Confirm the Supabase plan, Vercel region and backup/PITR budget.
-2. Confirm monitoring recipients and whether an external uptime check is required.
-3. Record the production SMTP provider and its data-processing terms.
-4. Select validation and form libraries only when a feature needs them.
+1. Record the production SMTP provider and its data-processing terms before inviting the group.
+2. Configure the platform alert recipients and check that Supabase/Vercel notifications reach them.
+3. Select validation and form libraries only when a feature needs them.

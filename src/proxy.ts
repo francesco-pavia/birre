@@ -4,7 +4,7 @@ import { normalizeInviteToken } from "@/lib/auth/invite-token";
 import { safeNextPath } from "@/lib/auth/safe-next";
 import { updateSession } from "@/lib/supabase/proxy";
 
-const PUBLIC_PREFIXES = ["/login", "/auth", "/join", "/setup"];
+const PUBLIC_PREFIXES = ["/login", "/auth", "/privacy", "/join", "/setup"];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PREFIXES.some(

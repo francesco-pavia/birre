@@ -131,8 +131,8 @@ Operational facts learned while going live:
 ### Still to do in Phase 0
 
 - Review the new Next.js app on a phone and refine design tokens and flows before connecting live data.
-- Review applicable privacy/legal requirements before production; the data inventory and recommended defaults are in `docs/PRIVACY.md`, awaiting owner sign-off. The Zurich region does not decide legal compliance.
-- Supporting-library, hosting-plan, monitoring and backup defaults are proposed in `docs/ARCHITECTURE.md` §9; confirm the plan and budget before launch.
+- Privacy inventory and decisions are recorded in `docs/PRIVACY.md`; the short in-app notice is live at `/privacy`. SMTP provider DPA details remain before inviting the group. The Zurich region does not decide legal compliance.
+- Operational defaults are confirmed in `docs/ARCHITECTURE.md` §9 (Free tier accepted, logical dumps before risky changes, platform built-in monitoring).
 - Create GitHub Issues for implementation tasks once the MVP is sufficiently defined.
 
 Keep the first app phase focused on the approved screens and shell. Connect real accounts, private group data, scoring, and payouts only through the approved server/database rules. When a product decision is confirmed, update the relevant docs and keep this roadmap's summary current.

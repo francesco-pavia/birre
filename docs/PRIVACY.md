@@ -36,16 +36,17 @@ The group and all content are private by default: no public profiles, no multi-g
 - Append-only ledger and idempotent awards; destructive UI actions require confirmation.
 - Policy and browser test suites run in CI on every change.
 
-## Open decisions before launch
+## Decisions (23 November 2026)
 
-1. **Lawful basis and notice.** Decide the basis for processing (e.g. operating a private group by legitimate interest) and whether to publish a short in-app privacy notice.
-2. **Individual rights.** Decide whether to offer self-service data export and account deletion, or document that removal is admin-managed and that scoring history is retained for fairness.
-3. **Invitation retention.** Decide whether expired/revoked invitations and their email addresses should be pruned on a schedule.
-4. ** processors and logs.** Record the SMTP provider, confirm DPAs with Supabase/Vercel, and set platform log retention to the minimum practical.
+1. **Supabase stays on the Free tier for now.** The owner accepts the risks of inactivity pausing and no automated backups; revisit before the group depends on it.
+2. **Monitoring uses platform built-ins**: Supabase dashboard alerts and Vercel monitoring for 5xx/function errors, with no external service for now.
+3. **A short in-app privacy notice** is published at `/privacy` and linked from login and onboarding. The full inventory stays in this document.
+4. **No self-service export or deletion.** Admin removal blocks access; scoring and participation history are retained for fair rankings. Redeemed and revoked invitations lose their email address and live token hash, while keeping non-identifying redemption metadata.
+5. **SMTP provider details and platform DPAs** still need to be recorded before inviting the group.
 
-## Recommended defaults
+## Retention now in force
 
-- Publish a concise in-app privacy note linked from the login/onboarding screens, not a long legal document.
-- Keep scoring and participation history for the life of the group; do not offer self-service erasure of ledger entries, because that would corrupt rankings. Member removal already blocks access.
-- Prune invitation token hashes and emails when an invitation is redeemed or revoked, while keeping a non-identifying redemption record.
-- Keep image retention at 30 days after close; keep ended events readable for 30 days; keep everything else only while the group exists.
+- Images: deleted 30 days after the activity closes; results and hidden answers kept.
+- Events: readable for 30 days after they end; cancelled events hidden immediately.
+- Invitations: email and live token removed on redemption or revocation.
+- Profiles, memberships, game history, ledger and badges: kept for the life of the group.
