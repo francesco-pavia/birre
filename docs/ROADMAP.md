@@ -64,10 +64,11 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 ## Phase 5 — Polish and launch
 
 - [X] Accessibility and responsive QA — code-level audit and Lighthouse check complete (login page scores 1.0 for accessibility, best practices, and SEO; console clean). On-device QA remains deferred with the other phone checks.
-- [X] PWA install/update QA — static manifest, icons, theme colors and viewport audited; user verified delete/reinstall on a phone. Service-worker update behavior remains an open decision.
+- [X] PWA install/update QA — static manifest, icons, theme colors and viewport audited; user verified delete/reinstall on a phone. A minimal service worker now precaches only the offline shell, serves it when navigation fails, and prompts for reload on a new version. Needs a device check of the update prompt.
+- [X] Confirmations for destructive actions (member removal, invitation revocation, event cancellation, game cancellation and voiding).
 - [X] Security and privacy review. RLS and grants, server-only secret handling, private storage buckets, and data passed to client components were audited; the only change needed was removing the viewer's email from the shell props.
 - [X] Supabase Cron maintenance and Realtime refresh for shared screens.
-- [ ] End-to-end tests for core journeys.
+- [ ] End-to-end tests for core journeys — Playwright suite and CI job added (login via generated magic-link token, Home, poll vote, Classifica, Profilo); awaiting the first green CI run.
 - [ ] Invite initial group and collect feedback.
 
 ## Later / candidate features

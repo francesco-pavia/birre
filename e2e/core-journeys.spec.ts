@@ -1,0 +1,90 @@
+import { expect, test, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.E2E_SUPABASE_URL;
+const serviceKey = process.env.E2E_SUPABASE_SERVICE_KEY;
+
+test.beforeAll(() => {
+  if (!supabaseUrl || !serviceKey) {
+    throw new Error(
+      "E2E_SUPABASE_URL and E2E_SUPABASE_SERVICE_KEY must point at the local Supabase stack",
+    );
+  }
+});
+
+function adminClient() {
+  return createClient(supabaseUrl!, serviceKey!, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  });
+}
+
+/** Creates a real member and signs in through the token-hash confirmation page. */
+async function signInAsMember(page: Page): Promise<string> {
+  const db = adminClient();
+  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
+
+  const created = await db.auth.admin.createUser({ email, email_confirm: true });
+  if (created.error || !created.data.user) {
+    throw new Error(`Could not create test member: ${created.error?.message ?? "no user"}`);
+  }
+  const userId = created.data.user.id;
+
+  const profile = await db
+    .from("profiles")
+    .insert({ id: userId, display_name: "E2E membro" });
+  if (profile.error) throw profile.error;
+
+  const membership = await db
+    .from("memberships")
+    .insert({ user_id: userId, role: "member", status: "active" });
+  if (membership.error) throw membership.error;
+
+  const link = await db.auth.admin.generateLink({ type: "magiclink", email });
+  if (link.error || !link.data.properties.action_link) {
+    throw new Error(`Could not create magic link: ${link.error?.message ?? "no link"}`);
+  }
+
+  await page.goto(link.data.properties.action_link);
+  await page.getByRole("button", { name: "Entra in Birre Calde" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  return userId;
+}
+
+test("a member signs in and reaches Home", async ({ page }) => {
+  await signInAsMember(page);
+  await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
+  await expect(page.getByText("E2E membro").first()).toBeVisible();
+});
+
+test("a member votes in the daily poll and sees it on Home", async ({ page }) => {
+  const userId = await signInAsMember(page);
+
+  const db = adminClient();
+  const entry = await db.from("daily_pool_entries").insert({
+    kind: "poll",
+    created_by: userId,
+    title: "Sondaggio end-to-end",
+    options: ["Birre", "Salsicce"],
+  });
+  if (entry.error) throw entry.error;
+
+  await page.goto("/play");
+  await expect(page.getByRole("heading", { name: "Attività del giorno" })).toBeVisible();
+  await page.getByRole("button", { name: /Birre/ }).first().click();
+
+  await expect(page.getByText("VOTO REGISTRATO")).toBeVisible();
+
+  await page.goto("/");
+  await expect(page.getByText(/hanno votato/)).toBeVisible();
+});
+
+test("a member can open the ranking and their profile", async ({ page }) => {
+  await signInAsMember(page);
+
+  await page.goto("/ranking");
+  await expect(page.getByRole("heading", { name: "Classifica", level: 1 })).toBeVisible();
+
+  await page.goto("/profile");
+  await expect(page.getByRole("heading", { name: "Profilo", level: 1 })).toBeVisible();
+});

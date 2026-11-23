@@ -35,3 +35,27 @@ jobs:
       - run: supabase start
       - run: supabase db reset
       - run: supabase test db
+
+  e2e:
+    name: Core journey smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - run: supabase start
+      - run: supabase db reset
+      - name: Expose local Supabase keys
+        run: |
+          supabase status -o json > supabase-status.json
+          echo "E2E_SUPABASE_URL=$(jq -r '.API_URL // .api_url' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "E2E_SUPABASE_ANON_KEY=$(jq -r '.anon_key // .ANON_KEY // .publishable_key' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "E2E_SUPABASE_SERVICE_KEY=$(jq -r '.service_role_key // .SERVICE_ROLE_KEY // .secret_key' supabase-status.json)" >> "$GITHUB_ENV"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
