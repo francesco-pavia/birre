@@ -54,6 +54,33 @@ as $$
   );
 $$;
 
+create or replace function public.test_daily_pool_id(p_title text)
+returns uuid
+language sql
+security definer
+set search_path = ''
+as $$
+  select id from public.daily_pool_entries where title = p_title limit 1;
+$$;
+
+create or replace function public.test_daily_pool_status(p_title text)
+returns text
+language sql
+security definer
+set search_path = ''
+as $$
+  select status::text from public.daily_pool_entries where title = p_title limit 1;
+$$;
+
+create or replace function public.test_team_pool_id(p_kind text)
+returns uuid
+language sql
+security definer
+set search_path = ''
+as $$
+  select id from public.team_challenge_entries where kind::text = p_kind limit 1;
+$$;
+
 insert into public.profiles (id, display_name)
 values
   ('11111111-1111-1111-1111-111111111111', 'Alice'),
@@ -94,7 +121,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$select public.withdraw_daily_pool_entry((select id from public.daily_pool_entries where title = 'Primo sondaggio'))$$,
+  $$select public.withdraw_daily_pool_entry(public.test_daily_pool_id('Primo sondaggio'))$$,
   '42501', null, 'an outsider cannot withdraw an entry'
 );
 
@@ -105,7 +132,7 @@ set local role authenticated;
 
 select throws_ok(
   $$select public.edit_daily_pool_entry(
-      (select id from public.daily_pool_entries where title = 'Primo sondaggio'),
+      public.test_daily_pool_id('Primo sondaggio'),
       'Titolo rubato', array['X', 'Y'], null, null, null, null)$$,
   '42501', null, 'only the creator can edit an entry'
 );
@@ -121,7 +148,7 @@ set local role authenticated;
 
 select lives_ok(
   $$select public.edit_daily_pool_entry(
-      (select id from public.daily_pool_entries where title = 'Primo sondaggio'),
+      public.test_daily_pool_id('Primo sondaggio'),
       'Sondaggio aggiornato', array['Birre', 'Salsicce', 'Entrambi'], null, null, null, null)$$,
   'the creator can edit a poll before its first draw'
 );
@@ -135,32 +162,32 @@ select is(
 
 select throws_ok(
   $$select public.edit_daily_pool_entry(
-      (select id from public.daily_pool_entries where kind = 'photo'),
+      public.test_daily_pool_id('Quando è stata scattata questa foto?'),
       'Foto aggiornata', null, null, null, null, null)$$,
   '22023', null, 'photo entries must be withdrawn and re-submitted'
 );
 
 select throws_ok(
   $$select public.withdraw_daily_pool_entry(
-      (select id from public.daily_pool_entries where kind = 'photo'))$$,
+      public.test_daily_pool_id('Quando è stata scattata questa foto?'))$$,
   '55000', null, 'the last entry of a type cannot be withdrawn'
 );
 
 select lives_ok(
   $$select public.withdraw_daily_pool_entry(
-      (select id from public.daily_pool_entries where title = 'Primo sondaggio'))$$,
+      public.test_daily_pool_id('Sondaggio aggiornato'))$$,
   'the creator can withdraw one of several polls'
 );
 
 select throws_ok(
   $$select public.withdraw_daily_pool_entry(
-      (select id from public.daily_pool_entries where title = 'Secondo sondaggio'))$$,
+      public.test_daily_pool_id('Secondo sondaggio'))$$,
   '55000', null, 'the remaining poll cannot be withdrawn'
 );
 
 select lives_ok(
   $$select public.edit_team_pool_entry(
-      (select id from public.team_challenge_entries where kind = 'within_team'),
+      public.test_team_pool_id('within_team'),
       'Foto di squadra aggiornata', null, null, true)$$,
   'the creator can edit a team entry before its draw'
 );
@@ -186,14 +213,14 @@ set local role authenticated;
 
 select throws_ok(
   $$select public.edit_daily_pool_entry(
-      (select id from public.daily_pool_entries where title = 'Secondo sondaggio'),
+      public.test_daily_pool_id('Secondo sondaggio'),
       'Troppo tardi', array['A', 'B'], null, null, null, null)$$,
   '55000', null, 'a drawn entry is locked for its creator'
 );
 
 select throws_ok(
   $$select public.withdraw_daily_pool_entry(
-      (select id from public.daily_pool_entries where title = 'Secondo sondaggio'))$$,
+      public.test_daily_pool_id('Secondo sondaggio'))$$,
   '55000', null, 'a drawn entry cannot be withdrawn by its creator'
 );
 
@@ -210,18 +237,18 @@ select is(
 
 select lives_ok(
   $$select public.admin_withdraw_daily_pool_entry(
-      (select id from public.daily_pool_entries where title = 'Secondo sondaggio'))$$,
+      public.test_daily_pool_id('Secondo sondaggio'))$$,
   'an administrator can remove a drawn entry from future draws'
 );
 
 select throws_ok(
   $$select public.admin_withdraw_team_pool_entry(
-      (select id from public.team_challenge_entries where kind = 'within_team'))$$,
+      public.test_team_pool_id('within_team'))$$,
   '55000', null, 'an administrator cannot remove the last entry of a type'
 );
 
 select is(
-  (select status from public.daily_pool_entries where title = 'Secondo sondaggio'),
+  public.test_daily_pool_status('Secondo sondaggio'),
   'withdrawn',
   'administrator removal marks the entry withdrawn'
 );
