@@ -119,7 +119,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .auth-success p{font-size:12px;color:var(--muted);margin:0}
 .auth-steps{display:grid;gap:8px;margin:0 0 20px}
 .auth-steps span{background:#f5f7f2;border:1px solid #e7ebe2;border-radius:11px;padding:10px 12px;font-size:11px;font-weight:600;color:#52655a}
-.auth-footer{text-align:center;font-size:10px;color:#98a098;margin:24px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.auth-footer{text-align:center;font-size:10px;color:#687269;margin:24px 0 0;border-top:1px solid var(--line);padding-top:16px}
 .auth-setup-notes{list-style:none;margin:4px 0 18px;padding:0;display:grid;gap:8px;font-size:11px;color:var(--muted);line-height:1.55}
 .auth-setup-notes li{position:relative;padding-left:14px}
 .auth-setup-notes li::before{content:"·";position:absolute;left:0;top:0;color:var(--green);font-weight:800}
