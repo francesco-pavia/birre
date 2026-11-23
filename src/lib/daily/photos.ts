@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 
 export const PHOTO_BUCKET = "daily-photos";
+export const PROOF_BUCKET = "challenge-proof";
 
 /** Vercel caps request bodies near 4.5 MB, and the browser resizes before send. */
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
@@ -34,12 +35,11 @@ export async function normalizePhoto(input: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-/** Store a normalized image under an unguessable name and return its path. */
-export async function uploadDailyPhoto(image: Buffer): Promise<string> {
+async function upload(bucket: string, image: Buffer): Promise<string> {
   const path = `${randomUUID()}.jpg`;
   const admin = createAdminClient();
 
-  const { error } = await admin.storage.from(PHOTO_BUCKET).upload(path, image, {
+  const { error } = await admin.storage.from(bucket).upload(path, image, {
     contentType: "image/jpeg",
     upsert: false,
   });
@@ -49,33 +49,58 @@ export async function uploadDailyPhoto(image: Buffer): Promise<string> {
   return path;
 }
 
-export async function deleteDailyPhotos(paths: string[]): Promise<void> {
+async function remove(bucket: string, paths: string[]): Promise<void> {
   if (paths.length === 0) return;
 
   const admin = createAdminClient();
-  const { error } = await admin.storage.from(PHOTO_BUCKET).remove(paths);
+  const { error } = await admin.storage.from(bucket).remove(paths);
 
   if (error) throw new Error(error.message);
 }
 
-/** The bucket is private, so members only ever see a short-lived signed URL. */
-export async function signDailyPhotoUrl(path: string): Promise<string | null> {
+async function sign(bucket: string, path: string): Promise<string | null> {
   const admin = createAdminClient();
   const { data, error } = await admin.storage
-    .from(PHOTO_BUCKET)
+    .from(bucket)
     .createSignedUrl(path, SIGNED_URL_SECONDS);
 
   if (error) {
-    console.error("[daily] photo signing failed", { message: error.message });
+    console.error("[daily] image signing failed", { bucket, message: error.message });
     return null;
   }
 
   return data.signedUrl;
 }
 
+/** Store a normalized image under an unguessable name and return its path. */
+export function uploadDailyPhoto(image: Buffer): Promise<string> {
+  return upload(PHOTO_BUCKET, image);
+}
+
+export function uploadChallengeProof(image: Buffer): Promise<string> {
+  return upload(PROOF_BUCKET, image);
+}
+
+export function deleteDailyPhotos(paths: string[]): Promise<void> {
+  return remove(PHOTO_BUCKET, paths);
+}
+
+export function deleteChallengeProof(paths: string[]): Promise<void> {
+  return remove(PROOF_BUCKET, paths);
+}
+
+/** The buckets are private, so members only ever see a short-lived signed URL. */
+export function signDailyPhotoUrl(path: string): Promise<string | null> {
+  return sign(PHOTO_BUCKET, path);
+}
+
+export function signChallengeProofUrl(path: string): Promise<string | null> {
+  return sign(PROOF_BUCKET, path);
+}
+
 /**
  * Delete images whose 30-day retention window has passed, then record that they
- * are gone. The result and the hidden month/year stay in the activity row.
+ * are gone. The result and the review decision stay in the activity history.
  */
 export async function sweepExpiredDailyPhotos(
   supabase: SupabaseClient<Database>,
@@ -89,6 +114,23 @@ export async function sweepExpiredDailyPhotos(
   await deleteDailyPhotos(paths);
 
   const { error: markError } = await supabase.rpc("mark_daily_photos_deleted", {
+    p_paths: paths,
+  });
+  if (markError) throw new Error(markError.message);
+}
+
+export async function sweepExpiredChallengeProof(
+  supabase: SupabaseClient<Database>,
+): Promise<void> {
+  const { data, error } = await supabase.rpc("list_expired_challenge_proof");
+  if (error) throw new Error(error.message);
+
+  const paths = data.map((row) => row.proof_path);
+  if (paths.length === 0) return;
+
+  await deleteChallengeProof(paths);
+
+  const { error: markError } = await supabase.rpc("mark_challenge_proof_deleted", {
     p_paths: paths,
   });
   if (markError) throw new Error(markError.message);

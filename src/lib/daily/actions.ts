@@ -7,8 +7,10 @@ import { createClient } from "@/lib/supabase/server";
 
 import {
   MAX_PHOTO_BYTES,
+  deleteChallengeProof,
   deleteDailyPhotos,
   normalizePhoto,
+  uploadChallengeProof,
   uploadDailyPhoto,
 } from "./photos";
 
@@ -237,4 +239,210 @@ export async function proposePhoto(
   revalidatePath("/play");
 
   return { status: "saved", message: "Foto aggiunta al pool." };
+}
+
+export async function proposeCustomChallenge(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const form = String(formData.get("form") ?? "");
+  const evidence = String(formData.get("evidence") ?? "");
+  const objective = String(formData.get("objective") ?? "").trim();
+  const unit = String(formData.get("unit") ?? "").trim();
+  const targetRaw = String(formData.get("target") ?? "").trim();
+  const reward = Number(formData.get("reward"));
+
+  if (form !== "numeric" && form !== "task") {
+    return { status: "error", message: "Scegli il tipo di obiettivo." };
+  }
+
+  if (evidence !== "numeric_result" && evidence !== "proof") {
+    return { status: "error", message: "Scegli come si dimostra il risultato." };
+  }
+
+  if (objective.length < 5 || objective.length > 140) {
+    return {
+      status: "error",
+      message: "L’obiettivo deve avere tra 5 e 140 caratteri.",
+    };
+  }
+
+  if (![25, 50, 100].includes(reward)) {
+    return { status: "error", message: "La ricompensa deve essere 25, 50 o 100 Birre." };
+  }
+
+  let target: number | null = null;
+  if (form === "numeric") {
+    target = Number(targetRaw);
+    if (!unit || unit.length > 20) {
+      return { status: "error", message: "Indica un’unità di misura (max 20 caratteri)." };
+    }
+    if (!Number.isFinite(target) || target <= 0) {
+      return { status: "error", message: "Indica un obiettivo numerico maggiore di zero." };
+    }
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_custom_challenge", {
+    p_form: form,
+    p_evidence: evidence,
+    p_objective: objective,
+    p_unit: form === "numeric" ? unit : null,
+    p_target: form === "numeric" ? target : null,
+    p_reward: reward,
+  });
+
+  if (error) {
+    console.error("[daily] challenge proposal failed", {
+      code: error.code,
+      message: error.message,
+    });
+
+    return {
+      status: "error",
+      message: "Non siamo riusciti ad aggiungere la sfida al pool. Riprova.",
+    };
+  }
+
+  revalidatePath("/play");
+
+  return { status: "saved", message: "Sfida aggiunta al pool." };
+}
+
+export async function submitChallengeCompletion(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const activityId = String(formData.get("activity_id") ?? "");
+  const valueRaw = String(formData.get("value") ?? "").trim();
+  const note = String(formData.get("note") ?? "").trim();
+  const file = formData.get("proof");
+
+  if (!activityId) {
+    return { status: "error", message: "Attività non valida. Ricarica la pagina." };
+  }
+
+  let value: number | null = null;
+  if (valueRaw.length > 0) {
+    value = Number(valueRaw);
+    if (!Number.isFinite(value) || value < 0) {
+      return { status: "error", message: "Il risultato deve essere un numero positivo." };
+    }
+  }
+
+  if (note.length > 500) {
+    return { status: "error", message: "La descrizione deve avere al massimo 500 caratteri." };
+  }
+
+  let proofPath: string | null = null;
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_PHOTO_BYTES) {
+      return { status: "error", message: "La foto è troppo grande. Riprova." };
+    }
+
+    try {
+      const normalized = await normalizePhoto(Buffer.from(await file.arrayBuffer()));
+      proofPath = await uploadChallengeProof(normalized);
+    } catch (uploadError) {
+      console.error("[daily] proof upload failed", {
+        message: uploadError instanceof Error ? uploadError.message : "unknown",
+      });
+
+      return {
+        status: "error",
+        message: "Non siamo riusciti a elaborare la foto. Prova con un’immagine JPEG o PNG.",
+      };
+    }
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_daily_challenge", {
+    p_activity_id: activityId,
+    p_value: value,
+    p_note: note.length > 0 ? note : null,
+    p_proof_path: proofPath,
+  });
+
+  if (error) {
+    if (proofPath) {
+      try {
+        await deleteChallengeProof([proofPath]);
+      } catch (cleanupError) {
+        console.error("[daily] orphan proof cleanup failed", {
+          message: cleanupError instanceof Error ? cleanupError.message : "unknown",
+        });
+      }
+    }
+
+    console.error("[daily] challenge completion failed", {
+      code: error.code,
+      message: error.message,
+    });
+
+    return {
+      status: "error",
+      message: error.message.includes("already completed")
+        ? "Hai già completato questa sfida."
+        : error.message.includes("closed")
+          ? "La sfida del giorno è chiusa."
+          : error.message.includes("required")
+            ? "Serve un risultato o una prova per completare la sfida."
+            : "Non siamo riusciti a inviare il completamento. Riprova.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/play");
+  revalidatePath("/admin");
+
+  return { status: "saved", message: "Completamento inviato: è in attesa di revisione." };
+}
+
+export async function reviewChallengeCompletion(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const activityId = String(formData.get("activity_id") ?? "");
+  const userId = String(formData.get("user_id") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  const note = String(formData.get("note") ?? "").trim();
+
+  if (!activityId || !userId || (decision !== "approve" && decision !== "reject")) {
+    return { status: "error", message: "Revisione non valida. Ricarica la pagina." };
+  }
+
+  if (note.length > 500) {
+    return { status: "error", message: "La nota deve avere al massimo 500 caratteri." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("review_daily_challenge", {
+    p_activity_id: activityId,
+    p_user_id: userId,
+    p_approved: decision === "approve",
+    p_note: note.length > 0 ? note : null,
+  });
+
+  if (error) {
+    console.error("[daily] challenge review failed", {
+      code: error.code,
+      message: error.message,
+    });
+
+    return {
+      status: "error",
+      message: error.message.includes("already reviewed")
+        ? "Questa proposta è già stata revisionata."
+        : "Non siamo riusciti a registrare la revisione. Riprova.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/play");
+  revalidatePath("/admin");
+
+  return {
+    status: "saved",
+    message: decision === "approve" ? "Completamento approvato." : "Completamento rifiutato.",
+  };
 }

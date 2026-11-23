@@ -199,3 +199,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .proposal-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field input[type=file]{height:auto;padding:9px 11px;font-size:11px}
 @media(max-width:760px){.photo-card{grid-template-columns:1fr}.photo-figure{min-height:210px}.photo-missing{min-height:150px}.daily-hero-photo{min-height:170px}.photo-copy{padding:18px}.proposal-row{grid-template-columns:1fr}}
+.challenge-daily{display:flex;flex-direction:column;align-items:flex-start;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.challenge-daily h2{font:800 25px/1.16 var(--display);letter-spacing:-1px;margin:10px 0 7px;max-width:520px}
+.challenge-daily p{font-size:13px;color:#69756c;margin:0 0 12px;max-width:520px}
+.challenge-daily .auth-alert{margin:0 0 12px}
+.challenge-completion{width:100%;max-width:520px;margin-top:4px}
+.challenge-proof-thumb{display:block;width:100%;max-width:280px;border-radius:12px;border:1px solid var(--line);margin-top:8px}
+.proposal-row-three{grid-template-columns:repeat(3,1fr)}
+.review-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.review-item{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.review-copy{display:grid;gap:4px}
+.review-copy strong{font:700 14px var(--display)}
+.review-copy small{font-size:11px;color:var(--muted)}
+.review-value{font-size:12px;font-weight:700;color:#41684f}
+.review-note{font-size:12px;color:#536156}
+.review-controls{display:grid;gap:8px}
+.review-controls input{height:40px;border:1px solid #dce3da;border-radius:10px;padding:0 11px;font-size:12px}
+.review-buttons{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:1050px){.proposal-row-three{grid-template-columns:1fr}}
+@media(max-width:760px){.challenge-daily{padding:18px}.proposal-row-three{grid-template-columns:1fr}}

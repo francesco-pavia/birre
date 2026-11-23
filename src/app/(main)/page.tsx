@@ -53,19 +53,30 @@ export default async function HomePage() {
       : 0;
 
   const isPhoto = daily?.kind === "photo";
-  const dailyLabel = isPhoto ? "FOTO DEL GIORNO" : "SONDAGGIO";
+  const isChallenge = daily?.kind === "custom";
+  const dailyLabel = isPhoto
+    ? "FOTO DEL GIORNO"
+    : isChallenge
+      ? "SFIDA DEL GIORNO"
+      : "SONDAGGIO";
   const dailyPitch = isPhoto
     ? "Indovina mese e anno della foto: 50 Birre se ci prendi."
-    : "25 Birre per votare, altre 25 se scegli l’opzione più votata.";
+    : isChallenge
+      ? `Completa la sfida e invia la prova: ${daily?.challenge?.reward ?? 0} Birre dopo la revisione.`
+      : "25 Birre per votare, altre 25 se scegli l’opzione più votata.";
   const dailyAction = daily
     ? daily.status === "closed"
       ? "Guarda com’è andata"
       : isPhoto
         ? "Fai la tua ipotesi"
-        : "Vota ora"
+        : isChallenge
+          ? "Completa la sfida"
+          : "Vota ora"
     : "Proponi un’attività";
   const dailyProgress = daily
-    ? `${daily.totalVotes} di ${daily.eligible} ${isPhoto ? "hanno risposto" : "hanno votato"}`
+    ? isChallenge
+      ? `${daily.completedCount ?? 0} di ${daily.eligible} hanno completato`
+      : `${daily.totalVotes} di ${daily.eligible} ${isPhoto ? "hanno risposto" : "hanno votato"}`
     : "Un’attività al giorno, scelta dal pool";
 
   return (
@@ -114,7 +125,13 @@ export default async function HomePage() {
         ) : (
           <div className="daily-poll-art" aria-hidden="true">
             <strong>
-              {daily?.status === "closed" ? "✓" : isPhoto ? "50" : "25+25"}
+              {daily?.status === "closed"
+                ? "✓"
+                : isPhoto
+                  ? "50"
+                  : isChallenge
+                    ? String(daily?.challenge?.reward ?? "✦")
+                    : "25+25"}
             </strong>
             <small>
               {daily?.status === "closed" ? "RISULTATO PRONTO" : "BIRRE IN PALIO"}

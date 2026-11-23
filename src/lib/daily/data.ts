@@ -1,15 +1,43 @@
 import "server-only";
 
-import type { Json } from "@/lib/supabase/database.types";
-import type { DailyActivityKind } from "@/lib/supabase/database.types";
+import type {
+  ChallengeEvidence,
+  ChallengeForm,
+  ChallengeReviewStatus,
+  DailyActivityKind,
+  Json,
+} from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
-import { signDailyPhotoUrl, sweepExpiredDailyPhotos } from "./photos";
+import {
+  signChallengeProofUrl,
+  signDailyPhotoUrl,
+  sweepExpiredChallengeProof,
+  sweepExpiredDailyPhotos,
+} from "./photos";
 
 export type DailyPollOption = {
   index: number;
   label: string;
   votes: number;
+};
+
+export type DailyChallengeSpec = {
+  form: ChallengeForm;
+  evidence: ChallengeEvidence;
+  objective: string;
+  unit: string | null;
+  target: number | null;
+  reward: number;
+};
+
+export type DailySubmission = {
+  value: number | null;
+  note: string | null;
+  proofPath: string | null;
+  proofUrl: string | null;
+  status: ChallengeReviewStatus;
+  reviewNote: string | null;
 };
 
 export type DailyActivityView = {
@@ -33,9 +61,12 @@ export type DailyActivityView = {
   answerMonth: number | null;
   answerYear: number | null;
   correctCount: number | null;
+  challenge: DailyChallengeSpec | null;
+  mySubmission: DailySubmission | null;
+  completedCount: number | null;
 };
 
-function asRecord(value: Json): Record<string, Json | undefined> | null {
+function asRecord(value: Json | undefined): Record<string, Json | undefined> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   return value;
 }
@@ -52,27 +83,75 @@ function parseOptions(value: Json | undefined): DailyPollOption[] {
   if (!Array.isArray(value)) return [];
 
   return value.flatMap((entry) => {
-    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return [];
+    const record = asRecord(entry);
+    if (!record) return [];
 
-    const index = asNumber(entry.index ?? null);
-    const label = asString(entry.label ?? null);
+    const index = asNumber(record.index);
+    const label = asString(record.label);
     if (index === null || label === null) return [];
 
-    return [{ index, label, votes: asNumber(entry.votes ?? null) ?? 0 }];
+    return [{ index, label, votes: asNumber(record.votes) ?? 0 }];
   });
 }
 
-function toActivityView(value: Json | null): DailyActivityView | null {
+function parseChallenge(value: Json | undefined): DailyChallengeSpec | null {
   const record = asRecord(value);
   if (!record) return null;
 
-  const id = asString(record.id ?? null);
-  const title = asString(record.title ?? null);
-  const kind = asString(record.kind ?? null);
-  const status = asString(record.status ?? null);
-  const opensAt = asString(record.opensAt ?? null);
-  const closesAt = asString(record.closesAt ?? null);
-  const date = asString(record.date ?? null);
+  const form = asString(record.form);
+  const evidence = asString(record.evidence);
+  const objective = asString(record.objective);
+  const reward = asNumber(record.reward);
+
+  if (
+    (form !== "numeric" && form !== "task") ||
+    (evidence !== "numeric_result" && evidence !== "proof") ||
+    !objective ||
+    reward === null
+  ) {
+    return null;
+  }
+
+  return {
+    form,
+    evidence,
+    objective,
+    unit: asString(record.unit),
+    target: asNumber(record.target),
+    reward,
+  };
+}
+
+function parseSubmission(value: Json | undefined): DailySubmission | null {
+  const record = asRecord(value);
+  if (!record) return null;
+
+  const status = asString(record.status);
+  if (status !== "pending" && status !== "approved" && status !== "rejected") {
+    return null;
+  }
+
+  return {
+    value: asNumber(record.value),
+    note: asString(record.note),
+    proofPath: asString(record.proofPath),
+    proofUrl: null,
+    status,
+    reviewNote: asString(record.reviewNote),
+  };
+}
+
+function toActivityView(value: Json | null): DailyActivityView | null {
+  const record = asRecord(value ?? undefined);
+  if (!record) return null;
+
+  const id = asString(record.id);
+  const title = asString(record.title);
+  const kind = asString(record.kind);
+  const status = asString(record.status);
+  const opensAt = asString(record.opensAt);
+  const closesAt = asString(record.closesAt);
+  const date = asString(record.date);
 
   if (
     !id ||
@@ -94,27 +173,30 @@ function toActivityView(value: Json | null): DailyActivityView | null {
     status,
     opensAt,
     closesAt,
-    eligible: asNumber(record.eligible ?? null) ?? 0,
-    totalVotes: asNumber(record.totalVotes ?? null) ?? 0,
-    myOption: asNumber(record.myOption ?? null),
-    myPoints: asNumber(record.myPoints ?? null) ?? 0,
-    winner: asNumber(record.winner ?? null),
-    options: parseOptions(record.options ?? null),
-    photoPath: asString(record.photoPath ?? null),
+    eligible: asNumber(record.eligible) ?? 0,
+    totalVotes: asNumber(record.totalVotes) ?? 0,
+    myOption: asNumber(record.myOption),
+    myPoints: asNumber(record.myPoints) ?? 0,
+    winner: asNumber(record.winner),
+    options: parseOptions(record.options),
+    photoPath: asString(record.photoPath),
     photoUrl: null,
-    myGuessMonth: asNumber(record.myGuessMonth ?? null),
-    myGuessYear: asNumber(record.myGuessYear ?? null),
-    answerMonth: asNumber(record.answerMonth ?? null),
-    answerYear: asNumber(record.answerYear ?? null),
-    correctCount: asNumber(record.correctCount ?? null),
+    myGuessMonth: asNumber(record.myGuessMonth),
+    myGuessYear: asNumber(record.myGuessYear),
+    answerMonth: asNumber(record.answerMonth),
+    answerYear: asNumber(record.answerYear),
+    correctCount: asNumber(record.correctCount),
+    challenge: parseChallenge(record.challenge),
+    mySubmission: parseSubmission(record.mySubmission),
+    completedCount: asNumber(record.completedCount),
   };
 }
 
 /**
  * Today's shared activity in the group timezone. The database closes expired
  * activities and draws a new one on demand, so this is safe to call on every
- * page load. Expired photo images are cleaned up here too, lazily, so no
- * scheduler is required for the 30-day retention rule.
+ * page load. Expired images are cleaned up here too, lazily, so no scheduler is
+ * required for the 30-day retention rule.
  */
 export async function getDailyActivity(): Promise<DailyActivityView | null> {
   const supabase = await createClient();
@@ -129,15 +211,22 @@ export async function getDailyActivity(): Promise<DailyActivityView | null> {
 
   try {
     await sweepExpiredDailyPhotos(supabase);
+    await sweepExpiredChallengeProof(supabase);
   } catch (cleanupError) {
     // Retention cleanup must never break the page; it retries on the next load.
-    console.error("[daily] photo retention sweep failed", {
+    console.error("[daily] image retention sweep failed", {
       message: cleanupError instanceof Error ? cleanupError.message : "unknown",
     });
   }
 
   if (activity.photoPath) {
     activity.photoUrl = await signDailyPhotoUrl(activity.photoPath);
+  }
+
+  if (activity.mySubmission?.proofPath) {
+    activity.mySubmission.proofUrl = await signChallengeProofUrl(
+      activity.mySubmission.proofPath,
+    );
   }
 
   return activity;

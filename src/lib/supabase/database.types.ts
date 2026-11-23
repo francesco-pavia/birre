@@ -9,6 +9,9 @@ export type TeamPointReason = "head_to_head" | "within_team" | "correction";
 export type DailyActivityKind = "photo" | "poll" | "custom";
 export type DailyActivityStatus = "open" | "closed";
 export type PoolEntryStatus = "active" | "withdrawn";
+export type ChallengeForm = "numeric" | "task";
+export type ChallengeEvidence = "numeric_result" | "proof";
+export type ChallengeReviewStatus = "pending" | "approved" | "rejected";
 export type PointReason =
   | "daily_photo_correct"
   | "daily_poll_vote"
@@ -387,6 +390,12 @@ export type Database = {
           photo_path: string | null;
           answer_month: number | null;
           answer_year: number | null;
+          challenge_form: ChallengeForm | null;
+          challenge_evidence: ChallengeEvidence | null;
+          challenge_objective: string | null;
+          challenge_unit: string | null;
+          challenge_target: number | null;
+          challenge_reward: number | null;
           status: PoolEntryStatus;
           drawn_cycle: number | null;
           created_at: string;
@@ -400,6 +409,12 @@ export type Database = {
           photo_path?: string | null;
           answer_month?: number | null;
           answer_year?: number | null;
+          challenge_form?: ChallengeForm | null;
+          challenge_evidence?: ChallengeEvidence | null;
+          challenge_objective?: string | null;
+          challenge_unit?: string | null;
+          challenge_target?: number | null;
+          challenge_reward?: number | null;
           status?: PoolEntryStatus;
           drawn_cycle?: number | null;
           created_at?: string;
@@ -438,6 +453,12 @@ export type Database = {
           photo_path: string | null;
           answer_month: number | null;
           answer_year: number | null;
+          challenge_form: ChallengeForm | null;
+          challenge_evidence: ChallengeEvidence | null;
+          challenge_objective: string | null;
+          challenge_unit: string | null;
+          challenge_target: number | null;
+          challenge_reward: number | null;
           status: DailyActivityStatus;
           opens_at: string;
           closes_at: string;
@@ -455,6 +476,12 @@ export type Database = {
           photo_path?: string | null;
           answer_month?: number | null;
           answer_year?: number | null;
+          challenge_form?: ChallengeForm | null;
+          challenge_evidence?: ChallengeEvidence | null;
+          challenge_objective?: string | null;
+          challenge_unit?: string | null;
+          challenge_target?: number | null;
+          challenge_reward?: number | null;
           status?: DailyActivityStatus;
           opens_at: string;
           closes_at: string;
@@ -476,6 +503,13 @@ export type Database = {
           option_index: number | null;
           guess_month: number | null;
           guess_year: number | null;
+          submitted_value: number | null;
+          submission_note: string | null;
+          proof_path: string | null;
+          review_status: ChallengeReviewStatus | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          review_note: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -485,11 +519,25 @@ export type Database = {
           option_index?: number | null;
           guess_month?: number | null;
           guess_year?: number | null;
+          submitted_value?: number | null;
+          submission_note?: string | null;
+          proof_path?: string | null;
+          review_status?: ChallengeReviewStatus | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          review_note?: string | null;
           created_at?: string;
           updated_at?: string;
         };
         Update: {
           option_index?: number | null;
+          submitted_value?: number | null;
+          submission_note?: string | null;
+          proof_path?: string | null;
+          review_status?: ChallengeReviewStatus | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          review_note?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -591,6 +639,62 @@ export type Database = {
         Args: { p_paths: string[] };
         Returns: undefined;
       };
+      submit_custom_challenge: {
+        Args: {
+          p_form: ChallengeForm;
+          p_evidence: ChallengeEvidence;
+          p_objective: string;
+          p_unit?: string | null;
+          p_target?: number | null;
+          p_reward: number;
+        };
+        Returns: string;
+      };
+      submit_daily_challenge: {
+        Args: {
+          p_activity_id: string;
+          p_value?: number | null;
+          p_note?: string | null;
+          p_proof_path?: string | null;
+        };
+        Returns: Json | null;
+      };
+      review_daily_challenge: {
+        Args: {
+          p_activity_id: string;
+          p_user_id: string;
+          p_approved: boolean;
+          p_note?: string | null;
+        };
+        Returns: undefined;
+      };
+      list_pending_challenge_reviews: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          activity_id: string;
+          user_id: string;
+          display_name: string;
+          activity_date: string;
+          objective: string;
+          reward: number;
+          form: ChallengeForm;
+          evidence: ChallengeEvidence;
+          unit: string | null;
+          target: number | null;
+          submitted_value: number | null;
+          submission_note: string | null;
+          proof_path: string | null;
+          submitted_at: string;
+        }[];
+      };
+      list_expired_challenge_proof: {
+        Args: Record<PropertyKey, never>;
+        Returns: { proof_path: string }[];
+      };
+      mark_challenge_proof_deleted: {
+        Args: { p_paths: string[] };
+        Returns: undefined;
+      };
     };
     Enums: {
       member_role: MemberRole;
@@ -605,6 +709,9 @@ export type Database = {
       daily_activity_kind: DailyActivityKind;
       daily_activity_status: DailyActivityStatus;
       pool_entry_status: PoolEntryStatus;
+      challenge_form: ChallengeForm;
+      challenge_evidence: ChallengeEvidence;
+      challenge_review_status: ChallengeReviewStatus;
     };
     CompositeTypes: { [_ in never]: never };
   };
