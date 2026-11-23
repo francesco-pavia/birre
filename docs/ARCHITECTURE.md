@@ -215,7 +215,7 @@ Creation and editing use the same form at `/events/new` and `/events/[id]/edit`;
 
 RSVPs are written from the detail screen by `setRsvp`, which upserts the member's own row with `onConflict: event_id,user_id`. The database enforces one answer per member and event, allows writes only until the event ends, and carries the state through the existing insert/update policies. The picker is replaced by the stored answer once the event is past, and the RSVP list refreshes as part of the same revalidation.
 
-Home reuses `getEventOverview` for two real widgets: the next upcoming event, with its organizer, schedule, place, RSVP totals, the viewer's answer, and a link to the detail page; and recent group activity, currently event proposals ordered by `created_at`. The season strip and weekly team board now read real scoring data; the daily-activity hero still uses demo data until Play is implemented.
+Home reuses `getEventOverview` for two real widgets: the next upcoming event, with its organizer, schedule, place, RSVP totals, the viewer's answer, and a link to the detail page; and recent group activity, currently event proposals ordered by `created_at`. The season strip, weekly team board, and daily poll hero read real data.
 
 ### Scoring implementation (current scaffold)
 
@@ -233,6 +233,19 @@ Supabase Cron is not wired yet, so the scoring reads run lazy maintenance first:
 RLS is enabled on all six tables. The `authenticated` role receives only `SELECT`; `point_transactions` is further restricted to the caller's own rows, and every policy also requires an active membership. Clients cannot write scores, roles, or outcomes. `src/lib/scoring/data.ts` loads the leaderboard, current team week, private ledger, and badges through the request-scoped client, and `src/lib/scoring/format.ts` owns the Italian month, week, rank, and point labels. Classifica, Profilo, and Home call these modules; `src/lib/supabase/database.types.ts` mirrors the new tables, enums, and functions by hand.
 
 Setup, local database commands, and the policy tests are documented in `supabase/README.md`.
+
+### Daily activities implementation (poll slice)
+
+`supabase/migrations/20261123120000_daily_activities.sql` adds the shared daily activity:
+
+- `daily_pool_entries`: member-submitted prompts tagged `photo`, `poll`, or `custom`. Polls store two to six options. Entries are never deleted; a `withdrawn` status will hide them from future draws once that management flow ships.
+- `daily_pool_state`: one shuffle cycle per activity type. Each draw uses an entry whose `drawn_cycle` is older than the current cycle, so a type never repeats until every active entry has been used, then the cycle advances.
+- `daily_activities`: exactly one row per `Europe/Rome` calendar day, unique on `activity_date`, with the prompt snapshot, open/close instants, the member count captured at opening, and an `open`/`closed` state.
+- `daily_participations`: one row per member and activity. A poll stores the chosen option and can be updated until close.
+
+`ensure_daily_activity()` closes every activity whose window has passed, then draws today's activity inside an advisory transaction lock, so overlapping page loads cannot create two activities or spend two pool entries. It returns `null` while no pool has an eligible entry. `private.close_daily_activity()` is idempotent: it pays the plurality bonus once per winning voter through `private.record_point()` keyed by the activity id, pays nothing on a tie, and marks the activity closed. `vote_daily_poll()` stores or changes a vote, awards 25 Birre only on the first vote, and closes the poll early when every member counted at opening has voted. `submit_poll()` validates and adds a poll to the pool for any active member.
+
+Clients receive only `SELECT`: activities are readable by active members, while pool entries and participations are restricted to their owner. `src/lib/daily/data.ts` parses the `get_daily_activity()` payload, and `src/components/daily-poll.tsx` renders voting and poll proposals on Gioca; Home shows the same activity as its daily hero. Only the poll type is implemented; a drawn `photo` or `custom` entry shows a placeholder until those formats ship.
 
 ## 6. PWA and offline behavior
 

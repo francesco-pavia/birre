@@ -1,16 +1,12 @@
 "use client";
 
 import { useState } from "react";
+
+import { DailyPoll, PollProposal } from "@/components/daily-poll";
 import { SectionHeading } from "@/components/ui";
+import type { DailyActivityView } from "@/lib/daily/data";
 
-type DailyKind = "photo" | "poll" | "custom";
-const pollAnswers = ["Birre", "Salsicce", "Nessuna delle due"];
-
-export function PlayScreen() {
-  const [daily,setDaily] = useState<DailyKind>("photo");
-  const [month,setMonth] = useState("");
-  const [year,setYear] = useState("");
-  const [vote,setVote] = useState("");
+export function PlayScreen({ daily }: { daily: DailyActivityView | null }) {
   const [toast,setToast] = useState("");
   const [modal,setModal] = useState<"challenge"|"game"|null>(null);
   const [challengeType,setChallengeType] = useState("daily");
@@ -26,12 +22,7 @@ export function PlayScreen() {
   return <>
     {toast&&<div className="toast" role="status">{toast}</div>}
     <div className="play-intro"><p>Una cosa al giorno, due sfide a settimana, una partita quando vuoi.</p><button className="button button-dark" type="button" onClick={()=>setModal("challenge")}>＋ Proponi una sfida</button></div>
-    <section className="play-section"><div className="section-heading"><SectionHeading eyebrow="OGGI · MERCOLEDÌ 18" title="Attività del giorno"/><span className="live-pill"><i className="live-dot"/> IN CORSO</span></div>
-      <div className="activity-tabs" role="group" aria-label="Anteprima tipo di attività">{([ ["photo","Foto del giorno"],["poll","Sondaggio"],["custom","Sfida del giorno"]] as const).map(([kind,label])=><button key={kind} onClick={()=>setDaily(kind)} className={daily===kind?"selected":""} type="button">{label}</button>)}</div>
-      {daily==="photo"&&<div className="daily-card"><div className="daily-photo-art large-photo" role="img" aria-label="Foto dimostrativa del gruppo"><span className="sun-disc"/><span className="hill hill-one"/><span className="hill hill-two"/><span className="photo-caption">ALBUM DI GRUPPO</span><span className="photo-people">●　●　●　●</span></div><div className="daily-card-copy"><span className="eyebrow">GUESS THE PHOTO</span><h2>In che mese e anno?</h2><p>La foto è stata scattata durante una gita del gruppo. Indovina mese e anno: 50 Birre se la risposta è giusta.</p><form className="guess-form" onSubmit={(event)=>{event.preventDefault();announce("Risposta salvata nella demo · 50 Birre in caso di risposta corretta.");}}><label>Mese<select value={month} onChange={(e)=>setMonth(e.target.value)} required><option value="">Scegli il mese</option>{["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"].map(m=><option key={m}>{m}</option>)}</select></label><label>Anno<select value={year} onChange={(e)=>setYear(e.target.value)} required><option value="">Scegli l’anno</option>{[2026,2025,2024,2023,2022,2021,2020].map(y=><option key={y}>{y}</option>)}</select></label><button className="button button-dark" type="submit">Invia risposta</button></form><small className="muted">5 di 8 hanno già risposto</small></div></div>}
-      {daily==="poll"&&<div className="poll-card"><div><span className="eyebrow">SONDAGGIO · 25 BIRRE + BONUS</span><h2>Quale squadra vincerà la settimana?</h2><p>25 Birre per votare, altre 25 se scegli l’opzione più votata. Puoi cambiare voto fino alla chiusura.</p></div><div className="poll-options">{pollAnswers.map((answer)=>{const selected=vote===answer;return <button key={answer} type="button" onClick={()=>setVote(answer)} className={`poll-option ${selected?"selected":""}`} aria-pressed={selected}><span>{answer}</span><span className="poll-count">{answer==="Birre"?"4 voti":answer==="Salsicce"?"3 voti":"1 voto"}</span></button>;})}</div><button className="button button-dark" disabled={!vote} onClick={()=>announce("Voto registrato · +25 Birre dimostrative")}>Conferma voto</button></div>}
-      {daily==="custom"&&<div className="custom-daily"><div className="custom-icon">✦</div><div><span className="eyebrow">SFIDA DEL GIORNO</span><h2>Cammina per 30 minuti</h2><p>Fai una passeggiata e raccontaci com’è andata. Un Salsicciaro Maggiore controllerà la prova.</p><button className="button button-dark" type="button" onClick={()=>announce("Invia una prova dalla tua attività · demo")}>Invia la prova · +50 Birre</button></div></div>}
-    </section>
+    <section className="play-section"><SectionHeading eyebrow="OGGI" title="Attività del giorno"/>{daily?<DailyPoll activity={daily}/>:<div className="empty-pool"><span>✦</span><p>Nessun sondaggio nel pool per oggi. Proponine uno qui sotto: il sorteggio sceglie per tutto il gruppo.</p></div>}<PollProposal/></section>
 
     <section className="play-section"><SectionHeading eyebrow="SETTIMANA 47 · 16—22 NOV" title="Sfide di squadra"/><p className="muted section-description">200 punti per ogni sfida completata dalla squadra.</p><div className="challenge-grid"><article className="challenge-card head-to-head"><span className="challenge-kind">TESTA A TESTA</span><div className="challenge-symbol">↗</div><h3>Passi di squadra</h3><p>La squadra con più passi totali vince. Stesso obiettivo per tutti.</p><div className="challenge-metric"><span><b>42.680</b><small>Birre · passi</small></span><i>VS</i><span><b>38.920</b><small>Salsicce · passi</small></span></div><div className="score-line"><i style={{width:"62%"}}/></div><button className="button button-outline" type="button" onClick={()=>announce("Contributo registrato nella demo.")}>Aggiungi i tuoi passi</button></article><article className="challenge-card within-team"><span className="challenge-kind">DENTRO LA SQUADRA</span><div className="challenge-symbol">✓</div><h3>La foto di squadra</h3><p>Una foto con almeno 3 persone della tua squadra, entro domenica.</p><div className="team-proof"><span className="mini-avatars">M　L　G　+2</span><strong>Birre: quasi fatta</strong></div><button className="button button-outline" type="button" onClick={()=>announce("Prova inviata · in attesa del controllo del Salsicciaro Maggiore.")}>Carica prova</button></article></div></section>
 

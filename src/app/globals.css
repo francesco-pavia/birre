@@ -173,3 +173,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:1050px){.admin-layout{grid-template-columns:1fr}}
 @media(max-width:760px){.auth-page{padding:16px 12px}.auth-card{padding:24px 19px;border-radius:21px}.auth-heading h1{font-size:27px}.invite-actions{grid-template-columns:1fr}.admin-member-list li{gap:9px}.member-controls{width:100%;justify-content:flex-start}.admin-inline-error{text-align:left}.shell-signout{margin-top:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.poll-options form{display:grid}
+.poll-options .poll-option{width:100%}
+.poll-card .auth-alert{margin:0}
+.daily-poll-art{position:relative;display:grid;place-content:center;gap:6px;min-height:255px;padding:24px;text-align:center;background:linear-gradient(150deg,#e8efe2 0%,#c9d9c8 55%,#ead9b6 100%)}
+.daily-poll-art strong{font:800 46px/1 var(--display);letter-spacing:-2px;color:#2f4a38}
+.daily-poll-art small{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#5f7566}
+.poll-proposal{margin-top:12px;border:1px dashed #d6dfd5;border-radius:15px;padding:14px 16px;background:#fbfcfa}
+.poll-proposal summary{cursor:pointer;font-size:12px;font-weight:700;color:#41684f}
+.poll-proposal[open] summary{margin-bottom:6px}
+@media(max-width:760px){.daily-poll-art{min-height:150px}.daily-poll-art strong{font-size:36px}.poll-proposal{padding:13px}}

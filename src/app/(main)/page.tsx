@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
+import { getDailyActivity } from "@/lib/daily/data";
 import { getEventOverview, type EventListItem } from "@/lib/events/data";
 import {
   RSVP_LABELS,
@@ -29,9 +30,10 @@ export default async function HomePage() {
   const identity = await requireMember();
   const now = new Date();
 
-  const [eventOverview, scoring] = await Promise.all([
+  const [eventOverview, scoring, daily] = await Promise.all([
     getEventOverview(identity.userId),
     getScoringOverview(),
+    getDailyActivity(),
   ]);
   const { upcoming, past } = eventOverview;
   const nextEvent = upcoming[0] ?? null;
@@ -85,8 +87,35 @@ export default async function HomePage() {
       </section>
 
       <section className="daily-hero" aria-labelledby="daily-heading">
-        <div className="daily-photo-art" role="img" aria-label="Illustrazione dimostrativa di una foto di gruppo"><span className="sun-disc"/><span className="hill hill-one"/><span className="hill hill-two"/><span className="photo-caption">ALBUM DI GRUPPO · 2023</span><span className="photo-people">●　●　●　●</span></div>
-        <div className="daily-copy"><div className="eyebrow">FOTO DEL GIORNO <span className="live-dot"/> IN CORSO</div><h2 id="daily-heading">Quando è stata scattata?</h2><p>Indovina mese e anno della foto. Una risposta, 50 Birre se ci prendi.</p><Link className="button button-dark" href="/play">Fai la tua ipotesi <span aria-hidden="true">↗</span></Link><span className="daily-footnote">5 di 8 hanno già risposto</span></div>
+        <div className="daily-poll-art" aria-hidden="true">
+          <strong>{daily?.status === "closed" ? "✓" : "25+25"}</strong>
+          <small>{daily?.status === "closed" ? "RISULTATO PRONTO" : "BIRRE IN PALIO"}</small>
+        </div>
+        <div className="daily-copy">
+          <div className="eyebrow">
+            SONDAGGIO <span className="live-dot" />{" "}
+            {daily?.status === "closed" ? "CHIUSO" : "IN CORSO"}
+          </div>
+          <h2 id="daily-heading">{daily?.title ?? "Nessuna domanda, per ora"}</h2>
+          <p>
+            {daily
+              ? "25 Birre per votare, altre 25 se scegli l’opzione più votata."
+              : "Il pool è vuoto: proponi tu la domanda del giorno e il sorteggio la assegnerà al gruppo."}
+          </p>
+          <Link className="button button-dark" href="/play">
+            {daily
+              ? daily.status === "closed"
+                ? "Guarda com’è andata"
+                : "Vota ora"
+              : "Proponi un sondaggio"}{" "}
+            <span aria-hidden="true">↗</span>
+          </Link>
+          <span className="daily-footnote">
+            {daily
+              ? `${daily.totalVotes} di ${daily.eligible} hanno votato`
+              : "Un’attività al giorno, scelta dal pool"}
+          </span>
+        </div>
       </section>
 
       <div className="content-grid">

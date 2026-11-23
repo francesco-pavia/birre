@@ -6,6 +6,9 @@ export type SeasonStatus = "active" | "closed";
 export type TeamName = "birre" | "salsicce";
 export type TeamWeekStatus = "open" | "finalized";
 export type TeamPointReason = "head_to_head" | "within_team" | "correction";
+export type DailyActivityKind = "photo" | "poll" | "custom";
+export type DailyActivityStatus = "open" | "closed";
+export type PoolEntryStatus = "active" | "withdrawn";
 export type PointReason =
   | "daily_photo_correct"
   | "daily_poll_vote"
@@ -374,6 +377,105 @@ export type Database = {
         };
         Relationships: [];
       };
+      daily_pool_entries: {
+        Row: {
+          id: string;
+          kind: DailyActivityKind;
+          created_by: string;
+          title: string;
+          options: string[] | null;
+          status: PoolEntryStatus;
+          drawn_cycle: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          kind: DailyActivityKind;
+          created_by?: string;
+          title: string;
+          options?: string[] | null;
+          status?: PoolEntryStatus;
+          drawn_cycle?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          title?: string;
+          options?: string[] | null;
+          status?: PoolEntryStatus;
+          drawn_cycle?: number | null;
+        };
+        Relationships: [];
+      };
+      daily_pool_state: {
+        Row: {
+          kind: DailyActivityKind;
+          cycle: number;
+        };
+        Insert: {
+          kind: DailyActivityKind;
+          cycle?: number;
+        };
+        Update: {
+          cycle?: number;
+        };
+        Relationships: [];
+      };
+      daily_activities: {
+        Row: {
+          id: string;
+          activity_date: string;
+          kind: DailyActivityKind;
+          pool_entry_id: string;
+          title: string;
+          options: string[] | null;
+          status: DailyActivityStatus;
+          opens_at: string;
+          closes_at: string;
+          eligible_member_count: number;
+          closed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          activity_date: string;
+          kind: DailyActivityKind;
+          pool_entry_id: string;
+          title: string;
+          options?: string[] | null;
+          status?: DailyActivityStatus;
+          opens_at: string;
+          closes_at: string;
+          eligible_member_count?: number;
+          closed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          status?: DailyActivityStatus;
+          closed_at?: string | null;
+        };
+        Relationships: [];
+      };
+      daily_participations: {
+        Row: {
+          activity_id: string;
+          user_id: string;
+          option_index: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          activity_id: string;
+          user_id?: string;
+          option_index?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          option_index?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -439,6 +541,22 @@ export type Database = {
           is_viewer: boolean;
         }[];
       };
+      ensure_daily_activity: {
+        Args: Record<PropertyKey, never>;
+        Returns: string | null;
+      };
+      get_daily_activity: {
+        Args: { p_date?: string | null };
+        Returns: Json | null;
+      };
+      vote_daily_poll: {
+        Args: { p_activity_id: string; p_option_index: number };
+        Returns: Json | null;
+      };
+      submit_poll: {
+        Args: { p_question: string; p_options: string[] };
+        Returns: string;
+      };
     };
     Enums: {
       member_role: MemberRole;
@@ -450,6 +568,9 @@ export type Database = {
       team_week_status: TeamWeekStatus;
       team_point_reason: TeamPointReason;
       point_reason: PointReason;
+      daily_activity_kind: DailyActivityKind;
+      daily_activity_status: DailyActivityStatus;
+      pool_entry_status: PoolEntryStatus;
     };
     CompositeTypes: { [_ in never]: never };
   };

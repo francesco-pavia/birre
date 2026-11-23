@@ -27,6 +27,9 @@ RSVP ownership and deadline, and denial for removed members and outsiders.
 `tests/scoring_rls.test.sql` covers ledger privacy and append-only rules, dense
 monthly ranking, balanced and fixed team assignment, full weekly rewards,
 distribution-month allocation, removed members, and season-badge idempotency.
+`tests/daily_activities.test.sql` covers the pool draw cycle, one vote per member,
+vote changes without duplicate awards, early close, the plurality bonus, tie
+behaviour, poll submission limits, and denial for removed members and outsiders.
 Each file runs in one transaction and rolls back, so it never leaves data
 behind.
 
@@ -45,7 +48,8 @@ is correct even if the policy currently allows it.
 The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 (`eu-central-2`). Applied migrations: `20261118090000_identity_core`,
 `20261119120000_tighten_profiles_select`, `20261119130000_events`,
-`20261119140000_fix_events_returning`, and `20261120120000_scoring_core`.
+`20261119140000_fix_events_returning`, `20261120120000_scoring_core`, and
+`20261123120000_daily_activities`.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.
