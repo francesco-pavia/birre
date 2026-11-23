@@ -5,8 +5,8 @@
 ## Immediate next step (Phase 5 — polish and launch)
 
 1. Phone verification of Foto del giorno, Sfida del giorno, cumulative team contributions, and the three special games is **deferred** until the newly seeded daily activities have had a chance to appear across days. These flows are live and independent of the daily draw, so they can be checked at any time; auth, invitations, events, and Sondaggio are already phone-verified.
-2. Remaining Phase 5 checklist: end-to-end tests for core journeys, then invite the group. On-device QA of the new game flows stays deferred until the daily activity rotates; the installed-PWA reinstall check is already done.
-3. Decide before launch whether to build the agreed pool-management gap (creator edit/withdraw and administrator last-entry protection) and add confirmations to destructive actions (member removal, invitation revocation, game cancellation), or accept the current behaviour for the MVP. Cron and Realtime are now in place, so no decision is pending there.
+2. Remaining Phase 5 checklist: invite the group and collect feedback. End-to-end tests are green. On-device QA of the new game flows stays deferred until the daily activity rotates; the installed-PWA reinstall check is already done.
+3. Decide before launch whether to build the agreed pool-management gap (creator edit/withdraw and administrator last-entry protection), or accept the current behaviour for the MVP. Cron, Realtime, destructive-action confirmations and the service worker are now in place.
 
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
@@ -68,7 +68,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Confirmations for destructive actions (member removal, invitation revocation, event cancellation, game cancellation and voiding).
 - [X] Security and privacy review. RLS and grants, server-only secret handling, private storage buckets, and data passed to client components were audited; the only change needed was removing the viewer's email from the shell props.
 - [X] Supabase Cron maintenance and Realtime refresh for shared screens.
-- [ ] End-to-end tests for core journeys — Playwright suite and CI job added (login via generated magic-link token, Home, poll vote, Classifica, Profilo); awaiting the first green CI run.
+- [X] End-to-end tests for core journeys — Playwright suite and CI job green: sign-in via generated magic-link token, Home, poll vote, Classifica, Profilo.
 - [ ] Invite initial group and collect feedback.
 
 ## Later / candidate features
