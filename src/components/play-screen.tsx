@@ -43,8 +43,8 @@ export function PlayScreen({
           <div className="empty-pool">
             <span>✦</span>
             <p>
-              Nessuna attività nel pool per oggi. Proponi una foto, un sondaggio o una
-              sfida qui sotto: il sorteggio sceglie per tutto il gruppo.
+              Nessuna attività nel pool per oggi. Il silenzio è d’oro, ma qui serve
+              una proposta: aggiungine una qui sotto.
             </p>
           </div>
         )}

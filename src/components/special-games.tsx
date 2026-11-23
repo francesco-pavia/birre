@@ -85,6 +85,7 @@ function CreatePanel({ view }: { view: GamesView }) {
       <summary>Crea una partita</summary>
       <div className="create-game-grid">
         <div className="create-game-card">
+          <span className={`game-motif motif-bet`} aria-hidden="true" />
           <span className="eyebrow">BET</span>
           <h3>Scommessa</h3>
           <p>Imposta le opzioni, la chiusura e lascia che il gruppo punti le Birre.</p>
@@ -108,6 +109,7 @@ function CreatePanel({ view }: { view: GamesView }) {
         </div>
 
         <div className="create-game-card">
+          <span className="game-motif motif-wheel" aria-hidden="true" />
           <span className="eyebrow">RUOTA</span>
           <h3>Estrazione</h3>
           <p>La posta viene trattenuta all’inizio e va a chi esce estratto.</p>
@@ -118,6 +120,7 @@ function CreatePanel({ view }: { view: GamesView }) {
         </div>
 
         <div className="create-game-card">
+          <span className="game-motif motif-impostor" aria-hidden="true" />
           <span className="eyebrow">IMPOSTORE</span>
           <h3>Ruolo segreto</h3>
           <p>Almeno quattro giocatori. La discussione avviene fuori dall’app.</p>
@@ -146,6 +149,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
   return (
     <article className="game-card">
       <div className="game-card-head">
+        <span className={`game-motif motif-${game.kind}`} aria-hidden="true" />
         <span className="eyebrow">
           {game.kind === "bet" ? "BET" : game.kind === "wheel" ? "RUOTA" : "IMPOSTORE"} ·{" "}
           {game.status.toUpperCase()}
@@ -394,7 +398,7 @@ export function SpecialGames({ view }: { view: GamesView }) {
         ) : (
           <div className="empty-pool">
             <span>✦</span>
-            <p>Nessuna partita in corso. Creane una qui sotto.</p>
+            <p>Nessuna partita in corso. Il gruppo sta fingendo di essere innocente.</p>
           </div>
         )}
       </div>

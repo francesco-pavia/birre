@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** Directional draft — playful/social visual direction approved; detailed visual tokens remain open
+**Status:** Tokens approved 23 November 2026 — warm, tactile, slightly gritty editorial direction. The palette, type roles and component treatment are final for the MVP; individual game motifs remain lightweight inline CSS/SVG.
 
 ## 1. Brand
 
@@ -78,10 +78,35 @@ As the UI is implemented, create reusable components for:
 
 ## 7. Tokens
 
-Do not hard-code a palette in this document yet. Once the brand direction is agreed, define design tokens for:
-- Brand and accent colors.
-- Background and surface colors.
-- Text and muted text.
-- Borders and focus states.
-- Semantic success, warning, and error colors.
-- Spacing, radii, typography scale, and elevation.
+The single source of truth is the `:root` block in `src/app/globals.css`. Do not introduce new one-off colours for common roles; add or reuse a token.
+
+**Colour**
+
+- `--paper: #efe4cf`, `--surface: #fffaf0`, `--surface-alt: #f7edda`, `--surface-sunk: #efe3ca` — parchment background, cream cards, and recessed surfaces.
+- `--ink: #2a2119`, `--muted: #6d5b49` — warm charcoal text and secondary text (both ≥ 4.5:1 on paper and surface).
+- `--line: #c9b391`, `--line-soft: #e6d7bd` — crisp ruled borders and dividers.
+- `--gold: #b97a12`, `--gold-deep: #825300`, `--gold-pale: #f3dfa9` — amber glass / toasted malt, Birre identity.
+- `--coral: #a83e2c`, `--coral-deep: #8a2f20`, `--coral-pale: #f3d6cb` — cured-meat crimson, Salsicce identity.
+- `--green`, `--green-pale`, `--blue`, `--blue-pale`, `--lavender` — status and secondary accents.
+- `--button: #33261c`, `--button-hover: #241a12`, `--button-ink: #fff7e8` — charcoal controls with cream text.
+- `--focus: #8a5a18`, `--link: #3f6b46`, `--danger: #9d3425` — focus ring, inline links, destructive text.
+
+**Type**
+
+- `--display`: Georgia / Iowan Old Style / Times New Roman — bold editorial headings.
+- `--sans`: Aptos / Segoe UI / Arial — body copy and controls.
+- `--mono`: ui-monospace / SFMono-Regular / Consolas — counters, labels, badges, metadata.
+
+**Shape and depth**
+
+- `--radius: 16px`, `--radius-sm: 10px`, `--radius-lg: 22px`.
+- `--shadow`: a hard 1px underline plus a soft warm drop shadow; `--shadow-press`: the underline alone, used on `:active`.
+- Buttons lift 2px on hover and sink 1px on press; reduced-motion disables the transform.
+
+**Texture**
+
+- The page background uses a low-opacity SVG turbulence tile; cards use faint ruled horizontal lines. Both are decorative, cheap to render, and must never reduce text contrast.
+
+**Motifs**
+
+- Format motifs are CSS-drawn and decorative (`aria-hidden`): photo frame, ballot, target, team flag, wheel, mask. They use the palette above and never carry meaning on their own.

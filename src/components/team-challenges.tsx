@@ -403,8 +403,8 @@ export function TeamChallenges({ view }: { view: TeamChallengesView | null }) {
         <div className="empty-pool">
           <span>✦</span>
           <p>
-            Il pool di squadra è vuoto per uno dei due formati: la sfida mancante
-            apparirà quando qualcuno la proporrà.
+            Il pool di squadra è vuoto per uno dei due formati. Le squadre non si
+            allenano nel vuoto: proponi una sfida.
           </p>
         </div>
       )}
