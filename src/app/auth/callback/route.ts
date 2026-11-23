@@ -1,17 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import type { EmailOtpType } from "@supabase/supabase-js";
 
+import { isEmailOtpType } from "@/lib/auth/email-otp";
 import { safeNextPath } from "@/lib/auth/safe-next";
 import { createClient } from "@/lib/supabase/server";
-
-const OTP_TYPES = new Set<EmailOtpType>([
-  "email",
-  "magiclink",
-  "signup",
-  "recovery",
-  "invite",
-  "email_change",
-]);
 
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
@@ -26,10 +17,10 @@ export async function GET(request: NextRequest) {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     failed = Boolean(error);
-  } else if (tokenHash && type && OTP_TYPES.has(type as EmailOtpType)) {
+  } else if (tokenHash && isEmailOtpType(type)) {
     const { error } = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
-      type: type as EmailOtpType,
+      type,
     });
     failed = Boolean(error);
   } else {

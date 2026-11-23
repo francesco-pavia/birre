@@ -3,23 +3,22 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 
+import { isEmailOtpType } from "@/lib/auth/email-otp";
 import { safeNextPath } from "@/lib/auth/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
-const CONFIRM_TYPES = new Set<EmailOtpType>(["magiclink", "email"]);
-
 /**
- * Consumes a magic-link token only after a user gesture. The email link points
+ * Consumes an email link token only after a user gesture. The email link points
  * at the confirmation page, so link scanners and prefetchers cannot spend the
  * one-time token. Verification uses the token hash instead of a PKCE code, so
  * the link also works when it opens in a different browser or installed PWA.
  */
-export async function confirmMagicLink(formData: FormData) {
+export async function confirmEmailLink(formData: FormData) {
   const tokenHash = String(formData.get("token_hash") ?? "");
   const type = String(formData.get("type") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? ""));
 
-  if (!tokenHash || !CONFIRM_TYPES.has(type as EmailOtpType)) {
+  if (!tokenHash || !isEmailOtpType(type)) {
     redirect("/login?error=link");
   }
 
@@ -30,7 +29,8 @@ export async function confirmMagicLink(formData: FormData) {
   });
 
   if (error) {
-    console.error("[auth] magic link confirmation failed", {
+    console.error("[auth] email link confirmation failed", {
+      type,
       status: error.status,
       code: error.code,
     });

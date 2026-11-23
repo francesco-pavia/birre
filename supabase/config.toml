@@ -60,5 +60,9 @@ enable_confirmations = false
 subject = "Il tuo accesso a Birre Calde"
 content_path = "./supabase/templates/magic_link.html"
 
+[auth.email.template.confirmation]
+subject = "Conferma la tua email per Birre Calde"
+content_path = "./supabase/templates/confirm_signup.html"
+
 [analytics]
 enabled = false

@@ -1,8 +1,9 @@
 import Link from "next/link";
 
+import { isEmailOtpType } from "@/lib/auth/email-otp";
 import { safeNextPath } from "@/lib/auth/safe-next";
 
-import { confirmMagicLink } from "./actions";
+import { confirmEmailLink } from "./actions";
 
 type ConfirmSearchParams = {
   token_hash?: string;
@@ -17,9 +18,9 @@ export default async function ConfirmPage({
 }) {
   const params = await searchParams;
   const tokenHash = typeof params.token_hash === "string" ? params.token_hash : "";
-  const type =
-    params.type === "magiclink" || params.type === "email" ? params.type : "";
+  const type = isEmailOtpType(params.type) ? params.type : "";
   const next = safeNextPath(params.next);
+  const isSignup = type === "signup";
 
   if (!tokenHash || !type) {
     return (
@@ -40,18 +41,20 @@ export default async function ConfirmPage({
     <>
       <div className="auth-heading">
         <span className="eyebrow">ACCESSO PRIVATO</span>
-        <h1>Conferma l&apos;accesso</h1>
+        <h1>{isSignup ? "Conferma la tua email" : "Conferma l'accesso"}</h1>
         <p>
-          Premi il pulsante per entrare in Birre Calde. Il link vale una sola volta.
+          {isSignup
+            ? "Premi il pulsante per confermare l'indirizzo e entrare in Birre Calde. Il link vale una sola volta."
+            : "Premi il pulsante per entrare in Birre Calde. Il link vale una sola volta."}
         </p>
       </div>
 
-      <form action={confirmMagicLink} className="auth-form">
+      <form action={confirmEmailLink} className="auth-form">
         <input type="hidden" name="token_hash" value={tokenHash} />
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="next" value={next} />
         <button className="button button-dark full-width" type="submit">
-          Entra in Birre Calde
+          {isSignup ? "Conferma ed entra" : "Entra in Birre Calde"}
         </button>
       </form>
 

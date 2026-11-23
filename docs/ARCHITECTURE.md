@@ -203,7 +203,7 @@ Trusted workflows run through `SECURITY DEFINER` functions in `public`:
 
 Authentication alone never reaches group screens: the `(main)` layout requires an active membership and redirects to onboarding or access denied. Invitation context is preserved through the magic-link confirmation page using an allowlisted same-origin `next` path.
 
-Magic links never rely on the PKCE `code` exchange. The email template links to `/auth/confirm?next=…&token_hash=…&type=magiclink`, and the page verifies the hash only after a button press. Because no code verifier is involved, the link works when the email opens in another browser or the installed PWA, and prefetching mail scanners cannot consume the one-time token. The legacy `/auth/callback` route remains for other Supabase auth flows.
+Magic links never rely on the PKCE `code` exchange. The email templates link to `/auth/confirm?next=…&token_hash=…&type=magiclink` (or `type=signup` for the Confirm signup email Supabase sends when the address is new), and the page verifies the hash only after a button press. Because no code verifier is involved, the link works when the email opens in another browser or the installed PWA, and prefetching mail scanners cannot consume the one-time token. The legacy `/auth/callback` route remains for other Supabase auth flows.
 
 ### Events implementation (current scaffold)
 

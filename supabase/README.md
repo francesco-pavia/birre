@@ -70,20 +70,25 @@ Supabase's built-in email delivery only reaches addresses on the Supabase
 organisation and is capped at two emails per hour. It is enough to bootstrap the
 Creator; a custom SMTP provider is required before inviting anyone else.
 
-Magic links do not use Supabase's default PKCE `code` flow. The Magic Link
-template ([`templates/magic_link.html`](templates/magic_link.html)) appends
+Magic links and signup confirmations do not use Supabase's default PKCE `code`
+flow. The Magic Link template
+([`templates/magic_link.html`](templates/magic_link.html)) appends
 `&token_hash=…&type=magiclink` to the `RedirectTo` URL, which points at
-`/auth/confirm?next=…`. That page shows a confirmation button and only
-exchanges the hash for a session after the user presses it. This keeps the link
-working when the email opens in a different browser or an installed PWA, which
-loses the PKCE code verifier, and stops mail scanners that prefetch links from
-spending the one-time token.
+`/auth/confirm?next=…`. The Confirm signup template
+([`templates/confirm_signup.html`](templates/confirm_signup.html)) does the same
+with `type=signup`; Supabase sends it instead of the Magic Link one when
+`signInWithOtp` creates a new user while email confirmations are enabled. The
+confirmation page shows a button and only exchanges the hash for a session after
+the user presses it. This keeps the link working when the email opens in a
+different browser or an installed PWA, which loses the PKCE code verifier, and
+stops mail scanners that prefetch links from spending the one-time token.
 
-The template is declared in `config.toml` under `[auth.email.template.magic_link]`
-so local development matches production. `config.toml` also holds
+Both templates are declared in `config.toml` under
+`[auth.email.template.magic_link]` and `[auth.email.template.confirmation]` so
+local development matches production. `config.toml` also holds
 local-development values such as `site_url = "http://localhost:3000"`, so do
-not push it directly to the hosted project. To update the hosted template, use a
-throwaway workdir containing only the template declaration and run
+not push it directly to the hosted project. To update the hosted templates, use a
+throwaway workdir containing only the template declarations and run
 `supabase config push --workdir <dir> --remote <project-ref>`. `config push`
 leaves undeclared remote properties unchanged.
 
