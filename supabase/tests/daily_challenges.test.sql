@@ -130,7 +130,7 @@ select lives_ok(
 );
 
 select throws_ok(
-  $$select public.submit_custom_challenge('task', 'proof', 'Sfida corta', null, null, 50)$$,
+  $$select public.submit_custom_challenge('task', 'proof', 'Fai', null, null, 50)$$,
   '22023', null, 'an objective that is too short is rejected'
 );
 
