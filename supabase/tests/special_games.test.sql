@@ -213,10 +213,22 @@ select lives_ok(
 -- Bets and escrow
 -- ---------------------------------------------------------------------------
 
-select throws_ok(
+select lives_ok(
   $$select public.place_bet((select id from public.special_games where kind = 'bet'), 0, 10)$$,
-  '42501', null, 'the creator cannot bet on their own bet'
+  'the creator can bet on their own bet'
 );
+
+select is(
+  (select coalesce(sum(amount), 0)::int from public.point_transactions
+    where user_id = '11111111-1111-1111-1111-111111111111'),
+  990,
+  'the creator stake is deducted from their balance'
+);
+
+reset role;
+
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
 
 select lives_ok(
   $$select public.place_bet((select id from public.special_games where kind = 'bet'), 0, 100)$$,
@@ -308,15 +320,30 @@ reset role;
 select is(
   (select coalesce(sum(amount), 0)::int from public.point_transactions
     where reason = 'bet_payout'),
-  300,
+  310,
   'the whole pool is paid to winning bettors'
 );
 
 select is(
   (select coalesce(sum(amount), 0)::int from public.point_transactions
+    where user_id = '22222222-2222-2222-2222-222222222222'
+      and reason = 'bet_payout'),
+  207,
+  'the earliest winning bettor also receives the indivisible remainder'
+);
+
+select is(
+  (select coalesce(sum(amount), 0)::int from public.point_transactions
     where user_id = '22222222-2222-2222-2222-222222222222'),
-  800,
-  'a winning bettor gets the stake back, with no house cut'
+  1007,
+  'a winning bettor gets the stake back plus winnings'
+);
+
+select is(
+  (select coalesce(sum(amount), 0)::int from public.point_transactions
+    where user_id = '11111111-1111-1111-1111-111111111111'),
+  990,
+  'the creator who bet on the losing option keeps only the stake deduction'
 );
 
 select is(
@@ -528,6 +555,11 @@ select throws_ok(
   '42501', null, 'the result is hidden while the game is active'
 );
 
+select throws_ok(
+  $$select public.close_impostor((select id from public.special_games where kind = 'impostor'))$$,
+  '55000', null, 'the vote cannot close without valid votes'
+);
+
 -- Every non-impostor votes for the impostor, so the group wins.
 select lives_ok(
   $$select public.cast_impostor_vote(
@@ -549,14 +581,6 @@ select lives_ok(
 );
 
 reset role;
-
-select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
-set local role authenticated;
-
-select throws_ok(
-  $$select public.close_impostor((select id from public.special_games where kind = 'impostor'))$$,
-  '55000', null, 'the vote cannot close without valid votes'
-);
 
 reset role;
 

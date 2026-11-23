@@ -207,7 +207,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
         </div>
       ) : null}
 
-      {game.kind === "bet" && game.status === "active" && participant && !game.isCreator ? (
+      {game.kind === "bet" && game.status === "active" && participant ? (
         <div className="game-invite">
           <p className="muted">
             Punta le tue Birre su un’opzione. Puoi cambiare puntata fino alla chiusura.
