@@ -332,6 +332,6 @@ These are the recommended launch defaults; the product owner must confirm them a
 
 ## 10. Remaining technical follow-ups
 
-1. Decide whether the personal Apple iCloud SMTP account is acceptable or switch to a transactional provider with a DPA.
+1. Apple iCloud Mail is accepted for the MVP; revisit if the group grows or a DPA becomes necessary.
 2. Configure the platform alert recipients and check that Supabase/Vercel notifications reach them.
 3. Select validation and form libraries only when a feature needs them.
