@@ -58,6 +58,16 @@ as $$
   );
 $$;
 
+-- Test helper: read a contribution id by its note regardless of RLS.
+create or replace function public.test_contrib_id(p_label text)
+returns uuid
+language sql
+security definer
+set search_path = ''
+as $$
+  select id from public.team_challenge_contributions where note = p_label;
+$$;
+
 insert into public.profiles (id, display_name)
 values
   ('11111111-1111-1111-1111-111111111111', 'Alice'),
@@ -157,9 +167,13 @@ select is(
   'pending contributions do not affect the live total'
 );
 
+reset role;
+
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+
 select throws_ok(
-  $$select public.review_team_contribution(
-      (select id from public.team_challenge_contributions where note = 'Primo giro'), true, null)$$,
+  $$select public.review_team_contribution(public.test_contrib_id('Primo giro'), true, null)$$,
   '42501', null, 'a plain member cannot review a contribution'
 );
 
@@ -190,25 +204,25 @@ select is(
 
 select lives_ok(
   $$select public.review_team_contribution(
-      (select id from public.team_challenge_contributions where note = 'Primo giro'), true, null)$$,
+      public.test_contrib_id('Primo giro'), true, null)$$,
   'an Administrator can approve a contribution'
 );
 
 select lives_ok(
   $$select public.review_team_contribution(
-      (select id from public.team_challenge_contributions where note = 'Secondo giro'), true, null)$$,
+      public.test_contrib_id('Secondo giro'), true, null)$$,
   'a second contribution from the same member can also be approved'
 );
 
 select lives_ok(
   $$select public.review_team_contribution(
-      (select id from public.team_challenge_contributions where note = 'Contributo avversario'), false, 'Non verificato')$$,
+      public.test_contrib_id('Contributo avversario'), false, 'Non verificato')$$,
   'an Administrator can reject a contribution'
 );
 
 select throws_ok(
   $$select public.review_team_contribution(
-      (select id from public.team_challenge_contributions where note = 'Primo giro'), true, null)$$,
+      public.test_contrib_id('Primo giro'), true, null)$$,
   '22023', null, 'a contribution cannot be reviewed twice'
 );
 
@@ -236,7 +250,7 @@ select lives_ok(
 
 select is(
   (select count(*)::int from public.team_challenge_contributions),
-  3,
+  1,
   'a member only sees their own contributions through RLS'
 );
 
@@ -247,7 +261,7 @@ set local role authenticated;
 
 select lives_ok(
   $$select public.review_team_contribution(
-      (select id from public.team_challenge_contributions where note = 'Terzo membro'), true, null)$$,
+      public.test_contrib_id('Terzo membro'), true, null)$$,
   'the last contribution is approved'
 );
 

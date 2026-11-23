@@ -381,6 +381,20 @@ select is(
   'head-to-head points are not awarded before the week ends'
 );
 
+-- Head-to-head now scores the sum of approved contributions.
+insert into public.team_challenge_contributions (
+  team_week_id, team, user_id, value, review_status, reviewed_at
+)
+values (
+  (select id from public.team_weeks),
+  (select team from public.team_assignments
+    where user_id = '22222222-2222-2222-2222-222222222222'),
+  '22222222-2222-2222-2222-222222222222',
+  12,
+  'approved',
+  now()
+);
+
 -- ---------------------------------------------------------------------------
 -- Finalization: missing result counts as zero, then full distribution
 -- ---------------------------------------------------------------------------
@@ -498,7 +512,7 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- A reported zero beats a missing result; equal reported results tie
+-- A reported contribution beats a missing one; equal totals tie
 -- ---------------------------------------------------------------------------
 
 insert into public.team_weeks (starts_at, ends_at, status, finalized_at)
@@ -531,18 +545,18 @@ where week.starts_at in (
   '2025-12-22T00:00:00+01:00'::timestamptz
 );
 
-insert into public.team_challenge_submissions (
-  team_week_id, kind, team, submitted_by, result_value, review_status, reviewed_at
+insert into public.team_challenge_contributions (
+  team_week_id, team, user_id, value, review_status, reviewed_at
 )
 values
   ((select id from public.team_weeks where starts_at = '2025-12-15T00:00:00+01:00'),
-   'head_to_head', 'birre', '11111111-1111-1111-1111-111111111111',
-   0, 'approved', '2025-12-15T12:00:00+01:00'),
+   'birre', '11111111-1111-1111-1111-111111111111',
+   1, 'approved', '2025-12-15T12:00:00+01:00'),
   ((select id from public.team_weeks where starts_at = '2025-12-22T00:00:00+01:00'),
-   'head_to_head', 'birre', '11111111-1111-1111-1111-111111111111',
+   'birre', '11111111-1111-1111-1111-111111111111',
    10, 'approved', '2025-12-22T12:00:00+01:00'),
   ((select id from public.team_weeks where starts_at = '2025-12-22T00:00:00+01:00'),
-   'head_to_head', 'salsicce', '33333333-3333-3333-3333-333333333333',
+   'salsicce', '33333333-3333-3333-3333-333333333333',
    10, 'approved', '2025-12-22T12:00:00+01:00');
 
 select private.finalize_team_week(
@@ -563,7 +577,7 @@ select is(
       and team_week_id = (select id from public.team_weeks
                           where starts_at = '2025-12-15T00:00:00+01:00')),
   'birre',
-  'a reported zero beats a missing result'
+  'a reported contribution beats a missing one'
 );
 
 select is(
