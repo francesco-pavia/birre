@@ -5,7 +5,7 @@ import { EventForm } from "@/components/events/event-form";
 import { PageHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
 import { getEventDetail } from "@/lib/events/data";
-import { instantToRomeWallClock } from "@/lib/events/time";
+import { instantToZurichWallClock } from "@/lib/events/time";
 
 export default async function EditEventPage({
   params,
@@ -34,8 +34,8 @@ export default async function EditEventPage({
             title: event.title,
             description: event.description ?? "",
             location: event.location ?? "",
-            startsAt: instantToRomeWallClock(event.startsAt),
-            endsAt: event.endsAt ? instantToRomeWallClock(event.endsAt) : "",
+            startsAt: instantToZurichWallClock(event.startsAt),
+            endsAt: event.endsAt ? instantToZurichWallClock(event.endsAt) : "",
           }}
         />
       </section>

@@ -31,7 +31,7 @@ The Play area is a **single screen** with three sections: **Daily activities**, 
 
 ### Daily activity
 
-Exactly one activity is available to all members per Europe/Rome calendar day. It opens at local midnight and normally ends when the next daily activity starts. A poll ends earlier if every member who was active when it opened has voted. Members can change their votes until close. Use timezone-aware boundaries; daylight-saving days may be 23 or 25 hours. Daily activities reset each day. Award completion Birre immediately; for polls, award the leading-option bonus after the poll closes.
+Exactly one activity is available to all members per Europe/Zurich calendar day. It opens at local midnight and normally ends when the next daily activity starts. A poll ends earlier if every member who was active when it opened has voted. Members can change their votes until close. Use timezone-aware boundaries; daylight-saving days may be 23 or 25 hours. Daily activities reset each day. Award completion Birre immediately; for polls, award the leading-option bonus after the poll closes.
 
 There are three daily activity types for now, labelled **Foto del giorno**, **Sondaggio**, and **Sfida del giorno**:
 
@@ -102,7 +102,7 @@ The all-time leaderboard is deferred. Keep monthly season history and permanent 
 
 - The competition runs Monday through Sunday.
 - The two teams have permanent names: **Birre** and **Salsicce**. These names do not change from week to week; only their member assignments are reshuffled.
-- At Monday 00:00 Europe/Rome, active members are randomly assigned to Birre or Salsicce, split as evenly as possible (team sizes differ by no more than one when the member count is odd). Assignment does not use past scores.
+- At Monday 00:00 Europe/Zurich, active members are randomly assigned to Birre or Salsicce, split as evenly as possible (team sizes differ by no more than one when the member count is odd). Assignment does not use past scores.
 - Team assignments remain fixed for the week.
 - Each team week has exactly two challenges drawn randomly from the member-created challenge pool: one head-to-head competition between the teams and one collaborative challenge within each team. Every member can create custom team challenges in Play; administrators can remove them from the pool.
 - The head-to-head challenge is active for the full week. Both teams face the same measurable outcome; the winning team's points are added at week end.

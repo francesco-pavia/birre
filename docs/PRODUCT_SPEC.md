@@ -81,8 +81,8 @@ Birre Calde has two connected competition cycles: an individual monthly season a
 
 ### 7.2 Weekly team competition
 
-- Every game week runs from **Monday 00:00 through Sunday 23:59:59 Europe/Rome**, ending as the next Monday begins.
-- At Monday 00:00 Europe/Rome, active group members are randomly assigned to **two teams**, split as evenly as possible. If the number of members is odd, team sizes may differ by one. Assignment is random and does not use past scores.
+- Every game week runs from **Monday 00:00 through Sunday 23:59:59 Europe/Zurich**, ending as the next Monday begins.
+- At Monday 00:00 Europe/Zurich, active group members are randomly assigned to **two teams**, split as evenly as possible. If the number of members is odd, team sizes may differ by one. Assignment is random and does not use past scores.
 - Team membership is fixed for that week's competition. A fresh random assignment is made the following Monday.
 - Each week has exactly **two team challenges**, selected randomly from the challenge pool: one head-to-head competition between Birre and Salsicce, and one collaborative challenge completed within each team. Members create and submit these challenges; administrators can remove challenges from the pool.
 - The head-to-head challenge runs for the full Monday–Sunday week. Both teams work toward the same measurable outcome (for example, kilometres run), and the result is determined at the end of the week. The winning team receives **200 team points**; if the result is tied, both teams receive 200 points.
@@ -112,7 +112,7 @@ For example, if a weekly competition spans the end of November and the beginning
 ### 7.5 Daily activity
 
 - The group has exactly **one shared daily activity** available to all members for each calendar day.
-- The group timezone is **Europe/Rome**. A new activity opens at 00:00 local group time, and the previous day's activity closes at that same boundary. Use the IANA timezone identifier so daylight-saving changes are handled automatically; do not use a permanently fixed UTC offset.
+- The group timezone is **Europe/Zurich**. A new activity opens at 00:00 local group time, and the previous day's activity closes at that same boundary. Use the IANA timezone identifier so daylight-saving changes are handled automatically; do not use a permanently fixed UTC offset.
 - Each activity is available for that group's local calendar day (normally 24 hours; the elapsed UTC duration may vary at daylight-saving transitions).
 - The daily activity closes when the next one starts at local midnight. A group poll can close earlier once every member who was active when it opened has voted. Members may change their vote until the poll closes. Daily activities reset each day; missed activities do not carry over.
 - There are exactly **three daily activity types** for now:
@@ -148,12 +148,12 @@ For example, if a weekly competition spans the end of November and the beginning
 3. A new member opens the invitation or link, verifies their email using a Supabase Auth magic link, and accepts the invitation. No user-created password is required.
 4. The server validates and redeems the invitation before activating membership; successful authentication alone does not grant group access.
 5. They can use the app immediately after membership becomes active according to their permissions.
-6. They become eligible for weekly team competition at the next Monday 00:00 Europe/Rome assignment after membership activation; they are not added to a competition already underway.
+6. They become eligible for weekly team competition at the next Monday 00:00 Europe/Zurich assignment after membership activation; they are not added to a competition already underway.
 
 Both invitation methods are supported. Invitation creation and management are administrator-only. Successful authentication does not grant access unless a valid direct invitation or shared link is redeemed.
 
 ### Open Home and complete the daily activity
-1. A member sees the one shared daily activity for the current Europe/Rome calendar day.
+1. A member sees the one shared daily activity for the current Europe/Zurich calendar day.
 2. They can participate, subject to the activity's format-specific rules.
 3. The member's completion Birre are awarded immediately. For a poll, award the participation Birre on voting and finalize the leading-option bonus after the poll closes. A poll also closes early if every member active when it opened has voted; otherwise the activity closes when the next daily activity starts.
 

@@ -14,7 +14,7 @@ The following choices are approved:
 - **Application hosting and deployment:** Vercel, connected to the GitHub repository for Next.js deployments. Configure app compute near Zurich where available; the production plan remains subject to capacity, availability, and eligibility requirements.
 - **Database region:** Supabase Zurich, Switzerland (`eu-central-2`). Regional selection sets data location but does not by itself establish legal compliance. See [Supabase region documentation](https://supabase.com/docs/guides/platform/regions).
 - **Mutation pattern:** Next.js Server Actions for normal app mutations; Route Handlers for callbacks and scheduled requests. Database transactions/functions and Row Level Security remain authoritative for membership, permissions, Birre balances, scoring, and payouts.
-- **Scheduled processing:** Supabase Cron runs an idempotent database job every minute to process due polls, daily activities, Monday team assignments, and weekly challenge finalization. Enforce opening/closing timestamps in the database using `Europe/Rome`; a delayed job must not extend participation windows. Supabase Cron supports scheduled SQL/functions and records job runs for inspection. See [Supabase Cron documentation](https://supabase.com/docs/guides/cron).
+- **Scheduled processing:** Supabase Cron runs an idempotent database job every minute to process due polls, daily activities, Monday team assignments, and weekly challenge finalization. Enforce opening/closing timestamps in the database using `Europe/Zurich`; a delayed job must not extend participation windows. Supabase Cron supports scheduled SQL/functions and records job runs for inspection. See [Supabase Cron documentation](https://supabase.com/docs/guides/cron).
 - **Poll closure:** Close a poll transactionally as soon as the last member active at opening casts a vote. The scheduled job finalizes polls at their deadline and recovers any due work; participation writes must reject submissions at or after the stored closing timestamp.
 - **File storage:** Supabase Storage for member profile photos and private game evidence. Event photos are deferred. For photo-date challenges, members manually select/upload images from Apple Photos; remove location metadata, retain the hidden answer month/year, and delete the uploaded image 30 days after the activity closes.
 
@@ -106,7 +106,7 @@ Likely entities:
 - `special_games`: game session, game type, creator, invite/acceptance state, participant set, lifecycle, outcome, and creator-configured prize where applicable.
 - `special_game_bets` (or equivalent): member, selected option, stake in Birre, and escrow/payout state for pari-mutuel betting. Winning bettors share the full pool proportionally to winning stakes; ties, invalid results, and no winning bets refund all stakes. Bet creators cannot wager on their own bet.
 - `special_game_roles` (or equivalent): server-assigned role per participant for Impostor games. Do not disclose role assignments beyond the intended game flow.
-- The single group's settings include its timezone, set to the IANA identifier `Europe/Rome`.
+- The single group's settings include its timezone, set to the IANA identifier `Europe/Zurich`.
 - `seasons`: calendar-month individual scoring periods, with start/end dates and lifecycle status.
 - `season_badges` (or equivalent): immutable end-of-season records associating every member with their final ranking position and the season month/year; these records power permanent profile badges and season history. Members with equal Birre share the same final position, using dense ranking with no skipped positions (1st, 2nd, 2nd, 3rd, 4th).
 - `team_weeks`: weekly competition periods running Monday through Sunday, with status and finalization metadata.
@@ -118,7 +118,7 @@ Likely entities:
 ### Daily activity and scheduling invariants
 
 - There is exactly one shared daily activity per group-local calendar date. First choose uniformly among the daily types that have eligible entries (photo-date, poll, custom daily), then choose uniformly from the selected type's pool. Seed at least one entry in each of these three daily pools and the two team challenge pools (head-to-head and within-team) before launch. Pause a draw if its required pool becomes empty until an eligible entry is restored.
-- The group timezone is the IANA timezone `Europe/Rome`. Use timezone-aware midnight boundaries so daylight-saving transitions are correct.
+- The group timezone is the IANA timezone `Europe/Zurich`. Use timezone-aware midnight boundaries so daylight-saving transitions are correct.
 - Daily activities normally close when the next one opens. A group poll may close earlier after every member active when the poll opened has voted. Poll votes can be changed until closure.
 - A correct photo-date month/year guess awards 50 individual Birre; an incorrect guess awards zero. Poll votes award 25 Birre immediately, followed by a 25 Birre bonus to leading-option voters when the poll closes; a tie has no bonus.
 - Poll correctness uses plurality: the leading option wins without requiring more than half of all votes. Resolve eligible poll members from the active membership at poll opening.
@@ -131,7 +131,7 @@ Likely entities:
 
 ### Weekly team challenge invariants
 
-- Team weeks run from Monday 00:00 through Sunday 23:59:59 Europe/Rome. Assign active members at Monday 00:00 to the two teams randomly, without score balancing; keep team sizes as even as possible and assignments fixed for the week.
+- Team weeks run from Monday 00:00 through Sunday 23:59:59 Europe/Zurich. Assign active members at Monday 00:00 to the two teams randomly, without score balancing; keep team sizes as even as possible and assignments fixed for the week.
 - Each week has exactly two random pool selections: one head-to-head challenge between the teams and one within-team collaborative challenge, both created by members. An Administrator seeds at least one eligible entry for each team challenge type before launch. If a required pool later has no eligible entry, pause that draw until an eligible entry is restored. Administrators can remove pool entries subject to the last-entry rule.
 - The head-to-head challenge compares the same measurable outcome for both teams and is finalized at week end; award 200 team points to the winner, or 200 to each team on a tie.
 - Evaluate within-team completion separately for each team and award 200 points to a team as soon as it completes the challenge during the week. Completion criteria and evidence methods must be stated before pool entry. Apply identical criteria to both sides of a head-to-head challenge. Do not require GPS tracking; use objective validation where possible and Administrator review for subjective evidence.
@@ -161,7 +161,7 @@ Likely entities:
 - Determine reward recipients from the immutable team assignments for that week, not from current membership status at distribution time. A member who leaves or is removed after assignment remains eligible for that week's reward. Preserve the historical assignment and award in the ledger even though the former member's access is revoked.
 - Both teams receive their earned points. There is no winner bonus and no loser penalty. Equal team totals are recorded as a tie and do not alter the full reward for either team.
 - At season close, calculate and persist every member's final position. Members with equal Birre share the same position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th); issue each member a permanent badge containing that position and the season month/year.
-- Weekly rewards are credited to the monthly season active on the scheduled reward-distribution date, the Monday 00:00 Europe/Rome at which the team week ends, not necessarily the season active when the challenges took place. A late retry keeps that same month, so processing time cannot move a reward. A member who joins mid-month starts earning individual Birre from their membership start date; do not backfill Birre for earlier activity.
+- Weekly rewards are credited to the monthly season active on the scheduled reward-distribution date, the Monday 00:00 Europe/Zurich at which the team week ends, not necessarily the season active when the challenges took place. A late retry keeps that same month, so processing time cannot move a reward. A member who joins mid-month starts earning individual Birre from their membership start date; do not backfill Birre for earlier activity.
 - Finalization and reward distribution must be atomic or safely retryable and idempotent. A team-week reward must never be credited twice to the same member.
 - The ledger should preserve source team, team week, source challenge, member, amount, and timestamp so rewards can be audited.
 
@@ -185,7 +185,7 @@ The individual ledger, monthly seasons, weekly teams, and season badges are impl
 The first migration (`supabase/migrations/20261118090000_identity_core.sql`) creates:
 
 - `profiles`: display name (required), nickname, bio, avatar path, timestamps.
-- `group_settings`: a singleton row with the group name and the `Europe/Rome` timezone.
+- `group_settings`: a singleton row with the group name and the `Europe/Zurich` timezone.
 - `memberships`: one row per user with `creator` / `admin` / `member`, active/removed state, and removal history. A partial unique index enforces exactly one Creator.
 - `invitations`: individual or shared, optional email, a SHA-256 token hash, creator, and redemption/revocation metadata.
 - `invitation_redemptions`: one record per invitation/user redemption.
@@ -211,7 +211,7 @@ Magic links never rely on the PKCE `code` exchange. The email templates link to 
 
 The read-only screens are server components under `/events` and `/events/[id]`. `src/lib/events/data.ts` loads visible events, organizer names, RSVP totals, and the viewer's own answer through the request-scoped Supabase client, so RLS remains the authorization boundary. The list splits upcoming and past rows in the app because visibility is already enforced by the query, and the detail page calls `notFound()` when RLS returns no row. A profile that the viewer cannot read (for example, a removed member's) falls back to a neutral label rather than exposing membership history.
 
-Creation and editing use the same form at `/events/new` and `/events/[id]/edit`; the edit route redirects non-organizers to the detail page. Server actions in `src/lib/events/actions.ts` validate and normalize the input, never accept an organizer from the client, and write through the request-scoped client. `datetime-local` values are wall-clock times in `Europe/Rome`, converted to the stored instant by `src/lib/events/time.ts`, including daylight-saving transitions. Cancellation is a client-confirmed form that calls `cancel_event` and returns to the list. Both mutations revalidate `/events` and the affected detail route.
+Creation and editing use the same form at `/events/new` and `/events/[id]/edit`; the edit route redirects non-organizers to the detail page. Server actions in `src/lib/events/actions.ts` validate and normalize the input, never accept an organizer from the client, and write through the request-scoped client. `datetime-local` values are wall-clock times in `Europe/Zurich`, converted to the stored instant by `src/lib/events/time.ts`, including daylight-saving transitions. Cancellation is a client-confirmed form that calls `cancel_event` and returns to the list. Both mutations revalidate `/events` and the affected detail route.
 
 RSVPs are written from the detail screen by `setRsvp`, which upserts the member's own row with `onConflict: event_id,user_id`. The database enforces one answer per member and event, allows writes only until the event ends, and carries the state through the existing insert/update policies. The picker is replaced by the stored answer once the event is past, and the RSVP list refreshes as part of the same revalidation.
 
@@ -226,7 +226,7 @@ Home reuses `getEventOverview` for two real widgets: the next upcoming event, wi
 - `season_badges`: immutable end-of-season positions and scores, using dense ranking.
 - `team_weeks`, `team_assignments`, and `team_score_transactions`: the Monday–Sunday team period, its fixed roster, and team points. Each team can receive one head-to-head and one within-team award per week; only corrections may repeat.
 
-Calendar helpers under `private` derive the Rome date, day start, week start, month start, and current season from `now()`. `private.ensure_season`, `private.record_point`, `private.ensure_team_week`, `private.finalize_team_week`, and `private.close_season` contain the write logic. `private.record_point` inserts with `on conflict do nothing`, so retrying an award never duplicates it; `finalize_team_week` credits each assigned member the full team total under the team-week id and marks the week finalized once.
+Calendar helpers under `private` derive the Zurich date, day start, week start, month start, and current season from `now()`. `private.ensure_season`, `private.record_point`, `private.ensure_team_week`, `private.finalize_team_week`, and `private.close_season` contain the write logic. `private.record_point` inserts with `on conflict do nothing`, so retrying an award never duplicates it; `finalize_team_week` credits each assigned member the full team total under the team-week id and marks the week finalized once.
 
 Supabase Cron is not wired yet, so the scoring reads run lazy maintenance first: `process_due_team_weeks()` finalizes every open week whose end has passed, and `close_due_seasons()` closes every month whose last day has passed and writes its badges. Both, plus `ensure_current_team_week()` and `get_monthly_leaderboard(month)`, are `SECURITY DEFINER` functions that require an active membership. When Cron is enabled it will call the same idempotent functions; overlapping page loads and scheduled runs are safe.
 
@@ -240,7 +240,7 @@ Setup, local database commands, and the policy tests are documented in `supabase
 
 - `daily_pool_entries`: member-submitted prompts tagged `photo`, `poll`, or `custom`. Polls store two to six options. Entries are never deleted; a `withdrawn` status will hide them from future draws once that management flow ships.
 - `daily_pool_state`: one shuffle cycle per activity type. Each draw uses an entry whose `drawn_cycle` is older than the current cycle, so a type never repeats until every active entry has been used, then the cycle advances.
-- `daily_activities`: exactly one row per `Europe/Rome` calendar day, unique on `activity_date`, with the prompt snapshot, open/close instants, the member count captured at opening, and an `open`/`closed` state.
+- `daily_activities`: exactly one row per `Europe/Zurich` calendar day, unique on `activity_date`, with the prompt snapshot, open/close instants, the member count captured at opening, and an `open`/`closed` state.
 - `daily_participations`: one row per member and activity. A poll stores the chosen option and can be updated until close.
 
 `ensure_daily_activity()` closes every activity whose window has passed, then draws today's activity inside an advisory transaction lock, so overlapping page loads cannot create two activities or spend two pool entries. It returns `null` while no pool has an eligible entry. `private.close_daily_activity()` is idempotent: it pays the plurality bonus once per winning voter through `private.record_point()` keyed by the activity id, pays nothing on a tie, and marks the activity closed. `vote_daily_poll()` stores or changes a vote, awards 25 Birre only on the first vote, and closes the poll early when every member counted at opening has voted. `submit_poll()` validates and adds a poll to the pool for any active member.

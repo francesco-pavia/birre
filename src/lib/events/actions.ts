@@ -8,7 +8,7 @@ import type { RsvpStatus } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 import { isEventId } from "./ids";
-import { romeWallClockToInstant } from "./time";
+import { zurichWallClockToInstant } from "./time";
 
 export type EventFormState = {
   status: "idle" | "error";
@@ -69,7 +69,7 @@ function messageForEventError(error: { message?: string; code?: string } | null)
 
 /**
  * Validate the shared create/edit form. Values never come back from the client
- * as timestamps: they are wall-clock strings interpreted in Europe/Rome, and
+ * as timestamps: they are wall-clock strings interpreted in Europe/Zurich, and
  * the organizer is always derived from the session, never from the form.
  */
 function readEventInput(formData: FormData): ParsedInput {
@@ -88,13 +88,13 @@ function readEventInput(formData: FormData): ParsedInput {
     return { error: `Il luogo può avere al massimo ${LOCATION_MAX} caratteri.` };
   }
 
-  const startsAt = romeWallClockToInstant(readText(formData, "starts_at"));
+  const startsAt = zurichWallClockToInstant(readText(formData, "starts_at"));
   if (!startsAt) {
     return { error: "Inserisci una data e un'ora di inizio valide." };
   }
 
   const endsAtRaw = readText(formData, "ends_at").trim();
-  const endsAt = endsAtRaw.length > 0 ? romeWallClockToInstant(endsAtRaw) : null;
+  const endsAt = endsAtRaw.length > 0 ? zurichWallClockToInstant(endsAtRaw) : null;
 
   if (endsAtRaw.length > 0 && !endsAt) {
     return { error: "Inserisci una data e un'ora di fine valide." };

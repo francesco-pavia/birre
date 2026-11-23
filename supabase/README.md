@@ -30,6 +30,8 @@ distribution-month allocation, removed members, and season-badge idempotency.
 `tests/daily_activities.test.sql` covers the pool draw cycle, one vote per member,
 vote changes without duplicate awards, early close, the plurality bonus, tie
 behaviour, poll submission limits, and denial for removed members and outsiders.
+`tests/timezone.test.sql` covers the `Europe/Zurich` day, week, and season
+boundaries, including the 23- and 25-hour daylight-saving days.
 Each file runs in one transaction and rolls back, so it never leaves data
 behind.
 
@@ -113,7 +115,7 @@ leaves undeclared remote properties unchanged.
   removed members), and by active members only for other active members.
   `20261119120000_tighten_profiles_select` corrected an earlier policy that
   checked the target's membership but never the requester's.
-- All timestamps and future scheduling decisions use the `Europe/Rome` group
+- All timestamps and future scheduling decisions use the `Europe/Zurich` group
   timezone stored in `group_settings`.
 - `authenticated` receives only `SELECT` on scoring tables. The Birre ledger is
   readable only by its owner, and every scoring policy also requires an active
