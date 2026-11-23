@@ -353,6 +353,19 @@ body{color:var(--ink)}
 .settings-facts dd{margin:0;font-size:11px;line-height:1.5}
 .rank-name a:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.settings-facts>div{grid-template-columns:1fr;gap:2px}}
+.route-loading{display:grid;gap:14px;padding:6px 0}
+.skeleton-heading{display:grid;gap:9px;margin:8px 0 14px}
+.skeleton-line,.skeleton-card{display:block;border-radius:12px;background:var(--surface-sunk);border:1px solid var(--line-soft)}
+.skeleton-line{height:11px;max-width:520px}
+.skeleton-short{width:120px}
+.skeleton-title{height:30px;width:min(60%,320px)}
+.skeleton-hero{min-height:190px}
+.skeleton-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.skeleton-card{min-height:110px}
+.skeleton-tall{min-height:170px}
+@media(prefers-reduced-motion:no-preference){.skeleton-line,.skeleton-card{animation:skeleton-pulse 1.2s ease-in-out infinite alternate}}
+@keyframes skeleton-pulse{from{opacity:.75}to{opacity:1}}
+@media(max-width:760px){.skeleton-grid{grid-template-columns:1fr}}
 .game-motif{display:block;width:32px;height:32px;flex:none;border-radius:8px;border:1px solid var(--line);background-color:var(--surface-sunk);box-shadow:var(--shadow-press)}
 .game-card-head{display:flex;align-items:center;gap:10px}
 .create-game-card>.game-motif{margin-bottom:8px}

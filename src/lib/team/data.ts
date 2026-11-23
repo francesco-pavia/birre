@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import type {
   ChallengeEvidence,
   ChallengeForm,
@@ -101,7 +103,7 @@ function toDetail(
 }
 
 /** The current week's two team challenges, with the viewer's own contribution. */
-export async function getTeamChallenges(): Promise<TeamChallengesView | null> {
+async function loadTeamChallenges(): Promise<TeamChallengesView | null> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -110,9 +112,6 @@ export async function getTeamChallenges(): Promise<TeamChallengesView | null> {
 
   if (userError) throw new Error(userError.message);
   if (!user) throw new Error("Authentication required");
-
-  const maintenance = await supabase.rpc("process_due_team_weeks");
-  if (maintenance.error) throw new Error(maintenance.error.message);
 
   const { data: weekId, error: weekError } = await supabase.rpc("ensure_current_team_week");
   if (weekError) throw new Error(weekError.message);
@@ -217,3 +216,5 @@ export async function getTeamChallenges(): Promise<TeamChallengesView | null> {
     withinTeam,
   };
 }
+
+export const getTeamChallenges = cache(loadTeamChallenges);

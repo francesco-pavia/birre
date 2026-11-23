@@ -84,8 +84,8 @@ The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 `20261123240000_admin_game_list`,
 `20261123250000_creator_bet_and_odds_fix`,
 `20261123260000_team_contributions`,
-`20261123290000_pool_management`, `20261123300000_prune_invitations`, and
-`20261123310000_profile_editing`.
+`20261123300000_prune_invitations`, `20261123310000_profile_editing`, and
+`20261124000000_fast_game_reads`.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.

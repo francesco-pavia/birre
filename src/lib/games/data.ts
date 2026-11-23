@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import type {
   GameInviteStatus,
   GameKind,
@@ -61,7 +63,7 @@ export type StartedGame = {
 };
 
 /** Started games for an Administrator, independent of who created them. */
-export async function getStartedGames(): Promise<StartedGame[]> {
+async function loadStartedGames(): Promise<StartedGame[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_started_games");
   if (error) throw new Error(error.message);
@@ -173,7 +175,7 @@ function parseReveal(value: Json | null): ImpostorReveal {
 }
 
 /** All games involving the viewer, plus the data needed to play them. */
-export async function getGamesOverview(): Promise<GamesView> {
+async function loadGamesOverview(): Promise<GamesView> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -182,9 +184,6 @@ export async function getGamesOverview(): Promise<GamesView> {
 
   if (userError) throw new Error(userError.message);
   if (!user) throw new Error("Authentication required");
-
-  const sweep = await supabase.rpc("sweep_games");
-  if (sweep.error) throw new Error(sweep.error.message);
 
   const [gamesResult, membershipResult, ledgerResult] = await Promise.all([
     supabase.rpc("get_my_games"),
@@ -251,3 +250,6 @@ export async function getGamesOverview(): Promise<GamesView> {
 
   return { games, odds, reveals, members, balance, viewerId: user.id };
 }
+
+export const getGamesOverview = cache(loadGamesOverview);
+export const getStartedGames = cache(loadStartedGames);

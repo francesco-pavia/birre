@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import type { PoolEntryStatus } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,7 +24,7 @@ export type PoolEntryView = {
 };
 
 /** The viewer's own entries, editable only until their first draw. */
-export async function getMyPoolEntries(): Promise<PoolEntryView[]> {
+async function loadMyPoolEntries(): Promise<PoolEntryView[]> {
   const supabase = await createClient();
 
   const [daily, team] = await Promise.all([
@@ -83,7 +85,7 @@ export async function getMyPoolEntries(): Promise<PoolEntryView[]> {
 }
 
 /** Administrator view of every active or withdrawn pool entry. */
-export async function getAdminPoolEntries(): Promise<PoolEntryView[]> {
+async function loadAdminPoolEntries(): Promise<PoolEntryView[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_admin_pool_entries");
   if (error) throw new Error(error.message);
@@ -106,3 +108,6 @@ export async function getAdminPoolEntries(): Promise<PoolEntryView[]> {
     author: row.author,
   }));
 }
+
+export const getMyPoolEntries = cache(loadMyPoolEntries);
+export const getAdminPoolEntries = cache(loadAdminPoolEntries);

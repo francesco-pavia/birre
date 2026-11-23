@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import type {
   ChallengeEvidence,
   ChallengeForm,
@@ -193,13 +195,15 @@ function toActivityView(value: Json | null): DailyActivityView | null {
   };
 }
 
+const IMAGE_SWEEP_INTERVAL_MS = 60 * 60 * 1000;
+let lastImageSweep = 0;
+
 /**
  * Today's shared activity in the group timezone. The database closes expired
- * activities and draws a new one on demand, so this is safe to call on every
- * page load. Expired images are cleaned up here too, lazily, so no scheduler is
- * required for the 30-day retention rule.
+ * activities on demand. Image retention needs the Storage API, so it runs at
+ * most once an hour per server process instead of on every navigation.
  */
-export async function getDailyActivity(): Promise<DailyActivityView | null> {
+async function loadDailyActivity(): Promise<DailyActivityView | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_daily_activity", {
     p_date: null,
@@ -210,15 +214,19 @@ export async function getDailyActivity(): Promise<DailyActivityView | null> {
   const activity = toActivityView(data);
   if (!activity) return null;
 
-  try {
-    await sweepExpiredDailyPhotos(supabase);
-    await sweepExpiredChallengeProof(supabase);
-    await sweepExpiredTeamProof(supabase);
-  } catch (cleanupError) {
-    // Retention cleanup must never break the page; it retries on the next load.
-    console.error("[daily] image retention sweep failed", {
-      message: cleanupError instanceof Error ? cleanupError.message : "unknown",
-    });
+  if (Date.now() - lastImageSweep > IMAGE_SWEEP_INTERVAL_MS) {
+    lastImageSweep = Date.now();
+    try {
+      await sweepExpiredDailyPhotos(supabase);
+      await sweepExpiredChallengeProof(supabase);
+      await sweepExpiredTeamProof(supabase);
+    } catch (cleanupError) {
+      // Allow a retry on the next load if cleanup failed.
+      lastImageSweep = 0;
+      console.error("[daily] image retention sweep failed", {
+        message: cleanupError instanceof Error ? cleanupError.message : "unknown",
+      });
+    }
   }
 
   if (activity.photoPath) {
@@ -233,3 +241,5 @@ export async function getDailyActivity(): Promise<DailyActivityView | null> {
 
   return activity;
 }
+
+export const getDailyActivity = cache(loadDailyActivity);

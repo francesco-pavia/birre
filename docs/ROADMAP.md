@@ -70,6 +70,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Supabase Cron maintenance and Realtime refresh for shared screens.
 - [X] End-to-end tests for core journeys — Playwright suite and CI job green: sign-in via generated magic-link token, Home, poll vote, Classifica, Profilo.
 - [X] Profile editing, private profile photos, settings area and the group-facing inspect view at `/profile/[id]`.
+- [X] Navigation responsiveness: loading skeleton, no per-render maintenance RPCs, hourly image sweeps and request-level data deduplication.
 - [ ] Invite initial group and collect feedback.
 
 ## Later / candidate features

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 
 import { GROUP_TIME_ZONE } from "@/lib/events/time";
 import type {
@@ -73,16 +74,6 @@ export function currentSeasonMonth(now: Date = new Date()): string {
   if (!year || !month) throw new Error("Unable to resolve the current season");
 
   return `${year}-${month}-01`;
-}
-
-async function runMaintenance(supabase: Client): Promise<void> {
-  const [weeks, seasons] = await Promise.all([
-    supabase.rpc("process_due_team_weeks"),
-    supabase.rpc("close_due_seasons"),
-  ]);
-
-  if (weeks.error) throw new Error(weeks.error.message);
-  if (seasons.error) throw new Error(seasons.error.message);
 }
 
 async function loadLeaderboard(
@@ -175,17 +166,15 @@ async function loadCurrentTeamWeek(
 }
 
 /**
- * Runs due finalization, then returns the current season standings and team
- * week. Calls are idempotent, so several page loads may safely overlap.
+ * Returns the current season standings and team week. Due finalization is
+ * handled by Supabase Cron, so no maintenance runs during a page load.
  */
-export async function getScoringOverview(): Promise<ScoringSummary> {
+async function loadScoringOverview(): Promise<ScoringSummary> {
   const supabase = await createClient();
   const { data: userData, error: userError } = await supabase.auth.getUser();
 
   if (userError) throw new Error(userError.message);
   if (!userData.user) throw new Error("Authentication required");
-
-  await runMaintenance(supabase);
 
   const [leaderboard, teamWeek] = await Promise.all([
     loadLeaderboard(supabase),
@@ -209,7 +198,7 @@ export async function getScoringOverview(): Promise<ScoringSummary> {
 }
 
 /** Rankings page: full standings plus the current team week. */
-export async function getRankingOverview(): Promise<{
+async function loadRankingOverview(): Promise<{
   month: string;
   leaderboard: LeaderboardRow[];
   teamWeek: TeamWeekView;
@@ -220,8 +209,6 @@ export async function getRankingOverview(): Promise<{
   if (userError) throw new Error(userError.message);
   if (!userData.user) throw new Error("Authentication required");
 
-  await runMaintenance(supabase);
-
   const [leaderboard, teamWeek] = await Promise.all([
     loadLeaderboard(supabase),
     loadCurrentTeamWeek(supabase, userData.user.id),
@@ -230,7 +217,7 @@ export async function getRankingOverview(): Promise<{
   return { month: currentSeasonMonth(), leaderboard, teamWeek };
 }
 
-export async function getMyLedger(limit = 30): Promise<LedgerEntry[]> {
+async function loadMyLedger(limit = 30): Promise<LedgerEntry[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("point_transactions")
@@ -249,7 +236,7 @@ export async function getMyLedger(limit = 30): Promise<LedgerEntry[]> {
   }));
 }
 
-export async function getMySeasonBadges(): Promise<SeasonBadge[]> {
+async function loadMySeasonBadges(): Promise<SeasonBadge[]> {
   const supabase = await createClient();
   const { data: userData, error: userError } = await supabase.auth.getUser();
 
@@ -271,3 +258,8 @@ export async function getMySeasonBadges(): Promise<SeasonBadge[]> {
     score: row.score,
   }));
 }
+
+export const getScoringOverview = cache(loadScoringOverview);
+export const getRankingOverview = cache(loadRankingOverview);
+export const getMyLedger = cache(loadMyLedger);
+export const getMySeasonBadges = cache(loadMySeasonBadges);
