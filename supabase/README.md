@@ -64,8 +64,9 @@ The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 `20261123120000_daily_activities`, `20261123160000_zurich_timezone`,
 `20261123170000_daily_photos`, `20261123180000_daily_challenges`,
 `20261123190000_fix_challenge_review_status`,
-`20261123200000_team_challenges`, and
-`20261123210000_no_award_without_results`.
+`20261123200000_team_challenges`,
+`20261123210000_no_award_without_results`, and
+`20261123220000_missing_result_loses`.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.

@@ -94,7 +94,7 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
   const closed = view.status === "finalized";
 
   const rule = headToHead
-    ? "Tutte e due le squadre inviano lo stesso risultato numerico: vince il valore più alto e la squadra vincente prende 200 punti a fine settimana. In pareggio prendono 200 punti entrambe."
+    ? "Entrambe le squadre inviano lo stesso risultato numerico: vince il valore più alto e prende 200 punti a fine settimana. Se entrambe riportano lo stesso valore, prendono 200 punti entrambe. Chi non invia il risultato non prende punti."
     : "Ogni squadra viene valutata da sola: quando completa la sfida ottiene subito 200 punti.";
 
   return (

@@ -498,6 +498,103 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
+-- A reported zero beats a missing result; equal reported results tie
+-- ---------------------------------------------------------------------------
+
+insert into public.team_weeks (starts_at, ends_at, status, finalized_at)
+values
+  ('2025-12-15T00:00:00+01:00', '2025-12-22T00:00:00+01:00', 'open', null),
+  ('2025-12-22T00:00:00+01:00', '2025-12-29T00:00:00+01:00', 'open', null);
+
+insert into public.team_assignments (team_week_id, user_id, team)
+select week.id, member.user_id, member.team
+from public.team_weeks week
+cross join (
+  values
+    ('11111111-1111-1111-1111-111111111111'::uuid, 'birre'::public.team_name),
+    ('33333333-3333-3333-3333-333333333333'::uuid, 'salsicce'::public.team_name)
+) as member(user_id, team)
+where week.starts_at in (
+  '2025-12-15T00:00:00+01:00'::timestamptz,
+  '2025-12-22T00:00:00+01:00'::timestamptz
+);
+
+insert into public.team_week_challenges (
+  team_week_id, kind, pool_entry_id, objective, form, evidence, unit
+)
+select week.id, 'head_to_head',
+       (select id from public.team_challenge_entries where kind = 'head_to_head'),
+       'Passi di squadra', 'numeric', 'numeric_result', 'passi'
+from public.team_weeks week
+where week.starts_at in (
+  '2025-12-15T00:00:00+01:00'::timestamptz,
+  '2025-12-22T00:00:00+01:00'::timestamptz
+);
+
+insert into public.team_challenge_submissions (
+  team_week_id, kind, team, submitted_by, result_value, review_status, reviewed_at
+)
+values
+  ((select id from public.team_weeks where starts_at = '2025-12-15T00:00:00+01:00'),
+   'head_to_head', 'birre', '11111111-1111-1111-1111-111111111111',
+   0, 'approved', '2025-12-15T12:00:00+01:00'),
+  ((select id from public.team_weeks where starts_at = '2025-12-22T00:00:00+01:00'),
+   'head_to_head', 'birre', '11111111-1111-1111-1111-111111111111',
+   10, 'approved', '2025-12-22T12:00:00+01:00'),
+  ((select id from public.team_weeks where starts_at = '2025-12-22T00:00:00+01:00'),
+   'head_to_head', 'salsicce', '33333333-3333-3333-3333-333333333333',
+   10, 'approved', '2025-12-22T12:00:00+01:00');
+
+select private.finalize_team_week(
+  (select id from public.team_weeks where starts_at = '2025-12-15T00:00:00+01:00'),
+  '2025-12-22T00:00:00+01:00',
+  null
+);
+
+select private.finalize_team_week(
+  (select id from public.team_weeks where starts_at = '2025-12-22T00:00:00+01:00'),
+  '2025-12-29T00:00:00+01:00',
+  null
+);
+
+select is(
+  (select team from public.team_score_transactions
+    where reason = 'head_to_head'
+      and team_week_id = (select id from public.team_weeks
+                          where starts_at = '2025-12-15T00:00:00+01:00')),
+  'birre',
+  'a reported zero beats a missing result'
+);
+
+select is(
+  (select count(*)::int from public.team_score_transactions
+    where reason = 'head_to_head'
+      and team_week_id = (select id from public.team_weeks
+                          where starts_at = '2025-12-15T00:00:00+01:00')),
+  1,
+  'the team without a result earns no head-to-head points'
+);
+
+select is(
+  (select count(*)::int from public.team_score_transactions
+    where reason = 'head_to_head'
+      and team_week_id = (select id from public.team_weeks
+                          where starts_at = '2025-12-22T00:00:00+01:00')),
+  2,
+  'two equal reported results tie and pay both teams'
+);
+
+select is(
+  (select coalesce(sum(amount), 0)::int from public.point_transactions
+    where user_id = '33333333-3333-3333-3333-333333333333'
+      and reason = 'team_week_reward'
+      and source_id = (select id from public.team_weeks
+                       where starts_at = '2025-12-15T00:00:00+01:00')),
+  0,
+  'a team that did not report receives no weekly reward'
+);
+
+-- ---------------------------------------------------------------------------
 -- Proof retention
 -- ---------------------------------------------------------------------------
 
