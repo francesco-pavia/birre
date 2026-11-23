@@ -60,6 +60,13 @@ async function signInAsMember(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Entra in Birre Calde" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
+  expect((await page.locator(".bottom-nav-item").allTextContents()).map((s) => s.trim())).toEqual([
+    "Eventi",
+    "Gioca",
+    "Home",
+    "Classifica",
+    "Profilo",
+  ]);
 
   return userId;
 }

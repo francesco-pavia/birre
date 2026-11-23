@@ -9,12 +9,14 @@ import { signOutAction } from "@/app/(auth)/actions";
 import { ROLE_LABELS, isAdminRole } from "@/lib/auth/roles";
 import type { MemberRole } from "@/lib/supabase/database.types";
 
-const destinations = [
-  { href: "/", label: "Home", icon: "⌂" },
-  { href: "/play", label: "Gioca", icon: "✳" },
-  { href: "/events", label: "Eventi", icon: "▦" },
-  { href: "/ranking", label: "Classifica", icon: "↗" },
-  { href: "/profile", label: "Profilo", icon: "◉" },
+type NavIconName = "home" | "dice" | "calendar" | "trophy" | "user" | "settings";
+
+const destinations: { href: string; label: string; icon: NavIconName }[] = [
+  { href: "/events", label: "Eventi", icon: "calendar" },
+  { href: "/play", label: "Gioca", icon: "dice" },
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/ranking", label: "Classifica", icon: "trophy" },
+  { href: "/profile", label: "Profilo", icon: "user" },
 ];
 
 export type ShellMember = {
@@ -24,6 +26,71 @@ export type ShellMember = {
 
 function initialOf(name: string): string {
   return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
+}
+
+function NavIcon({ name }: { name: NavIconName }) {
+  const common = {
+    width: 22,
+    height: 22,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+
+  switch (name) {
+    case "home":
+      return (
+        <svg {...common}>
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5.5 9.5V20h13V9.5" />
+          <path d="M10 20v-6h4v6" />
+        </svg>
+      );
+    case "dice":
+      return (
+        <svg {...common}>
+          <rect x="3" y="3" width="18" height="18" rx="4" />
+          <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
+          <circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+          <circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+          <circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "calendar":
+      return (
+        <svg {...common}>
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M8 3v4M16 3v4M3 10h18" />
+        </svg>
+      );
+    case "trophy":
+      return (
+        <svg {...common}>
+          <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+          <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />
+          <path d="M12 14v4M8.5 20h7M10 18h4" />
+        </svg>
+      );
+    case "user":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 21c0-4.5 3.4-7 7.5-7s7.5 2.5 7.5 7" />
+        </svg>
+      );
+    case "settings":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
+        </svg>
+      );
+  }
 }
 
 export function AppShell({ children, member }: { children: ReactNode; member: ShellMember }) {
@@ -55,8 +122,8 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
                 className={`nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
               >
-                <span className="nav-icon" aria-hidden="true">
-                  {item.icon}
+                <span className="nav-icon">
+                  <NavIcon name={item.icon} />
                 </span>
                 {item.label}
               </Link>
@@ -68,8 +135,8 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
               className={`nav-item ${pathname === "/admin" ? "active" : ""}`}
               aria-current={pathname === "/admin" ? "page" : undefined}
             >
-              <span className="nav-icon" aria-hidden="true">
-                ⚙
+              <span className="nav-icon">
+                <NavIcon name="settings" />
               </span>
               Gestione
             </Link>
@@ -131,8 +198,8 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
                 className={`bottom-nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
               >
-                <span className="nav-icon" aria-hidden="true">
-                  {item.icon}
+                <span className="nav-icon">
+                  <NavIcon name={item.icon} />
                 </span>
                 <span>{item.label}</span>
               </Link>

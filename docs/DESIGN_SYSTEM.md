@@ -40,7 +40,7 @@ Proposed mobile navigation areas:
 - Classifica
 - Profilo
 
-Use a **persistent bottom navigation bar on mobile** with five equally clear primary destinations: **Home, Gioca, Eventi, Classifica, and Profilo**. Keep the navigation conventional and predictable rather than giving Play a separate floating or oversized navigation treatment. The five destinations should remain easy to reach with one hand. On larger screens, use a compact sidebar or top navigation if it improves usability. The **Play destination is one screen**, not separate navigation tabs for each game category. Organize it into clearly differentiated sections for daily activities, team challenges, and special games. Give challenge creation and pool status a clear place in Play without obscuring the daily activity.
+Use a **persistent bottom navigation bar on mobile** with five equally clear primary destinations. Order: **Eventi, Gioca, Home, Classifica, Profilo** — Home sits in the centre. Keep the navigation conventional and predictable rather than giving Play a separate floating or oversized navigation treatment. The five destinations should remain easy to reach with one hand. Use a single monochrome SVG icon set (`currentColor`) for every destination, and give the current section a filled amber marker plus an inset rule so the active state does not rely on colour alone. On larger screens, use a compact sidebar or top navigation if it improves usability. The **Play destination is one screen**, not separate navigation tabs for each game category. Organize it into clearly differentiated sections for daily activities, team challenges, and special games. Give challenge creation and pool status a clear place in Play without obscuring the daily activity.
 
 ## 4. Game visual language
 
