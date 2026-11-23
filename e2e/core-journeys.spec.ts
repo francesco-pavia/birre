@@ -40,11 +40,23 @@ async function signInAsMember(page: Page): Promise<string> {
   if (membership.error) throw membership.error;
 
   const link = await db.auth.admin.generateLink({ type: "magiclink", email });
-  if (link.error || !link.data.properties.action_link) {
-    throw new Error(`Could not create magic link: ${link.error?.message ?? "no link"}`);
+  if (link.error) {
+    throw new Error(`Could not create magic link: ${link.error.message}`);
   }
 
-  await page.goto(link.data.properties.action_link);
+  const properties = link.data.properties;
+  const actionUrl = new URL(properties.action_link);
+  const tokenHash =
+    properties.hashed_token ??
+    actionUrl.searchParams.get("token_hash") ??
+    actionUrl.searchParams.get("token");
+
+  if (!tokenHash) throw new Error("Magic link did not contain a token hash");
+
+  // Use the app's own confirmation route, just like the email template does.
+  await page.goto(
+    `/auth/confirm?token_hash=${encodeURIComponent(tokenHash)}&type=magiclink&next=/`,
+  );
   await page.getByRole("button", { name: "Entra in Birre Calde" }).click();
   await expect(page).toHaveURL(/\/$/);
 
