@@ -90,7 +90,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 Behaviours confirmed during phone verification:
 
-- A removed member loses app access on the next request and lands on the invite prompt (`/onboarding`) rather than a dedicated "access denied" screen. `/access-denied` exists but nothing redirects to it; decide later whether to wire it up or delete it.
+- A removed member loses app access on the next request and lands on the invite prompt (`/onboarding`) rather than a dedicated "access denied" screen. The unused `/access-denied` page was removed; onboarding covers both first-time and removed-member cases with sign-out and recovery instructions. Decided 23 November 2026.
 - Re-joining after removal resets the membership start date, so the member is treated as brand new for monthly Birre and weekly team eligibility (now recorded in `PRODUCT_SPEC.md` and `FEATURES.md`).
 
 Operational facts learned while going live:
