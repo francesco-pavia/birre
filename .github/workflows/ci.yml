@@ -24,20 +24,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
 
-  database:
-    name: RLS policy tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: supabase/setup-cli@v3
-        with:
-          version: latest
-      - run: supabase start
-      - run: supabase db reset
-      - run: supabase test db
-
-  e2e:
-    name: Core journey smoke tests
+  database-and-e2e:
+    name: Policy and browser tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -49,8 +37,12 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: latest
+      - name: Clean up any previous local stack
+        run: supabase stop --no-backup
+        continue-on-error: true
       - run: supabase start
       - run: supabase db reset
+      - run: supabase test db
       - name: Expose local Supabase keys
         run: |
           supabase status -o json > supabase-status.json
