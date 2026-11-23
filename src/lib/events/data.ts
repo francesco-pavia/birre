@@ -23,6 +23,7 @@ export type EventListItem = {
   startsAt: string;
   endsAt: string | null;
   createdAt: string;
+  organizerId: string;
   organizerName: string;
   counts: RsvpCounts;
   ownStatus: RsvpStatus | null;
@@ -131,6 +132,7 @@ export async function getEventOverview(viewerId: string): Promise<EventOverview>
     startsAt: event.starts_at,
     endsAt: event.ends_at,
     createdAt: event.created_at,
+    organizerId: event.organizer_id,
     organizerName: organizerNames.get(event.organizer_id) ?? UNKNOWN_MEMBER,
     counts: countsByEvent.get(event.id) ?? emptyCounts(),
     ownStatus: ownStatusByEvent.get(event.id) ?? null,
@@ -206,6 +208,7 @@ export async function getEventDetail(
     startsAt: event.starts_at,
     endsAt: event.ends_at,
     createdAt: event.created_at,
+    organizerId: event.organizer_id,
     organizerName: displayNames.get(event.organizer_id) ?? UNKNOWN_MEMBER,
     counts,
     ownStatus,

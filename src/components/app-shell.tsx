@@ -22,6 +22,7 @@ const destinations: { href: string; label: string; icon: NavIconName }[] = [
 export type ShellMember = {
   displayName: string;
   role: MemberRole;
+  avatarUrl: string | null;
 };
 
 function initialOf(name: string): string {
@@ -151,7 +152,12 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
             </div>
           </div>
           <Link className="signed-in" href="/profile">
-            <span className="avatar avatar-gold">{initial}</span>
+            {member.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="avatar avatar-gold" src={member.avatarUrl} alt="" width={39} height={39} />
+            ) : (
+              <span className="avatar avatar-gold">{initial}</span>
+            )}
             <span>
               <strong>{member.displayName}</strong>
               <small>{ROLE_LABELS[member.role]}</small>
@@ -180,7 +186,12 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
               </Link>
             ) : null}
             <Link className="avatar avatar-gold" href="/profile" aria-label="Apri profilo">
-              {initial}
+              {member.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="avatar-image" src={member.avatarUrl} alt="" width={34} height={34} />
+              ) : (
+                initial
+              )}
             </Link>
           </div>
         </header>

@@ -344,6 +344,9 @@ body{color:var(--ink)}
 .privacy-copy section{border-top:1px solid var(--line);padding-top:11px}
 .privacy-copy h2{font:700 14px var(--display);margin:0 0 5px}
 .privacy-copy p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.avatar{object-fit:cover;overflow:hidden}
+.avatar-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.event-organizer-line{display:flex;align-items:center;gap:8px}
 .settings-panel{display:grid;gap:16px}
 .settings-subsection{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px;justify-items:start}
 .settings-subsection h3{font:700 14px var(--display);margin:0}

@@ -7,6 +7,7 @@ import { getAdminPoolEntries } from "@/lib/pool/data";
 import { getPendingTeamContributionReviews, getPendingTeamReviews } from "@/lib/team/review";
 import { createClient } from "@/lib/supabase/server";
 
+import { MemberAvatar } from "@/components/member-avatar";
 import { AdminPoolPanel } from "@/components/pool-manager";
 import { AdminGameVoidList } from "@/components/special-games";
 import { ChallengeReviewQueue } from "./challenge-review";
@@ -96,7 +97,6 @@ export default async function AdminPage() {
           <ul className="admin-member-list">
             {orderedMemberships.map((membership) => {
               const displayName = profiles.get(membership.user_id) ?? "Membro";
-              const initial = Array.from(displayName)[0]?.toUpperCase() ?? "?";
               const isSelf = membership.user_id === identity.userId;
               const isActive = membership.status === "active";
               const canSetRole =
@@ -112,7 +112,11 @@ export default async function AdminPage() {
 
               return (
                 <li key={membership.user_id}>
-                  <span className="avatar avatar-gold">{initial}</span>
+                <MemberAvatar
+                  userId={membership.user_id}
+                  displayName={displayName}
+                  className="avatar avatar-gold"
+                />
                   <div className="admin-member-copy">
                     <strong>
                       {displayName}

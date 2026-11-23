@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import type { Json, MemberRole } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -89,6 +91,19 @@ export async function getMemberProfile(userId: string): Promise<MemberProfileVie
     },
   };
 }
+
+/** Signed URL for one member's profile photo, reused across a render. */
+export const getAvatarUrl = cache(async (userId: string): Promise<string | null> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("avatar_path")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  return data?.avatar_path ? await signProfilePhoto(data.avatar_path) : null;
+});
 
 /** Active members for links to their inspectable profiles. */
 export async function getMemberDirectory(): Promise<

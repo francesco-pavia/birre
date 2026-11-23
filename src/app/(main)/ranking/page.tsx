@@ -1,7 +1,7 @@
 import Link from "next/link";
 
+import { MemberAvatar } from "@/components/member-avatar";
 import { PageHeading, SectionHeading } from "@/components/ui";
-import { avatarColor } from "@/lib/events/format";
 import { getRankingOverview } from "@/lib/scoring/data";
 import {
   TEAM_LABELS,
@@ -10,10 +10,6 @@ import {
   formatWeekRange,
 } from "@/lib/scoring/format";
 import type { TeamName } from "@/lib/supabase/database.types";
-
-function initialOf(name: string): string {
-  return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
-}
 
 const TEAM_TEXT_CLASS: Record<TeamName, string> = {
   birre: "birre-text",
@@ -50,9 +46,7 @@ export default async function RankingPage() {
               {leaderboard.map((row) => (
                 <li key={row.userId}>
                   <span className="rank-number">{row.position}</span>
-                  <span className={`avatar avatar-${avatarColor(row.displayName)}`}>
-                    {initialOf(row.displayName)}
-                  </span>
+                  <MemberAvatar userId={row.userId} displayName={row.displayName} />
                   <span className="rank-name">
                     <Link href={`/profile/${row.userId}`}>{row.displayName}</Link>
                     {row.isViewer ? <small>Tu</small> : null}

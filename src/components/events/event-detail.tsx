@@ -1,11 +1,11 @@
 import Link from "next/link";
 
+import { MemberAvatar } from "@/components/member-avatar";
 import { SectionHeading } from "@/components/ui";
 import type { EventDetail } from "@/lib/events/data";
 import {
   EVENT_PHASE_LABELS,
   RSVP_GROUPS,
-  avatarColor,
   eventDateStamp,
   eventPhase,
   formatEventSchedule,
@@ -13,10 +13,6 @@ import {
 
 import { CancelEventForm } from "./cancel-event-form";
 import { RsvpPicker } from "./rsvp-picker";
-
-function initialOf(name: string): string {
-  return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
-}
 
 export function EventDetailView({ event }: { event: EventDetail }) {
   const phase = eventPhase(event.startsAt, event.endsAt);
@@ -42,7 +38,8 @@ export function EventDetailView({ event }: { event: EventDetail }) {
         <div className="event-detail-heading-copy">
           <span className="eyebrow">{EVENT_PHASE_LABELS[phase]}</span>
           <h1>{event.title}</h1>
-          <p className="muted">
+          <p className="muted event-organizer-line">
+            <MemberAvatar userId={event.organizerId} displayName={event.organizerName} />
             Organizzato da {event.organizerName}
             {event.isOrganizer ? " (tu)" : ""}
           </p>
@@ -109,9 +106,7 @@ export function EventDetailView({ event }: { event: EventDetail }) {
                 <ul>
                   {group.people.map((person) => (
                     <li key={person.userId}>
-                      <span className={`avatar avatar-${avatarColor(person.displayName)}`}>
-                        {initialOf(person.displayName)}
-                      </span>
+                      <MemberAvatar userId={person.userId} displayName={person.displayName} />
                       <span>
                         {person.displayName}
                         {person.isViewer ? " (tu)" : ""}

@@ -1,12 +1,12 @@
 import Link from "next/link";
 
+import { MemberAvatar } from "@/components/member-avatar";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
 import { getDailyActivity } from "@/lib/daily/data";
 import { getEventOverview, type EventListItem } from "@/lib/events/data";
 import {
   RSVP_LABELS,
-  avatarColor,
   eventDateStamp,
   formatEventSchedule,
   formatRelativeTime,
@@ -272,13 +272,9 @@ function ActivityPanel({ events, now }: { events: EventListItem[]; now: Date }) 
       ) : (
         <div className="activity-list">
           {events.map((event) => {
-            const initial = Array.from(event.organizerName)[0]?.toUpperCase() ?? "?";
-
             return (
               <div className="activity-row" key={event.id}>
-                <span className={`avatar avatar-${avatarColor(event.organizerName)}`}>
-                  {initial}
-                </span>
+                <MemberAvatar userId={event.organizerId} displayName={event.organizerName} />
                 <p>
                   <strong>{event.organizerName}</strong> ha proposto {event.title}
                   <small>{formatRelativeTime(event.createdAt, now)}</small>

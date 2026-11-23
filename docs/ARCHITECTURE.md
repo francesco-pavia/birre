@@ -213,6 +213,8 @@ Profilo lets a member edit display name, nickname and bio, and upload or remove 
 
 `get_member_profile()` is the read model for the inspectable profile at `/profile/[id]`. It returns only group-visible fields — name/nickname/bio/photo, role, join date, current score and position, team, participation counts and season badges — and explicitly excludes email and the private Birre ledger. It rejects outsiders and profiles of removed members. Ranking rows link to these views.
 
+A single `MemberAvatar` component renders a member's photo wherever identity appears — the shell's top-right circle, Home's event organizer, the event RSVP list, Classifica, admin member list and the inspect view — falling back to the stable coloured initial when no photo exists. Signed URLs are generated server-side and never cached in a service worker.
+
 Settings on Profilo show the join date, the fact that push notifications are not implemented in this version, a link to `/privacy`, PWA install guidance, and sign out.
 
 ### Events implementation (current scaffold)
