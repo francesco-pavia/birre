@@ -48,6 +48,8 @@ hidden Impostor roles, the vote tally and split, and administrator-only voiding.
 `tests/team_progress.test.sql` covers repeated head-to-head contributions,
 team assignment as the source of truth, administrator review, live totals from
 approved values only, and the winner calculation after the week closes.
+`tests/scheduled_maintenance.test.sql` checks the maintenance function, the
+Realtime publication, and the two scheduled cron jobs.
 Each file runs in one transaction and rolls back, so it never leaves data
 behind.
 
@@ -73,9 +75,10 @@ The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 `20261123200000_team_challenges`,
 `20261123210000_no_award_without_results`,
 `20261123220000_missing_result_loses`,
-`20261123230000_special_games`, `20261123240000_admin_game_list`,
-`20261123250000_creator_bet_and_odds_fix`, and
-`20261123260000_team_contributions`.
+`20261123240000_admin_game_list`,
+`20261123250000_creator_bet_and_odds_fix`,
+`20261123260000_team_contributions`, and
+`20261123270000_cron_and_realtime`.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.
