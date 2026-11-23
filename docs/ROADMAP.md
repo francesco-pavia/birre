@@ -69,6 +69,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Security and privacy review. RLS and grants, server-only secret handling, private storage buckets, and data passed to client components were audited; the only change needed was removing the viewer's email from the shell props.
 - [X] Supabase Cron maintenance and Realtime refresh for shared screens.
 - [X] End-to-end tests for core journeys — Playwright suite and CI job green: sign-in via generated magic-link token, Home, poll vote, Classifica, Profilo.
+- [X] Profile editing, private profile photos, settings area and the group-facing inspect view at `/profile/[id]`.
 - [ ] Invite initial group and collect feedback.
 
 ## Later / candidate features
