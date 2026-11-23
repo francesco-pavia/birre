@@ -85,7 +85,9 @@ stops mail scanners that prefetch links from spending the one-time token.
 
 Both templates are declared in `config.toml` under
 `[auth.email.template.magic_link]` and `[auth.email.template.confirmation]` so
-local development matches production. `config.toml` also holds
+local development matches production. Email confirmations are enabled in both
+environments (`enable_confirmations = true`), which is why a brand-new address
+gets the Confirm signup email instead of the Magic Link one. `config.toml` also holds
 local-development values such as `site_url = "http://localhost:3000"`, so do
 not push it directly to the hosted project. To update the hosted templates, use a
 throwaway workdir containing only the template declarations and run

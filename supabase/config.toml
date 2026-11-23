@@ -54,7 +54,10 @@ enable_manual_linking = false
 [auth.email]
 enabled = true
 double_confirm_changes = true
-enable_confirmations = false
+# Matches the hosted project. New addresses authenticated through
+# signInWithOtp receive the Confirm signup template before their first session,
+# so keep it in sync with `[auth.email.template.confirmation]`.
+enable_confirmations = true
 
 [auth.email.template.magic_link]
 subject = "Il tuo accesso a Birre Calde"
