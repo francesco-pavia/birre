@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { DailyChallenge } from "@/components/daily-challenge";
+import { DailyMeme } from "@/components/daily-meme";
 import { DailyPhoto } from "@/components/daily-photo";
 import { DailyPoll } from "@/components/daily-poll";
 import { PageHeading } from "@/components/ui";
@@ -22,6 +23,8 @@ export default async function AttivitaDelGiornoPage() {
             <DailyPhoto activity={daily} />
           ) : daily.kind === "custom" ? (
             <DailyChallenge activity={daily} />
+          ) : daily.kind === "meme" ? (
+            <DailyMeme activity={daily} />
           ) : (
             <DailyPoll activity={daily} />
           )

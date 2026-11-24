@@ -39,6 +39,7 @@ export const POINT_REASON_LABELS: Record<PointReason, string> = {
   daily_poll_vote: "Voto al sondaggio",
   daily_poll_bonus: "Bonus risposta più votata",
   daily_custom_reward: "Sfida del giorno",
+  daily_meme_vote: "Meme del giorno",
   team_week_reward: "Premio settimanale di squadra",
   bet_stake: "Puntata Bet",
   bet_refund: "Rimborso Bet",

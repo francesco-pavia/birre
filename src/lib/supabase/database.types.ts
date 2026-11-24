@@ -6,7 +6,7 @@ export type SeasonStatus = "active" | "closed";
 export type TeamName = "birre" | "salsicce";
 export type TeamWeekStatus = "open" | "finalized";
 export type TeamPointReason = "head_to_head" | "within_team" | "correction";
-export type DailyActivityKind = "photo" | "poll" | "custom";
+export type DailyActivityKind = "photo" | "poll" | "custom" | "meme";
 export type DailyActivityStatus = "open" | "closed";
 export type PoolEntryStatus = "active" | "withdrawn";
 export type ChallengeForm = "numeric" | "task";
@@ -28,6 +28,7 @@ export type PointReason =
   | "daily_poll_vote"
   | "daily_poll_bonus"
   | "daily_custom_reward"
+  | "daily_meme_vote"
   | "team_week_reward"
   | "bet_stake"
   | "bet_refund"
@@ -440,6 +441,7 @@ export type Database = {
           title: string;
           options: string[] | null;
           photo_path: string | null;
+          meme_path: string | null;
           answer_month: number | null;
           answer_year: number | null;
           challenge_form: ChallengeForm | null;
@@ -459,6 +461,7 @@ export type Database = {
           title: string;
           options?: string[] | null;
           photo_path?: string | null;
+          meme_path?: string | null;
           answer_month?: number | null;
           answer_year?: number | null;
           challenge_form?: ChallengeForm | null;
@@ -475,6 +478,7 @@ export type Database = {
           title?: string;
           options?: string[] | null;
           photo_path?: string | null;
+          meme_path?: string | null;
           status?: PoolEntryStatus;
           drawn_cycle?: number | null;
         };
@@ -590,6 +594,56 @@ export type Database = {
           reviewed_by?: string | null;
           reviewed_at?: string | null;
           review_note?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      daily_memes: {
+        Row: {
+          id: string;
+          activity_id: string;
+          user_id: string;
+          object_path: string | null;
+          top_text: string | null;
+          bottom_text: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          activity_id: string;
+          user_id?: string;
+          object_path?: string | null;
+          top_text?: string | null;
+          bottom_text?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          object_path?: string | null;
+          top_text?: string | null;
+          bottom_text?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      daily_meme_votes: {
+        Row: {
+          activity_id: string;
+          voter_id: string;
+          meme_id: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          activity_id: string;
+          voter_id?: string;
+          meme_id: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          meme_id?: string;
           updated_at?: string;
         };
         Relationships: [];
@@ -1093,6 +1147,35 @@ export type Database = {
       get_daily_activity: {
         Args: { p_date?: string | null };
         Returns: Json | null;
+      };
+      submit_meme_template: {
+        Args: { p_title: string; p_object_path: string };
+        Returns: string;
+      };
+      get_meme_template_path: {
+        Args: { p_activity_id: string };
+        Returns: string | null;
+      };
+      submit_daily_meme: {
+        Args: {
+          p_activity_id: string;
+          p_object_path: string;
+          p_top_text?: string | null;
+          p_bottom_text?: string | null;
+        };
+        Returns: undefined;
+      };
+      vote_daily_meme: {
+        Args: { p_activity_id: string; p_meme_id: string };
+        Returns: undefined;
+      };
+      list_expired_meme_submissions: {
+        Args: Record<PropertyKey, never>;
+        Returns: { object_path: string }[];
+      };
+      mark_meme_submissions_deleted: {
+        Args: { p_paths: string[] };
+        Returns: undefined;
       };
       vote_daily_poll: {
         Args: { p_activity_id: string; p_option_index: number };

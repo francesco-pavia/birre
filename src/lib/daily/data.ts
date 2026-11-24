@@ -14,8 +14,11 @@ import { createClient } from "@/lib/supabase/server";
 import {
   signChallengeProofUrl,
   signDailyPhotoUrl,
+  signMemeSubmissionUrl,
+  signMemeTemplateUrl,
   sweepExpiredChallengeProof,
   sweepExpiredDailyPhotos,
+  sweepExpiredMemeSubmissions,
   sweepExpiredTeamProof,
 } from "./photos";
 
@@ -43,6 +46,16 @@ export type DailySubmission = {
   reviewNote: string | null;
 };
 
+export type DailyMemeView = {
+  id: string;
+  path: string | null;
+  url: string | null;
+  topText: string | null;
+  bottomText: string | null;
+  votes: number;
+  authorName: string | null;
+};
+
 export type DailyActivityView = {
   id: string;
   date: string;
@@ -67,6 +80,12 @@ export type DailyActivityView = {
   challenge: DailyChallengeSpec | null;
   mySubmission: DailySubmission | null;
   completedCount: number | null;
+  memeTemplatePath: string | null;
+  memeTemplateUrl: string | null;
+  memes: DailyMemeView[];
+  myMemeId: string | null;
+  myMemeVoteId: string | null;
+  memeTotalVotes: number;
 };
 
 function asRecord(value: Json | undefined): Record<string, Json | undefined> | null {
@@ -144,6 +163,26 @@ function parseSubmission(value: Json | undefined): DailySubmission | null {
   };
 }
 
+function parseMemes(value: Json | undefined): DailyMemeView[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((entry) => {
+    const record = asRecord(entry);
+    const id = asString(record?.id);
+    if (!record || !id) return [];
+
+    return [{
+      id,
+      path: asString(record.path),
+      url: null,
+      topText: asString(record.topText),
+      bottomText: asString(record.bottomText),
+      votes: asNumber(record.votes) ?? 0,
+      authorName: asString(record.authorName),
+    }];
+  });
+}
+
 function toActivityView(value: Json | null): DailyActivityView | null {
   const record = asRecord(value ?? undefined);
   if (!record) return null;
@@ -162,7 +201,7 @@ function toActivityView(value: Json | null): DailyActivityView | null {
     !date ||
     !opensAt ||
     !closesAt ||
-    (kind !== "photo" && kind !== "poll" && kind !== "custom") ||
+    (kind !== "photo" && kind !== "poll" && kind !== "custom" && kind !== "meme") ||
     (status !== "open" && status !== "closed")
   ) {
     return null;
@@ -192,6 +231,12 @@ function toActivityView(value: Json | null): DailyActivityView | null {
     challenge: parseChallenge(record.challenge),
     mySubmission: parseSubmission(record.mySubmission),
     completedCount: asNumber(record.completedCount),
+    memeTemplatePath: asString(record.memeTemplatePath),
+    memeTemplateUrl: null,
+    memes: parseMemes(record.memes),
+    myMemeId: asString(record.myMemeId),
+    myMemeVoteId: asString(record.myMemeVoteId),
+    memeTotalVotes: asNumber(record.memeTotalVotes) ?? 0,
   };
 }
 
@@ -220,6 +265,7 @@ async function loadDailyActivity(): Promise<DailyActivityView | null> {
       await sweepExpiredDailyPhotos(supabase);
       await sweepExpiredChallengeProof(supabase);
       await sweepExpiredTeamProof(supabase);
+      await sweepExpiredMemeSubmissions(supabase);
     } catch (cleanupError) {
       // Allow a retry on the next load if cleanup failed.
       lastImageSweep = 0;
@@ -236,6 +282,18 @@ async function loadDailyActivity(): Promise<DailyActivityView | null> {
   if (activity.mySubmission?.proofPath) {
     activity.mySubmission.proofUrl = await signChallengeProofUrl(
       activity.mySubmission.proofPath,
+    );
+  }
+
+  if (activity.memeTemplatePath) {
+    activity.memeTemplateUrl = await signMemeTemplateUrl(activity.memeTemplatePath);
+  }
+  if (activity.memes.length > 0) {
+    activity.memes = await Promise.all(
+      activity.memes.map(async (meme) => ({
+        ...meme,
+        url: meme.path ? await signMemeSubmissionUrl(meme.path) : null,
+      })),
     );
   }
 

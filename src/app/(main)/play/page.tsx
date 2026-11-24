@@ -10,6 +10,7 @@ const DAILY_LABELS = {
   poll: "Sondaggio",
   photo: "Foto del giorno",
   custom: "Sfida del giorno",
+  meme: "Make it Meme",
 } as const;
 
 export default async function PlayPage() {

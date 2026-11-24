@@ -54,16 +54,21 @@ export default async function HomePage() {
 
   const isPhoto = daily?.kind === "photo";
   const isChallenge = daily?.kind === "custom";
+  const isMeme = daily?.kind === "meme";
   const dailyLabel = isPhoto
     ? "FOTO DEL GIORNO"
     : isChallenge
       ? "SFIDA DEL GIORNO"
-      : "SONDAGGIO";
+      : isMeme
+        ? "MAKE IT MEME"
+        : "SONDAGGIO";
   const dailyPitch = isPhoto
     ? "Indovina mese e anno della foto: 50 🍺 se ci prendi."
     : isChallenge
       ? `Completa la sfida e invia la prova: ${daily?.challenge?.reward ?? 0} 🍺 dopo la revisione.`
-      : "25 🍺 per votare, altre 25 🍺 se scegli l’opzione più votata.";
+      : isMeme
+        ? "Crea il tuo meme sul template di oggi: 10 🍺 per ogni voto ricevuto."
+        : "25 🍺 per votare, altre 25 🍺 se scegli l’opzione più votata.";
   const dailyAction = daily
     ? daily.status === "closed"
       ? "Guarda com’è andata"
@@ -71,12 +76,16 @@ export default async function HomePage() {
         ? "Fai la tua ipotesi"
         : isChallenge
           ? "Completa la sfida"
-          : "Vota ora"
+          : isMeme
+            ? "Crea il tuo meme"
+            : "Vota ora"
     : "Proponi un’attività";
   const dailyProgress = daily
-    ? isChallenge
-      ? `${daily.completedCount ?? 0} di ${daily.eligible} hanno completato`
-      : `${daily.totalVotes} di ${daily.eligible} ${isPhoto ? "hanno risposto" : "hanno votato"}`
+    ? isMeme
+      ? `${daily.memeTotalVotes} voti · 10 🍺 a voto`
+      : isChallenge
+        ? `${daily.completedCount ?? 0} di ${daily.eligible} hanno completato`
+        : `${daily.totalVotes} di ${daily.eligible} ${isPhoto ? "hanno risposto" : "hanno votato"}`
     : "Un’attività al giorno, scelta dal pool";
 
   return (

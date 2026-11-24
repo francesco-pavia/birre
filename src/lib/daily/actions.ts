@@ -7,6 +7,7 @@ import { revalidatePlay } from "@/lib/play/revalidation";
 import { getIdentity } from "@/lib/auth/identity";
 import { createClient } from "@/lib/supabase/server";
 
+import { renderMeme } from "./meme";
 import {
   MAX_PHOTO_BYTES,
   deleteChallengeProof,
@@ -14,6 +15,8 @@ import {
   normalizePhoto,
   uploadChallengeProof,
   uploadDailyPhoto,
+  uploadMemeSubmission,
+  uploadMemeTemplate,
 } from "./photos";
 
 export type DailyActionState = {
@@ -447,4 +450,131 @@ export async function reviewChallengeCompletion(
     status: "saved",
     message: decision === "approve" ? "Completamento approvato." : "Completamento rifiutato.",
   };
+}
+
+export async function proposeMemeTemplate(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const title = String(formData.get("title") ?? "").trim();
+  const file = formData.get("template");
+  if (
+    title.length < 5 ||
+    title.length > 140 ||
+    !(file instanceof File) ||
+    file.size === 0 ||
+    file.size > MAX_PHOTO_BYTES
+  ) {
+    return { status: "error", message: "Servono un titolo e un’immagine valida." };
+  }
+
+  const identity = await getIdentity();
+  if (!identity || identity.membership?.status !== "active") {
+    return { status: "error", message: "Devi essere un membro del gruppo." };
+  }
+
+  let path: string;
+  try {
+    path = await uploadMemeTemplate(await normalizePhoto(Buffer.from(await file.arrayBuffer())));
+  } catch {
+    return { status: "error", message: "Non siamo riusciti a elaborare l’immagine." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_meme_template", {
+    p_title: title,
+    p_object_path: path,
+  });
+  if (error) {
+    console.error("[daily] meme template submission failed", {
+      code: error.code,
+      message: error.message,
+    });
+    return { status: "error", message: "Non siamo riusciti a salvare il template." };
+  }
+
+  revalidatePlay();
+  return { status: "saved", message: "Template aggiunto al pool." };
+}
+
+export async function submitDailyMeme(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const activityId = String(formData.get("activity_id") ?? "");
+  const topText = String(formData.get("top_text") ?? "").trim();
+  const bottomText = String(formData.get("bottom_text") ?? "").trim();
+
+  if (!activityId || topText.length > 60 || bottomText.length > 60) {
+    return { status: "error", message: "Controlla il testo del meme." };
+  }
+
+  const supabase = await createClient();
+  const { data: templatePath, error: templateError } = await supabase.rpc(
+    "get_meme_template_path",
+    { p_activity_id: activityId },
+  );
+  if (templateError || !templatePath) {
+    return { status: "error", message: "Template del meme non disponibile." };
+  }
+
+  let path: string;
+  try {
+    path = await uploadMemeSubmission(
+      await renderMeme(templatePath, topText || null, bottomText || null),
+    );
+  } catch {
+    return { status: "error", message: "Non siamo riusciti a creare il meme." };
+  }
+
+  const { error } = await supabase.rpc("submit_daily_meme", {
+    p_activity_id: activityId,
+    p_object_path: path,
+    p_top_text: topText || null,
+    p_bottom_text: bottomText || null,
+  });
+  if (error) {
+    console.error("[daily] meme submission failed", {
+      code: error.code,
+      message: error.message,
+    });
+    return { status: "error", message: "Non siamo riusciti a salvare il meme." };
+  }
+
+  revalidatePath("/");
+  revalidatePlay();
+  return { status: "saved", message: "Meme inviato. Ora gli altri possono votarlo." };
+}
+
+export async function voteDailyMeme(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const activityId = String(formData.get("activity_id") ?? "");
+  const memeId = String(formData.get("meme_id") ?? "");
+  if (!activityId || !memeId) {
+    return { status: "error", message: "Voto non valido." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("vote_daily_meme", {
+    p_activity_id: activityId,
+    p_meme_id: memeId,
+  });
+  if (error) {
+    console.error("[daily] meme vote failed", {
+      code: error.code,
+      message: error.message,
+    });
+    return {
+      status: "error",
+      message: error.message.includes("own meme")
+        ? "Non puoi votare il tuo meme."
+        : "Non siamo riusciti a registrare il voto.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePlay();
+  return { status: "saved", message: "Voto registrato. Puoi cambiarlo fino alla chiusura." };
 }

@@ -10,6 +10,8 @@ import type { Database } from "@/lib/supabase/database.types";
 
 export const PHOTO_BUCKET = "daily-photos";
 export const PROOF_BUCKET = "challenge-proof";
+export const MEME_TEMPLATE_BUCKET = "meme-templates";
+export const MEME_SUBMISSION_BUCKET = "meme-submissions";
 
 /** Vercel caps request bodies near 4.5 MB, and the browser resizes before send. */
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
@@ -81,6 +83,18 @@ export function uploadChallengeProof(image: Buffer): Promise<string> {
   return upload(PROOF_BUCKET, image);
 }
 
+export function uploadMemeTemplate(image: Buffer): Promise<string> {
+  return upload(MEME_TEMPLATE_BUCKET, image);
+}
+
+export function uploadMemeSubmission(image: Buffer): Promise<string> {
+  return upload(MEME_SUBMISSION_BUCKET, image);
+}
+
+export function deleteMemeSubmissions(paths: string[]): Promise<void> {
+  return remove(MEME_SUBMISSION_BUCKET, paths);
+}
+
 export function deleteDailyPhotos(paths: string[]): Promise<void> {
   return remove(PHOTO_BUCKET, paths);
 }
@@ -100,6 +114,14 @@ export function signDailyPhotoUrl(path: string): Promise<string | null> {
 
 export function signChallengeProofUrl(path: string): Promise<string | null> {
   return sign(PROOF_BUCKET, path);
+}
+
+export function signMemeTemplateUrl(path: string): Promise<string | null> {
+  return sign(MEME_TEMPLATE_BUCKET, path);
+}
+
+export function signMemeSubmissionUrl(path: string): Promise<string | null> {
+  return sign(MEME_SUBMISSION_BUCKET, path);
 }
 
 /**
@@ -152,6 +174,23 @@ export async function sweepExpiredTeamProof(
   await deleteTeamProof(paths);
 
   const { error: markError } = await supabase.rpc("mark_team_proof_deleted", {
+    p_paths: paths,
+  });
+  if (markError) throw new Error(markError.message);
+}
+
+export async function sweepExpiredMemeSubmissions(
+  supabase: SupabaseClient<Database>,
+): Promise<void> {
+  const { data, error } = await supabase.rpc("list_expired_meme_submissions");
+  if (error) throw new Error(error.message);
+
+  const paths = data.map((row) => row.object_path);
+  if (paths.length === 0) return;
+
+  await deleteMemeSubmissions(paths);
+
+  const { error: markError } = await supabase.rpc("mark_meme_submissions_deleted", {
     p_paths: paths,
   });
   if (markError) throw new Error(markError.message);

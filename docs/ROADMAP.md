@@ -76,6 +76,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Admin Birre adjustments: Creator and Administrators can add or subtract any whole number of Birre for any active member, including themselves, with an audited ledger row (decided 24 November 2026).
 - [X] Profilo settings open from a gear icon on a dedicated `/profile/impostazioni` page; Gioca overview links to four dedicated section pages (decided 24 November 2026).
 - [X] Opt-in Web Push notifications for games, events, new season and new week (decided 24 November 2026).
+- [X] Fourth daily format **Make it Meme**: template pool, anonymous in-app captioning, one changeable vote, 10 Birre per vote (decided 24 November 2026).
 - [ ] Invite initial group and collect feedback.
 
 ## Later / candidate features

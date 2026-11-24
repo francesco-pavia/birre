@@ -15,6 +15,7 @@ This document records what Birre Calde actually stores, who can see it, and how 
 | Questions, guesses, votes, contributions, game state | Daily and game tables | Shared results to active members; individual votes/roles owner-scoped | Kept as game history |
 | Birre ledger and season badges | `point_transactions`, `season_badges` | Ledger visible only to its owner; badges visible to all members | Permanent, needed for ranking and audit |
 | Notification preferences and browser subscription | `notification_preferences`, `push_subscriptions` | Owner only; never shown to other members | Until the member disables notifications or the account is removed |
+| Meme templates, submitted memes and votes | `meme-templates`, `meme-submissions`, `daily_memes`, `daily_meme_votes` | Authors hidden until the activity closes; afterwards revealed to the group | Meme images deleted 30 days after close; results kept |
 | Queued notifications | `notification_queue` | No client access; service-role sender only | Removed after delivery or after five failed attempts |
 | Push delivery origin and shared secret | `push_delivery_config` | No client access; service-role sender only | Until reconfigured |
 | Error logs | Server console, Vercel/Supabase platform logs | Server operators and platform staff | Per platform log retention |

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ChallengeProposal } from "@/components/daily-challenge";
+import { MemeTemplateProposal } from "@/components/daily-meme";
 import { PhotoProposal } from "@/components/daily-photo";
 import { PollProposal } from "@/components/daily-poll";
 import { TeamProposal } from "@/components/team-challenges";
@@ -20,6 +21,7 @@ export default function CreaUnGiocoPage() {
             <PollProposal />
             <PhotoProposal />
             <ChallengeProposal />
+            <MemeTemplateProposal />
           </div>
         </details>
         <details className="poll-proposal">

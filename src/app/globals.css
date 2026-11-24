@@ -259,6 +259,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .wheel-result strong{font:800 16px var(--display);color:var(--ink)}
 @keyframes wheel-pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.wheel-result{animation:none}}
+.meme-template-preview{display:block;max-width:260px;max-height:260px;border-radius:14px;border:1px solid var(--line);margin:12px 0}
+.meme-form{display:grid;gap:10px;max-width:480px}
+.meme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:16px}
+.meme-card{display:grid;gap:8px;border:1px solid var(--line);border-radius:15px;padding:10px;background:var(--surface)}
+.meme-card img{display:block;width:100%;height:auto;border-radius:10px}
+.meme-card-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:700}
+.meme-votes{color:var(--link)}
+.meme-card.winner{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-pale)}
+.meme-vote{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meme-missing{min-height:120px;display:grid;place-items:center;color:var(--muted);font-size:11px}
 .invitee-picker{display:grid;gap:8px;border-top:1px solid var(--line-soft);padding-top:10px}
 .game-invite .checkbox-field{margin:5px 0}
 .create-game-card summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--link);margin-bottom:8px}
