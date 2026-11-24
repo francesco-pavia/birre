@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { DailyChallenge, ChallengeProposal } from "@/components/daily-challenge";
-import { DailyPhoto, PhotoProposal } from "@/components/daily-photo";
-import { DailyPoll, PollProposal } from "@/components/daily-poll";
+import { DailyChallenge } from "@/components/daily-challenge";
+import { DailyPhoto } from "@/components/daily-photo";
+import { DailyPoll } from "@/components/daily-poll";
 import { PageHeading } from "@/components/ui";
 import { getDailyActivity } from "@/lib/daily/data";
 import { formatToday } from "@/lib/events/format";
@@ -28,16 +28,12 @@ export default async function AttivitaDelGiornoPage() {
         ) : (
           <div className="empty-pool">
             <span>✦</span>
-            <p>Nessuna attività nel pool per oggi. Proponine una qui sotto.</p>
+            <p>
+              Nessuna attività nel pool per oggi. Proponine una dalla pagina Crea
+              un gioco.
+            </p>
           </div>
         )}
-
-        <h2 className="subheading-spaced">Proponi un’attività</h2>
-        <div className="proposal-stack">
-          <PollProposal />
-          <PhotoProposal />
-          <ChallengeProposal />
-        </div>
       </section>
     </>
   );

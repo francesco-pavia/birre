@@ -46,15 +46,15 @@ export default async function PlayPage() {
       href: "/play/partite",
       eyebrow: "QUANDO VUOI",
       title: "Partite speciali",
-      description: "Inviti, scommesse, ruolo dell’impostore e risultati delle partite.",
+      description: "Crea una partita, invita chi vuoi e consulta i risultati.",
       status: pendingInvites > 0 ? `${pendingInvites} inviti in attesa` : "Nessun invito in attesa",
     },
     {
       href: "/play/crea",
       eyebrow: "NUOVE PROPOSTE",
       title: "Crea un gioco",
-      description: "Avvia una partita o proponi una nuova sfida di squadra.",
-      status: "Scegli cosa creare",
+      description: "Proponi nuove attività giornaliere e sfide di squadra.",
+      status: "Nuove proposte",
     },
     {
       href: "/play/pool",

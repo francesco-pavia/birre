@@ -27,7 +27,7 @@ The **daily activity** must be a prominent Home item, showing its format, prompt
 
 **Purpose:** Host the interactive activities that make the group fun to use regularly.
 
-The Play area is an **overview screen** with five panels: **Attività del giorno**, **Sfide di squadra**, **Partite speciali**, **Crea un gioco** and **Il tuo pool**. Each panel opens a dedicated subpage; the bottom navigation still highlights Gioca while a member is on one of them. Daily activities appear first and receive the strongest emphasis. Creation and editing forms live on the relevant subpage — including team-challenge proposals on **Crea un gioco** — instead of expanding inline, so no screen becomes cluttered. Keep cards, typography, spacing, and interactions coherent across the overview and subpages.
+The Play area is an **overview screen** with five panels: **Attività del giorno**, **Sfide di squadra**, **Partite speciali**, **Crea un gioco** and **Il tuo pool**. Each panel opens a dedicated subpage; the bottom navigation still highlights Gioca while a member is on one of them. Daily activities appear first and receive the strongest emphasis. The **Partite speciali** subpage contains the game-creation section directly under its introduction, with Bet, Ruota and Impostore collapsed until opened. The **Crea un gioco** subpage contains exactly two collapsed sections: **Proponi un’attività giornaliera** and **Proponi una sfida di squadra**. Creation and editing forms live on those subpages instead of expanding inline, so no screen becomes cluttered. Keep cards, typography, spacing, and interactions coherent across the overview and subpages.
 
 ### Daily activity
 

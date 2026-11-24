@@ -217,7 +217,7 @@ A single `MemberAvatar` component renders a member's photo wherever identity app
 
 A gear link at the top right of the `Il mio profilo` card opens the dedicated `/profile/impostazioni` page. That page contains profile editing, the join date, per-category notification preferences and device subscription controls, a link to `/privacy`, and PWA install guidance. Sign out stays on the profile card. Mutations revalidate both `/profile` and `/profile/impostazioni`.
 
-Secondary flows use dedicated subpages instead of inline disclosures: Profilo has `/profile/impostazioni`, and Gioca has an overview with `/play/giornaliera`, `/play/squadre`, `/play/partite`, `/play/crea` and `/play/pool`. Team-challenge proposals live on `/play/crea`; the pool list lives on `/play/pool`. The navigation treats those subpages as part of their parent section, and `revalidatePlay()` refreshes every Play route after a mutation.
+Secondary flows use dedicated subpages instead of inline disclosures: Profilo has `/profile/impostazioni`, and Gioca has an overview with `/play/giornaliera`, `/play/squadre`, `/play/partite`, `/play/crea` and `/play/pool`. Game creation lives on `/play/partite`; daily-activity and team-challenge proposals live in two collapsed sections on `/play/crea`; the pool list lives on `/play/pool`. The navigation treats those subpages as part of their parent section, and `revalidatePlay()` refreshes every Play route after a mutation.
 
 ### Push notification implementation
 

@@ -258,8 +258,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .wheel-result strong{font:800 16px var(--display);color:var(--ink)}
 @keyframes wheel-pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.wheel-result{animation:none}}
-.partite-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.partite-head .button{margin-top:4px}
 .invitee-picker{display:grid;gap:8px;border-top:1px solid var(--line-soft);padding-top:10px}
 .game-invite .checkbox-field{margin:5px 0}
 .create-game-card summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--link);margin-bottom:8px}

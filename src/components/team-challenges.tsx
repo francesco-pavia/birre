@@ -147,8 +147,8 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
   const closed = view.status === "finalized";
 
   const rule = headToHead
-    ? "Sfida di tutta la settimana: ogni membro può aggiungere più contributi quando ne ha. La squadra con il totale più alto prende 200 punti a fine settimana; in pareggio ne prendono 200 entrambe. Chi non registra contributi non prende punti. Ogni contributo è controllato da un Salsicciaro Maggiore."
-    : "Ogni squadra viene valutata da sola: quando completa la sfida ottiene subito 200 punti.";
+    ? "Sfida di tutta la settimana: ogni membro può aggiungere più contributi quando ne ha. La squadra con il totale più alto prende 200 🍺 a fine settimana; in pareggio ne prendono 200 entrambe. Chi non registra contributi non prende birre. Ogni contributo è controllato da un Salsicciaro Maggiore."
+    : "Ogni squadra viene valutata da sola: quando completa la sfida ottiene subito 200 🍺.";
 
   return (
     <article className={`challenge-card ${headToHead ? "head-to-head" : "within-team"}`}>
@@ -179,7 +179,7 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
                 : view.scores.birre,
             )}
           </b>
-          <small>{headToHead ? "progresso" : "punti"}</small>
+          <small>{headToHead ? "progresso" : "🍺"}</small>
         </span>
         <i>VS</i>
         <span>
@@ -190,7 +190,7 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
                 : view.scores.salsicce,
             )}
           </b>
-          <small>{headToHead ? "progresso" : "punti"}</small>
+          <small>{headToHead ? "progresso" : "🍺"}</small>
         </span>
       </div>
 
@@ -346,7 +346,7 @@ export function TeamProposal() {
         ) : null}
         <p className="daily-footnote">
           Le sfide entrano nel pool senza approvazione preliminare. Ogni risultato
-          è controllato da un Salsicciaro Maggiore prima di assegnare i punti.
+          è controllato da un Salsicciaro Maggiore prima di assegnare le birre.
         </p>
         <button className="button button-dark" type="submit" disabled={pending}>
           {pending ? "Invio…" : "Aggiungi al pool"}
@@ -391,7 +391,7 @@ export function TeamChallenges({ view }: { view: TeamChallengesView | null }) {
         </div>
       </div>
       <p className="muted section-description">
-        200 punti per ogni sfida vinta o completata. A fine settimana i punti della
+        200 🍺 per ogni sfida vinta o completata. A fine settimana le birre della
         squadra vanno a tutti i suoi membri. La revisione va fatta entro la chiusura.
       </p>
       {hasChallenges ? (

@@ -90,10 +90,7 @@ function InviteePicker({
       <p className="eyebrow">GIOCATORI</p>
       <label className="checkbox-field">
         <input type="checkbox" name="plays" value="true" defaultChecked />
-        <span>
-          <strong>Tu · organizzatore</strong>
-          <small>Tieni il segno di spunta per giocare anche tu.</small>
-        </span>
+        <strong>Tu · organizzatore</strong>
       </label>
       {members
         .filter((member) => member.id !== viewerId)
@@ -360,14 +357,10 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
             </p>
           ) : null}
           {game.kind === "wheel" && finished ? (
-            <WheelStage
-              gameId={game.id}
-              participants={wheelParticipants}
-              winnerId={game.winnerId}
-              isCreator={game.isCreator}
-              active={false}
-              prize={game.prize ?? 0}
-            />
+            <p>
+              Ha vinto {view.members.find((person) => person.id === game.winnerId)?.displayName ?? "—"} ·{" "}
+              {game.prize ?? 0} 🍺 nuove
+            </p>
           ) : null}
           {reveal?.revealed ? (
             <div>
@@ -436,6 +429,11 @@ export function SpecialGames({ view }: { view: GamesView }) {
       <p className="muted section-description">
         Crea una partita, invita chi vuoi e gioca con le Birre del gruppo.
       </p>
+      <CreatePanel
+        balance={view.balance}
+        members={view.members}
+        viewerId={view.viewerId}
+      />
 
       {invites.length > 0 ? (
         <div className="game-group">
