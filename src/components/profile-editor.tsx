@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { NavSoundToggle } from "@/components/nav-sound-toggle";
 import type { DailyActionState } from "@/lib/daily/actions";
 import {
   removeProfilePhoto,
@@ -147,6 +148,12 @@ export function SettingsPanel({ joinedAt }: { joinedAt: string }) {
           <dd>
             Disattivate in questa versione: il gruppo non invia notifiche push. Apri
             l’app per vedere le novità.
+          </dd>
+        </div>
+        <div>
+          <dt>Suono navigazione</dt>
+          <dd>
+            <NavSoundToggle />
           </dd>
         </div>
         <div>

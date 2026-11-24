@@ -102,6 +102,7 @@ The single source of truth is the `:root` block in `src/app/globals.css`. Do not
 - `--radius: 16px`, `--radius-sm: 10px`, `--radius-lg: 22px`.
 - `--shadow`: a hard 1px underline plus a soft warm drop shadow; `--shadow-press`: the underline alone, used on `:active`.
 - Buttons lift 2px on hover and sink 1px on press; reduced-motion disables the transform.
+- Tapping a navigation item plays a short, soft synthesized click (Web Audio API, no asset file). It is on by default and can be muted in Profilo → Impostazioni → "Suono navigazione"; the choice is stored locally in the browser, not in the group database.
 
 **Texture**
 

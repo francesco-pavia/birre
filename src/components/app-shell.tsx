@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { signOutAction } from "@/app/(auth)/actions";
 import { ROLE_LABELS, isAdminRole } from "@/lib/auth/roles";
 import type { MemberRole } from "@/lib/supabase/database.types";
+import { playNavClick } from "@/lib/ui/navigation-sound";
 
 type NavIconName = "home" | "dice" | "calendar" | "trophy" | "user" | "settings";
 
@@ -122,6 +123,7 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
                 href={item.href}
                 className={`nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
+                onClick={playNavClick}
               >
                 <span className="nav-icon">
                   <NavIcon name={item.icon} />
@@ -135,6 +137,7 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
               href="/admin"
               className={`nav-item ${pathname === "/admin" ? "active" : ""}`}
               aria-current={pathname === "/admin" ? "page" : undefined}
+              onClick={playNavClick}
             >
               <span className="nav-icon">
                 <NavIcon name="settings" />
@@ -204,6 +207,7 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
                 href={item.href}
                 className={`bottom-nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
+                onClick={playNavClick}
               >
                 <span className="nav-icon">
                   <NavIcon name={item.icon} />
