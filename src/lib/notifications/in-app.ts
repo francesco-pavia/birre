@@ -50,7 +50,7 @@ export const getNavNotificationCounts = cache(async (): Promise<NavNotificationC
     const [invites, events] = await Promise.all([
       supabase
         .from("game_invitations")
-        .select("id")
+        .select("game_id")
         .eq("user_id", user.id)
         .eq("status", "pending")
         .gt("expires_at", new Date().toISOString()),
