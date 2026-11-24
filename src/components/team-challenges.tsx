@@ -253,8 +253,6 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
               className="challenge-proof-thumb"
               src={submission.proofUrl}
               alt="Prova fotografica della squadra"
-              width={1200}
-              height={900}
             />
           ) : null}
           {view.myTeam ? (
