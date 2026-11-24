@@ -171,9 +171,6 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
         </div>
       </aside>
       <div className="main-column">
-        <div className="demo-banner">
-          <span className="demo-indicator" /> Gruppo privato · giochi e punteggi reali
-        </div>
         <header className="mobile-header">
           <Link className="brand-lockup compact" href="/">
             <Image className="brand-logo" src="/birre-logo.png" alt="" width={32} height={32} />
@@ -197,7 +194,6 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
         </header>
         <main className="main-content" id="main-content" tabIndex={-1}>
           {children}
-          <footer className="app-footer">Birre Calde · gruppo privato</footer>
         </main>
         <nav className="bottom-nav" aria-label="Navigazione principale">
           {destinations.map((item) => {

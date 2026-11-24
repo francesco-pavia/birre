@@ -71,7 +71,6 @@ export function EventList({ events, view }: { events: EventListItem[]; view: Eve
 
         {events.length === 0 ? (
           <div className="event-empty">
-            <span aria-hidden="true">✳</span>
             <p>
               {view === "past"
                 ? "Nessun evento passato. Gli eventi restano visibili per 30 giorni dopo la loro fine."
@@ -87,15 +86,6 @@ export function EventList({ events, view }: { events: EventListItem[]; view: Eve
         )}
       </section>
 
-      <aside className="panel event-note">
-        <span className="eyebrow">COME FUNZIONA</span>
-        <h2>Un posto per organizzarsi.</h2>
-        <p>
-          Eventi serve a proporre un piano e raccogliere le risposte. Per parlarne, il gruppo
-          continua a usare la chat di sempre.
-        </p>
-        <span className="event-note-mark">✳</span>
-      </aside>
     </div>
   );
 }

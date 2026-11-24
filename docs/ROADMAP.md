@@ -125,7 +125,7 @@ Operational facts learned while going live:
 - Daily activity labels are Foto del giorno, Sondaggio, and Sfida del giorno. Select daily formats uniformly among types with eligible entries, then select an entry uniformly within the chosen type. All five pools (poll, photo, custom daily, head-to-head, within-team) were seeded on 23 November 2026.
 - MVP custom challenges use a numeric result with unit and target or a clearly defined completion task. Evidence is an in-app measurable result or text/photo proof reviewed by an Administrator; no GPS requirement.
 - Bet requires at least two distinct bettors other than the creator; refund all stakes if fewer bet by closing. The creator may also wager, under the same balance and one-wager rules as other members (decided 23 November 2026). Impostor discussion happens outside the app; players cast one secret in-app vote each.
-- Use Birre consistently as the reward name.
+- Use Birre consistently as the reward name. In numeric UI, show the amount followed by the beer-glass symbol (`25 🍺`) instead of writing the word after the number; team standings use the same symbol rather than "punti".
 - Monthly individual seasons and weekly randomly assigned team competitions, with the agreed score distribution rules in the product specification.
 - Equal monthly Birre totals share the same final ranking position, using dense ranking with no skipped positions (e.g. 1st, 2nd, 2nd, 3rd); every member receives a permanent end-of-season badge with their position and season month/year.
 - A tie in the weekly team competition does not change rewards: both teams receive their full accumulated points.

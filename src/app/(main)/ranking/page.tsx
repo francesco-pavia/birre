@@ -6,7 +6,7 @@ import { getRankingOverview } from "@/lib/scoring/data";
 import {
   TEAM_LABELS,
   formatMonthEyebrow,
-  formatPoints,
+  formatBirre,
   formatWeekRange,
 } from "@/lib/scoring/format";
 import type { TeamName } from "@/lib/supabase/database.types";
@@ -51,10 +51,7 @@ export default async function RankingPage() {
                     <Link href={`/profile/${row.userId}`}>{row.displayName}</Link>
                     {row.isViewer ? <small>Tu</small> : null}
                   </span>
-                  <strong>
-                    {formatPoints(row.score)}
-                    <small> Birre</small>
-                  </strong>
+                  <strong>{formatBirre(row.score)}</strong>
                 </li>
               ))}
             </ol>
@@ -83,9 +80,7 @@ export default async function RankingPage() {
                     <i className={`team-dot ${TEAM_DOT_CLASS[team]}`} />
                     {TEAM_LABELS[team]}
                   </span>
-                  <strong>
-                    {formatPoints(teamWeek.scores[team])} <small>punti</small>
-                  </strong>
+                  <strong>{formatBirre(teamWeek.scores[team])}</strong>
                 </div>
                 <p>
                   <span>Membri</span>

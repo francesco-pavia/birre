@@ -14,6 +14,7 @@ import {
 } from "@/lib/daily/actions";
 import type { DailyActivityView, DailyChallengeSpec } from "@/lib/daily/data";
 import { resizeForUpload } from "@/lib/daily/resize";
+import { formatBirre } from "@/lib/scoring/format";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -137,7 +138,7 @@ export function DailyChallenge({ activity }: { activity: DailyActivityView }) {
             <i className="live-dot" /> APPROVATA
           </span>
           <p className="daily-footnote">
-            Hai guadagnato {spec.reward} Birre
+            Hai guadagnato {formatBirre(spec.reward)}
             {submission.reviewNote ? ` · ${submission.reviewNote}` : ""}
           </p>
         </div>
@@ -184,7 +185,7 @@ export function DailyChallenge({ activity }: { activity: DailyActivityView }) {
 
       <span className="daily-footnote">
         {activity.completedCount ?? 0} di {activity.eligible} hanno completato
-        {activity.myPoints > 0 ? ` · hai guadagnato ${activity.myPoints} Birre` : ""}
+        {activity.myPoints > 0 ? ` · hai guadagnato ${formatBirre(activity.myPoints)}` : ""}
       </span>
     </div>
   );
@@ -241,9 +242,9 @@ export function ChallengeProposal() {
         <label className="field">
           <span>Ricompensa</span>
           <select name="reward" defaultValue="50">
-            <option value="25">25 Birre</option>
-            <option value="50">50 Birre</option>
-            <option value="100">100 Birre</option>
+            <option value="25">25 🍺</option>
+            <option value="50">50 🍺</option>
+            <option value="100">100 🍺</option>
           </select>
         </label>
         <p className="daily-footnote">

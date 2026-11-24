@@ -14,9 +14,9 @@ import {
   TEAM_LABELS,
   formatLedgerDate,
   formatMonthLabel,
-  formatPoints,
+  formatBirre,
   formatRank,
-  formatSignedPoints,
+  formatSignedBirre,
 } from "@/lib/scoring/format";
 
 export default async function ProfilePage() {
@@ -62,7 +62,7 @@ export default async function ProfilePage() {
           </p>
           <div className="profile-stats">
             <div>
-              <strong>{formatPoints(scoring.score)}</strong>
+              <strong>{formatBirre(scoring.score)}</strong>
               <span>Birre · {formatMonthLabel(scoring.month)}</span>
             </div>
             <div>
@@ -110,7 +110,7 @@ export default async function ProfilePage() {
                     {entry.note ? ` · ${entry.note}` : ""}
                   </small>
                 </div>
-                <b>{formatSignedPoints(entry.amount)}</b>
+                <b>{formatSignedBirre(entry.amount)}</b>
               </div>
             ))
           )}

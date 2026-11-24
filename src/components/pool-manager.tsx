@@ -87,9 +87,9 @@ export function EditableEntry({ entry }: { entry: PoolEntryView }) {
                 <label className="field">
                   <span>Ricompensa</span>
                   <select name="reward" defaultValue={String(entry.reward ?? 50)}>
-                    <option value="25">25 Birre</option>
-                    <option value="50">50 Birre</option>
-                    <option value="100">100 Birre</option>
+                    <option value="25">25 🍺</option>
+                    <option value="50">50 🍺</option>
+                    <option value="100">100 🍺</option>
                   </select>
                 </label>
               </>

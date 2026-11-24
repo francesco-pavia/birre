@@ -16,7 +16,7 @@ import {
 import { getScoringOverview } from "@/lib/scoring/data";
 import {
   TEAM_LABELS,
-  formatPoints,
+  formatBirre,
   formatWeekRange,
 } from "@/lib/scoring/format";
 import type { TeamName } from "@/lib/supabase/database.types";
@@ -60,10 +60,10 @@ export default async function HomePage() {
       ? "SFIDA DEL GIORNO"
       : "SONDAGGIO";
   const dailyPitch = isPhoto
-    ? "Indovina mese e anno della foto: 50 Birre se ci prendi."
+    ? "Indovina mese e anno della foto: 50 🍺 se ci prendi."
     : isChallenge
-      ? `Completa la sfida e invia la prova: ${daily?.challenge?.reward ?? 0} Birre dopo la revisione.`
-      : "25 Birre per votare, altre 25 se scegli l’opzione più votata.";
+      ? `Completa la sfida e invia la prova: ${daily?.challenge?.reward ?? 0} 🍺 dopo la revisione.`
+      : "25 🍺 per votare, altre 25 🍺 se scegli l’opzione più votata.";
   const dailyAction = daily
     ? daily.status === "closed"
       ? "Guarda com’è andata"
@@ -89,7 +89,7 @@ export default async function HomePage() {
       <section className="summary-strip" aria-label="Il tuo riepilogo">
         <div>
           <span className="metric-label">LE TUE BIRRE</span>
-          <strong className="metric-value">{formatPoints(scoring.score)}</strong>
+          <strong className="metric-value">{formatBirre(scoring.score)}</strong>
           <span className="muted">questo mese</span>
         </div>
         <div>
@@ -175,7 +175,7 @@ export default async function HomePage() {
                 <i className="team-dot birre-dot" />
                 Birre {scoring.team === "birre" ? <b className="you-tag">TU</b> : null}
               </span>
-              <strong>{formatPoints(scoring.teamWeek.scores.birre)}</strong>
+              <strong>{formatBirre(scoring.teamWeek.scores.birre)}</strong>
               <small>punti</small>
               <span className="score-line">
                 <i style={{ width: `${birreWidth}%` }} />
@@ -187,7 +187,7 @@ export default async function HomePage() {
                 <i className="team-dot salsicce-dot" />
                 Salsicce {scoring.team === "salsicce" ? <b className="you-tag">TU</b> : null}
               </span>
-              <strong>{formatPoints(scoring.teamWeek.scores.salsicce)}</strong>
+              <strong>{formatBirre(scoring.teamWeek.scores.salsicce)}</strong>
               <small>punti</small>
               <span className="score-line coral-line">
                 <i style={{ width: `${salsicceWidth}%` }} />
@@ -214,7 +214,6 @@ function UpcomingEventPanel({ event }: { event: EventListItem | null }) {
       <section className="panel event-panel">
         <SectionHeading eyebrow="PROSSIMO EVENTO" title="Il prossimo piano" link="/events" linkLabel="Tutti gli eventi" />
         <div className="event-empty">
-          <span aria-hidden="true">✳</span>
           <p>Nessun evento in programma. Proponi tu il prossimo piano.</p>
           <Link className="text-link" href="/events/new">Crea evento ↗</Link>
         </div>

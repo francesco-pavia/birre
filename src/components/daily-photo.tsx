@@ -15,6 +15,7 @@ import {
 import type { DailyActivityView } from "@/lib/daily/data";
 import { MONTH_NAMES, formatPhotoDate, photoYears } from "@/lib/daily/format";
 import { resizeForUpload } from "@/lib/daily/resize";
+import { formatBirre } from "@/lib/scoring/format";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -97,7 +98,7 @@ export function DailyPhoto({ activity }: { activity: DailyActivityView }) {
         <span className="eyebrow">FOTO DEL GIORNO · 50 BIRRE</span>
         <h2>{activity.title}</h2>
         <p>
-          Indovina mese e anno: 50 Birre se ci prendi, zero se sbagli.{" "}
+          Indovina mese e anno: 50 🍺 se ci prendi, zero se sbagli.{" "}
           {closed
             ? "L’attività è chiusa."
             : "Hai una sola ipotesi, quindi scegli bene."}
@@ -116,7 +117,7 @@ export function DailyPhoto({ activity }: { activity: DailyActivityView }) {
             {myGuess ? (
               <p className="daily-footnote">
                 La tua ipotesi: {myGuess} ·{" "}
-                {correct ? "hai guadagnato 50 Birre" : "nessuna Birre questa volta"}
+                {correct ? "hai guadagnato 50 🍺" : "nessuna Birre questa volta"}
               </p>
             ) : (
               <p className="daily-footnote">Non hai risposto in tempo.</p>
@@ -145,7 +146,7 @@ export function DailyPhoto({ activity }: { activity: DailyActivityView }) {
 
         <span className="daily-footnote">
           {activity.totalVotes} di {activity.eligible} hanno risposto
-          {activity.myPoints > 0 ? ` · hai guadagnato ${activity.myPoints} Birre` : ""}
+          {activity.myPoints > 0 ? ` · hai guadagnato ${formatBirre(activity.myPoints)}` : ""}
         </span>
 
         {state.status === "error" ? (

@@ -8,6 +8,7 @@ import {
   type DailyActionState,
 } from "@/lib/daily/actions";
 import type { PendingChallengeReview } from "@/lib/daily/review";
+import { formatBirre } from "@/lib/scoring/format";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -19,7 +20,7 @@ function ReviewItem({ review }: { review: PendingChallengeReview }) {
       <div className="review-copy">
         <strong>{review.displayName}</strong>
         <small>
-          {review.objective} · {review.reward} Birre
+          {review.objective} · {formatBirre(review.reward)}
         </small>
         {review.submittedValue !== null ? (
           <span className="review-value">

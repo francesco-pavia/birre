@@ -92,6 +92,15 @@ export function formatSignedPoints(value: number): string {
   return value > 0 ? `+${formatPoints(value)}` : formatPoints(value);
 }
 
+/** Birre amounts use the beer-glass symbol in place of the word "Birre". */
+export function formatBirre(value: number): string {
+  return `${formatPoints(value)} 🍺`;
+}
+
+export function formatSignedBirre(value: number): string {
+  return `${formatSignedPoints(value)} 🍺`;
+}
+
 export function formatLedgerDate(value: string): string {
   return dateTimeFormatter.format(new Date(value));
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageHeading, SectionHeading } from "@/components/ui";
-import { formatMonthLabel, formatPoints, formatRank, formatSignedPoints } from "@/lib/scoring/format";
+import { formatBirre, formatMonthLabel, formatRank, formatSignedBirre } from "@/lib/scoring/format";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { getMemberProfile } from "@/lib/profile/data";
 
@@ -47,7 +47,7 @@ export default async function InspectProfilePage({
           <p className="profile-bio">{profile.bio || "Nessuna bio scritta."}</p>
           <div className="profile-stats">
             <div>
-              <strong>{formatPoints(profile.score)}</strong>
+              <strong>{formatBirre(profile.score)}</strong>
               <span>Birre questo mese</span>
             </div>
             <div>
@@ -94,7 +94,7 @@ export default async function InspectProfilePage({
                   <span>
                     <strong>{formatRank(badge.position)} posto</strong>
                     <small>{formatMonthLabel(badge.seasonMonth)}</small>
-                    <small>{formatSignedPoints(badge.score)} Birre</small>
+                    <small>{formatSignedBirre(badge.score)}</small>
                   </span>
                 </span>
               ))}

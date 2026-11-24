@@ -4,7 +4,7 @@ import { useActionState, useState, useTransition, type FormEvent } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
 import { resizeForUpload } from "@/lib/daily/resize";
-import { TEAM_LABELS, formatWeekRange } from "@/lib/scoring/format";
+import { TEAM_LABELS, formatBirre, formatWeekRange } from "@/lib/scoring/format";
 import {
   proposeTeamChallenge,
   submitTeamContribution,
@@ -173,20 +173,24 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
       <div className="challenge-metric">
         <span>
           <b>
-            {headToHead && detail.progress
-              ? detail.progress.birre
-              : view.scores.birre}
+            {formatBirre(
+              headToHead && detail.progress
+                ? detail.progress.birre
+                : view.scores.birre,
+            )}
           </b>
-          <small>{headToHead ? "Birre · progresso" : "Birre · punti"}</small>
+          <small>{headToHead ? "progresso" : "punti"}</small>
         </span>
         <i>VS</i>
         <span>
           <b>
-            {headToHead && detail.progress
-              ? detail.progress.salsicce
-              : view.scores.salsicce}
+            {formatBirre(
+              headToHead && detail.progress
+                ? detail.progress.salsicce
+                : view.scores.salsicce,
+            )}
           </b>
-          <small>{headToHead ? "Salsicce · progresso" : "Salsicce · punti"}</small>
+          <small>{headToHead ? "progresso" : "punti"}</small>
         </span>
       </div>
 

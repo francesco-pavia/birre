@@ -8,6 +8,7 @@ import {
   type DailyActionState,
 } from "@/lib/daily/actions";
 import type { DailyActivityView } from "@/lib/daily/data";
+import { formatBirre } from "@/lib/scoring/format";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -40,7 +41,7 @@ export function DailyPoll({ activity }: { activity: DailyActivityView }) {
         <span className="eyebrow">SONDAGGIO · 25 BIRRE + BONUS</span>
         <h2>{activity.title}</h2>
         <p>
-          25 Birre per votare, altre 25 se scegli l&apos;opzione più votata.{" "}
+          25 🍺 per votare, altre 25 🍺 se scegli l’opzione più votata.{" "}
           {closed ? "Il sondaggio è chiuso." : "Puoi cambiare voto fino alla chiusura."}
         </p>
         {closed && winner ? (
@@ -85,7 +86,7 @@ export function DailyPoll({ activity }: { activity: DailyActivityView }) {
 
       <span className="daily-footnote">
         {activity.totalVotes} di {activity.eligible} hanno votato
-        {activity.myPoints > 0 ? ` · hai guadagnato ${activity.myPoints} Birre` : ""}
+        {activity.myPoints > 0 ? ` · hai guadagnato ${formatBirre(activity.myPoints)}` : ""}
       </span>
 
       {voteState.status === "error" ? (

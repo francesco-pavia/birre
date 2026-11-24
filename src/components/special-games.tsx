@@ -21,7 +21,7 @@ import {
   voidGame,
 } from "@/lib/games/actions";
 import type { GameView, GamesView, StartedGame } from "@/lib/games/data";
-import { formatPoints } from "@/lib/scoring/format";
+import { formatBirre } from "@/lib/scoring/format";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -104,7 +104,7 @@ function CreatePanel({ view }: { view: GamesView }) {
               <span>Chiusura (ora di Zurigo)</span>
               <input name="closes_at" type="datetime-local" required />
             </label>
-            <p className="daily-footnote">Entro sette giorni da adesso. Il tuo saldo: {formatPoints(view.balance)} Birre.</p>
+            <p className="daily-footnote">Entro sette giorni da adesso. Il tuo saldo: {formatBirre(view.balance)}.</p>
           </ActionForm>
         </div>
 
@@ -157,7 +157,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
         <h3>{game.title}</h3>
         <p className="muted">
           {game.participants} partecipanti
-          {game.prize !== null ? ` · posta ${formatPoints(game.prize)} Birre` : ""}
+          {game.prize !== null ? ` · posta ${formatBirre(game.prize)}` : ""}
           {game.kind === "impostor" && game.myRole
             ? ` · il tuo ruolo: ${game.myRole === "impostor" ? "impostore" : "membro"}`
             : ""}
@@ -238,7 +238,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
           ))}
           {game.myBet ? (
             <p className="daily-footnote">
-              La tua puntata: {game.options[game.myBet.option]} · {game.myBet.stake} Birre
+              La tua puntata: {game.options[game.myBet.option]} · {formatBirre(game.myBet.stake)}
             </p>
           ) : null}
         </div>
@@ -374,7 +374,7 @@ export function SpecialGames({ view }: { view: GamesView }) {
           <span className="eyebrow">QUANDO VUOI</span>
           <h2>Partite speciali</h2>
         </div>
-        <span className="season-chip">{formatPoints(view.balance)} Birre</span>
+        <span className="season-chip">{formatBirre(view.balance)}</span>
       </div>
       <p className="muted section-description">
         Crea una partita, invita chi vuoi e gioca con le Birre del gruppo.
