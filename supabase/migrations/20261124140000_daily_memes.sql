@@ -3,9 +3,6 @@
 -- captions it in the browser, memes stay anonymous while voting, and each
 -- creator receives 10 Birre per vote when the activity closes.
 
-alter type public.daily_activity_kind add value if not exists 'meme';
-alter type public.point_reason add value if not exists 'daily_meme_vote';
-
 insert into public.daily_pool_state (kind)
 values ('meme')
 on conflict (kind) do nothing;
