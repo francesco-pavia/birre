@@ -237,6 +237,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .daily-poll-art small{font-size:10px;font-weight:800;letter-spacing:1.6px;color:var(--muted)}
 .poll-proposal{margin-top:12px;border:1px dashed var(--line);border-radius:15px;padding:14px 16px;background:var(--surface-sunk)}
 .poll-proposal summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--link)}
+.poll-proposal .poll-proposal{margin-top:10px;background:var(--surface)}
 .poll-proposal[open] summary{margin-bottom:6px}
 .play-panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .play-panel{display:grid;gap:8px;align-content:start;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);text-decoration:none;color:var(--ink);transition:transform .15s ease}

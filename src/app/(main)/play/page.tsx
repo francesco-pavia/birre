@@ -68,9 +68,6 @@ export default async function PlayPage() {
   return (
     <>
       <PageHeading eyebrow={`OGGI · ${formatToday()}`} title="Gioca" />
-      <div className="play-intro">
-        <p>Una cosa al giorno, due sfide a settimana, una partita quando vuoi.</p>
-      </div>
       <div className="play-panel-grid">
         {panels.map((panel) => (
           <Link className="play-panel" href={panel.href} key={panel.href}>
