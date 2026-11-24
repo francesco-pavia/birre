@@ -893,6 +893,16 @@ export type Database = {
           is_viewer: boolean;
         }[];
       };
+      get_all_time_leaderboard: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          user_id: string;
+          display_name: string;
+          score: number;
+          position: number;
+          is_viewer: boolean;
+        }[];
+      };
       ensure_daily_activity: {
         Args: Record<PropertyKey, never>;
         Returns: string | null;

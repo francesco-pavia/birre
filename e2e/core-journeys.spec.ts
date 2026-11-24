@@ -124,6 +124,7 @@ test("a member can open the ranking and their profile", async ({ page }) => {
   const ranking = await page.goto("/ranking");
   expect(ranking?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Classifica", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Classifica assoluta", level: 2 })).toBeVisible();
 
   const profile = await page.goto("/profile");
   expect(profile?.status()).toBe(200);

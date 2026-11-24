@@ -59,7 +59,7 @@ The app is organized around five primary sections:
 1. **Home** — the daily dashboard. It highlights the active monthly season, the current weekly team battle, challenges that need attention, recent group activity, and upcoming events. It should quickly answer: "What is happening, and what can I do today?"
 2. **Gioca** — the interactive area for daily activities, team challenges, and special games.
 3. **Eventi** — the social planning area for dinners, nights out, parties, outings, and trips, including invitations, RSVPs, and planning details.
-4. **Classifica** — individual monthly standings, weekly team results, permanent season badges, and previous season results.
+4. **Classifica** — individual monthly standings, an all-time individual ranking, weekly team results, permanent season badges, and previous season results.
 5. **Profilo** — a member's identity, personal statistics, private Birre transaction history, season badges, and preferences.
 
 These are the agreed top-level product areas. Exact page layouts can evolve without changing the five-section structure. MVP scope is defined in Section 9.
@@ -195,7 +195,7 @@ The MVP includes:
 - A transparent, auditable points ledger.
 - Installable, responsive PWA foundations.
 
-Defer event check-in rewards and event check-in QR codes, event photos, event discussion, event budgets/expenses, the all-time leaderboard, levels and achievements beyond the agreed permanent season badges, and all push notifications. Also defer sophisticated trip itineraries, rich media albums, multiple groups, public profiles, and integrations with external social platforms.
+Defer event check-in rewards and event check-in QR codes, event photos, event discussion, event budgets/expenses, levels and achievements beyond the agreed permanent season badges, and all push notifications. The all-time individual ranking is now in scope: it sums every member's Birre across all seasons and is shown on Classifica. Also defer sophisticated trip itineraries, rich media albums, multiple groups, public profiles, and integrations with external social platforms.
 
 For the initial release, event details and RSVP are the event interaction. Do not add event photos, check-in/reward mechanics, comments, event polls, or expenses/budgets. Group polls are part of Play.
 

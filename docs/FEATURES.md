@@ -83,7 +83,7 @@ Events include dinners, nights out, parties, day trips, multi-day trips, and oth
 
 **Purpose:** Make individual progression and the weekly team competition transparent and fun.
 
-The Classifica section provides the monthly individual ranking and weekly team results. There is no all-time ranking in the MVP. Keep individual monthly standings distinct from weekly team standings and make each period clear.
+The Classifica section provides the monthly individual ranking, an all-time individual ranking, and weekly team results. Keep individual monthly standings, all-time standings, and weekly team standings distinct and make each period clear.
 
 ### Monthly individual leaderboard
 
@@ -96,7 +96,13 @@ The Classifica section provides the monthly individual ranking and weekly team r
 - Members can inspect their own transactions; individual Birre transaction history is private and is not visible to other members.
 
 
-The all-time leaderboard is deferred. Keep monthly season history and permanent season badges.
+### All-time individual leaderboard
+
+- Added on 24 November 2026 as a product decision change.
+- It ranks active members by the sum of their entire Birre ledger across every season, including the one in progress — net of stakes, payouts, refunds, and corrections.
+- It uses the same dense ranking rule as the monthly leaderboard, so equal totals share a position.
+- Removed members are excluded, consistent with the monthly leaderboard and private-group access.
+- It is a separate panel on Classifica; monthly standings and permanent season badges remain unchanged. Keep monthly season history and permanent season badges.
 
 ### Weekly team competition
 

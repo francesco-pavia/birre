@@ -76,6 +76,24 @@ export function currentSeasonMonth(now: Date = new Date()): string {
   return `${year}-${month}-01`;
 }
 
+type LeaderboardRpcRow = {
+  user_id: string;
+  display_name: string;
+  score: number;
+  position: number;
+  is_viewer: boolean;
+};
+
+function toLeaderboardRows(data: LeaderboardRpcRow[]): LeaderboardRow[] {
+  return data.map((row) => ({
+    userId: row.user_id,
+    displayName: row.display_name,
+    score: row.score,
+    position: row.position,
+    isViewer: row.is_viewer,
+  }));
+}
+
 async function loadLeaderboard(
   supabase: Client,
   month?: string,
@@ -86,13 +104,16 @@ async function loadLeaderboard(
 
   if (error) throw new Error(error.message);
 
-  return data.map((row) => ({
-    userId: row.user_id,
-    displayName: row.display_name,
-    score: row.score,
-    position: row.position,
-    isViewer: row.is_viewer,
-  }));
+  return toLeaderboardRows(data);
+}
+
+/** Net Birre over every season, including the one in progress. */
+async function loadAllTimeLeaderboard(supabase: Client): Promise<LeaderboardRow[]> {
+  const { data, error } = await supabase.rpc("get_all_time_leaderboard");
+
+  if (error) throw new Error(error.message);
+
+  return toLeaderboardRows(data);
 }
 
 async function loadCurrentTeamWeek(
@@ -197,10 +218,11 @@ async function loadScoringOverview(): Promise<ScoringSummary> {
   };
 }
 
-/** Rankings page: full standings plus the current team week. */
+/** Rankings page: monthly and all-time standings plus the current team week. */
 async function loadRankingOverview(): Promise<{
   month: string;
   leaderboard: LeaderboardRow[];
+  allTimeLeaderboard: LeaderboardRow[];
   teamWeek: TeamWeekView;
 }> {
   const supabase = await createClient();
@@ -209,12 +231,13 @@ async function loadRankingOverview(): Promise<{
   if (userError) throw new Error(userError.message);
   if (!userData.user) throw new Error("Authentication required");
 
-  const [leaderboard, teamWeek] = await Promise.all([
+  const [leaderboard, allTimeLeaderboard, teamWeek] = await Promise.all([
     loadLeaderboard(supabase),
+    loadAllTimeLeaderboard(supabase),
     loadCurrentTeamWeek(supabase, userData.user.id),
   ]);
 
-  return { month: currentSeasonMonth(), leaderboard, teamWeek };
+  return { month: currentSeasonMonth(), leaderboard, allTimeLeaderboard, teamWeek };
 }
 
 async function loadMyLedger(limit = 30): Promise<LedgerEntry[]> {

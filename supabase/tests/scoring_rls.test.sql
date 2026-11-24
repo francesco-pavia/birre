@@ -120,6 +120,13 @@ select throws_ok(
 );
 
 select throws_ok(
+  $$select public.get_all_time_leaderboard()$$,
+  '42501',
+  null,
+  'an outsider cannot read the all-time leaderboard'
+);
+
+select throws_ok(
   $$insert into public.point_transactions (user_id, amount, reason)
     values ('55555555-5555-5555-5555-555555555555', 10, 'correction')$$,
   '42501',
@@ -230,6 +237,44 @@ select is(
     where user_id = '44444444-4444-4444-4444-444444444444'),
   0,
   'a removed member November score is not exposed'
+);
+
+-- ---------------------------------------------------------------------------
+-- All-time leaderboard
+-- ---------------------------------------------------------------------------
+
+select is(
+  (select count(*)::int from public.get_all_time_leaderboard()),
+  3,
+  'the all-time leaderboard contains active members only'
+);
+
+select is(
+  (select score from public.get_all_time_leaderboard()
+    where user_id = '22222222-2222-2222-2222-222222222222'),
+  170::bigint,
+  'the all-time leaderboard sums the whole ledger'
+);
+
+select is(
+  (select position from public.get_all_time_leaderboard()
+    where user_id = '22222222-2222-2222-2222-222222222222'),
+  1::bigint,
+  'the all-time leaderboard ranks by total score'
+);
+
+select is(
+  (select is_viewer from public.get_all_time_leaderboard()
+    where user_id = '22222222-2222-2222-2222-222222222222'),
+  true,
+  'the all-time leaderboard marks the viewer row'
+);
+
+select is(
+  (select count(*)::int from public.get_all_time_leaderboard()
+    where user_id = '44444444-4444-4444-4444-444444444444'),
+  0,
+  'a removed member does not appear in the all-time leaderboard'
 );
 
 reset role;

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { MemberAvatar } from "@/components/member-avatar";
 import { PageHeading, SectionHeading } from "@/components/ui";
-import { getRankingOverview } from "@/lib/scoring/data";
+import { getRankingOverview, type LeaderboardRow } from "@/lib/scoring/data";
 import {
   TEAM_LABELS,
   formatMonthEyebrow,
@@ -26,8 +26,22 @@ const TEAM_CARD_CLASS: Record<TeamName, string> = {
   salsicce: "salsicce-team",
 };
 
+function RankRow({ row }: { row: LeaderboardRow }) {
+  return (
+    <li>
+      <span className="rank-number">{row.position}</span>
+      <MemberAvatar userId={row.userId} displayName={row.displayName} />
+      <span className="rank-name">
+        <Link href={`/profile/${row.userId}`}>{row.displayName}</Link>
+        {row.isViewer ? <small>Tu</small> : null}
+      </span>
+      <strong>{formatBirre(row.score)}</strong>
+    </li>
+  );
+}
+
 export default async function RankingPage() {
-  const { month, leaderboard, teamWeek } = await getRankingOverview();
+  const { month, leaderboard, allTimeLeaderboard, teamWeek } = await getRankingOverview();
   const weekRange = formatWeekRange(teamWeek.startsAt, teamWeek.endsAt);
   const teamOrder: TeamName[] = ["birre", "salsicce"];
 
@@ -44,15 +58,7 @@ export default async function RankingPage() {
           ) : (
             <ol className="ranking-list">
               {leaderboard.map((row) => (
-                <li key={row.userId}>
-                  <span className="rank-number">{row.position}</span>
-                  <MemberAvatar userId={row.userId} displayName={row.displayName} />
-                  <span className="rank-name">
-                    <Link href={`/profile/${row.userId}`}>{row.displayName}</Link>
-                    {row.isViewer ? <small>Tu</small> : null}
-                  </span>
-                  <strong>{formatBirre(row.score)}</strong>
-                </li>
+                <RankRow row={row} key={row.userId} />
               ))}
             </ol>
           )}
@@ -104,6 +110,24 @@ export default async function RankingPage() {
             Le sfide assegnano punti alla squadra; a fine settimana il totale di ogni
             squadra viene accreditato a tutti i suoi membri.
           </p>
+        </section>
+
+        <section className="panel all-time-panel">
+          <SectionHeading eyebrow="TUTTI I TEMPI" title="Classifica assoluta" />
+          <p className="muted">
+            Tutte le Birre guadagnate finora, somma di ogni stagione. I pari merito
+            condividono la posizione.
+          </p>
+
+          {allTimeLeaderboard.length === 0 ? (
+            <p className="muted">Nessun membro attivo da classificare.</p>
+          ) : (
+            <ol className="ranking-list">
+              {allTimeLeaderboard.map((row) => (
+                <RankRow row={row} key={row.userId} />
+              ))}
+            </ol>
+          )}
         </section>
       </div>
     </>
