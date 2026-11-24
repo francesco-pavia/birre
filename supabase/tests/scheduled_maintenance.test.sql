@@ -44,5 +44,33 @@ select is(
   'maintenance, history and push-flush cron jobs are scheduled'
 );
 
+select ok(
+  exists (
+    select 1
+    from cron.job j
+    where j.jobname = 'birre-push-flush'
+      and (
+        (
+          j.command like '%net.http_post%'
+          and exists (
+            select 1 from pg_proc p
+            join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'net' and p.proname = 'http_post'
+          )
+        )
+        or
+        (
+          j.command like '%extensions.http_post%'
+          and exists (
+            select 1 from pg_proc p
+            join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'extensions' and p.proname = 'http_post'
+          )
+        )
+      )
+  ),
+  'the push flush job calls an installed http_post function'
+);
+
 select * from finish();
 rollback;
