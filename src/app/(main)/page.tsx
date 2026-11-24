@@ -135,6 +135,7 @@ export default async function HomePage() {
                     ? String(daily?.challenge?.reward ?? "✦")
                     : "25+25"}
             </strong>
+            <span className="daily-poll-glyph" aria-hidden="true">🍺</span>
             <small>
               {daily?.status === "closed" ? "RISULTATO PRONTO" : "BIRRE IN PALIO"}
             </small>
@@ -176,7 +177,6 @@ export default async function HomePage() {
                 Birre {scoring.team === "birre" ? <b className="you-tag">TU</b> : null}
               </span>
               <strong>{formatBirre(scoring.teamWeek.scores.birre)}</strong>
-              <small>punti</small>
               <span className="score-line">
                 <i style={{ width: `${birreWidth}%` }} />
               </span>
@@ -188,7 +188,6 @@ export default async function HomePage() {
                 Salsicce {scoring.team === "salsicce" ? <b className="you-tag">TU</b> : null}
               </span>
               <strong>{formatBirre(scoring.teamWeek.scores.salsicce)}</strong>
-              <small>punti</small>
               <span className="score-line coral-line">
                 <i style={{ width: `${salsicceWidth}%` }} />
               </span>
