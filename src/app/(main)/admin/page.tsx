@@ -1,4 +1,4 @@
-import { PageHeading, SectionHeading } from "@/components/ui";
+import { PageHeading } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/identity";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { getPendingChallengeReviews } from "@/lib/daily/review";
@@ -7,6 +7,7 @@ import { getAdminPoolEntries } from "@/lib/pool/data";
 import { getPendingTeamContributionReviews, getPendingTeamReviews } from "@/lib/team/review";
 import { createClient } from "@/lib/supabase/server";
 
+import { AdminCollapsible } from "@/components/admin-collapsible";
 import { MemberAvatar } from "@/components/member-avatar";
 import { AdminPoolPanel } from "@/components/pool-manager";
 import { AdminGameVoidList } from "@/components/special-games";
@@ -77,6 +78,7 @@ export default async function AdminPage() {
     return a.status === "active" ? -1 : 1;
   });
 
+  const activeCount = memberships.filter((membership) => membership.status === "active").length;
   const viewerIsCreator = identity.membership.role === "creator";
   const adjustableMembers = memberships
     .filter((membership) => membership.status === "active")
@@ -96,11 +98,10 @@ export default async function AdminPage() {
       />
 
       <div className="admin-layout">
-        <section className="panel admin-panel">
-          <SectionHeading eyebrow="GRUPPO" title="Membri" />
+        <AdminCollapsible eyebrow="GRUPPO" title="Membri" count={activeCount}>
           <p className="panel-subtitle">
-            {memberships.filter((membership) => membership.status === "active").length} membri
-            attivi. Il Mastro Birraio può nominare o revocare i Salsicciari Maggiori.
+            {activeCount} membri attivi. Il Mastro Birraio può nominare o revocare i
+            Salsicciari Maggiori.
           </p>
 
           <ul className="admin-member-list">
@@ -150,21 +151,35 @@ export default async function AdminPage() {
               );
             })}
           </ul>
-        </section>
+        </AdminCollapsible>
 
-        <AdminBirreAdjustment members={adjustableMembers} />
+        <AdminCollapsible eyebrow="BIRRE" title="Modifica saldo">
+          <AdminBirreAdjustment members={adjustableMembers} />
+        </AdminCollapsible>
 
-        <InvitationManager invitations={invitations} />
+        <AdminCollapsible eyebrow="INVITI" title="Invita nel gruppo" count={invitations.length}>
+          <InvitationManager invitations={invitations} />
+        </AdminCollapsible>
 
-        <ChallengeReviewQueue reviews={challengeReviews} />
+        <AdminCollapsible eyebrow="SFIDE" title="Completamenti da revisionare" count={challengeReviews.length}>
+          <ChallengeReviewQueue reviews={challengeReviews} />
+        </AdminCollapsible>
 
-        <TeamReviewQueue reviews={teamReviews} />
+        <AdminCollapsible eyebrow="SQUADRE" title="Risultati da revisionare" count={teamReviews.length}>
+          <TeamReviewQueue reviews={teamReviews} />
+        </AdminCollapsible>
 
-        <TeamContributionReviewQueue reviews={contributionReviews} />
+        <AdminCollapsible eyebrow="SQUADRE" title="Contributi da revisionare" count={contributionReviews.length}>
+          <TeamContributionReviewQueue reviews={contributionReviews} />
+        </AdminCollapsible>
 
-        <AdminPoolPanel entries={poolEntries} />
+        <AdminCollapsible eyebrow="POOL" title="Proposte nel pool" count={poolEntries.length}>
+          <AdminPoolPanel entries={poolEntries} />
+        </AdminCollapsible>
 
-        <AdminGameVoidList games={startedGames} />
+        <AdminCollapsible eyebrow="PARTITE" title="Partite avviate" count={startedGames.length}>
+          <AdminGameVoidList games={startedGames} />
+        </AdminCollapsible>
       </div>
     </>
   );

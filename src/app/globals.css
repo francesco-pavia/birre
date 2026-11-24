@@ -181,6 +181,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* Administration */
 .admin-layout{display:grid;grid-template-columns:1fr 1fr;gap:17px;align-items:start}
 .admin-panel{min-width:0}
+.admin-collapsible{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);padding:0 16px;min-width:0}
+.admin-collapsible summary{display:flex;align-items:center;gap:9px;min-height:56px;cursor:pointer;list-style:none}
+.admin-collapsible summary::-webkit-details-marker{display:none}
+.admin-collapsible summary strong{font:800 14px var(--display);flex:1;min-width:0}
+.admin-collapsible .admin-chevron{font-size:16px;color:var(--muted)}
+.admin-collapsible[open] .admin-chevron{transform:rotate(180deg)}
+.admin-collapsible-body{padding:0 0 16px;border-top:1px solid var(--line-soft)}
+.admin-collapsible-body .section-heading{display:none}
+.admin-collapsible-body>.panel{border:0;box-shadow:none;background:transparent;padding:14px 0 0}
+.admin-collapsible-body>.panel .panel-subtitle{margin-top:0}
 .admin-member-list,.admin-invitation-list{list-style:none;margin:0;padding:0}
 .admin-member-list li{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--line-soft);flex-wrap:wrap}
 .admin-member-copy{flex:1;min-width:120px;display:grid}
