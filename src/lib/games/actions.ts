@@ -8,6 +8,8 @@ import type { DailyActionState } from "@/lib/daily/actions";
 import { zurichWallClockToInstant } from "@/lib/events/time";
 import { createClient } from "@/lib/supabase/server";
 
+export type WheelActionState = DailyActionState & { winnerId?: string | null };
+
 const OK = (message: string): DailyActionState => ({ status: "saved", message });
 const FAIL = (message: string): DailyActionState => ({ status: "error", message });
 
@@ -99,20 +101,40 @@ export async function inviteToGame(
   formData: FormData,
 ): Promise<DailyActionState> {
   const gameId = String(formData.get("game_id") ?? "");
-  const userId = String(formData.get("user_id") ?? "");
+  const userIds = [...new Set(formData.getAll("user_id").map(String).filter(Boolean))];
 
-  if (!gameId || !userId) return FAIL("Invito non valido.");
+  if (!gameId || userIds.length === 0) return FAIL("Seleziona almeno un membro.");
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("invite_to_game", {
-    p_game_id: gameId,
-    p_user: userId,
-  });
-
-  if (error) return fail(error, "Non siamo riusciti a inviare l’invito.");
+  for (const userId of userIds) {
+    const { error } = await supabase.rpc("invite_to_game", {
+      p_game_id: gameId,
+      p_user: userId,
+    });
+    if (error) return fail(error, "Non siamo riusciti a inviare tutti gli inviti.");
+  }
 
   refresh();
-  return OK("Invito inviato.");
+  return OK(`Inviti inviati: ${userIds.length}.`);
+}
+
+export async function setCreatorPlays(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const plays = formData.get("plays") === "true";
+  if (!gameId) return FAIL("Partita non valida.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_creator_plays", {
+    p_game_id: gameId,
+    p_plays: plays,
+  });
+  if (error) return fail(error, "Non siamo riusciti ad aggiornare la tua partecipazione.");
+
+  refresh();
+  return OK(plays ? "Giochi anche tu." : "Non giochi in questa partita.");
 }
 
 export async function respondToInvite(
@@ -285,17 +307,21 @@ export async function recordOutcome(
 export async function drawWheel(
   _previous: DailyActionState,
   formData: FormData,
-): Promise<DailyActionState> {
+): Promise<WheelActionState> {
   const gameId = String(formData.get("game_id") ?? "");
   if (!gameId) return FAIL("Partita non valida.");
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("draw_wheel", { p_game_id: gameId });
+  const { data, error } = await supabase.rpc("draw_wheel", { p_game_id: gameId });
 
   if (error) return fail(error, "Non siamo riusciti a girare la ruota.");
 
   refresh();
-  return OK("Ruota girata: la posta è stata assegnata.");
+  return {
+    status: "saved",
+    message: "Ruota girata: il premio è stato assegnato.",
+    winnerId: data ?? null,
+  };
 }
 
 export async function castVote(

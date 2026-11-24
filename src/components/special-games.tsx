@@ -5,6 +5,7 @@ import { useActionState, type ReactNode } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
 import { ConfirmAction } from "@/components/confirm-action";
+import { WheelStage } from "@/components/wheel-stage";
 import {
   cancelGame,
   castVote,
@@ -13,8 +14,8 @@ import {
   createBet,
   createImpostor,
   createWheel,
-  drawWheel,
   inviteToGame,
+  setCreatorPlays,
   placeBet,
   recordOutcome,
   respondToInvite,
@@ -116,7 +117,7 @@ export function CreatePanel({ balance }: { balance: number }) {
           <p>La posta viene trattenuta all’inizio e va a chi esce estratto.</p>
           <ActionForm action={createWheel} buttons={[{ label: "Crea la ruota" }]}>
             <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
-            <label className="field"><span>Posta in Birre</span><input name="prize" type="number" min="1" required /></label>
+            <label className="field"><span>Premio in Birre (max 100, nuove Birre)</span><input name="prize" type="number" min="1" max="100" required /></label>
           </ActionForm>
         </div>
 
@@ -142,10 +143,12 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
   const cancelled = game.status === "cancelled" || game.status === "voided";
   const pendingInvite = game.myInvite === "pending";
   const participant = game.isCreator || game.myInvite === "accepted";
-
-  // The RPC validates duplicates and returns a clear message, so the picker can
-  // simply offer every other active member.
-  const available = view.members.filter((member) => member.id !== view.viewerId);
+  const wheelParticipants = game.kind === "wheel"
+    ? game.participantIds.map((id) => ({
+        id,
+        displayName: view.members.find((person) => person.id === id)?.displayName ?? "Ex membro",
+      }))
+    : [];
 
   return (
     <article className="game-card">
@@ -158,7 +161,9 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
         <h3>{game.title}</h3>
         <p className="muted">
           {game.participants} partecipanti
-          {game.prize !== null ? ` · posta ${formatBirre(game.prize)}` : ""}
+          {game.prize !== null
+            ? ` · ${game.kind === "wheel" ? "premio" : "posta"} ${formatBirre(game.prize)}`
+            : ""}
           {game.kind === "impostor" && game.myRole
             ? ` · il tuo ruolo: ${game.myRole === "impostor" ? "impostore" : "membro"}`
             : ""}
@@ -182,22 +187,40 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
 
       {game.isCreator && game.status === "inviting" ? (
         <div className="game-invite">
-          <p className="muted">Invita i membri: la partita parte quando tutti accettano. Gli inviti scadono dopo 24 ore.</p>
-          {available.length > 0 ? (
+          <p className="muted">
+            Seleziona chi invitare: la partita parte quando tutti accettano. Gli
+            inviti scadono dopo 24 ore.
+          </p>
+          <div className="creator-play-form">
             <ActionForm
-              action={inviteToGame}
-              compact
+              action={setCreatorPlays}
               fields={[{ name: "game_id", value: game.id }]}
-              buttons={[{ label: "Invita" }]}
+              buttons={[{ label: "Aggiorna partecipazione" }]}
             >
-              <select name="user_id" required defaultValue="" aria-label="Scegli il membro da invitare">
-                <option value="" disabled>Scegli un membro</option>
-                {available.map((member) => (
-                  <option key={member.id} value={member.id}>{member.displayName}</option>
-                ))}
-              </select>
+              <label className="checkbox-field">
+                <input type="checkbox" name="plays" value="true" defaultChecked={game.creatorPlays} />
+                <span>
+                  <strong>Tu · organizzatore</strong>
+                  <small>Tieni il segno di spunta per giocare anche tu.</small>
+                </span>
+              </label>
             </ActionForm>
-          ) : null}
+          </div>
+          <ActionForm
+            action={inviteToGame}
+            compact
+            fields={[{ name: "game_id", value: game.id }]}
+            buttons={[{ label: "Invita selezionati" }]}
+          >
+            {view.members
+              .filter((member) => member.id !== view.viewerId)
+              .map((member) => (
+                <label className="checkbox-field" key={member.id}>
+                  <input type="checkbox" name="user_id" value={member.id} />
+                  <span>{member.displayName}</span>
+                </label>
+              ))}
+          </ActionForm>
           <ActionForm
             action={startGame}
             compact
@@ -209,7 +232,11 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
             initial={INITIAL}
             label="Annulla"
             confirmLabel="Annulla la partita"
-            description="Annullare la partita? Tutte le puntate e la posta verranno restituite ai membri."
+            description={
+              game.kind === "wheel"
+                ? "Annullare la partita? Nessuna Birre è stata messa in palio."
+                : "Annullare la partita? Tutte le puntate e la posta verranno restituite ai membri."
+            }
             fields={{ game_id: game.id }}
           />
         </div>
@@ -274,12 +301,14 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
         </div>
       ) : null}
 
-      {game.kind === "wheel" && game.status === "active" && game.isCreator ? (
-        <ActionForm
-          action={drawWheel}
-          compact
-          fields={[{ name: "game_id", value: game.id }]}
-          buttons={[{ label: "Gira la ruota" }]}
+      {game.kind === "wheel" && game.status === "active" ? (
+        <WheelStage
+          gameId={game.id}
+          participants={wheelParticipants}
+          winnerId={game.winnerId}
+          isCreator={game.isCreator}
+          active
+          prize={game.prize ?? 0}
         />
       ) : null}
 
@@ -319,6 +348,16 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
                 : `Ha vinto: ${game.options[game.winningOption ?? 0] ?? "—"}`}
             </p>
           ) : null}
+          {game.kind === "wheel" && finished ? (
+            <WheelStage
+              gameId={game.id}
+              participants={wheelParticipants}
+              winnerId={game.winnerId}
+              isCreator={game.isCreator}
+              active={false}
+              prize={game.prize ?? 0}
+            />
+          ) : null}
           {reveal?.revealed ? (
             <div>
               <p>
@@ -335,7 +374,13 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
               </ul>
             </div>
           ) : null}
-          {cancelled ? <p>Partita annullata: le Birre sono state restituite.</p> : null}
+          {cancelled ? (
+            <p>
+              {game.kind === "wheel"
+                ? "Partita annullata: nessuna Birre era stata messa in palio."
+                : "Partita annullata: le Birre sono state restituite."}
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -345,7 +390,11 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
           initial={INITIAL}
           label="Annulla"
           confirmLabel="Annulla la partita"
-          description="Annullare la partita? Tutte le puntate e la posta verranno restituite ai membri."
+          description={
+            game.kind === "wheel"
+              ? "Annullare la partita? Nessuna Birre è stata messa in palio."
+              : "Annullare la partita? Tutte le puntate e la posta verranno restituite ai membri."
+          }
           fields={{ game_id: game.id }}
         />
       ) : null}
@@ -354,19 +403,15 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
 }
 
 export function SpecialGames({ view }: { view: GamesView }) {
-  const invites = view.games.filter((game) => game.myInvite === "pending");
+  const isClosed = (game: GameView) =>
+    game.status === "finished" || game.status === "cancelled" || game.status === "voided";
+  const invites = view.games.filter((game) => game.myInvite === "pending" && !isClosed(game));
   const active = view.games.filter(
     (game) =>
-      game.myInvite === "accepted" ||
-      game.isCreator ||
-      (game.status !== "inviting" && game.status !== "finished"),
+      !isClosed(game) &&
+      (game.myInvite === "accepted" || game.isCreator || game.status !== "inviting"),
   );
-  const past = view.games.filter(
-    (game) =>
-      game.status === "finished" ||
-      game.status === "cancelled" ||
-      game.status === "voided",
-  );
+  const past = view.games.filter(isClosed);
 
   return (
     <section className="play-section">
@@ -413,9 +458,11 @@ export function SpecialGames({ view }: { view: GamesView }) {
         </div>
       ) : null}
 
-      <Link className="button button-dark" href="/play/crea">
-        Crea un gioco
-      </Link>
+      <div className="game-create-row">
+        <Link className="button button-dark" href="/play/crea">
+          Crea un gioco
+        </Link>
+      </div>
     </section>
   );
 }

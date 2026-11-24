@@ -92,6 +92,7 @@ test("a member opens a Gioca section from the overview", async ({ page }) => {
   await signInAsMember(page);
   const response = await page.goto("/play");
   expect(response?.status()).toBe(200);
+  await expect(page.locator(".play-panel")).toHaveCount(5);
   await page.getByRole("link", { name: /Attività del giorno/ }).click();
   await expect(page).toHaveURL(/\/play\/giornaliera$/);
 });

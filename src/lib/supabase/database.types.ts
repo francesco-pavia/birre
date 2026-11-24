@@ -1017,6 +1017,10 @@ export type Database = {
         Args: { p_event_id: string };
         Returns: undefined;
       };
+      set_creator_plays: {
+        Args: { p_game_id: string; p_plays: boolean };
+        Returns: undefined;
+      };
       claim_push_notifications: {
         Args: { p_limit?: number };
         Returns: {

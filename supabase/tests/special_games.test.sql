@@ -410,6 +410,32 @@ select lives_ok(
   'a member can create a wheel'
 );
 
+select throws_ok(
+  $$select public.create_wheel('Ruota troppo ricca', 101)$$,
+  '22023', null,
+  'a wheel prize cannot exceed 100 Birre'
+);
+
+select lives_ok(
+  $$select public.set_creator_plays(
+      (select id from public.special_games where kind = 'wheel'), false)$$,
+  'the creator can opt out of playing'
+);
+
+select is(
+  (select count(*)::int from public.game_participants
+   where game_id = (select id from public.special_games where kind = 'wheel')
+     and user_id = '11111111-1111-1111-1111-111111111111'),
+  0,
+  'the creator is no longer a participant'
+);
+
+select lives_ok(
+  $$select public.set_creator_plays(
+      (select id from public.special_games where kind = 'wheel'), true)$$,
+  'the creator can join again before the draw'
+);
+
 select lives_ok(
   $$select public.invite_to_game((select id from public.special_games where kind = 'wheel'),
                                  '22222222-2222-2222-2222-222222222222')$$,
@@ -440,8 +466,8 @@ select is(
   (select coalesce(sum(amount), 0)::int from public.point_transactions
     where user_id = '11111111-1111-1111-1111-111111111111'
       and reason = 'wheel_reserve'),
-  -50,
-  'the prize is reserved from the creator balance'
+  0,
+  'the creator does not fund the wheel prize'
 );
 
 select lives_ok(
@@ -676,8 +702,8 @@ reset role;
 select is(
   (select coalesce(sum(amount), 0)::int from public.point_transactions
     where reason = 'wheel_refund'),
-  30,
-  'a cancelled prize is fully refunded'
+  0,
+  'cancelling a wheel refunds nothing because nothing was reserved'
 );
 
 select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');

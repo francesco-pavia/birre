@@ -23,6 +23,9 @@ export type GameView = {
   refunded: boolean;
   isCreator: boolean;
   participants: number;
+  participantIds: string[];
+  creatorPlays: boolean;
+  winnerId: string | null;
   myInvite: GameInviteStatus | null;
   myRole: "impostor" | "member" | null;
   myBet: { option: number; stake: number } | null;
@@ -133,6 +136,11 @@ function parseGame(value: Json): GameView | null {
     refunded: bool(row.refunded),
     isCreator: bool(row.isCreator),
     participants: num(row.participants) ?? 0,
+    participantIds: Array.isArray(row.participantIds)
+      ? row.participantIds.filter((id): id is string => typeof id === "string")
+      : [],
+    creatorPlays: bool(row.creatorPlays),
+    winnerId: text(row.winnerId),
     myInvite:
       myInvite === "pending" ||
       myInvite === "accepted" ||

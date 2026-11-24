@@ -271,7 +271,7 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
   );
 }
 
-function TeamProposal() {
+export function TeamProposal() {
   const [state, action, pending] = useActionState(proposeTeamChallenge, INITIAL);
   const [kind, setKind] = useState<"head_to_head" | "within_team">("within_team");
   const [form, setForm] = useState<"task" | "numeric">("task");
@@ -412,7 +412,6 @@ export function TeamChallenges({ view }: { view: TeamChallengesView | null }) {
           </p>
         </div>
       )}
-      <TeamProposal />
     </section>
   );
 }

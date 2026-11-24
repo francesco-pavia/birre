@@ -1,11 +1,9 @@
 import Link from "next/link";
 
-import { MyPoolPanel } from "@/components/pool-manager";
 import { PageHeading } from "@/components/ui";
 import { getDailyActivity } from "@/lib/daily/data";
 import { formatToday } from "@/lib/events/format";
 import { getGamesOverview } from "@/lib/games/data";
-import { getMyPoolEntries } from "@/lib/pool/data";
 import { getTeamChallenges } from "@/lib/team/data";
 
 const DAILY_LABELS = {
@@ -15,11 +13,10 @@ const DAILY_LABELS = {
 } as const;
 
 export default async function PlayPage() {
-  const [daily, teamChallenges, games, poolEntries] = await Promise.all([
+  const [daily, teamChallenges, games] = await Promise.all([
     getDailyActivity(),
     getTeamChallenges(),
     getGamesOverview(),
-    getMyPoolEntries(),
   ]);
 
   const pendingInvites = games.games.filter((game) => game.myInvite === "pending").length;
@@ -54,10 +51,17 @@ export default async function PlayPage() {
     },
     {
       href: "/play/crea",
-      eyebrow: "NUOVA PARTITA",
+      eyebrow: "NUOVE PROPOSTE",
       title: "Crea un gioco",
-      description: "Avvia una scommessa, una ruota o una partita a Impostore.",
-      status: "Scegli il gioco",
+      description: "Avvia una partita o proponi una nuova sfida di squadra.",
+      status: "Scegli cosa creare",
+    },
+    {
+      href: "/play/pool",
+      eyebrow: "IL TUO CONTRIBUTO",
+      title: "Il tuo pool",
+      description: "Le proposte che hai inviato e il loro stato nel pool del gruppo.",
+      status: "Proposte e stato",
     },
   ];
 
@@ -80,7 +84,6 @@ export default async function PlayPage() {
           </Link>
         ))}
       </div>
-      <MyPoolPanel entries={poolEntries} />
     </>
   );
 }

@@ -9,4 +9,5 @@ export function revalidatePlay() {
   revalidatePath("/play/squadre");
   revalidatePath("/play/partite");
   revalidatePath("/play/crea");
+  revalidatePath("/play/pool");
 }
