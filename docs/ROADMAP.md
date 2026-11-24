@@ -142,7 +142,7 @@ Operational facts learned while going live:
 ### Still to do in Phase 0
 
 - Review the new Next.js app on a phone and refine design tokens and flows before connecting live data.
-- Vercel email alerts use the hosted SMTP mailbox as recipient; Supabase monitoring is manual through Reports, Advisors and Logs because the hosted UI has no threshold-alert editor. Details are in `docs/OPERATIONS.md`. The Zurich region does not decide legal compliance.
+- Monitoring is manual on the current plans: Supabase Reports/Advisors/Logs and Vercel deployments/runtime logs. Supabase has no threshold-alert editor and Vercel alerts require Pro, so no automatic alerting is configured. Details are in `docs/OPERATIONS.md`. The Zurich region does not decide legal compliance.
 - Operational defaults are confirmed in `docs/ARCHITECTURE.md` §9 (Free tier accepted, logical dumps before risky changes, platform built-in monitoring).
 - Create GitHub Issues for implementation tasks once the MVP is sufficiently defined.
 

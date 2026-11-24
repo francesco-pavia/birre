@@ -349,7 +349,7 @@ These are the recommended launch defaults; the product owner must confirm them a
 
 - **Supabase plan:** keep the Free tier for now. The owner accepts that the project can pause after a week of inactivity and that platform backups are not included. Revisit before the group depends on continuous availability.
 - **Backups:** no automated platform backups on the Free tier. Take a logical dump with `supabase db dump --remote` before risky changes and store it outside the repository. Never rely on manual production SQL edits; migrations remain the only schema path.
-- **Monitoring:** platform built-ins are confirmed: Supabase Reports, Advisors and Logs are reviewed manually (the hosted UI has no configurable threshold alerts), plus Vercel email notifications for failed deployments, 5xx rates and function errors. No third-party monitoring service for now. The Vercel recipient is the same mailbox used for hosted SMTP; the address lives only in dashboard settings. Exact checks are in `docs/OPERATIONS.md`.
+- **Monitoring:** manual reviews only. Supabase Reports, Advisors and Logs are checked weekly, and Vercel deployments/runtime logs are checked after each release. Supabase has no configurable threshold alerts and Vercel alerts require the Pro plan, so no automatic alerting is configured on the current plans. No third-party monitoring service for now. Exact checks are in `docs/OPERATIONS.md`.
 - **Alert thresholds:** disk above 70%, CPU above 70% for 15 minutes, connection saturation above 80%, and app 5xx above 1% over 10 minutes. Alerts go to the project owner's email.
 - **Deployments:** Vercel deploys from GitHub on push to `main`; database migrations are applied manually with `supabase db push` only after CI is green. Hosted auth/config changes go through a throwaway worktree and `supabase config push`, never by pushing the repository config wholesale.
 - **Email:** custom SMTP is mandatory for invitations. Hosted Supabase uses Apple iCloud Mail (`smtp.mail.me.com`, port 587) with credentials configured only in the hosted project. Record any switch to a DPA-backed provider in `docs/PRIVACY.md` before launch.
@@ -358,5 +358,5 @@ These are the recommended launch defaults; the product owner must confirm them a
 
 ## 10. Remaining technical follow-ups
 
-1. Apple iCloud Mail is accepted for the MVP; revisit if the group grows or a DPA becomes necessary. Monitoring checks, Vercel alert recipient and restore steps are in `docs/OPERATIONS.md`; the Vercel notification switches need to be set by the project owner, while Supabase checks are manual.
+1. Apple iCloud Mail is accepted for the MVP; revisit if the group grows or a DPA becomes necessary. Monitoring checks and restore steps are in `docs/OPERATIONS.md`; all monitoring is manual on the current plans, so no dashboard alert switches remain to be set.
 2. Select validation and form libraries only when a feature needs them.

@@ -45,7 +45,7 @@ The group and all content are private by default: no public profiles, no multi-g
 ## Decisions (23 November 2026)
 
 1. **Supabase stays on the Free tier for now.** The owner accepts the risks of inactivity pausing and no automated backups; revisit before the group depends on it.
-2. **Monitoring uses platform built-ins**: manual Supabase Reports/Advisors/Logs reviews and Vercel email alerts for 5xx/function errors, with no external service for now.
+2. **Monitoring is manual**: Supabase Reports/Advisors/Logs and Vercel deployment/runtime logs, with no automatic alerts on the current plans and no external service for now.
 3. **A short in-app privacy notice** is published at `/privacy` and linked from login and onboarding. The full inventory stays in this document.
 4. **No self-service export or deletion.** Admin removal blocks access; scoring and participation history are retained for fair rankings. Redeemed and revoked invitations lose their email address and live token hash, while keeping non-identifying redemption metadata.
 5. **Apple iCloud Mail is accepted for the MVP.** The owner accepts the personal-sender and no-DPA trade-off for a small private group; revisit if the group grows or a formal DPA becomes necessary.
