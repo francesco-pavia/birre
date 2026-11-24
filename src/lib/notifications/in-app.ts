@@ -50,18 +50,18 @@ export const getNavNotificationCounts = cache(async (): Promise<NavNotificationC
     const [invites, events] = await Promise.all([
       supabase
         .from("game_invitations")
-        .select("id", { count: "exact", head: true })
+        .select("id")
         .eq("user_id", user.id)
         .eq("status", "pending")
         .gt("expires_at", new Date().toISOString()),
       readAt
         ? supabase
             .from("events")
-            .select("id", { count: "exact", head: true })
+            .select("id")
             .is("cancelled_at", null)
             .gt("created_at", readAt)
             .neq("organizer_id", user.id)
-        : Promise.resolve({ count: 0, error: null }),
+        : Promise.resolve({ data: [], error: null }),
     ]);
 
     if (invites.error) {
@@ -78,8 +78,8 @@ export const getNavNotificationCounts = cache(async (): Promise<NavNotificationC
     }
 
     return {
-      games: invites.error ? 0 : (invites.count ?? 0),
-      events: events.error ? 0 : (events.count ?? 0),
+      games: invites.error ? 0 : (invites.data?.length ?? 0),
+      events: events.error ? 0 : (events.data?.length ?? 0),
     };
   } catch (cause) {
     console.error("[notifications] badge counts unavailable", {
