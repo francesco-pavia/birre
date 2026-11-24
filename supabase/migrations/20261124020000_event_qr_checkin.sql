@@ -5,6 +5,7 @@
 -- receive 25 Birre once. All writes go through a security-definer function.
 
 alter type public.point_reason add value if not exists 'event_checkin';
+alter type public.point_reason add value if not exists 'event_checkin_organizer';
 
 -- ---------------------------------------------------------------------------
 -- Tables
@@ -178,7 +179,22 @@ begin
       (select auth.uid())
     );
 
-    return jsonb_build_object('checked_in', true, 'reward', 25, 'already', false);
+    -- The organizer earns 10 Birre for each member who checks in.
+    perform private.record_point(
+      v_event.organizer_id,
+      10,
+      'event_checkin_organizer',
+      v_checkin_id,
+      'Check-in di un membro: ' || v_event.title,
+      (select auth.uid())
+    );
+
+    return jsonb_build_object(
+      'checked_in', true,
+      'reward', 25,
+      'organizer_reward', 10,
+      'already', false
+    );
   end if;
 
   return jsonb_build_object('checked_in', true, 'reward', 0, 'already', true);

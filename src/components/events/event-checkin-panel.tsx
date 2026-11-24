@@ -26,8 +26,8 @@ export async function EventCheckinPanel({
     <section className="panel event-checkin-panel">
       <SectionHeading eyebrow="CHECK-IN" title="Segna le presenze" />
       <p className="muted">
-        Mostra questo QR: chi lo scansiona fa il check-in e riceve 25 🍺. Funziona
-        solo mentre l’evento è in corso.
+        Mostra questo QR: chi lo scansiona fa il check-in e riceve 25 🍺, mentre tu
+        ricevi 10 🍺 per ogni presente. Funziona solo mentre l’evento è in corso.
       </p>
       <div className="checkin-qr">
         {/* eslint-disable-next-line @next/next/no-img-element */}

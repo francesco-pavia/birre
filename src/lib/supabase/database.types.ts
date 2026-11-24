@@ -38,6 +38,7 @@ export type PointReason =
   | "impostor_reserve"
   | "impostor_refund"
   | "event_checkin"
+  | "event_checkin_organizer"
   | "correction";
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];

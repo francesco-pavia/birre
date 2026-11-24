@@ -35,8 +35,8 @@ export default async function CheckInPage({
         <p className="muted">{formatEventSchedule(event.startsAt, event.endsAt)}</p>
         <p>
           Inquadra il QR che ti mostra l’organizzatore, oppure scrivi il codice
-          manuale. Il check-in vale 25 🍺 ed è disponibile solo mentre l’evento è
-          in corso.
+          manuale. Il check-in vale 25 🍺, l’organizzatore riceve 10 🍺 per ogni
+          partecipante, ed è disponibile solo mentre l’evento è in corso.
         </p>
         <CheckInForm
           eventId={event.id}

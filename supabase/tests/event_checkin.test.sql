@@ -102,9 +102,9 @@ select throws_ok(
   'an outsider cannot check in'
 );
 
-select is(
-  (select count(*)::int from public.event_checkin_codes),
-  0,
+select throws_ok(
+  $$select count(*) from public.event_checkin_codes$$,
+  '42501', null,
   'an outsider cannot read the code table'
 );
 
@@ -117,9 +117,9 @@ reset role;
 select public.test_claims('62222222-2222-2222-2222-222222222222', 'member@example.com');
 set local role authenticated;
 
-select is(
-  (select count(*)::int from public.event_checkin_codes),
-  0,
+select throws_ok(
+  $$select count(*) from public.event_checkin_codes$$,
+  '42501', null,
   'a member cannot read the code table'
 );
 
@@ -233,6 +233,22 @@ select is(
   (select public.get_event_checkin_code((select id from public.events where title = 'In corso')) -> 'shortCode'),
   (select to_jsonb(current_setting('test.codes')::jsonb -> 'In corso' ->> 'shortCode')),
   'the organizer receives the code and its manual short form'
+);
+
+select is(
+  (select count(*)::int from public.point_transactions
+    where user_id = '61111111-1111-1111-1111-111111111111'
+      and reason = 'event_checkin_organizer'),
+  2,
+  'the organizer earns one reward per check-in'
+);
+
+select is(
+  (select sum(amount)::int from public.point_transactions
+    where user_id = '61111111-1111-1111-1111-111111111111'
+      and reason = 'event_checkin_organizer'),
+  20,
+  'the organizer earns 10 Birre per participant'
 );
 
 reset role;
