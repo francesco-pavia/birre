@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import { revalidatePlay } from "@/lib/play/revalidation";
+
 import { getIdentity } from "@/lib/auth/identity";
 import { createClient } from "@/lib/supabase/server";
 
@@ -56,7 +58,7 @@ export async function voteDailyPoll(
   }
 
   revalidatePath("/");
-  revalidatePath("/play");
+  revalidatePlay();
 
   return { status: "saved" };
 }
@@ -96,7 +98,7 @@ export async function proposePoll(
     };
   }
 
-  revalidatePath("/play");
+  revalidatePlay();
 
   return { status: "saved", message: "Sondaggio aggiunto al pool." };
 }
@@ -145,7 +147,7 @@ export async function guessDailyPhoto(
   }
 
   revalidatePath("/");
-  revalidatePath("/play");
+  revalidatePlay();
 
   return { status: "saved" };
 }
@@ -236,7 +238,7 @@ export async function proposePhoto(
     };
   }
 
-  revalidatePath("/play");
+  revalidatePlay();
 
   return { status: "saved", message: "Foto aggiunta al pool." };
 }
@@ -304,7 +306,7 @@ export async function proposeCustomChallenge(
     };
   }
 
-  revalidatePath("/play");
+  revalidatePlay();
 
   return { status: "saved", message: "Sfida aggiunta al pool." };
 }
@@ -392,7 +394,7 @@ export async function submitChallengeCompletion(
   }
 
   revalidatePath("/");
-  revalidatePath("/play");
+  revalidatePlay();
   revalidatePath("/admin");
 
   return { status: "saved", message: "Completamento inviato: è in attesa di revisione." };
@@ -438,7 +440,7 @@ export async function reviewChallengeCompletion(
   }
 
   revalidatePath("/");
-  revalidatePath("/play");
+  revalidatePlay();
   revalidatePath("/admin");
 
   return {

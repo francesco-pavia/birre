@@ -152,7 +152,7 @@ export default async function HomePage() {
               ? dailyPitch
               : "Il pool è vuoto: proponi tu la foto o la domanda del giorno e il sorteggio la assegnerà al gruppo."}
           </p>
-          <Link className="button button-dark" href="/play">
+          <Link className="button button-dark" href="/play/giornaliera">
             {dailyAction} <span aria-hidden="true">↗</span>
           </Link>
           <span className="daily-footnote">{dailyProgress}</span>

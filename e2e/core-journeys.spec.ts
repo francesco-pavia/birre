@@ -88,6 +88,14 @@ test("a member signs in and reaches Home", async ({ page }) => {
   await expect(page.getByText("E2E membro").first()).toBeVisible();
 });
 
+test("a member opens a Gioca section from the overview", async ({ page }) => {
+  await signInAsMember(page);
+  const response = await page.goto("/play");
+  expect(response?.status()).toBe(200);
+  await page.getByRole("link", { name: /Attività del giorno/ }).click();
+  await expect(page).toHaveURL(/\/play\/giornaliera$/);
+});
+
 test("a member votes in the daily poll and sees it on Home", async ({ page }) => {
   const userId = await signInAsMember(page);
 
@@ -100,9 +108,9 @@ test("a member votes in the daily poll and sees it on Home", async ({ page }) =>
   });
   if (entry.error) throw entry.error;
 
-  const response = await page.goto("/play");
+  const response = await page.goto("/play/giornaliera");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "Attività del giorno" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Attività del giorno", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: /Birre/ }).first().click();
 
   await expect(page.getByText("VOTO REGISTRATO")).toBeVisible();
@@ -116,8 +124,9 @@ test("a member can edit their profile", async ({ page }) => {
 
   const response = await page.goto("/profile");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toBeHidden();
-  await page.getByRole("button", { name: "Impostazioni" }).click();
+  await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Impostazioni" }).click();
+  await expect(page).toHaveURL(/\/profile\/impostazioni$/);
   await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toBeVisible();
 
   await page.getByLabel("Nome visualizzato").fill("E2E nuovo nome");

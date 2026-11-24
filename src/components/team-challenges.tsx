@@ -277,8 +277,8 @@ function TeamProposal() {
   const [form, setForm] = useState<"task" | "numeric">("task");
 
   return (
-    <details className="poll-proposal">
-      <summary>Proponi una sfida di squadra</summary>
+    <section className="proposal-panel">
+      <h3>Proponi una sfida di squadra</h3>
       <form action={action} className="form-stack">
         <label className="field">
           <span>Tipo di sfida</span>
@@ -362,7 +362,7 @@ function TeamProposal() {
           </p>
         ) : null}
       </form>
-    </details>
+    </section>
   );
 }
 

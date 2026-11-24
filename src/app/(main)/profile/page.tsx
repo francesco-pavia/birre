@@ -1,9 +1,8 @@
+import Link from "next/link";
+
 import { signOutAction } from "@/app/(auth)/actions";
-import { ProfileEditor, SettingsPanel } from "@/components/profile-editor";
-import { ProfileSettings } from "@/components/profile-settings";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
-import { getMyNotificationPreferences } from "@/lib/notifications/data";
 import { getMemberProfile } from "@/lib/profile/data";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import {
@@ -23,12 +22,11 @@ import {
 
 export default async function ProfilePage() {
   const identity = await requireMember();
-  const [scoring, ledger, badges, ownProfile, notificationPreferences] = await Promise.all([
+  const [scoring, ledger, badges, ownProfile] = await Promise.all([
     getScoringOverview(),
     getMyLedger(),
     getMySeasonBadges(),
     getMemberProfile(identity.userId),
-    getMyNotificationPreferences(),
   ]);
 
   const displayName = identity.profile?.displayName ?? identity.email ?? "Membro";
@@ -39,6 +37,26 @@ export default async function ProfilePage() {
       <PageHeading eyebrow="IL TUO SPAZIO" title="Profilo" />
       <div className="profile-grid">
         <section className="profile-card">
+          <div className="profile-card-head">
+            <span className="eyebrow">IL MIO PROFILO</span>
+            <Link className="profile-settings-link" href="/profile/impostazioni">
+              <svg
+                aria-hidden="true"
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" />
+              </svg>
+              Impostazioni
+            </Link>
+          </div>
           <div className="profile-top">
             {ownProfile?.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -83,21 +101,6 @@ export default async function ProfilePage() {
             </button>
           </form>
         </section>
-
-        <ProfileSettings>
-          <ProfileEditor
-            displayName={ownProfile?.displayName ?? displayName}
-            nickname={ownProfile?.nickname ?? null}
-            bio={ownProfile?.bio ?? identity.profile?.bio ?? null}
-            avatarUrl={ownProfile?.avatarUrl ?? null}
-          />
-
-          <SettingsPanel
-            joinedAt={ownProfile?.joinedAt ?? identity.membership.joinedAt}
-            vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null}
-            preferences={notificationPreferences}
-          />
-        </ProfileSettings>
 
         <section className="panel ledger-panel">
           <SectionHeading eyebrow="PRIVATO · VISIBILE SOLO A TE" title="Movimenti Birre" />

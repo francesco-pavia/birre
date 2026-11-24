@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import { revalidatePlay } from "@/lib/play/revalidation";
+
 import type { DailyActionState } from "@/lib/daily/actions";
 import {
   MAX_PHOTO_BYTES,
@@ -89,7 +91,7 @@ export async function proposeTeamChallenge(
     };
   }
 
-  revalidatePath("/play");
+  revalidatePlay();
 
   return { status: "saved", message: "Sfida aggiunta al pool di squadra." };
 }
@@ -179,7 +181,7 @@ export async function submitTeamResult(
   }
 
   revalidatePath("/");
-  revalidatePath("/play");
+  revalidatePlay();
   revalidatePath("/admin");
 
   return { status: "saved", message: "Risultato inviato: è in attesa di revisione." };
@@ -231,7 +233,7 @@ export async function reviewTeamChallenge(
   }
 
   revalidatePath("/");
-  revalidatePath("/play");
+  revalidatePlay();
   revalidatePath("/admin");
 
   return {
@@ -280,7 +282,7 @@ export async function submitTeamContribution(
   }
 
   revalidatePath("/");
-  revalidatePath("/play");
+  revalidatePlay();
   revalidatePath("/admin");
 
   return { status: "saved", message: "Contributo inviato: è in attesa di revisione." };
@@ -326,7 +328,7 @@ export async function reviewTeamContribution(
   }
 
   revalidatePath("/");
-  revalidatePath("/play");
+  revalidatePlay();
   revalidatePath("/admin");
 
   return {

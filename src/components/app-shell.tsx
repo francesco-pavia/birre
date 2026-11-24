@@ -30,6 +30,11 @@ function initialOf(name: string): string {
   return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
 }
 
+function isActivePath(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 function NavIcon({ name }: { name: NavIconName }) {
   const common = {
     width: 22,
@@ -116,7 +121,7 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
         </Link>
         <nav className="side-nav" aria-label="Navigazione principale">
           {destinations.map((item) => {
-            const active = pathname === item.href;
+            const active = isActivePath(pathname, item.href);
             return (
               <Link
                 key={item.href}
@@ -135,8 +140,8 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
           {showAdmin ? (
             <Link
               href="/admin"
-              className={`nav-item ${pathname === "/admin" ? "active" : ""}`}
-              aria-current={pathname === "/admin" ? "page" : undefined}
+              className={`nav-item ${isActivePath(pathname, "/admin") ? "active" : ""}`}
+              aria-current={isActivePath(pathname, "/admin") ? "page" : undefined}
               onClick={playNavClick}
             >
               <span className="nav-icon">
@@ -200,7 +205,7 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
         </main>
         <nav className="bottom-nav" aria-label="Navigazione principale">
           {destinations.map((item) => {
-            const active = pathname === item.href;
+            const active = isActivePath(pathname, item.href);
             return (
               <Link
                 key={item.href}

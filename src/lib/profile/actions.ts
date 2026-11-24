@@ -55,6 +55,7 @@ export async function updateProfile(
   if (error) return fail("Non siamo riusciti a salvare il profilo. Riprova.");
 
   revalidatePath("/profile");
+  revalidatePath("/profile/impostazioni");
   revalidatePath("/");
   revalidatePath("/ranking");
   return ok("Profilo aggiornato.");
@@ -119,6 +120,7 @@ export async function saveProfilePhoto(
   }
 
   revalidatePath("/profile");
+  revalidatePath("/profile/impostazioni");
   revalidatePath("/");
   revalidatePath("/ranking");
   return ok("Foto del profilo aggiornata.");
@@ -158,6 +160,7 @@ export async function removeProfilePhoto(
   }
 
   revalidatePath("/profile");
+  revalidatePath("/profile/impostazioni");
   revalidatePath("/");
   revalidatePath("/ranking");
   return ok("Foto del profilo rimossa.");

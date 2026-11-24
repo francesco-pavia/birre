@@ -196,8 +196,8 @@ export function ChallengeProposal() {
   const [form, setForm] = useState<"numeric" | "task">("task");
 
   return (
-    <details className="poll-proposal">
-      <summary>Proponi una sfida del giorno</summary>
+    <section className="proposal-panel">
+      <h3>Proponi una sfida del giorno</h3>
       <form action={action} className="form-stack">
         <label className="field">
           <span>Obiettivo</span>
@@ -265,6 +265,6 @@ export function ChallengeProposal() {
           </p>
         ) : null}
       </form>
-    </details>
+    </section>
   );
 }

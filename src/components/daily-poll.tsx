@@ -102,8 +102,8 @@ export function PollProposal() {
   const [state, action, pending] = useActionState(proposePoll, INITIAL);
 
   return (
-    <details className="poll-proposal">
-      <summary>Proponi un sondaggio</summary>
+    <section className="proposal-panel">
+      <h3>Proponi un sondaggio</h3>
       <form action={action} className="form-stack">
         <label className="field">
           <span>Domanda</span>
@@ -141,6 +141,6 @@ export function PollProposal() {
           </p>
         ) : null}
       </form>
-    </details>
+    </section>
   );
 }

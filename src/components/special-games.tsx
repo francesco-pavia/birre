@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, type ReactNode } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
@@ -79,10 +80,10 @@ function ActionForm({
   );
 }
 
-function CreatePanel({ view }: { view: GamesView }) {
+export function CreatePanel({ balance }: { balance: number }) {
   return (
-    <details className="poll-proposal">
-      <summary>Crea una partita</summary>
+    <section className="proposal-panel">
+      <h3>Crea una partita</h3>
       <div className="create-game-grid">
         <div className="create-game-card">
           <span className={`game-motif motif-bet`} aria-hidden="true" />
@@ -104,7 +105,7 @@ function CreatePanel({ view }: { view: GamesView }) {
               <span>Chiusura (ora di Zurigo)</span>
               <input name="closes_at" type="datetime-local" required />
             </label>
-            <p className="daily-footnote">Entro sette giorni da adesso. Il tuo saldo: {formatBirre(view.balance)}.</p>
+            <p className="daily-footnote">Entro sette giorni da adesso. Il tuo saldo: {formatBirre(balance)}.</p>
           </ActionForm>
         </div>
 
@@ -130,7 +131,7 @@ function CreatePanel({ view }: { view: GamesView }) {
           </ActionForm>
         </div>
       </div>
-    </details>
+    </section>
   );
 }
 
@@ -412,7 +413,9 @@ export function SpecialGames({ view }: { view: GamesView }) {
         </div>
       ) : null}
 
-      <CreatePanel view={view} />
+      <Link className="button button-dark" href="/play/crea">
+        Crea un gioco
+      </Link>
     </section>
   );
 }

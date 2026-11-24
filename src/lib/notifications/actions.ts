@@ -81,6 +81,7 @@ export async function saveNotificationPreferences(
   if (error) return fail("Non siamo riusciti a salvare le preferenze. Riprova.");
 
   revalidatePath("/profile");
+  revalidatePath("/profile/impostazioni");
   return ok("Preferenze notifiche salvate.");
 }
 
@@ -125,6 +126,7 @@ export async function savePushSubscription(rawSubscription: string): Promise<Pus
   }
 
   revalidatePath("/profile");
+  revalidatePath("/profile/impostazioni");
   return { ok: true, message: "Notifiche attive su questo dispositivo." };
 }
 
@@ -141,5 +143,6 @@ export async function removePushSubscription(): Promise<PushResult> {
   }
 
   revalidatePath("/profile");
+  revalidatePath("/profile/impostazioni");
   return { ok: true, message: "Notifiche disattivate su questo dispositivo." };
 }

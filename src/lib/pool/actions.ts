@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import { revalidatePlay } from "@/lib/play/revalidation";
+
 import type { DailyActionState } from "@/lib/daily/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -91,7 +93,7 @@ export async function editPoolEntry(
     return fail("Tipo di proposta non valido.");
   }
 
-  revalidatePath("/play");
+  revalidatePlay();
   revalidatePath("/admin");
   return ok("Proposta aggiornata.");
 }
@@ -121,7 +123,7 @@ export async function withdrawPoolEntry(
   const { error } = await supabase.rpc(name, { p_entry_id: id });
   if (error) return report(error, "Non siamo riusciti a ritirare la proposta. Riprova.");
 
-  revalidatePath("/play");
+  revalidatePlay();
   revalidatePath("/admin");
   return ok(asAdmin ? "Proposta rimossa dal pool." : "Proposta ritirata.");
 }

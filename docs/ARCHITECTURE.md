@@ -215,7 +215,9 @@ Profilo lets a member edit display name, nickname and bio, and upload or remove 
 
 A single `MemberAvatar` component renders a member's photo wherever identity appears — the shell's top-right circle, Home's event organizer, the event RSVP list, Classifica, admin member list and the inspect view — falling back to the stable coloured initial when no photo exists. Signed URLs are generated server-side and never cached in a service worker.
 
-Settings on Profilo open from a gear icon. They contain profile editing, the join date, per-category notification preferences and device subscription controls, a link to `/privacy`, and PWA install guidance. Sign out stays on the profile card.
+A gear link at the top right of the `Il mio profilo` card opens the dedicated `/profile/impostazioni` page. That page contains profile editing, the join date, per-category notification preferences and device subscription controls, a link to `/privacy`, and PWA install guidance. Sign out stays on the profile card. Mutations revalidate both `/profile` and `/profile/impostazioni`.
+
+Secondary flows use dedicated subpages instead of inline disclosures: Profilo has `/profile/impostazioni`, and Gioca has an overview with `/play/giornaliera`, `/play/squadre`, `/play/partite` and `/play/crea`. The navigation treats those subpages as part of their parent section, and `revalidatePlay()` refreshes every Play route after a mutation.
 
 ### Push notification implementation
 

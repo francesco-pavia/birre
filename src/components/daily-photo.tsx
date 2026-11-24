@@ -185,8 +185,8 @@ export function PhotoProposal() {
   }
 
   return (
-    <details className="poll-proposal">
-      <summary>Proponi una foto</summary>
+    <section className="proposal-panel">
+      <h3>Proponi una foto</h3>
       <form onSubmit={handleSubmit} className="form-stack">
         <label className="field">
           <span>Foto del gruppo</span>
@@ -217,6 +217,6 @@ export function PhotoProposal() {
           </p>
         ) : null}
       </form>
-    </details>
+    </section>
   );
 }

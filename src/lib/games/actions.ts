@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import { revalidatePlay } from "@/lib/play/revalidation";
+
 import type { DailyActionState } from "@/lib/daily/actions";
 import { zurichWallClockToInstant } from "@/lib/events/time";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +17,7 @@ function fail(error: { code?: string; message: string }, fallback: string): Dail
 }
 
 function refresh(): void {
-  revalidatePath("/play");
+  revalidatePlay();
   revalidatePath("/admin");
 }
 
