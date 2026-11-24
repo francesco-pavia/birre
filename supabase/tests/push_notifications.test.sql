@@ -126,6 +126,18 @@ select throws_ok(
   'a member cannot claim the delivery queue'
 );
 
+select throws_ok(
+  $$select public.finish_push_notification(1, true)$$,
+  '42501', null,
+  'a member cannot acknowledge delivery'
+);
+
+select throws_ok(
+  $$select private.notify_active_members('games', 'Spam', 'Spam', '/play', 'spam')$$,
+  '42501', null,
+  'a member cannot inject queue entries'
+);
+
 reset role;
 
 -- ---------------------------------------------------------------------------

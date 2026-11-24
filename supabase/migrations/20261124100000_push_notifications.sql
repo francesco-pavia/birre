@@ -164,8 +164,11 @@ begin
 end;
 $$;
 
-revoke all on function private.notify_users(uuid[], public.notification_category, text, text, text, text, uuid) from public;
-revoke all on function private.notify_active_members(public.notification_category, text, text, text, text, uuid) from public;
+-- Supabase grants EXECUTE on new functions to authenticated by default, so
+-- revoking only from PUBLIC is not enough for the queue and fan-out helpers.
+revoke all on function private.notification_month_label(date) from public, anon, authenticated;
+revoke all on function private.notify_users(uuid[], public.notification_category, text, text, text, text, uuid) from public, anon, authenticated;
+revoke all on function private.notify_active_members(public.notification_category, text, text, text, text, uuid) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Event triggers
@@ -389,6 +392,15 @@ begin
 end;
 $$;
 
+revoke all on function private.notify_event_created() from public, anon, authenticated;
+revoke all on function private.notify_event_updated() from public, anon, authenticated;
+revoke all on function private.notify_rsvp_changed() from public, anon, authenticated;
+revoke all on function private.notify_game_invite() from public, anon, authenticated;
+revoke all on function private.notify_game_status() from public, anon, authenticated;
+revoke all on function private.notify_team_week() from public, anon, authenticated;
+revoke all on function private.notify_season() from public, anon, authenticated;
+revoke all on function private.notify_due_daily_activity() from public, anon, authenticated;
+
 create trigger events_notify_created
   after insert on public.events
   for each row execute function private.notify_event_created();
@@ -498,9 +510,9 @@ begin
 end;
 $$;
 
-revoke all on function public.claim_push_notifications(integer) from public;
+revoke all on function public.claim_push_notifications(integer) from public, anon, authenticated;
 grant execute on function public.claim_push_notifications(integer) to service_role;
-revoke all on function public.finish_push_notification(bigint, boolean, boolean, text) from public;
+revoke all on function public.finish_push_notification(bigint, boolean, boolean, text) from public, anon, authenticated;
 grant execute on function public.finish_push_notification(bigint, boolean, boolean, text) to service_role;
 
 -- ---------------------------------------------------------------------------
