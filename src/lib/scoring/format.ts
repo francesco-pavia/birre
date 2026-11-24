@@ -51,6 +51,7 @@ export const POINT_REASON_LABELS: Record<PointReason, string> = {
   impostor_refund: "Posta Impostore restituita",
   event_checkin: "Check-in evento",
   event_checkin_organizer: "Check-in evento (organizzatore)",
+  admin_adjustment: "Modifica Birre",
   correction: "Correzione",
 };
 

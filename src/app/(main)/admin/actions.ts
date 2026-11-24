@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { messageForDataError } from "@/lib/auth/errors";
 import { requireAdmin } from "@/lib/auth/identity";
 import { getRequestOrigin } from "@/lib/auth/origin";
+import { formatBirre } from "@/lib/scoring/format";
 import { createClient } from "@/lib/supabase/server";
 
 export type InvitationState = {
@@ -157,4 +158,46 @@ export async function removeMember(
   revalidatePath("/admin");
   revalidatePath("/", "layout");
   return { status: "success", message: "Membro rimosso." };
+}
+
+/** Adds or subtracts Birre for any active member, including the admin themselves. */
+export async function adjustMemberBirre(
+  _previous: MutationState,
+  formData: FormData,
+): Promise<MutationState> {
+  await requireAdmin();
+
+  const userId = String(formData.get("userId") ?? "");
+  const rawAmount = String(formData.get("amount") ?? "").trim();
+  const note = String(formData.get("note") ?? "").trim().slice(0, 200);
+
+  if (!UUID_PATTERN.test(userId)) {
+    return { status: "error", message: "Membro non valido." };
+  }
+  if (!/^-?\d+$/.test(rawAmount)) {
+    return { status: "error", message: "Inserisci un numero intero di Birre." };
+  }
+
+  const amount = Number(rawAmount);
+  if (!Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > 1000000) {
+    return { status: "error", message: "Quantità non valida." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("adjust_member_birre", {
+    p_user_id: userId,
+    p_amount: amount,
+    p_note: note || null,
+  });
+
+  if (error) {
+    return { status: "error", message: messageForDataError(error) };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/", "layout");
+  return {
+    status: "success",
+    message: `${amount > 0 ? "Aggiunte" : "Sottratte"} ${formatBirre(Math.abs(amount))}.`,
+  };
 }

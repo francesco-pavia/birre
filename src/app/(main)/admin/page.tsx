@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { MemberAvatar } from "@/components/member-avatar";
 import { AdminPoolPanel } from "@/components/pool-manager";
 import { AdminGameVoidList } from "@/components/special-games";
+import { AdminBirreAdjustment } from "./admin-birre-adjustment";
 import { ChallengeReviewQueue } from "./challenge-review";
 import { TeamContributionReviewQueue, TeamReviewQueue } from "./team-review";
 import { InvitationManager, type InvitationRow } from "./invitation-manager";
@@ -77,6 +78,14 @@ export default async function AdminPage() {
   });
 
   const viewerIsCreator = identity.membership.role === "creator";
+  const adjustableMembers = memberships
+    .filter((membership) => membership.status === "active")
+    .map((membership) => ({
+      userId: membership.user_id,
+      displayName: profiles.get(membership.user_id) ?? "Membro",
+      isSelf: membership.user_id === identity.userId,
+    }))
+    .sort((a, b) => a.displayName.localeCompare(b.displayName, "it"));
 
   return (
     <>
@@ -142,6 +151,8 @@ export default async function AdminPage() {
             })}
           </ul>
         </section>
+
+        <AdminBirreAdjustment members={adjustableMembers} />
 
         <InvitationManager invitations={invitations} />
 

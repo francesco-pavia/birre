@@ -39,6 +39,7 @@ export type PointReason =
   | "impostor_refund"
   | "event_checkin"
   | "event_checkin_organizer"
+  | "admin_adjustment"
   | "correction";
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -945,6 +946,10 @@ export type Database = {
       };
       check_in_to_event: {
         Args: { p_event_id: string; p_code: string };
+        Returns: Json;
+      };
+      adjust_member_birre: {
+        Args: { p_user_id: string; p_amount: number; p_note?: string | null };
         Returns: Json;
       };
       ensure_daily_activity: {

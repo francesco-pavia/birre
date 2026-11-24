@@ -191,6 +191,8 @@ The founding group consists of 8 members and is expected to remain stable. Membe
 
 Birre Calde supports one private group. There is no group creation, multi-group membership, or group switching. All members share the same group space, events, activities, competitions, rankings, and history.
 
+The Creator and Administrators can add or subtract any whole number of Birre (non-zero, within the ledger's ±1,000,000 limit) for any active member, including themselves, from a **Modifica saldo** panel in the Admin area. The amount and an optional note are recorded in the affected member's private ledger with reason **Modifica Birre** and the administrator as the author. Plain members cannot call this operation.
+
 The app includes a dedicated **Admin panel** that is visible and accessible only to the Creator and Administrators. Members do not see administrative navigation or controls. The panel groups the tools for managing the private group and its activities; permissions within it still follow the Creator/Administrator hierarchy below. The panel also includes an administrative dashboard with group-level statistics: total membership, recent activity, daily-game participation, event participation, and weekly/monthly engagement. These are operational overview metrics, not additional member rankings or rewards.
 
 Potential capabilities:

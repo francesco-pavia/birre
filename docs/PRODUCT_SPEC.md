@@ -30,7 +30,7 @@ Plans, conversations, events, photos, and friendly competitions often end up sca
 - **Members:** invited friends who participate in the group.
 - **Organizers:** members who create and manage events or trips.
 - **Creator:** the single owner of Birre Calde. The Creator has all administrator powers and is the only person who can grant or revoke administrator privileges.
-- **Administrators:** trusted members appointed by the Creator. They manage invitations, membership, daily activities, and shared app settings, but cannot grant or revoke administrator privileges or change the Creator role.
+- **Administrators:** trusted members appointed by the Creator. They manage invitations, membership, daily activities, shared app settings, and Birre balances, but cannot grant or revoke administrator privileges or change the Creator role.
 - **Members:** everyone else in the group. They participate in activities, organize events, and can create custom daily and team challenges for the challenge pool.
 
 The interface labels these roles **Mastro Birraio** (Creator), **Salsicciaro Maggiore** (Administrator), and **Bevitore Semplice** (Member). Database values and internal identifiers remain `creator`, `admin`, and `member`; the themed labels are presentation only and grant no additional permissions.
@@ -106,7 +106,7 @@ For example, if a weekly competition spans the end of November and the beginning
 - The server is the authority for calculating and awarding points.
 - Every award must be recorded in an auditable points ledger.
 - A weekly team reward must be awarded once per team member and once per week; retries must not duplicate it.
-- The ledger should identify the source of each award (individual activity, team-week reward, or an authorized correction).
+- The ledger should identify the source of each award (individual activity, team-week reward, event check-in, or an authorized administrator adjustment). The Creator and Administrators can add or subtract any whole number of Birre for any active member, including themselves; the adjustment is written to that member's private ledger with the administrator recorded and an optional note.
 - The user interface must explain the scoring rules clearly.
 
 ### 7.5 Daily activity

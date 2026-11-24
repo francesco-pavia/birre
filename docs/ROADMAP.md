@@ -73,6 +73,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Navigation responsiveness: loading skeleton, no per-render maintenance RPCs, hourly image sweeps and request-level data deduplication.
 - [X] All-time individual ranking on Classifica, summing the full Birre ledger for active members (decided 24 November 2026).
 - [X] Event QR check-in: one shared code for the organizer, camera scanning with manual fallback, 25 🍺 once per member during the event and 10 🍺 to the organizer per participant (decided 24 November 2026).
+- [X] Admin Birre adjustments: Creator and Administrators can add or subtract any whole number of Birre for any active member, including themselves, with an audited ledger row (decided 24 November 2026).
 - [ ] Invite initial group and collect feedback.
 
 ## Later / candidate features
@@ -129,6 +130,7 @@ Operational facts learned while going live:
 - Daily activity labels are Foto del giorno, Sondaggio, and Sfida del giorno. Select daily formats uniformly among types with eligible entries, then select an entry uniformly within the chosen type. All five pools (poll, photo, custom daily, head-to-head, within-team) were seeded on 23 November 2026.
 - MVP custom challenges use a numeric result with unit and target or a clearly defined completion task. Evidence is an in-app measurable result or text/photo proof reviewed by an Administrator; no GPS requirement.
 - Bet requires at least two distinct bettors other than the creator; refund all stakes if fewer bet by closing. The creator may also wager, under the same balance and one-wager rules as other members (decided 23 November 2026). Impostor discussion happens outside the app; players cast one secret in-app vote each.
+- The Creator and Administrators can add or subtract any non-zero whole number of Birre for any active member, including themselves, from the Admin area. The change is written as an `admin_adjustment` row in the member's private ledger with the administrator recorded and an optional note; amounts are limited to the ledger's ±1,000,000 range.
 - Use Birre consistently as the reward name. In numeric UI, show the amount followed by the beer-glass symbol (`25 🍺`) instead of writing the word after the number; team standings use the same symbol rather than "punti".
 - Monthly individual seasons and weekly randomly assigned team competitions, with the agreed score distribution rules in the product specification.
 - Equal monthly Birre totals share the same final ranking position, using dense ranking with no skipped positions (e.g. 1st, 2nd, 2nd, 3rd); every member receives a permanent end-of-season badge with their position and season month/year.

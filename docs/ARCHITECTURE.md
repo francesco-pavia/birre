@@ -234,7 +234,7 @@ Home reuses `getEventOverview` for two real widgets: the next upcoming event, wi
 `supabase/migrations/20261120120000_scoring_core.sql` creates the scoring foundation:
 
 - `seasons`: one row per calendar month, from the first to the last day, with an `active`/`closed` state.
-- `point_transactions`: the append-only individual Birre ledger. Each row records the member, signed amount, reason, optional source, season month, note, creator, and timestamp. A partial unique index on `(user_id, reason, source_id)` makes every sourced award idempotent; rows without a source are corrections or other one-offs.
+- `point_transactions`: the append-only individual Birre ledger. Each row records the member, signed amount, reason, optional source, season month, note, creator, and timestamp. A partial unique index on `(user_id, reason, source_id)` makes every sourced award idempotent; rows without a source are corrections or other one-offs. `adjust_member_birre()` is a security-definer RPC restricted to active Creator/Administrator callers: it validates the target is an active member, the signed amount, and an optional note, then writes an `admin_adjustment` row attributed to the caller. Plain members have no execute grant and cannot write ledger rows directly.
 - `season_badges`: immutable end-of-season positions and scores, using dense ranking.
 - `team_weeks`, `team_assignments`, and `team_score_transactions`: the Monday–Sunday team period, its fixed roster, and team points. Each team can receive one head-to-head and one within-team award per week; only corrections may repeat.
 
