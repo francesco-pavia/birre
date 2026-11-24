@@ -80,13 +80,13 @@ select is(
   'the template enters the meme pool'
 );
 
+reset role;
+
 select is(
   (select count(*)::int from public.daily_pool_state where kind = 'meme'),
   1,
   'the meme kind has a draw cycle'
 );
-
-reset role;
 
 insert into public.daily_activities (
   activity_date, kind, pool_entry_id, title, opens_at, closes_at, eligible_member_count
