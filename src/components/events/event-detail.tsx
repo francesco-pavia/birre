@@ -2,7 +2,9 @@ import Link from "next/link";
 
 import { MemberAvatar } from "@/components/member-avatar";
 import { SectionHeading } from "@/components/ui";
-import type { EventDetail } from "@/lib/events/data";
+import type { EventCheckinCode, EventDetail } from "@/lib/events/data";
+
+import { EventCheckinPanel } from "./event-checkin-panel";
 import {
   EVENT_PHASE_LABELS,
   RSVP_GROUPS,
@@ -14,7 +16,13 @@ import {
 import { CancelEventForm } from "./cancel-event-form";
 import { RsvpPicker } from "./rsvp-picker";
 
-export function EventDetailView({ event }: { event: EventDetail }) {
+export function EventDetailView({
+  event,
+  checkinCode,
+}: {
+  event: EventDetail;
+  checkinCode: EventCheckinCode | null;
+}) {
   const phase = eventPhase(event.startsAt, event.endsAt);
   const stamp = eventDateStamp(event.startsAt);
   const total = event.counts.going + event.counts.maybe + event.counts.cantGo;
@@ -119,6 +127,29 @@ export function EventDetailView({ event }: { event: EventDetail }) {
           )}
         </aside>
       </div>
+
+      {checkinCode ? (
+        <EventCheckinPanel
+          eventId={event.id}
+          codes={checkinCode}
+          checkins={event.checkins}
+        />
+      ) : (
+        <section className="panel">
+          <SectionHeading
+            eyebrow="CHECK-IN"
+            title={event.checkins.length === 1 ? "1 presente" : `${event.checkins.length} presenti`}
+          />
+          <p className="muted">
+            {event.checkins.length === 0
+              ? "Nessuno ha ancora fatto il check-in. Chiedi all’organizzatore il codice durante l’evento."
+              : event.checkins.map((checkin) => checkin.displayName).join(" · ")}
+          </p>
+          <Link className="text-link" href={`/events/${event.id}/check-in`}>
+            Vai al check-in ↗
+          </Link>
+        </section>
+      )}
     </>
   );
 }

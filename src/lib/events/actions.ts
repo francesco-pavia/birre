@@ -20,6 +20,12 @@ export type RsvpState = {
   message?: string;
 };
 
+export type CheckInState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+  reward?: number;
+};
+
 const TITLE_MAX = 120;
 const DESCRIPTION_MAX = 2000;
 const LOCATION_MAX = 200;
@@ -235,4 +241,52 @@ export async function setRsvp(
   revalidatePath("/events");
   revalidatePath(`/events/${eventId}`);
   return { status: "idle" };
+}
+
+/** Shared-code check-in: awards 25 Birre once, server-side. */
+export async function checkInToEvent(
+  _previous: CheckInState,
+  formData: FormData,
+): Promise<CheckInState> {
+  await requireMember();
+
+  const eventId = readEventId(formData);
+  if (!eventId) return { status: "error", message: "Evento non valido." };
+
+  const code = readText(formData, "code").trim();
+  if (!code || code.length > 64) {
+    return { status: "error", message: "Inserisci un codice valido." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("check_in_to_event", {
+    p_event_id: eventId,
+    p_code: code,
+  });
+
+  if (error) {
+    const message = error.message ?? "";
+    if (message.includes("Codice non valido")) {
+      return { status: "error", message: "Codice non valido." };
+    }
+    if (message.includes("Check-in non disponibile")) {
+      return {
+        status: "error",
+        message: "Il check-in è disponibile solo mentre l’evento è in corso.",
+      };
+    }
+    return { status: "error", message: "Check-in non riuscito. Riprova." };
+  }
+
+  const result = data as { reward?: number; already?: boolean } | null;
+  revalidatePath(`/events/${eventId}`);
+  revalidatePath("/events");
+  revalidatePath("/ranking");
+  revalidatePath("/profile");
+
+  return {
+    status: "success",
+    message: result?.already ? "Eri già presente." : "Check-in effettuato: +25 🍺",
+    reward: result?.reward ?? 0,
+  };
 }

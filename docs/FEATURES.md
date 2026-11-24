@@ -75,7 +75,7 @@ MVP capabilities:
 - Past events remain visible in the event history for **30 days** after they take place, together with their RSVP list. After this period, they are removed from the member-facing event history.
 - Event detail page with the latest information.
 - Filter upcoming and past events.
-- RSVP is the only event interaction in the MVP. Event check-in, event check-in QR codes, attendance rewards, event photos, comments, event polls, expenses, and budgets are deferred. Group polls belong in Play.
+- **Event check-in with a shared QR code.** The organizer (or an administrator) sees one generated code per event and shows its QR; any active member scans it, or types the short code, to check in once while the event is running. A successful check-in records attendance and pays 25 Birre. The full code is never exposed to ordinary members; the camera scanner falls back to manual entry where the browser cannot scan. Event photos, comments, event polls, expenses, and budgets are deferred. Group polls belong in Play.
 
 Events include dinners, nights out, parties, day trips, multi-day trips, and other group outings. In the initial version, trips are handled as ordinary events using the same event fields and lifecycle. There is no separate trip type, dedicated multi-day planning flow, itinerary, budget tracking, or packing checklist. These capabilities may be reconsidered in a future version.
 

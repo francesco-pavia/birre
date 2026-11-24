@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 
 import { EventDetailView } from "@/components/events/event-detail";
 import { requireMember } from "@/lib/auth/identity";
-import { getEventDetail } from "@/lib/events/data";
+import { isAdminRole } from "@/lib/auth/roles";
+import { getEventCheckinCode, getEventDetail } from "@/lib/events/data";
 
 export default async function EventDetailPage({
   params,
@@ -15,5 +16,8 @@ export default async function EventDetailPage({
   const event = await getEventDetail(id, identity.userId);
   if (!event) notFound();
 
-  return <EventDetailView event={event} />;
+  const canShowCode = event.isOrganizer || isAdminRole(identity.membership.role);
+  const checkinCode = canShowCode ? await getEventCheckinCode(id) : null;
+
+  return <EventDetailView event={event} checkinCode={checkinCode} />;
 }

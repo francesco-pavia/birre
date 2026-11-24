@@ -1,12 +1,12 @@
 # Roadmap
 
-**Status:** Phase 4 is complete and Phase 5 implementation is done apart from launch and deferred on-device checks. Scoring, the three daily formats, weekly team challenges, the Bet/Wheel/Impostor games, and the all-time individual ranking are implemented. All five draw pools are seeded.
+**Status:** Phase 4 is complete and Phase 5 implementation is done apart from launch and deferred on-device checks. Scoring, the three daily formats, weekly team challenges, the Bet/Wheel/Impostor games, the all-time individual ranking, and event QR check-in are implemented. All five draw pools are seeded.
 
 ## Immediate next step (Phase 5 — polish and launch)
 
 1. Phone verification of Foto del giorno, Sfida del giorno, cumulative team contributions, and the three special games is **deferred** until the newly seeded daily activities have had a chance to appear across days. These flows are live and independent of the daily draw, so they can be checked at any time; auth, invitations, events, and Sondaggio are already phone-verified.
 2. Remaining Phase 5 checklist: invite the group and collect feedback. End-to-end tests are green. On-device QA of the new game flows stays deferred until the daily activity rotates; the installed-PWA reinstall check is already done.
-3. No product decisions are pending for launch: pool management, Cron, Realtime, destructive confirmations, the service worker and the all-time ranking are all implemented. Remaining work is inviting the group and the deferred on-device checks.
+3. No product decisions are pending for launch: pool management, Cron, Realtime, destructive confirmations, the service worker, the all-time ranking, and event QR check-in are all implemented. Remaining work is inviting the group and the deferred on-device checks.
 
 Progress is tracked here at a high level. Individual tasks should be GitHub Issues with acceptance criteria.
 
@@ -47,7 +47,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ## Phase 3 - Events
 
-- [X] Basic event list and detail views (no event photos, check-in, or attendance rewards).
+- [X] Basic event list and detail views (no event photos; QR check-in added in Phase 5).
 - [X] Event creation, editing, and cancellation.
 - [X] RSVP flow.
 - [X] Home view with upcoming events and recent activity.
@@ -72,12 +72,13 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Profile editing, private profile photos, settings area and the group-facing inspect view at `/profile/[id]`.
 - [X] Navigation responsiveness: loading skeleton, no per-render maintenance RPCs, hourly image sweeps and request-level data deduplication.
 - [X] All-time individual ranking on Classifica, summing the full Birre ledger for active members (decided 24 November 2026).
+- [X] Event QR check-in: one shared code for the organizer, camera scanning with manual fallback, 25 🍺 once per member during the event (decided 24 November 2026).
 - [ ] Invite initial group and collect feedback.
 
 ## Later / candidate features
 
 - Rich trip itinerary planning.
-- Event check-in and check-in QR codes, attendance rewards, event photos, event discussion, and budgets/expenses.
+- Event photos, event discussion, and budgets/expenses.
 - Levels and additional achievements beyond permanent season badges.
 - Push notifications.
 - More challenge types, teams, and seasons.
@@ -85,7 +86,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ## Current focus
 
-**Phase 5 — polish and launch — is current (24 November 2026).** Identity and events were phone-verified on 19 and 20 November; Play and leaderboard are implemented and live. Classifica now includes an all-time individual ranking alongside the monthly and weekly team standings. Remaining work: invite the group, collect feedback, enable operational alerts, and finish the deferred on-device checks above.
+**Phase 5 — polish and launch — is current (24 November 2026).** Identity and events were phone-verified on 19 and 20 November; Play and leaderboard are implemented and live. Classifica now includes an all-time individual ranking, and events support shared-code QR check-in with a 25 Birre attendance reward. Remaining work: invite the group, collect feedback, enable operational alerts, and finish the deferred on-device checks above.
 
 **Completed milestone — Phase 2 — identity and the private group — verified on a phone (19 November 2026).** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Shared and personal invitations, email binding, revocation, role changes, removal, and re-joining were checked with real accounts.
 
@@ -121,7 +122,7 @@ Operational facts learned while going live:
 - All members can submit photo-date, poll, and custom daily/team pool entries in Play. Entries are tagged by type, drawn uniformly without repetition until that type's pool is exhausted, then reshuffled. Creators may edit/withdraw until first selection and can participate in their own challenge; administrators can remove entries from future draws, but cannot remove the last eligible entry of a type without a replacement. Creators can now edit or withdraw their own entries until the first draw, after which the entry is locked; photo entries are withdrawn and re-submitted. Administrators can withdraw any entry from future draws without changing the referenced activity/week history. A withdrawal is refused when it would leave a type with no active entry. These rules apply to both the daily and team pools.
 - Each Monday 00:00 Europe/Zurich, active members are randomly reshuffled into balanced teams without score balancing. Each Monday–Sunday team week draws one head-to-head team competition and one within-team collaborative challenge. Each is worth 200 team points; within-team points are added when each team completes the challenge. In the head-to-head, members log contributions all week, the Administrator approves them, and the approved values are summed per team: equal positive totals pay both teams 200, and a team with no approved contributions earns no head-to-head points.
 - Initial special games: pari-mutuel Bet (winning bettors split the pool proportionally; refunds for ties/invalid outcomes/no winners), Wheel (minimum two participants and creator-funded prize), and Impostor (minimum four players, one random impostor, majority group vote; creator-funded prize capped at 100 Birre). Games start after invite acceptance; declined invites can be revised and unanswered invites expire after 24 hours. There is no participant cap beyond active membership. An Administrator can void a started game; cancellations return escrow and reserved prizes.
-- Monthly ranking ties display the same dense-ranking position with no opt-out. The all-time ranking added on 24 November 2026 uses the same dense rule and sums every active member's full Birre ledger, including the current season. Events use RSVP only; event check-in/rewards/QR codes, photos, discussion, budgets, and push notifications are deferred, while group polls live in Play. Season badges stay in the MVP; further levels and achievements are deferred.
+- Monthly ranking ties display the same dense-ranking position with no opt-out. The all-time ranking added on 24 November 2026 uses the same dense rule and sums every active member's full Birre ledger, including the current season. Events use RSVP plus a shared-code QR check-in that pays 25 Birre once per member while the event runs (decided 24 November 2026); photos, discussion, budgets, and push notifications are deferred, while group polls live in Play. Season badges stay in the MVP; further levels and achievements are deferred.
 - The MVP includes the agreed core game features, private Birre history, monthly rankings and season badges, weekly team results, and basic event RSVP.
 - Supabase, Supabase Auth email magic links, PostgreSQL, Supabase Storage, Supabase Realtime, Vercel, Zurich (Switzerland) database region, Next.js Server Actions/Route Handlers, and Supabase Cron are approved core architecture decisions. Cron is configured: `run_due_maintenance()` runs every 30 seconds, handling invite expiry, overdue bet refunds, activity closing, team-week finalization, and season closing; a daily job prunes run history. Image deletion still needs the Storage API and remains lazy in the app, with the load-time calls kept as a safety net. Shared-table changes are published for Realtime, and open tabs refresh through the normal server-rendered path. App compute should be configured near Zurich where available; applicable privacy/legal requirements still need review.
 - The existing design system is the MVP visual baseline; the current app logo and install icons live in `public/` and may still be refined through review.

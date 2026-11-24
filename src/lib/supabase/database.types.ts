@@ -37,6 +37,7 @@ export type PointReason =
   | "wheel_refund"
   | "impostor_reserve"
   | "impostor_refund"
+  | "event_checkin"
   | "correction";
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -229,6 +230,40 @@ export type Database = {
         Update: {
           status?: RsvpStatus;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      event_checkin_codes: {
+        Row: {
+          event_id: string;
+          code: string;
+        };
+        Insert: {
+          event_id: string;
+          code?: string;
+        };
+        Update: {
+          code?: string;
+        };
+        Relationships: [];
+      };
+      event_checkins: {
+        Row: {
+          id: string;
+          event_id: string;
+          user_id: string;
+          checked_in_at: string;
+        };
+        Insert: {
+          id?: string;
+          event_id: string;
+          user_id?: string;
+          checked_in_at?: string;
+        };
+        Update: {
+          event_id?: string;
+          user_id?: string;
+          checked_in_at?: string;
         };
         Relationships: [];
       };
@@ -902,6 +937,14 @@ export type Database = {
           position: number;
           is_viewer: boolean;
         }[];
+      };
+      get_event_checkin_code: {
+        Args: { p_event_id: string };
+        Returns: Json;
+      };
+      check_in_to_event: {
+        Args: { p_event_id: string; p_code: string };
+        Returns: Json;
       };
       ensure_daily_activity: {
         Args: Record<PropertyKey, never>;

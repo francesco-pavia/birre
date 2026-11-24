@@ -36,10 +36,17 @@ export type EventAttendance = {
   isViewer: boolean;
 };
 
+export type EventCheckin = {
+  userId: string;
+  displayName: string;
+  checkedInAt: string;
+};
+
 export type EventDetail = EventListItem & {
   description: string | null;
   isOrganizer: boolean;
   responses: EventAttendance[];
+  checkins: EventCheckin[];
 };
 
 export type EventOverview = {
@@ -180,8 +187,20 @@ export async function getEventDetail(
 
   if (responsesError) throw new Error(responsesError.message);
 
+  const { data: checkinRows, error: checkinsError } = await supabase
+    .from("event_checkins")
+    .select("user_id, checked_in_at")
+    .eq("event_id", event.id)
+    .order("checked_in_at", { ascending: true });
+
+  if (checkinsError) throw new Error(checkinsError.message);
+
   const memberIds = [
-    ...new Set([event.organizer_id, ...responses.map((response) => response.user_id)]),
+    ...new Set([
+      event.organizer_id,
+      ...responses.map((response) => response.user_id),
+      ...checkinRows.map((checkin) => checkin.user_id),
+    ]),
   ];
   const displayNames = await loadDisplayNames(supabase, memberIds);
 
@@ -216,5 +235,29 @@ export async function getEventDetail(
     responses: attendance.sort((a, b) =>
       a.displayName.localeCompare(b.displayName, "it"),
     ),
+    checkins: checkinRows
+      .map((checkin) => ({
+        userId: checkin.user_id,
+        displayName: displayNames.get(checkin.user_id) ?? UNKNOWN_MEMBER,
+        checkedInAt: checkin.checked_in_at,
+      }))
+      .sort((a, b) => a.displayName.localeCompare(b.displayName, "it")),
   };
+}
+
+export type EventCheckinCode = { code: string; shortCode: string };
+
+/** The shared check-in code, available only to the organizer and administrators. */
+export async function getEventCheckinCode(eventId: string): Promise<EventCheckinCode | null> {
+  if (!isEventId(eventId)) return null;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_event_checkin_code", {
+    p_event_id: eventId,
+  });
+
+  if (error || !data) return null;
+  const value = data as EventCheckinCode;
+  if (!value.code || !value.shortCode) return null;
+  return value;
 }
