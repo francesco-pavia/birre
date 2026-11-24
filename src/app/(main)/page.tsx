@@ -134,8 +134,8 @@ export default async function HomePage() {
                   : isChallenge
                     ? String(daily?.challenge?.reward ?? "✦")
                     : "25+25"}
+              <span className="daily-poll-glyph" aria-hidden="true">🍺</span>
             </strong>
-            <span className="daily-poll-glyph" aria-hidden="true">🍺</span>
             <small>
               {daily?.status === "closed" ? "RISULTATO PRONTO" : "BIRRE IN PALIO"}
             </small>
