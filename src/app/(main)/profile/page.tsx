@@ -127,7 +127,9 @@ export default async function ProfilePage() {
             ))
           )}
 
-          <p className="muted privacy-note">La tua cronologia Birre resta privata.</p>
+          <p className="muted privacy-note">
+            La tua cronologia Birre resta privata. Mostriamo gli ultimi 5 movimenti.
+          </p>
         </section>
 
         <section className="panel badge-panel">

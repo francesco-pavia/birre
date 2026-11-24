@@ -240,7 +240,7 @@ async function loadRankingOverview(): Promise<{
   return { month: currentSeasonMonth(), leaderboard, allTimeLeaderboard, teamWeek };
 }
 
-async function loadMyLedger(limit = 30): Promise<LedgerEntry[]> {
+async function loadMyLedger(limit = 5): Promise<LedgerEntry[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("point_transactions")
