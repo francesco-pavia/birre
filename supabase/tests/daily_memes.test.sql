@@ -135,6 +135,9 @@ select throws_ok(
 );
 
 reset role;
+select set_config('test.meme2_id', (
+  select id from public.daily_memes where user_id = '22222222-2222-2222-2222-222222222222'
+)::text, false);
 
 select public.test_claims('33333333-3333-3333-3333-333333333333', 'member2@example.com');
 set local role authenticated;
@@ -146,10 +149,17 @@ select lives_ok(
   'the other member can submit a meme'
 );
 
+reset role;
+select set_config('test.meme3_id', (
+  select id from public.daily_memes where user_id = '33333333-3333-3333-3333-333333333333'
+)::text, false);
+select public.test_claims('33333333-3333-3333-3333-333333333333', 'member2@example.com');
+set local role authenticated;
+
 select lives_ok(
   $$select public.vote_daily_meme(
       (select id from public.daily_activities where kind = 'meme'),
-      (select id from public.daily_memes where user_id = '22222222-2222-2222-2222-222222222222'))$$,
+      current_setting('test.meme2_id')::uuid)$$,
   'the other member can vote a different meme'
 );
 
@@ -161,7 +171,7 @@ set local role authenticated;
 select lives_ok(
   $$select public.vote_daily_meme(
       (select id from public.daily_activities where kind = 'meme'),
-      (select id from public.daily_memes where user_id = '22222222-2222-2222-2222-222222222222'))$$,
+      current_setting('test.meme2_id')::uuid)$$,
   'the creator can vote a different meme'
 );
 
@@ -173,7 +183,7 @@ set local role authenticated;
 select lives_ok(
   $$select public.vote_daily_meme(
       (select id from public.daily_activities where kind = 'meme'),
-      (select id from public.daily_memes where user_id = '33333333-3333-3333-3333-333333333333'))$$,
+      current_setting('test.meme3_id')::uuid)$$,
   'a vote can be changed before close'
 );
 reset role;
