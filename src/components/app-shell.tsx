@@ -26,6 +26,8 @@ export type ShellMember = {
   avatarUrl: string | null;
 };
 
+export type NavCounts = { games: number; events: number };
+
 function initialOf(name: string): string {
   return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
 }
@@ -100,10 +102,20 @@ function NavIcon({ name }: { name: NavIconName }) {
   }
 }
 
-export function AppShell({ children, member }: { children: ReactNode; member: ShellMember }) {
+export function AppShell({
+  children,
+  member,
+  counts,
+}: {
+  children: ReactNode;
+  member: ShellMember;
+  counts: NavCounts;
+}) {
   const pathname = usePathname();
   const initial = initialOf(member.displayName);
   const showAdmin = isAdminRole(member.role);
+  const badgeFor = (href: string) =>
+    href === "/play" ? counts.games : href === "/events" ? counts.events : 0;
 
   return (
     <div className="app-frame">
@@ -132,6 +144,11 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
               >
                 <span className="nav-icon">
                   <NavIcon name={item.icon} />
+                  {badgeFor(item.href) > 0 ? (
+                    <span className="nav-badge" aria-label={`${badgeFor(item.href)} nuove notifiche`}>
+                      {badgeFor(item.href)}
+                    </span>
+                  ) : null}
                 </span>
                 {item.label}
               </Link>
@@ -216,6 +233,11 @@ export function AppShell({ children, member }: { children: ReactNode; member: Sh
               >
                 <span className="nav-icon">
                   <NavIcon name={item.icon} />
+                  {badgeFor(item.href) > 0 ? (
+                    <span className="nav-badge" aria-label={`${badgeFor(item.href)} nuove notifiche`}>
+                      {badgeFor(item.href)}
+                    </span>
+                  ) : null}
                 </span>
                 <span>{item.label}</span>
               </Link>

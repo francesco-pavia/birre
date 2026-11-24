@@ -28,6 +28,7 @@ export default async function PlayPage() {
     title: string;
     description: string;
     status: string;
+    badge?: number;
   }[] = [
     {
       href: "/play/giornaliera",
@@ -49,6 +50,7 @@ export default async function PlayPage() {
       title: "Partite speciali",
       description: "Crea una partita, invita chi vuoi e consulta i risultati.",
       status: pendingInvites > 0 ? `${pendingInvites} inviti in attesa` : "Nessun invito in attesa",
+      badge: pendingInvites,
     },
     {
       href: "/play/crea",
@@ -72,7 +74,10 @@ export default async function PlayPage() {
       <div className="play-panel-grid">
         {panels.map((panel) => (
           <Link className="play-panel" href={panel.href} key={panel.href}>
-            <span className="eyebrow">{panel.eyebrow}</span>
+            <span className="eyebrow">
+              {panel.eyebrow}
+              {panel.badge ? <span className="panel-badge">{panel.badge}</span> : null}
+            </span>
             <h2>{panel.title}</h2>
             <p>{panel.description}</p>
             <span className="play-panel-status">{panel.status}</span>

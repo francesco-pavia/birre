@@ -290,3 +290,19 @@ export async function checkInToEvent(
     reward: result?.reward ?? 0,
   };
 }
+
+/** Called when a member opens the Eventi section, to clear its badge. */
+export async function markEventsSeen(): Promise<void> {
+  const identity = await requireMember();
+  const supabase = await createClient();
+  const { error } = await supabase.from("section_reads").upsert({
+    user_id: identity.userId,
+    section: "events",
+    read_at: new Date().toISOString(),
+  });
+  if (error) {
+    console.error("[events] read marker failed", { code: error.code, message: error.message });
+    return;
+  }
+  revalidatePath("/events");
+}

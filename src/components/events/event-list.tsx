@@ -17,7 +17,7 @@ function rsvpSummary(counts: RsvpCounts): string {
   return `${plural(counts.going, "partecipante", "partecipanti")} · ${plural(total, "risposta", "risposte")}`;
 }
 
-function EventCard({ event }: { event: EventListItem }) {
+function EventCard({ event, isNew }: { event: EventListItem; isNew: boolean }) {
   const stamp = eventDateStamp(event.startsAt);
 
   return (
@@ -27,7 +27,10 @@ function EventCard({ event }: { event: EventListItem }) {
         <span>{stamp.month}</span>
       </div>
       <div className="event-details">
-        <span className="eyebrow">{formatEventSchedule(event.startsAt, event.endsAt)}</span>
+        <span className="eyebrow">
+          {formatEventSchedule(event.startsAt, event.endsAt)}
+          {isNew ? <span className="event-new">Nuovo</span> : null}
+        </span>
         <h3>
           <Link href={`/events/${event.id}`}>{event.title}</Link>
         </h3>
@@ -48,7 +51,15 @@ function EventCard({ event }: { event: EventListItem }) {
   );
 }
 
-export function EventList({ events, view }: { events: EventListItem[]; view: EventView }) {
+export function EventList({
+  events,
+  view,
+  readAt,
+}: {
+  events: EventListItem[];
+  view: EventView;
+  readAt: string | null;
+}) {
   return (
     <div className="events-layout">
       <section className="panel">
@@ -80,7 +91,11 @@ export function EventList({ events, view }: { events: EventListItem[]; view: Eve
         ) : (
           <div className="event-list">
             {events.map((event) => (
-              <EventCard event={event} key={event.id} />
+              <EventCard
+                event={event}
+                key={event.id}
+                isNew={readAt !== null && event.createdAt > readAt}
+              />
             ))}
           </div>
         )}

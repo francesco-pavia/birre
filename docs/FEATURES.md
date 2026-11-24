@@ -178,6 +178,8 @@ Four categories can be switched on independently in Profilo → Impostazioni:
 
 Notifications contain only the minimum Italian text and an in-app destination. They never include private emails, Birre ledger details, poll answers, hidden photo dates, game roles, or another member's personal data. A removed member receives nothing. Event comments stay out of scope.
 
+In-app section badges complement push: the **Gioca** and **Eventi** navigation icons show a count of pending game invitations and of events created since the member last opened Eventi, respectively. The same counts appear on the Gioca overview panel and the Partite speciali invitation group; new event cards carry a **Nuovo** marker. Game badges clear when the member accepts or declines the invitation; the Eventi badge clears automatically when the section is opened. Events created by the viewer are not counted as new.
+
 ## 7. Authentication and account access
 
 - Members authenticate using their email address; the app does not require or store a user-created password.

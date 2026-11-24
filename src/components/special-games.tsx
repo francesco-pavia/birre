@@ -437,7 +437,9 @@ export function SpecialGames({ view }: { view: GamesView }) {
 
       {invites.length > 0 ? (
         <div className="game-group">
-          <h3>Inviti per te</h3>
+          <h3>
+            Inviti per te <span className="panel-badge">{invites.length}</span>
+          </h3>
           <div className="game-grid">
             {invites.map((game) => <GameCard key={game.id} game={game} view={view} />)}
           </div>

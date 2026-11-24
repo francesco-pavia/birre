@@ -1,9 +1,11 @@
 import Link from "next/link";
 
+import { EventsReadMarker } from "@/components/events-read-marker";
 import { EventList, type EventView } from "@/components/events/event-list";
 import { PageHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
 import { getEventOverview } from "@/lib/events/data";
+import { getEventsReadAt } from "@/lib/notifications/in-app";
 
 type SearchParams = { view?: string | string[] };
 
@@ -16,7 +18,10 @@ export default async function EventsPage({
   const { view } = await searchParams;
   const selected: EventView = view === "past" ? "past" : "upcoming";
 
-  const { upcoming, past } = await getEventOverview(identity.userId);
+  const [{ upcoming, past }, readAt] = await Promise.all([
+    getEventOverview(identity.userId),
+    getEventsReadAt(),
+  ]);
   const events = selected === "past" ? past : upcoming;
 
   return (
@@ -30,7 +35,8 @@ export default async function EventsPage({
           </Link>
         }
       />
-      <EventList events={events} view={selected} />
+      <EventsReadMarker />
+      <EventList events={events} view={selected} readAt={readAt} />
     </>
   );
 }

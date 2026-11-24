@@ -68,7 +68,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .nav-item{display:flex;align-items:center;gap:13px;min-height:52px;padding:8px 16px;border-radius:14px;color:var(--muted);font-weight:600;transition:background .16s ease,color .16s ease}
 .nav-item:hover{background:var(--surface-sunk);color:var(--ink)}
 .nav-item.active{position:relative;background:var(--gold-pale);color:var(--gold-deep);box-shadow:inset 4px 0 0 var(--gold);font-weight:800}
-.nav-icon{display:grid;place-items:center;width:24px;height:24px;color:var(--muted)}
+.nav-icon{position:relative;display:grid;place-items:center;width:24px;height:24px;color:var(--muted)}
+.nav-badge{position:absolute;top:-6px;right:-9px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border-radius:9px;background:var(--coral);color:#fff;font:800 10px var(--sans);line-height:1;box-shadow:0 0 0 2px var(--surface)}
+.panel-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--coral);color:#fff;font:800 10px var(--sans)}
+.event-new{display:inline-block;margin-left:7px;padding:2px 6px;border-radius:7px;background:var(--gold-pale);color:var(--gold-deep);font-weight:800;letter-spacing:0}
 .nav-icon svg{display:block;width:22px;height:22px}
 .nav-item.active .nav-icon,.bottom-nav-item.active .nav-icon{color:var(--gold-deep)}
 .sidebar-bottom{margin-top:auto;display:grid;gap:20px}

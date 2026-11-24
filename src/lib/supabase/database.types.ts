@@ -1028,6 +1028,22 @@ export type Database = {
         };
         Relationships: [];
       };
+      section_reads: {
+        Row: {
+          user_id: string;
+          section: string;
+          read_at: string;
+        };
+        Insert: {
+          user_id: string;
+          section: string;
+          read_at?: string;
+        };
+        Update: {
+          read_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
