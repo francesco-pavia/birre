@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, type ReactNode } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
@@ -14,8 +13,6 @@ import {
   createBet,
   createImpostor,
   createWheel,
-  inviteToGame,
-  setCreatorPlays,
   placeBet,
   recordOutcome,
   respondToInvite,
@@ -81,20 +78,59 @@ function ActionForm({
   );
 }
 
-export function CreatePanel({ balance }: { balance: number }) {
+function InviteePicker({
+  members,
+  viewerId,
+}: {
+  members: { id: string; displayName: string }[];
+  viewerId: string;
+}) {
+  return (
+    <div className="invitee-picker">
+      <p className="eyebrow">GIOCATORI</p>
+      <label className="checkbox-field">
+        <input type="checkbox" name="plays" value="true" defaultChecked />
+        <span>
+          <strong>Tu · organizzatore</strong>
+          <small>Tieni il segno di spunta per giocare anche tu.</small>
+        </span>
+      </label>
+      {members
+        .filter((member) => member.id !== viewerId)
+        .map((member) => (
+          <label className="checkbox-field" key={member.id}>
+            <input type="checkbox" name="user_id" value={member.id} />
+            <span>{member.displayName}</span>
+          </label>
+        ))}
+    </div>
+  );
+}
+
+export function CreatePanel({
+  balance,
+  members,
+  viewerId,
+}: {
+  balance: number;
+  members: { id: string; displayName: string }[];
+  viewerId: string;
+}) {
   return (
     <section className="proposal-panel">
       <h3>Crea una partita</h3>
+      <p className="muted">
+        Scegli gli invitati mentre crei la partita: riceveranno l’invito subito e
+        dovranno accettarlo prima dell’inizio.
+      </p>
       <div className="create-game-grid">
-        <div className="create-game-card">
+        <details className="create-game-card">
+          <summary>Bet · Scommessa</summary>
           <span className={`game-motif motif-bet`} aria-hidden="true" />
           <span className="eyebrow">BET</span>
           <h3>Scommessa</h3>
           <p>Imposta le opzioni, la chiusura e lascia che il gruppo punti le Birre.</p>
-          <ActionForm
-            action={createBet}
-            buttons={[{ label: "Crea la scommessa" }]}
-          >
+          <ActionForm action={createBet} buttons={[{ label: "Crea la scommessa" }]}>
             <label className="field"><span>Domanda</span><input name="title" required minLength={3} maxLength={140} /></label>
             {[1, 2, 3, 4].map((slot) => (
               <label className="field" key={slot}>
@@ -107,21 +143,25 @@ export function CreatePanel({ balance }: { balance: number }) {
               <input name="closes_at" type="datetime-local" required />
             </label>
             <p className="daily-footnote">Entro sette giorni da adesso. Il tuo saldo: {formatBirre(balance)}.</p>
+            <InviteePicker members={members} viewerId={viewerId} />
           </ActionForm>
-        </div>
+        </details>
 
-        <div className="create-game-card">
+        <details className="create-game-card">
+          <summary>Ruota · Estrazione</summary>
           <span className="game-motif motif-wheel" aria-hidden="true" />
           <span className="eyebrow">RUOTA</span>
           <h3>Estrazione</h3>
-          <p>La posta viene trattenuta all’inizio e va a chi esce estratto.</p>
+          <p>Il premio è in nuove Birre e va a chi esce estratto.</p>
           <ActionForm action={createWheel} buttons={[{ label: "Crea la ruota" }]}>
             <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
             <label className="field"><span>Premio in Birre (max 100, nuove Birre)</span><input name="prize" type="number" min="1" max="100" required /></label>
+            <InviteePicker members={members} viewerId={viewerId} />
           </ActionForm>
-        </div>
+        </details>
 
-        <div className="create-game-card">
+        <details className="create-game-card">
+          <summary>Impostore · Ruolo segreto</summary>
           <span className="game-motif motif-impostor" aria-hidden="true" />
           <span className="eyebrow">IMPOSTORE</span>
           <h3>Ruolo segreto</h3>
@@ -129,8 +169,9 @@ export function CreatePanel({ balance }: { balance: number }) {
           <ActionForm action={createImpostor} buttons={[{ label: "Crea la partita" }]}>
             <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
             <label className="field"><span>Posta in Birre (max 100)</span><input name="prize" type="number" min="1" max="100" required /></label>
+            <InviteePicker members={members} viewerId={viewerId} />
           </ActionForm>
-        </div>
+        </details>
       </div>
     </section>
   );
@@ -188,39 +229,9 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
       {game.isCreator && game.status === "inviting" ? (
         <div className="game-invite">
           <p className="muted">
-            Seleziona chi invitare: la partita parte quando tutti accettano. Gli
-            inviti scadono dopo 24 ore.
+            Gli invitati devono accettare prima che la partita inizi. Gli inviti
+            scadono dopo 24 ore.
           </p>
-          <div className="creator-play-form">
-            <ActionForm
-              action={setCreatorPlays}
-              fields={[{ name: "game_id", value: game.id }]}
-              buttons={[{ label: "Aggiorna partecipazione" }]}
-            >
-              <label className="checkbox-field">
-                <input type="checkbox" name="plays" value="true" defaultChecked={game.creatorPlays} />
-                <span>
-                  <strong>Tu · organizzatore</strong>
-                  <small>Tieni il segno di spunta per giocare anche tu.</small>
-                </span>
-              </label>
-            </ActionForm>
-          </div>
-          <ActionForm
-            action={inviteToGame}
-            compact
-            fields={[{ name: "game_id", value: game.id }]}
-            buttons={[{ label: "Invita selezionati" }]}
-          >
-            {view.members
-              .filter((member) => member.id !== view.viewerId)
-              .map((member) => (
-                <label className="checkbox-field" key={member.id}>
-                  <input type="checkbox" name="user_id" value={member.id} />
-                  <span>{member.displayName}</span>
-                </label>
-              ))}
-          </ActionForm>
           <ActionForm
             action={startGame}
             compact
@@ -384,7 +395,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
         </div>
       ) : null}
 
-      {!finished && !cancelled && !pendingInvite && game.isCreator ? (
+      {!finished && !cancelled && game.status !== "inviting" && game.isCreator ? (
         <ConfirmAction
           action={cancelGame}
           initial={INITIAL}
@@ -458,11 +469,6 @@ export function SpecialGames({ view }: { view: GamesView }) {
         </div>
       ) : null}
 
-      <div className="game-create-row">
-        <Link className="button button-dark" href="/play/crea">
-          Crea un gioco
-        </Link>
-      </div>
     </section>
   );
 }

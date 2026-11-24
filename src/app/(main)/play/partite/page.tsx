@@ -9,7 +9,12 @@ export default async function PartiteSpecialiPage() {
 
   return (
     <>
-      <PageHeading eyebrow="GIOCA · QUANDO VUOI" title="Partite speciali" />
+      <div className="partite-head">
+        <PageHeading eyebrow="GIOCA · QUANDO VUOI" title="Partite speciali" />
+        <Link className="button button-dark" href="/play/crea">
+          Crea un gioco
+        </Link>
+      </div>
       <Link className="back-link" href="/play">
         ← Torna a Gioca
       </Link>

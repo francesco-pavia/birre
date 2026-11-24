@@ -406,8 +406,17 @@ select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@examp
 set local role authenticated;
 
 select lives_ok(
-  $$select public.create_wheel('Chi paga il caffè?', 50)$$,
-  'a member can create a wheel'
+  $$select public.create_wheel('Chi paga il caffè?', 50,
+      array['22222222-2222-2222-2222-222222222222'::uuid], true)$$,
+  'a member can create a wheel with invitees'
+);
+
+select is(
+  (select count(*)::int from public.game_invitations invite
+   where invite.game_id = (select id from public.special_games where kind = 'wheel')
+     and invite.user_id = '22222222-2222-2222-2222-222222222222'),
+  1,
+  'the invitee is invited during creation'
 );
 
 select throws_ok(
@@ -434,12 +443,6 @@ select lives_ok(
   $$select public.set_creator_plays(
       (select id from public.special_games where kind = 'wheel'), true)$$,
   'the creator can join again before the draw'
-);
-
-select lives_ok(
-  $$select public.invite_to_game((select id from public.special_games where kind = 'wheel'),
-                                 '22222222-2222-2222-2222-222222222222')$$,
-  'the wheel creator invites a player'
 );
 
 reset role;

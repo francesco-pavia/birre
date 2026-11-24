@@ -23,6 +23,13 @@ function refresh(): void {
   revalidatePath("/admin");
 }
 
+function inviteInput(formData: FormData) {
+  return {
+    p_invitees: [...new Set(formData.getAll("user_id").map(String).filter(Boolean))],
+    p_creator_plays: formData.get("plays") === "true",
+  };
+}
+
 export async function createBet(
   _previous: DailyActionState,
   formData: FormData,
@@ -42,12 +49,13 @@ export async function createBet(
     p_title: title,
     p_options: options,
     p_closes_at: instant.toISOString(),
+    ...inviteInput(formData),
   });
 
   if (error) return fail(error, "Non siamo riusciti a creare la scommessa.");
 
   refresh();
-  return OK("Scommessa creata. Invita gli altri membri.");
+  return OK("Scommessa creata. Gli invitati devono accettare.");
 }
 
 export async function createWheel(
@@ -65,12 +73,13 @@ export async function createWheel(
   const { error } = await supabase.rpc("create_wheel", {
     p_title: title,
     p_prize: prize,
+    ...inviteInput(formData),
   });
 
   if (error) return fail(error, "Non siamo riusciti a creare la ruota.");
 
   refresh();
-  return OK("Ruota creata. Invita gli altri membri.");
+  return OK("Ruota creata. Gli invitati devono accettare.");
 }
 
 export async function createImpostor(
@@ -88,12 +97,13 @@ export async function createImpostor(
   const { error } = await supabase.rpc("create_impostor", {
     p_title: title,
     p_prize: prize,
+    ...inviteInput(formData),
   });
 
   if (error) return fail(error, "Non siamo riusciti a creare la partita.");
 
   refresh();
-  return OK("Partita creata. Invita almeno altri tre membri.");
+  return OK("Partita creata. Servono almeno quattro giocatori.");
 }
 
 export async function inviteToGame(

@@ -1234,11 +1234,33 @@ export type Database = {
         Returns: undefined;
       };
       create_bet: {
-        Args: { p_title: string; p_options: string[]; p_closes_at: string };
+        Args: {
+          p_title: string;
+          p_options: string[];
+          p_closes_at: string;
+          p_invitees?: string[];
+          p_creator_plays?: boolean;
+        };
         Returns: string;
       };
-      create_wheel: { Args: { p_title: string; p_prize: number }; Returns: string };
-      create_impostor: { Args: { p_title: string; p_prize: number }; Returns: string };
+      create_wheel: {
+        Args: {
+          p_title: string;
+          p_prize: number;
+          p_invitees?: string[];
+          p_creator_plays?: boolean;
+        };
+        Returns: string;
+      };
+      create_impostor: {
+        Args: {
+          p_title: string;
+          p_prize: number;
+          p_invitees?: string[];
+          p_creator_plays?: boolean;
+        };
+        Returns: string;
+      };
       invite_to_game: { Args: { p_game_id: string; p_user: string }; Returns: undefined };
       respond_game_invite: {
         Args: { p_game_id: string; p_accept: boolean };

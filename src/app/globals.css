@@ -258,9 +258,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .wheel-result strong{font:800 16px var(--display);color:var(--ink)}
 @keyframes wheel-pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.wheel-result{animation:none}}
-.creator-play-form{display:grid;gap:8px;justify-items:start;padding-bottom:12px;border-bottom:1px solid var(--line-soft)}
+.partite-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.partite-head .button{margin-top:4px}
+.invitee-picker{display:grid;gap:8px;border-top:1px solid var(--line-soft);padding-top:10px}
 .game-invite .checkbox-field{margin:5px 0}
-.game-create-row{margin-top:20px;display:flex;justify-content:flex-end}
+.create-game-card summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--link);margin-bottom:8px}
+.create-game-card[open] summary{margin-bottom:12px}
+.field input[type=datetime-local]{max-width:100%;min-width:0;width:100%;padding:0 8px;font-size:11px}
 @media(max-width:760px){
 .play-panel-grid{grid-template-columns:1fr}
 .daily-poll-art{min-height:150px}.daily-poll-art strong{font-size:36px}.daily-poll-art .daily-poll-glyph{font-size:20px}.poll-proposal{padding:13px}}

@@ -15,7 +15,11 @@ export default async function CreaUnGiocoPage() {
         ← Torna alle partite
       </Link>
       <section className="play-section">
-        <CreatePanel balance={games.balance} />
+        <CreatePanel
+          balance={games.balance}
+          members={games.members}
+          viewerId={games.viewerId}
+        />
       </section>
       <section className="play-section">
         <h2 className="subheading-spaced">Sfide di squadra</h2>
