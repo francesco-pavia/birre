@@ -4,7 +4,9 @@ import { normalizeInviteToken } from "@/lib/auth/invite-token";
 import { safeNextPath } from "@/lib/auth/safe-next";
 import { updateSession } from "@/lib/supabase/proxy";
 
-const PUBLIC_PREFIXES = ["/login", "/auth", "/privacy", "/join", "/setup"];
+// /api/push is authenticated by its own shared secret because pg_cron calls it
+// without a member session.
+const PUBLIC_PREFIXES = ["/login", "/auth", "/privacy", "/join", "/setup", "/api/push"];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PREFIXES.some(
