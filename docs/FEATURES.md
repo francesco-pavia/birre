@@ -152,7 +152,7 @@ Keep the profile's default view simple and uncluttered. It should show the membe
 
 The detailed profile inspection view is visible to every member of the private group and shows the selected member's statistics and history, including current and historical monthly rankings, participation statistics, and permanent season badges. The membership role should be clearly visible, but it is informational and does not grant permissions by itself. Birre transaction history is private to the profile owner. Do not expose private email addresses, account metadata, or other private settings to other members.
 
-The profile owner can also see their join date and Birre transaction history. A gear link labelled **Impostazioni** sits at the top right of the **Il mio profilo** card and opens the dedicated `/profile/impostazioni` page. Profile editing, account details and notification preferences live there; the default Profilo view stays uncluttered.
+The profile owner can also see their join date and Birre transaction history. A gear link labelled **Impostazioni** sits at the top right of the **Il mio profilo** card and opens the dedicated `/profile/impostazioni` page. Profile editing, account details, notification preferences, the navigation sound and an optional looping background-music toggle live there; the default Profilo view stays uncluttered. Music is off by default, stored per device in the browser, starts only after the member switches it on, and pauses when the tab is hidden.
 
 ### Privacy and group visibility
 

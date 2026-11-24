@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { BackgroundMusic } from "@/components/background-music";
 import { ServiceWorker } from "@/components/service-worker";
 import "./globals.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="it" data-scroll-behavior="smooth">
       <body>
         <ServiceWorker />
+        <BackgroundMusic />
         {children}
       </body>
     </html>

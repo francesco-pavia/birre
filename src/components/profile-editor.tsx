@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { MusicToggle } from "@/components/music-toggle";
 import { NavSoundToggle } from "@/components/nav-sound-toggle";
 import { NotificationSettings } from "@/components/notification-settings";
 import type { DailyActionState } from "@/lib/daily/actions";
@@ -157,6 +158,12 @@ export function SettingsPanel({
           <dt>Suono navigazione</dt>
           <dd>
             <NavSoundToggle />
+          </dd>
+        </div>
+        <div>
+          <dt>Musica di sottofondo</dt>
+          <dd>
+            <MusicToggle />
           </dd>
         </div>
         <div>

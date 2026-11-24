@@ -49,6 +49,8 @@ Then:
 
 `SUPABASE_SECRET_KEY` and `CREATOR_EMAIL` are server-only. Never commit `.env.local` or expose those values to the browser. Until the public keys are present, every route shows the setup screen at `/setup`.
 
+Optional background music: place a loopable, licensed audio file at `public/birre-theme.mp3` (or replace the existing file with your own). Members enable it in Profilo → Impostazioni; the choice is local to each browser and music starts only after they switch it on.
+
 See [`supabase/README.md`](supabase/README.md) for the local database workflow and the authorization model.
 
 ## Deployment
