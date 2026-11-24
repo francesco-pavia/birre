@@ -22,6 +22,7 @@ export type GameStatus =
   | "cancelled"
   | "voided";
 export type GameInviteStatus = "pending" | "accepted" | "declined" | "expired";
+export type NotificationCategory = "games" | "events" | "season" | "week";
 export type PointReason =
   | "daily_photo_correct"
   | "daily_poll_vote"
@@ -865,6 +866,114 @@ export type Database = {
         };
         Relationships: [];
       };
+      notification_preferences: {
+        Row: {
+          user_id: string;
+          games: boolean;
+          events: boolean;
+          season: boolean;
+          week: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          games?: boolean;
+          events?: boolean;
+          season?: boolean;
+          week?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          games?: boolean;
+          events?: boolean;
+          season?: boolean;
+          week?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      push_subscriptions: {
+        Row: {
+          user_id: string;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          created_at?: string;
+        };
+        Update: {
+          endpoint?: string;
+          p256dh?: string;
+          auth?: string;
+        };
+        Relationships: [];
+      };
+      notification_queue: {
+        Row: {
+          id: number;
+          user_id: string;
+          category: NotificationCategory;
+          title: string;
+          body: string;
+          url: string;
+          source_key: string;
+          attempts: number;
+          claimed_at: string | null;
+          sent_at: string | null;
+          last_error: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          user_id: string;
+          category: NotificationCategory;
+          title: string;
+          body: string;
+          url: string;
+          source_key: string;
+          attempts?: number;
+          claimed_at?: string | null;
+          sent_at?: string | null;
+          last_error?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          attempts?: number;
+          claimed_at?: string | null;
+          sent_at?: string | null;
+          last_error?: string | null;
+        };
+        Relationships: [];
+      };
+      push_delivery_config: {
+        Row: {
+          id: boolean;
+          origin: string;
+          secret: string;
+          enabled: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          id?: boolean;
+          origin: string;
+          secret: string;
+          enabled?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          origin?: string;
+          secret?: string;
+          enabled?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -906,6 +1015,27 @@ export type Database = {
       };
       cancel_event: {
         Args: { p_event_id: string };
+        Returns: undefined;
+      };
+      claim_push_notifications: {
+        Args: { p_limit?: number };
+        Returns: {
+          id: number;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          title: string;
+          body: string;
+          url: string;
+        }[];
+      };
+      finish_push_notification: {
+        Args: {
+          p_id: number;
+          p_delivered: boolean;
+          p_invalid_subscription?: boolean;
+          p_error?: string | null;
+        };
         Returns: undefined;
       };
       ensure_current_team_week: {
@@ -1245,6 +1375,7 @@ export type Database = {
       game_kind: GameKind;
       game_status: GameStatus;
       game_invite_status: GameInviteStatus;
+      notification_category: NotificationCategory;
     };
     CompositeTypes: { [_ in never]: never };
   };

@@ -54,6 +54,10 @@ jobs:
           echo "SUPABASE_SECRET_KEY=$(jq -r '.service_role_key // .SERVICE_ROLE_KEY // .secret_key' supabase-status.json)" >> "$GITHUB_ENV"
           echo "NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000" >> "$GITHUB_ENV"
           echo "CREATOR_EMAIL=creator@example.com" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_VAPID_PUBLIC_KEY=ci-public-key" >> "$GITHUB_ENV"
+          echo "VAPID_PRIVATE_KEY=ci-private-key" >> "$GITHUB_ENV"
+          echo "VAPID_SUBJECT=mailto:test@example.com" >> "$GITHUB_ENV"
+          echo "PUSH_CRON_SECRET=ci-cron-secret-not-a-real-secret" >> "$GITHUB_ENV"
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e

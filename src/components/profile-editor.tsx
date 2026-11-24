@@ -3,7 +3,9 @@
 import { useActionState } from "react";
 
 import { NavSoundToggle } from "@/components/nav-sound-toggle";
+import { NotificationSettings } from "@/components/notification-settings";
 import type { DailyActionState } from "@/lib/daily/actions";
+import type { NotificationPreferences } from "@/lib/notifications/data";
 import {
   removeProfilePhoto,
   saveProfilePhoto,
@@ -123,7 +125,15 @@ export function ProfileEditor({
   );
 }
 
-export function SettingsPanel({ joinedAt }: { joinedAt: string }) {
+export function SettingsPanel({
+  joinedAt,
+  vapidPublicKey,
+  preferences,
+}: {
+  joinedAt: string;
+  vapidPublicKey: string | null;
+  preferences: NotificationPreferences;
+}) {
   const joined = new Intl.DateTimeFormat("it-IT", {
     day: "numeric",
     month: "long",
@@ -142,13 +152,6 @@ export function SettingsPanel({ joinedAt }: { joinedAt: string }) {
         <div>
           <dt>Iscritto dal</dt>
           <dd>{joined}</dd>
-        </div>
-        <div>
-          <dt>Notifiche</dt>
-          <dd>
-            Disattivate in questa versione: il gruppo non invia notifiche push. Apri
-            l’app per vedere le novità.
-          </dd>
         </div>
         <div>
           <dt>Suono navigazione</dt>
@@ -172,6 +175,8 @@ export function SettingsPanel({ joinedAt }: { joinedAt: string }) {
           </dd>
         </div>
       </dl>
+
+      <NotificationSettings vapidPublicKey={vapidPublicKey} preferences={preferences} />
     </section>
   );
 }

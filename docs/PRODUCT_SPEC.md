@@ -195,7 +195,7 @@ The MVP includes:
 - A transparent, auditable points ledger.
 - Installable, responsive PWA foundations.
 
-Defer event photos, event discussion, event budgets/expenses, levels and achievements beyond the agreed permanent season badges, and all push notifications. Event QR check-in with a 25 Birre attendance reward is now in scope and shown on the event detail page. The all-time individual ranking is now in scope: it sums every member's Birre across all seasons and is shown on Classifica. Also defer sophisticated trip itineraries, rich media albums, multiple groups, public profiles, and integrations with external social platforms.
+Defer event photos, event discussion, event budgets/expenses, and levels and achievements beyond the agreed permanent season badges. Event QR check-in with a 25 Birre attendance reward is now in scope and shown on the event detail page. Opt-in Web Push notifications are in scope as decided on 24 November 2026: games (invitations, game start/results, the daily activity and the weekly challenge draw), events (created, changed, cancelled, RSVP to the organizer), the start of a new season and the start of a new week. Every category is off until the member enables it. The all-time individual ranking is now in scope: it sums every member's Birre across all seasons and is shown on Classifica. Also defer sophisticated trip itineraries, rich media albums, multiple groups, public profiles, and integrations with external social platforms.
 
 For the initial release, event details, RSVP, and QR check-in are the event interactions. Do not add event photos, comments, event polls, or expenses/budgets. Group polls are part of Play.
 

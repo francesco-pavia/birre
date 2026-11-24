@@ -14,6 +14,9 @@ This document records what Birre Calde actually stores, who can see it, and how 
 | Daily photos, challenge/proof images | Private Storage buckets `daily-photos`, `challenge-proof` | Server-generated one-hour signed URLs; owner sees own proof | Image deleted 30 days after close; result and hidden answer kept |
 | Questions, guesses, votes, contributions, game state | Daily and game tables | Shared results to active members; individual votes/roles owner-scoped | Kept as game history |
 | Birre ledger and season badges | `point_transactions`, `season_badges` | Ledger visible only to its owner; badges visible to all members | Permanent, needed for ranking and audit |
+| Notification preferences and browser subscription | `notification_preferences`, `push_subscriptions` | Owner only; never shown to other members | Until the member disables notifications or the account is removed |
+| Queued notifications | `notification_queue` | No client access; service-role sender only | Removed after delivery or after five failed attempts |
+| Push delivery origin and shared secret | `push_delivery_config` | No client access; service-role sender only | Until reconfigured |
 | Error logs | Server console, Vercel/Supabase platform logs | Server operators and platform staff | Per platform log retention |
 
 `profiles.avatar_path` exists in the schema, but the app currently renders initials only; no profile photos are uploaded or stored by the UI.
@@ -23,6 +26,7 @@ This document records what Birre Calde actually stores, who can see it, and how 
 - **Supabase** (EU Zurich, `eu-central-2`): database, auth, storage, scheduled jobs.
 - **Vercel**: app hosting and server-side execution; edge locations are outside the database region.
 - **Apple iCloud Mail**: transactional magic-link and signup emails, sent through `smtp.mail.me.com` on port 587. The mailbox and app-password live only in hosted Supabase Auth configuration, never in the repository. **Decision (23 November 2026): keep it for the MVP.** It is a personal consumer account with no conventional DPA and a personal sender address; that risk is accepted for a small private group and should be revisited if the group grows or a formal DPA becomes necessary.
+- **Browser push services** (Apple, Google, Mozilla or the member's browser vendor): Web Push messages are encrypted end to end with the subscription keys, so the push service delivers an opaque payload and cannot read the Italian text or destination. The endpoint is stored only in the member's private subscription row. On iOS, delivery requires the installed PWA.
 
 The group and all content are private by default: no public profiles, no multi-group support, and no general-purpose sharing.
 
@@ -34,6 +38,7 @@ The group and all content are private by default: no public profiles, no multi-g
 - Storage buckets have no client policies; access goes through short-lived signed URLs.
 - The service worker caches only the static offline shell, never group or member data.
 - Append-only ledger and idempotent awards; destructive UI actions require confirmation.
+- Notifications are opt-in per category, exclude removed members, carry no private group data, and cannot be read or written by other members.
 - Policy and browser test suites run in CI on every change.
 
 ## Decisions (23 November 2026)

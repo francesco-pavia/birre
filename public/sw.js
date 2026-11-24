@@ -40,3 +40,41 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
+
+// Web Push: payloads come from our sender and are encrypted by the push service,
+// but still validate them before showing a notification.
+self.addEventListener("push", (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch {
+      return;
+    }
+  }
+
+  const title =
+    typeof payload.title === "string" && payload.title.length > 0 && payload.title.length <= 120
+      ? payload.title
+      : "Birre Calde";
+  const body = typeof payload.body === "string" ? payload.body.slice(0, 300) : "";
+  const url =
+    typeof payload.url === "string" && /^\/(?!\/)/.test(payload.url) ? payload.url : "/";
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      tag: typeof payload.tag === "string" ? payload.tag : "birre",
+      data: { url },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url;
+  const target = new URL(typeof url === "string" && /^\/(?!\/)/.test(url) ? url : "/", self.location.origin);
+  event.waitUntil(self.clients.openWindow(target.href));
+});

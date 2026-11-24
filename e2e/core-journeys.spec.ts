@@ -77,6 +77,11 @@ test("the privacy notice is public", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Privacy del gruppo" })).toBeVisible();
 });
 
+test("the push flush endpoint rejects calls without the cron secret", async ({ page }) => {
+  const response = await page.request.post("/api/push/flush");
+  expect(response.status()).toBe(401);
+});
+
 test("a member signs in and reaches Home", async ({ page }) => {
   await signInAsMember(page);
   await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
@@ -111,11 +116,19 @@ test("a member can edit their profile", async ({ page }) => {
 
   const response = await page.goto("/profile");
   expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toBeHidden();
+  await page.getByRole("button", { name: "Impostazioni" }).click();
   await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toBeVisible();
 
   await page.getByLabel("Nome visualizzato").fill("E2E nuovo nome");
   await page.getByRole("button", { name: "Salva profilo" }).click();
   await expect(page.getByText("Profilo aggiornato.")).toBeVisible();
+
+  // Notification preferences are private and opt-in; categories start unchecked.
+  await expect(page.getByRole("heading", { name: "Notifiche push" })).toBeVisible();
+  await page.getByRole("checkbox", { name: /Giochi e attività/ }).check();
+  await page.getByRole("button", { name: "Salva preferenze" }).click();
+  await expect(page.getByText("Preferenze notifiche salvate.")).toBeVisible();
 });
 
 test("a member can open the ranking and their profile", async ({ page }) => {

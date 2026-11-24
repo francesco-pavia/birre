@@ -1,7 +1,9 @@
 import { signOutAction } from "@/app/(auth)/actions";
 import { ProfileEditor, SettingsPanel } from "@/components/profile-editor";
+import { ProfileSettings } from "@/components/profile-settings";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
+import { getMyNotificationPreferences } from "@/lib/notifications/data";
 import { getMemberProfile } from "@/lib/profile/data";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import {
@@ -21,11 +23,12 @@ import {
 
 export default async function ProfilePage() {
   const identity = await requireMember();
-  const [scoring, ledger, badges, ownProfile] = await Promise.all([
+  const [scoring, ledger, badges, ownProfile, notificationPreferences] = await Promise.all([
     getScoringOverview(),
     getMyLedger(),
     getMySeasonBadges(),
     getMemberProfile(identity.userId),
+    getMyNotificationPreferences(),
   ]);
 
   const displayName = identity.profile?.displayName ?? identity.email ?? "Membro";
@@ -81,14 +84,20 @@ export default async function ProfilePage() {
           </form>
         </section>
 
-        <ProfileEditor
-          displayName={ownProfile?.displayName ?? displayName}
-          nickname={ownProfile?.nickname ?? null}
-          bio={ownProfile?.bio ?? identity.profile?.bio ?? null}
-          avatarUrl={ownProfile?.avatarUrl ?? null}
-        />
+        <ProfileSettings>
+          <ProfileEditor
+            displayName={ownProfile?.displayName ?? displayName}
+            nickname={ownProfile?.nickname ?? null}
+            bio={ownProfile?.bio ?? identity.profile?.bio ?? null}
+            avatarUrl={ownProfile?.avatarUrl ?? null}
+          />
 
-        <SettingsPanel joinedAt={ownProfile?.joinedAt ?? identity.membership.joinedAt} />
+          <SettingsPanel
+            joinedAt={ownProfile?.joinedAt ?? identity.membership.joinedAt}
+            vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null}
+            preferences={notificationPreferences}
+          />
+        </ProfileSettings>
 
         <section className="panel ledger-panel">
           <SectionHeading eyebrow="PRIVATO · VISIBILE SOLO A TE" title="Movimenti Birre" />

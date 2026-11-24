@@ -215,7 +215,17 @@ Profilo lets a member edit display name, nickname and bio, and upload or remove 
 
 A single `MemberAvatar` component renders a member's photo wherever identity appears — the shell's top-right circle, Home's event organizer, the event RSVP list, Classifica, admin member list and the inspect view — falling back to the stable coloured initial when no photo exists. Signed URLs are generated server-side and never cached in a service worker.
 
-Settings on Profilo show the join date, the fact that push notifications are not implemented in this version, a link to `/privacy`, PWA install guidance, and sign out.
+Settings on Profilo open from a gear icon. They contain profile editing, the join date, per-category notification preferences and device subscription controls, a link to `/privacy`, and PWA install guidance. Sign out stays on the profile card.
+
+### Push notification implementation
+
+Decision (24 November 2026): opt-in Web Push for games, events, the start of a new season and the start of a new week.
+
+- `notification_preferences` stores four private booleans per member, all false until saved. `push_subscriptions` holds the member's browser endpoint and keys, one subscription per member, written and deleted through owner-scoped RLS. `push_delivery_config` is a singleton holding the app origin and a shared secret for the scheduled sender; authenticated clients have no access to it or to `notification_queue`.
+- Trusted `SECURITY DEFINER` triggers on `events`, `event_responses`, `game_invitations`, `special_games`, `team_weeks` and `seasons` enqueue notifications. A unique `(user_id, source_key)` pair makes each trigger idempotent and the queue refuses writes from clients. `private.notify_users()` filters for active members who opted into that category, so removed members and members who turned a category off are never queued.
+- `run_due_maintenance()` also ensures the current season and team week exist and posts the daily activity note. `private.ensure_daily_activity()` still needs a member session, so the daily note does not draw the activity at midnight; it links to Gioca.
+- `pg_cron` calls `/api/push/flush` every minute through `pg_net`, sending the origin and shared secret from `push_delivery_config`. The route handler authenticates the secret with a constant-time comparison, claims rows with `FOR UPDATE SKIP LOCKED`, sends via `web-push` using server-only VAPID keys, and acknowledges delivery. Invalid subscriptions (404/410) are deleted; transient failures are retried up to five times. Payloads contain only Italian copy and an in-app path.
+- The service worker shows notifications and opens the linked page on click. No private member or group data is cached or included in notification content. The browser permission prompt is triggered by an explicit member action.
 
 ### Events implementation (current scaffold)
 
@@ -304,6 +314,7 @@ Initial PWA goal: installability and a reliable app-like shell. **All app functi
 - Cache only the minimum static resources needed for PWA installation, startup handling, and updates; cached resources must not expose private member or group data.
 - Use network-aware loading and robust failure handling.
 - Handle application version updates so users are not left on stale versions.
+- Opt-in Web Push notifications use the same service worker to show alerts and open in-app destinations. They never cache private data or work offline; delivery requires the member to have opted in, granted browser permission, and be online.
 
 ## 7. Quality strategy
 

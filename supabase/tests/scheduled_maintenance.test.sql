@@ -37,9 +37,11 @@ select is(
 select is(
   (select count(*)::int
    from cron.job
-   where jobname in ('birre-due-maintenance', 'birre-cron-history-cleanup')),
-  2,
-  'both cron jobs are scheduled'
+   where jobname in (
+     'birre-due-maintenance', 'birre-cron-history-cleanup', 'birre-push-flush'
+   )),
+  3,
+  'maintenance, history and push-flush cron jobs are scheduled'
 );
 
 select * from finish();

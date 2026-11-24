@@ -74,6 +74,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] All-time individual ranking on Classifica, summing the full Birre ledger for active members (decided 24 November 2026).
 - [X] Event QR check-in: one shared code for the organizer, camera scanning with manual fallback, 25 🍺 once per member during the event and 10 🍺 to the organizer per participant (decided 24 November 2026).
 - [X] Admin Birre adjustments: Creator and Administrators can add or subtract any whole number of Birre for any active member, including themselves, with an audited ledger row (decided 24 November 2026).
+- [X] Profilo settings open from a gear icon; opt-in Web Push notifications for games, events, new season and new week (decided 24 November 2026).
 - [ ] Invite initial group and collect feedback.
 
 ## Later / candidate features
@@ -81,7 +82,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - Rich trip itinerary planning.
 - Event photos, event discussion, and budgets/expenses.
 - Levels and additional achievements beyond permanent season badges.
-- Push notifications.
+- [X] Opt-in Web Push notifications for games, events, new season and new week (decided and implemented 24 November 2026).
 - More challenge types, teams, and seasons.
 - New daily challenge: challenges to complete (e.g. take a photo of a member and post it on the whatsapp group; buy something for member x; etc.); they can be generated with ai and stay forever in the pool as they can be done again.
 

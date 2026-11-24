@@ -49,7 +49,10 @@ hidden Impostor roles, the vote tally and split, and administrator-only voiding.
 team assignment as the source of truth, administrator review, live totals from
 approved values only, and the winner calculation after the week closes.
 `tests/scheduled_maintenance.test.sql` checks the maintenance function, the
-Realtime publication, and the two scheduled cron jobs.
+Realtime publication, and the three scheduled cron jobs.
+`tests/push_notifications.test.sql` checks preference and subscription privacy,
+the owner-only RLS boundaries, idempotent event and time-based enqueueing, and
+the service-role claim/acknowledge queue.
 `tests/pool_management.test.sql` covers creator edits and withdrawals before
 first draw, locked entries, administrator removal, and the last-entry guard.
 `tests/invitation_pruning.test.sql` checks that redeemed and revoked invitations

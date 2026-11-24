@@ -152,7 +152,7 @@ Keep the profile's default view simple and uncluttered. It should show the membe
 
 The detailed profile inspection view is visible to every member of the private group and shows the selected member's statistics and history, including current and historical monthly rankings, participation statistics, and permanent season badges. The membership role should be clearly visible, but it is informational and does not grant permissions by itself. Birre transaction history is private to the profile owner. Do not expose private email addresses, account metadata, or other private settings to other members.
 
-The profile owner can also see their join date, Birre transaction history, and account, notification, and privacy settings.
+The profile owner can also see their join date and Birre transaction history. Profile editing, account details and notification preferences stay collapsed until the member opens them with the gear icon labelled **Impostazioni**; the default Profilo view remains uncluttered.
 
 ### Privacy and group visibility
 
@@ -166,15 +166,16 @@ The profile owner can also see their join date, Birre transaction history, and a
 
 ## 6. Notifications
 
-Push notifications are deferred; the MVP does not send system push notifications.
+**Decision (24 November 2026):** opt-in Web Push notifications replace the earlier deferral. Notification preferences are private to the profile owner, and every category starts disabled. A member can enable delivery on a device after granting the browser permission; on iOS, notifications only arrive when Birre Calde is installed on the home screen (iOS 16.4 or newer). Installation guidance remains in Profilo. The app continues to work in the browser and the online requirement is unchanged.
 
-Future event push notification ideas (deferred; not part of the MVP) are:
-- A new event is created.
-- An event's date, time, or location changes.
-- An event is cancelled.
-- An attendee changes their RSVP, notifying the event organizer.
+Four categories can be switched on independently in Profilo → Impostazioni:
 
-Event notification triggers and preferences can be revisited if push notifications are added after the MVP. Event comments are out of scope.
+- **Games:** a member is invited to a special game; a game starts or records its outcome; a new daily activity is available; the weekly teams and challenges are drawn on Monday.
+- **Events:** a new event is created; an event's date, time, location or title changes; an event is cancelled; an attendee changes their RSVP, notifying the event organizer.
+- **New season:** the first day of a new monthly season.
+- **New week:** the Monday start of a new team competition week.
+
+Notifications contain only the minimum Italian text and an in-app destination. They never include private emails, Birre ledger details, poll answers, hidden photo dates, game roles, or another member's personal data. A removed member receives nothing. Event comments stay out of scope.
 
 ## 7. Authentication and account access
 
