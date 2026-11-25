@@ -94,6 +94,7 @@ test("a member signs in and reaches Home", async ({ page }) => {
     month: "long",
   }).format(new Date());
   await expect(page.locator(".season-emblem")).toBeVisible();
+  await expect(page.locator(".season-emblem")).toHaveCSS("cursor", "pointer");
   await expect(page.locator(".season-emblem-month")).toHaveText(month);
 });
 
