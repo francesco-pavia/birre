@@ -106,7 +106,7 @@ The single source of truth is the `:root` block in `src/app/globals.css`. Do not
 - `--radius: 16px`, `--radius-sm: 10px`, `--radius-lg: 22px`.
 - `--shadow`: a hard 1px underline plus a soft warm drop shadow; `--shadow-press`: the underline alone, used on `:active`.
 - Buttons lift 2px on hover and sink 1px on press; reduced-motion disables the transform.
-- Tapping a navigation item plays a short, soft synthesized click (Web Audio API, no asset file). It is on by default and can be muted in Profilo → Impostazioni → "Suono navigazione"; the choice is stored locally in the browser, not in the group database.
+- Tapping a navigation item plays a short, soft synthesized click (Web Audio API, no asset file). The Impostazioni link in Profilo plays a distinct two-step mechanical settings click. Both follow the same "Suono navigazione" preference: on by default, mutable in Profilo → Impostazioni, and stored locally in the browser rather than in the group database.
 - An optional looping background track can be switched on in Profilo → Impostazioni → "Musica di sottofondo". It is off by default, also stored locally per device, starts only after the member enables it, and pauses when the tab is hidden. The audio file is a static asset in `public/birre-theme.mp3`; group data is never cached for offline use.
 
 **Texture**
