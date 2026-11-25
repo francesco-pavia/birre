@@ -282,6 +282,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .meme-card.winner{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-pale)}
 .meme-vote{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .meme-missing{min-height:120px;display:grid;place-items:center;color:var(--muted);font-size:11px}
+.bet-option-row{display:flex;align-items:flex-end;gap:8px}
+.bet-option-row .field{flex:1;min-width:0}
+.bet-option-row .button,.bet-option-row .text-link{margin-bottom:11px}
 .invitee-picker{display:grid;gap:8px;border-top:1px solid var(--line-soft);padding-top:10px}
 .game-invite .checkbox-field{margin:5px 0}
 .create-game-card summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--link);margin-bottom:8px}

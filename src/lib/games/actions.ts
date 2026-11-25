@@ -35,8 +35,9 @@ export async function createBet(
   formData: FormData,
 ): Promise<DailyActionState> {
   const title = String(formData.get("title") ?? "").trim();
-  const options = [1, 2, 3, 4]
-    .map((slot) => String(formData.get(`option_${slot}`) ?? "").trim())
+  const options = [...formData.entries()]
+    .filter(([key]) => /^option_\d+$/.test(key))
+    .map(([, value]) => String(value).trim())
     .filter(Boolean);
   const instant = zurichWallClockToInstant(String(formData.get("closes_at") ?? ""));
 
@@ -282,7 +283,19 @@ export async function closeBet(
   const supabase = await createClient();
   const { error } = await supabase.rpc("close_bet", { p_game_id: gameId });
 
-  if (error) return fail(error, "Non siamo riusciti a chiudere le puntate.");
+  if (error) {
+    const detail = error.message ?? "";
+    if (detail.includes("has not reached its closing time")) {
+      return FAIL("Le puntate si chiudono solo all’orario impostato.");
+    }
+    if (detail.includes("not open")) {
+      return FAIL("La scommessa non è più aperta.");
+    }
+    if (detail.includes("Only the creator")) {
+      return FAIL("Solo chi ha creato la scommessa può chiuderla.");
+    }
+    return fail(error, "Non siamo riusciti a chiudere le puntate.");
+  }
 
   refresh();
   return OK("Puntate chiuse. Registra il risultato.");

@@ -733,5 +733,23 @@ select throws_ok(
   '55000', null, 'a finished game cannot be voided'
 );
 
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+
+select lives_ok(
+  $$select public.create_bet('Molte opzioni',
+      array['1','2','3','4','5','6','7','8','9','10','11','12'], now() + interval '2 days')$$,
+  'a bet can have up to twelve options'
+);
+
+select throws_ok(
+  $$select public.create_bet('Troppe opzioni',
+      array['1','2','3','4','5','6','7','8','9','10','11','12','13'], now() + interval '2 days')$$,
+  '22023', null, 'a bet cannot have more than twelve options'
+);
+
+reset role;
+
 select * from finish();
 rollback;

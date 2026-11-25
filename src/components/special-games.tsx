@@ -4,13 +4,13 @@ import { useActionState, type ReactNode } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
 import { ConfirmAction } from "@/components/confirm-action";
+import { BetCreateForm } from "@/components/bet-create-form";
 import { WheelStage } from "@/components/wheel-stage";
 import {
   cancelGame,
   castVote,
   closeBet,
   closeImpostor,
-  createBet,
   createImpostor,
   createWheel,
   placeBet,
@@ -127,21 +127,9 @@ export function CreatePanel({
           <span className="eyebrow">BET</span>
           <h3>Scommessa</h3>
           <p>Imposta le opzioni, la chiusura e lascia che il gruppo punti le Birre.</p>
-          <ActionForm action={createBet} buttons={[{ label: "Crea la scommessa" }]}>
-            <label className="field"><span>Domanda</span><input name="title" required minLength={3} maxLength={140} /></label>
-            {[1, 2, 3, 4].map((slot) => (
-              <label className="field" key={slot}>
-                <span>Opzione {slot}{slot > 2 ? " (facoltativa)" : ""}</span>
-                <input name={`option_${slot}`} required={slot <= 2} maxLength={80} />
-              </label>
-            ))}
-            <label className="field">
-              <span>Chiusura (ora di Zurigo)</span>
-              <input name="closes_at" type="datetime-local" required />
-            </label>
-            <p className="daily-footnote">Entro sette giorni da adesso. Il tuo saldo: {formatBirre(balance)}.</p>
+          <BetCreateForm balance={balance}>
             <InviteePicker members={members} viewerId={viewerId} />
-          </ActionForm>
+          </BetCreateForm>
         </details>
 
         <details className="create-game-card">
@@ -281,12 +269,25 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
       ) : null}
 
       {game.kind === "bet" && game.status === "active" && game.isCreator ? (
-        <ActionForm
-          action={closeBet}
-          compact
-          fields={[{ name: "game_id", value: game.id }]}
-          buttons={[{ label: "Chiudi le puntate" }]}
-        />
+        <div className="game-invite">
+          <p className="muted">
+            Le puntate chiudono il{" "}
+            {game.closesAt
+              ? new Intl.DateTimeFormat("it-IT", {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                  timeZone: "Europe/Zurich",
+                }).format(new Date(game.closesAt))
+              : "—"}{" "}
+            (ora di Zurigo).
+          </p>
+          <ActionForm
+            action={closeBet}
+            compact
+            fields={[{ name: "game_id", value: game.id }]}
+            buttons={[{ label: "Chiudi le puntate" }]}
+          />
+        </div>
       ) : null}
 
       {game.kind === "bet" && game.status === "closed" && game.isCreator ? (
