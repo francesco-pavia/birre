@@ -296,7 +296,7 @@ Clients get only `SELECT`: pool entries and their own team result are owner-scop
 
 ### Special games implementation
 
-`supabase/migrations/20261123230000_special_games.sql` and `20261123240000_admin_game_list.sql` add the original three special games; `20261125150000_secret_santa_kind.sql` and `20261125151000_secret_santa.sql` add Secret Santa:
+`supabase/migrations/20261123230000_special_games.sql` and `20261123240000_admin_game_list.sql` add the original three special games; `20261125170000_secret_santa_kind.sql` and `20261125171000_secret_santa.sql` add Secret Santa:
 
 - `special_games` holds the kind, creator, title, status, prize, bet options and close time, recorded outcome, and the assigned impostor. `game_invitations` tracks one pending/accepted/declined/expired answer per invitee, with a 24-hour expiry. The three `create_*` functions accept an invitee array and a creator-participation flag and write the game, participants and invitations in one transaction, so invitations are sent at creation time. `set_creator_plays()` remains available to change participation while a game is inviting but is not shown in the creation flow. The creator can remove declined or expired invitations and replace them; `start_game()` refuses to start while any invitation is still pending and enforces the two-player minimum for Wheel/Bet and four for Impostor.
 - `game_participants` is the set locked at start. `game_bets`, `game_votes`, and `game_ledger_events` hold one wager, one secret vote, and one ledger-event id per member per game. Every Birre movement calls `private.game_move()`, which inserts a unique event and then a ledger row, so a retry cannot pay twice. Stakes and prizes are debited immediately and credited back on refunds.
