@@ -216,6 +216,11 @@ export function AppShell({
             {showAdmin ? (
               <Link className="header-admin-link" href="/admin">
                 Gestione
+                {counts.admin > 0 ? (
+                  <span className="nav-badge" aria-label={`${counts.admin} revisioni da fare`}>
+                    {counts.admin}
+                  </span>
+                ) : null}
               </Link>
             ) : null}
             <Link className="avatar avatar-gold" href="/profile" aria-label="Apri profilo">

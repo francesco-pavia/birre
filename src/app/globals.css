@@ -226,7 +226,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .admin-invitation-copy small{font-size:9px;color:var(--muted)}
 .shell-signout{margin-top:-8px}
 .mobile-header-actions{display:flex;align-items:center;gap:10px}
-.header-admin-link{font-size:10px;font-weight:700;color:var(--link);background:var(--green-pale);border-radius:9px;padding:7px 9px}
+.header-admin-link{position:relative;font-size:10px;font-weight:700;color:var(--link);background:var(--green-pale);border-radius:9px;padding:7px 9px}
 
 @media(max-width:1050px){.desktop-sidebar{width:205px}.main-column{margin-left:205px}.main-content{padding-inline:27px}.daily-copy{padding:22px}.events-layout,.ranking-layout{grid-template-columns:1fr}.event-note{min-height:150px}.event-note-mark{font-size:55px}.profile-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
@@ -342,9 +342,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .create-game-card .form-stack{min-width:0}
 .create-game-card .field{min-width:0}
 .create-game-card .field input{min-width:0;max-width:100%}
-.create-game-card .field input[type=datetime-local]{display:block;width:100%;min-width:0;max-width:100%;height:43px;padding:0 11px;font-size:12px;text-align:center}
-.create-game-card .field input[type=datetime-local]::-webkit-datetime-edit{text-align:center}
-.create-game-card .field input[type=datetime-local]::-webkit-calendar-picker-indicator{margin:0;opacity:.7;flex-shrink:0}
 .create-game-card h3{margin:5px 0;font:800 17px var(--display)}
 .create-game-card p{font-size:11px;color:var(--muted);margin:0 0 6px}
 .game-group{margin-top:18px}
