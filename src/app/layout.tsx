@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { BackgroundMusic } from "@/components/background-music";
+import { BootSplash } from "@/components/boot-splash";
 import { ServiceWorker } from "@/components/service-worker";
 import "./globals.css";
 
@@ -27,7 +28,20 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="it" data-scroll-behavior="smooth">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(!sessionStorage.getItem('birre-booted')){document.documentElement.setAttribute('data-boot','1')}}catch(e){}`,
+          }}
+        />
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html: "<style>.boot-splash{display:none!important}</style>",
+          }}
+        />
+      </head>
       <body>
+        <BootSplash />
         <ServiceWorker />
         <BackgroundMusic />
         {children}

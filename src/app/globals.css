@@ -34,6 +34,12 @@
   --mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace;
 }
 *{box-sizing:border-box}
+.boot-splash{display:none;position:fixed;inset:0;z-index:100;place-items:center;background:var(--paper);opacity:1;transition:opacity .28s ease}
+html[data-boot="1"] .boot-splash{display:grid}
+.boot-splash.hiding{opacity:0}
+.boot-mark{width:96px;height:96px;animation:boot-pulse 1.4s ease-in-out infinite}
+@keyframes boot-pulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.06);opacity:1}}
+@media(prefers-reduced-motion:reduce){.boot-mark{animation:none}}
 html{background:var(--paper);scroll-behavior:smooth}
 body{margin:0;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit}
