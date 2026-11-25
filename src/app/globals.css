@@ -435,7 +435,6 @@ body{color:var(--ink)}
 .settings-collapsible summary{display:flex;align-items:center;gap:8px;min-height:58px;padding:0 19px;cursor:pointer;list-style:none}
 .settings-collapsible summary::-webkit-details-marker{display:none}
 .settings-collapsible summary h2{font:800 18px var(--display);margin:0;flex:1;min-width:0}
-.settings-collapsible summary .eyebrow{white-space:nowrap}
 .settings-chevron{font-size:17px;color:var(--muted);transition:transform .15s ease}
 .settings-collapsible[open] .settings-chevron{transform:rotate(180deg)}
 .settings-collapsible-body{display:grid;gap:16px;padding:0 19px 20px;border-top:1px solid var(--line-soft)}

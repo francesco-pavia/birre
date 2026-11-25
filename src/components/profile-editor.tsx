@@ -54,7 +54,6 @@ export function ProfileEditor({
   return (
     <details className="settings-collapsible">
       <summary>
-        <span className="eyebrow">IMPOSTAZIONI · ACCOUNT</span>
         <h2>Modifica il profilo</h2>
         <span className="settings-chevron" aria-hidden="true">
           ⌄
@@ -141,8 +140,7 @@ export function SettingsPanel({
   return (
     <details className="settings-collapsible">
       <summary>
-        <span className="eyebrow">IMPOSTAZIONI</span>
-        <h2>Account e preferenze</h2>
+        <h2>Preferenze</h2>
         <span className="settings-chevron" aria-hidden="true">
           ⌄
         </span>

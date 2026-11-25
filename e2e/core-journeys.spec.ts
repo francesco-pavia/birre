@@ -155,7 +155,7 @@ test("a member can edit their profile", async ({ page }) => {
   await expect(page.getByText("Profilo aggiornato.")).toBeVisible();
 
   // Notification preferences are private and opt-in; categories start unchecked.
-  await page.getByText("Account e preferenze", { exact: true }).click();
+  await page.getByText("Preferenze", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Notifiche push" })).toBeVisible();
   await page.getByRole("checkbox", { name: /Giochi e attività/ }).check();
   await page.getByRole("button", { name: "Salva preferenze" }).click();
