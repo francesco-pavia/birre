@@ -346,11 +346,10 @@ select is(
   'the bet is finished after resolution'
 );
 
-select is(
+select ok(
   (select count(*)::int from public.game_bets
-    where game_id = (select id from public.special_games where kind = 'bet')),
-  0,
-  'resolved stakes are removed from the active pool'
+    where game_id = (select id from public.special_games where kind = 'bet')) > 0,
+  'resolved wagers stay in the game history'
 );
 
 -- ---------------------------------------------------------------------------

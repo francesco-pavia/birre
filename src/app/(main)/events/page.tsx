@@ -22,7 +22,7 @@ export default async function EventsPage({
     getEventOverview(identity.userId),
     getEventsReadAt(),
   ]);
-  const events = selected === "past" ? past : upcoming;
+  const events = selected === "past" ? past.slice(0, 5) : upcoming;
 
   return (
     <>

@@ -476,7 +476,7 @@ export function SpecialGames({ view }: { view: GamesView }) {
         <div className="game-group">
           <h3>Risultati</h3>
           <div className="game-grid">
-            {past.slice(0, 6).map((game) => <GameCard key={game.id} game={game} view={view} />)}
+            {past.slice(0, 5).map((game) => <GameCard key={game.id} game={game} view={view} />)}
           </div>
         </div>
       ) : null}

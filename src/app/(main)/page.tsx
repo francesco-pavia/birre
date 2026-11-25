@@ -75,7 +75,9 @@ export default async function HomePage() {
       : isPhoto
         ? "Fai la tua ipotesi"
         : isChallenge
-          ? "Completa la sfida"
+          ? daily?.mySubmission
+            ? "Vedi il tuo stato"
+            : "Completa la sfida"
           : isMeme
             ? "Crea il tuo meme"
             : "Vota ora"
