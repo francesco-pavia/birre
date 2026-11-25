@@ -303,7 +303,7 @@ select lives_ok(
 
 select ok(
   exists (
-    select 1 from public.get_my_games() game
+    select 1 from jsonb_array_elements(public.get_my_games()) game
     where game ->> 'kind' = 'bet' and game ->> 'myNet' is not null
   ),
   'the read model includes the viewer net result for the bet'
