@@ -301,6 +301,14 @@ select lives_ok(
   'the creator records the winning option'
 );
 
+select ok(
+  exists (
+    select 1 from public.get_my_games() game
+    where game ->> 'kind' = 'bet' and game ->> 'myNet' is not null
+  ),
+  'the read model includes the viewer net result for the bet'
+);
+
 reset role;
 
 select is(
@@ -330,14 +338,6 @@ select is(
     where user_id = '11111111-1111-1111-1111-111111111111'),
   990,
   'the creator who bet on the losing option keeps only the stake deduction'
-);
-
-select ok(
-  exists (
-    select 1 from public.get_my_games() game
-    where game ->> 'kind' = 'bet' and game ->> 'myNet' is not null
-  ),
-  'the read model includes the viewer net result for the bet'
 );
 
 select is(
