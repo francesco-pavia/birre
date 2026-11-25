@@ -6,9 +6,11 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { signOutAction } from "@/app/(auth)/actions";
+import { BeerTransition } from "@/components/beer-transition";
 import { ROLE_LABELS, isAdminRole } from "@/lib/auth/roles";
 import type { MemberRole } from "@/lib/supabase/database.types";
 import { playNavClick } from "@/lib/ui/navigation-sound";
+import { useBeerNavigation } from "@/lib/ui/use-beer-navigation";
 
 type NavIconName = "home" | "dice" | "calendar" | "trophy" | "user" | "settings";
 
@@ -112,6 +114,7 @@ export function AppShell({
   counts: NavCounts;
 }) {
   const pathname = usePathname();
+  const { phase, navigate } = useBeerNavigation();
   const initial = initialOf(member.displayName);
   const showAdmin = isAdminRole(member.role);
   const badgeFor = (href: string) =>
@@ -247,7 +250,7 @@ export function AppShell({
                 href={item.href}
                 className={`bottom-nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
-                onClick={playNavClick}
+                onClick={(event) => navigate(item.href, event)}
               >
                 <span className="nav-icon">
                   <NavIcon name={item.icon} />
@@ -263,6 +266,7 @@ export function AppShell({
             );
           })}
         </nav>
+        <BeerTransition phase={phase} />
       </div>
     </div>
   );

@@ -155,3 +155,57 @@ test("a member can open the ranking and their profile", async ({ page }) => {
   expect(profile?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Profilo", level: 1 })).toBeVisible();
 });
+
+test.describe("beer-glass page transition", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  const tabs = [
+    { label: "Eventi", url: /\/events$/, heading: "Eventi" },
+    { label: "Gioca", url: /\/play$/, heading: "Gioca" },
+    { label: "Home", url: /\/$/, heading: "Home" },
+    { label: "Classifica", url: /\/ranking$/, heading: "Classifica" },
+    { label: "Profilo", url: /\/profile$/, heading: "Profilo" },
+  ];
+
+  test("plays between all five tabs and clears after each navigation", async ({ page }) => {
+    await signInAsMember(page);
+
+    for (const tab of tabs) {
+      const overlay = page.locator(".beer-overlay");
+      await page.locator(".bottom-nav-item").filter({ hasText: tab.label }).click();
+
+      await expect(overlay).toBeVisible();
+      await expect(overlay).toHaveAttribute("data-phase", "pouring");
+      await expect(page).toHaveURL(tab.url);
+      await expect(page.getByRole("heading", { name: tab.heading, level: 1 })).toBeVisible();
+      await expect(overlay).toHaveCount(0, { timeout: 6000 });
+    }
+  });
+
+  test("blocks a second tap while the glass is filling", async ({ page }) => {
+    await signInAsMember(page);
+
+    await page.locator(".bottom-nav-item").filter({ hasText: "Gioca" }).click();
+    await expect(page.locator(".beer-overlay")).toBeVisible();
+
+    // dispatchEvent bypasses the overlay's pointer blocking, like a keyboard tap.
+    await page
+      .locator(".bottom-nav-item")
+      .filter({ hasText: "Classifica" })
+      .dispatchEvent("click");
+
+    await expect(page).toHaveURL(/\/play$/);
+    await expect(page.getByRole("heading", { name: "Gioca", level: 1 })).toBeVisible();
+    await expect(page.locator(".beer-overlay")).toHaveCount(0, { timeout: 6000 });
+  });
+
+  test("reduced motion still reaches the destination", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await signInAsMember(page);
+
+    await page.locator(".bottom-nav-item").filter({ hasText: "Eventi" }).click();
+    await expect(page.locator(".beer-overlay")).toBeVisible();
+    await expect(page).toHaveURL(/\/events$/);
+    await expect(page.locator(".beer-overlay")).toHaveCount(0, { timeout: 6000 });
+  });
+});

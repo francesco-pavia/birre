@@ -440,6 +440,25 @@ body{color:var(--ink)}
 .rank-name a:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:1050px){.settings-page-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.settings-facts>div{grid-template-columns:1fr;gap:2px}}
+/* Beer page transition: a reusable overlay driven by useBeerNavigation. */
+.beer-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(42,33,25,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:beer-overlay-in .18s ease-out both}
+.beer-overlay.is-leaving{animation:beer-overlay-out .22s ease-in both}
+.beer-scene{position:relative;display:grid;place-items:center;padding:20px}
+.beer-scene::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:var(--gold-pale);opacity:.28;animation:beer-halo 1.45s ease-out both}
+.beer-glass{position:relative;width:min(54vw,200px);height:auto;filter:drop-shadow(0 18px 22px rgba(42,33,25,.28));animation:beer-glass-in .32s cubic-bezier(.2,.9,.25,1.2) both}
+.beer-liquid{animation:beer-fill 1.05s cubic-bezier(.35,.05,.2,1) .12s both}
+.beer-foam{transform-box:fill-box;transform-origin:50% 100%;animation:beer-foam-grow .3s ease-out 1s both}
+.beer-foam-overflow{transform-box:fill-box;transform-origin:50% 100%;animation:beer-overflow .42s ease-in-out 1.12s both}
+.beer-bubble{animation-name:beer-bubble;animation-timing-function:linear;animation-iteration-count:infinite;opacity:0}
+@keyframes beer-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes beer-overlay-out{from{opacity:1}to{opacity:0}}
+@keyframes beer-glass-in{from{transform:scale(.92) translateY(10px)}to{transform:scale(1) translateY(0)}}
+@keyframes beer-halo{0%{transform:scale(.82);opacity:.12}60%{transform:scale(1.06);opacity:.32}100%{transform:scale(1);opacity:.24}}
+@keyframes beer-fill{from{transform:translateY(180px)}to{transform:translateY(0)}}
+@keyframes beer-foam-grow{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+@keyframes beer-overflow{0%{transform:translateY(8px) scale(.7);opacity:0}55%{transform:translateY(-7px) scale(1);opacity:1}100%{transform:translateY(-2px) scale(1);opacity:1}}
+@keyframes beer-bubble{0%{transform:translateY(0);opacity:0}15%{opacity:.85}80%{opacity:.55}100%{transform:translateY(-145px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.beer-overlay,.beer-overlay.is-leaving,.beer-scene::before,.beer-glass,.beer-liquid,.beer-foam,.beer-foam-overflow,.beer-bubble{animation:none!important}.beer-overlay.is-leaving{opacity:0}.beer-scene::before{opacity:.24;transform:none}.beer-glass,.beer-liquid,.beer-foam{transform:none}.beer-foam{opacity:1}.beer-foam-overflow,.beer-bubble{opacity:0}}
 .route-loading{display:grid;place-items:center;min-height:60vh;padding:24px 0}
 .route-emblem{position:relative;display:grid;place-items:center;width:72px;height:72px}
 .route-emblem::before{content:"";position:absolute;inset:-18px;border-radius:50%;background:var(--gold-pale);animation:boot-halo 1.6s ease-in-out infinite}
