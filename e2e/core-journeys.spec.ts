@@ -176,7 +176,9 @@ test.describe("beer-glass page transition", () => {
 
       await expect(overlay).toBeVisible();
       await expect(overlay).toHaveAttribute("data-phase", "pouring");
+      await expect(overlay).toHaveCSS("background-color", "rgb(239, 228, 207)");
       await expect(page).toHaveURL(tab.url);
+      await expect(page.locator(".route-loading")).toBeHidden();
       await expect(page.getByRole("heading", { name: tab.heading, level: 1 })).toBeVisible();
       await expect(overlay).toHaveCount(0, { timeout: 6000 });
     }

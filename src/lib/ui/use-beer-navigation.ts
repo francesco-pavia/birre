@@ -57,6 +57,20 @@ export function useBeerNavigation() {
 
   useEffect(() => clearTimers, [clearTimers]);
 
+  // Suppress the route logo while the beer transition owns the screen.
+  useEffect(() => {
+    if (phase === "idle") {
+      document.documentElement.removeAttribute("data-beer-transition");
+      return;
+    }
+    document.documentElement.setAttribute("data-beer-transition", "1");
+  }, [phase]);
+
+  useEffect(
+    () => () => document.documentElement.removeAttribute("data-beer-transition"),
+    [],
+  );
+
   const navigate = useCallback(
     (href: string, event: MouseEvent<HTMLAnchorElement>) => {
       playNavClick();
