@@ -20,7 +20,7 @@ import {
   voidGame,
 } from "@/lib/games/actions";
 import type { GameView, GamesView, StartedGame } from "@/lib/games/data";
-import { formatBirre } from "@/lib/scoring/format";
+import { formatBirre, formatSignedBirre } from "@/lib/scoring/format";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -356,6 +356,17 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
                 ? "Nessuna puntata vincente: tutte le puntate sono state rimborsate."
                 : `Ha vinto: ${game.options[game.winningOption] ?? "—"}`}
             </p>
+          ) : null}
+          {game.kind === "bet" && game.myBet ? (
+            <>
+              <p>
+                La tua puntata: {game.options[game.myBet.option] ?? "—"} ·{" "}
+                {formatBirre(game.myBet.stake)}
+              </p>
+              <p className="muted">
+                Il tuo bilancio in questa partita: {formatSignedBirre(game.myNet)}
+              </p>
+            </>
           ) : null}
           {game.kind === "wheel" && finished ? (
             <p>

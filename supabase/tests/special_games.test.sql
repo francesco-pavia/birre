@@ -332,6 +332,14 @@ select is(
   'the creator who bet on the losing option keeps only the stake deduction'
 );
 
+select ok(
+  exists (
+    select 1 from public.get_my_games() game
+    where game ->> 'kind' = 'bet' and game ->> 'myNet' is not null
+  ),
+  'the read model includes the viewer net result for the bet'
+);
+
 select is(
   (select status from public.special_games where kind = 'bet'),
   'finished',

@@ -29,6 +29,7 @@ export type GameView = {
   myInvite: GameInviteStatus | null;
   myRole: "impostor" | "member" | null;
   myBet: { option: number; stake: number } | null;
+  myNet: number;
   myVote: string | null;
 };
 
@@ -155,6 +156,7 @@ function parseGame(value: Json): GameView | null {
           stake: num(bet.stake) ?? 0,
         }
       : null,
+    myNet: num(row.myNet) ?? 0,
     myVote: text(row.myVote),
   };
 }
