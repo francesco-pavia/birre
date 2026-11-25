@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { MemberAvatar } from "@/components/member-avatar";
+import { SeasonEmblem } from "@/components/season-emblem";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
 import { getDailyActivity } from "@/lib/daily/data";
@@ -10,7 +11,6 @@ import {
   eventDateStamp,
   formatEventSchedule,
   formatRelativeTime,
-  formatSeasonMonth,
   formatToday,
 } from "@/lib/events/format";
 import { getScoringOverview } from "@/lib/scoring/data";
@@ -95,7 +95,7 @@ export default async function HomePage() {
       <PageHeading
         eyebrow={formatToday(now)}
         title="Home"
-        action={<span className="season-chip">✦ Stagione di {formatSeasonMonth(now)}</span>}
+        action={<SeasonEmblem now={now} />}
       />
       <section className="summary-strip" aria-label="Il tuo riepilogo">
         <div>

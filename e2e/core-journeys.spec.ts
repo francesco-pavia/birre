@@ -88,6 +88,13 @@ test("a member signs in and reaches Home", async ({ page }) => {
   await signInAsMember(page);
   await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
   await expect(page.getByText("E2E membro").first()).toBeVisible();
+
+  const month = new Intl.DateTimeFormat("it-IT", {
+    timeZone: "Europe/Zurich",
+    month: "long",
+  }).format(new Date());
+  await expect(page.locator(".season-emblem")).toBeVisible();
+  await expect(page.locator(".season-emblem-month")).toHaveText(month);
 });
 
 test("a member opens a Gioca section from the overview", async ({ page }) => {
