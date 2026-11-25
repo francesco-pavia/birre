@@ -4,7 +4,7 @@
 
 The project is being designed as a **Progressive Web App (PWA)**: usable from a browser and installable on mobile devices.
 
-> Product status: authentication, membership, invitations, events, the scoring foundation (Birre ledger, monthly seasons, weekly teams, badges), the three daily formats, weekly team challenges, and the special games Bet, Wheel, and Impostor are applied to the hosted Supabase project and covered by the policy suites in CI. Babbo Natale segreto (Secret Santa) is implemented in source with its own pgTAP suite and still needs a database push before it is live.
+> Product status: authentication, membership, invitations, events, the scoring foundation (Birre ledger, monthly seasons, weekly teams, badges), the three daily formats, weekly team challenges, and the special games Bet, Wheel, Impostor, and Babbo Natale segreto (Secret Santa) are applied to the hosted Supabase project and covered by the policy suites in CI.
 
 ## Product pillars
 
