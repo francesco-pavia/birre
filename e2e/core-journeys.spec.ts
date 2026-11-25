@@ -157,6 +157,10 @@ test("a member can open the ranking and their profile", async ({ page }) => {
   const ranking = await page.goto("/ranking");
   expect(ranking?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Classifica", level: 1 })).toBeVisible();
+  await expect(page.locator(".season-emblem")).toBeVisible();
+  await expect(page.getByText("STAGIONALE")).toBeVisible();
+  await expect(page.getByText("ALL-TIME")).toBeVisible();
+  await expect(page.getByText(/pari merito/i)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Classifica assoluta", level: 2 })).toBeVisible();
 
   const profile = await page.goto("/profile");

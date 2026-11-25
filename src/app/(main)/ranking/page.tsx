@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { MemberAvatar } from "@/components/member-avatar";
+import { SeasonEmblem } from "@/components/season-emblem";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { getRankingOverview, type LeaderboardRow } from "@/lib/scoring/data";
 import {
@@ -47,11 +48,14 @@ export default async function RankingPage() {
 
   return (
     <>
-      <PageHeading eyebrow={formatMonthEyebrow(month)} title="Classifica" />
+      <PageHeading
+        eyebrow={formatMonthEyebrow(month)}
+        title="Classifica"
+        action={<SeasonEmblem />}
+      />
       <div className="ranking-layout">
         <section className="panel ranking-panel">
-          <SectionHeading eyebrow="INDIVIDUALE" title="Birre del mese" />
-          <p className="muted">I pari merito condividono la posizione.</p>
+          <SectionHeading eyebrow="STAGIONALE" title="Birre del mese" />
 
           {leaderboard.length === 0 ? (
             <p className="muted">Nessun membro attivo da classificare.</p>
@@ -107,17 +111,14 @@ export default async function RankingPage() {
           })}
 
           <p className="muted score-note">
-            Le sfide assegnano punti alla squadra; a fine settimana il totale di ogni
+            Le sfide assegnano birre alla squadra; a fine settimana il totale di ogni
             squadra viene accreditato a tutti i suoi membri.
           </p>
         </section>
 
         <section className="panel all-time-panel">
-          <SectionHeading eyebrow="TUTTI I TEMPI" title="Classifica assoluta" />
-          <p className="muted">
-            Tutte le Birre guadagnate finora, somma di ogni stagione. I pari merito
-            condividono la posizione.
-          </p>
+          <SectionHeading eyebrow="ALL-TIME" title="Classifica assoluta" />
+          <p className="muted">Tutte le Birre guadagnate finora, somma di ogni stagione.</p>
 
           {allTimeLeaderboard.length === 0 ? (
             <p className="muted">Nessun membro attivo da classificare.</p>
