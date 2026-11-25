@@ -184,7 +184,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* Administration */
 .admin-layout{display:grid;grid-template-columns:1fr 1fr;gap:17px;align-items:start}
 .admin-panel{min-width:0}
-.admin-heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .admin-collapsible{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);padding:0 16px;min-width:0}
 .admin-collapsible summary{display:flex;align-items:center;gap:9px;min-height:56px;cursor:pointer;list-style:none}
 .admin-collapsible summary::-webkit-details-marker{display:none}
