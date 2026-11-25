@@ -66,10 +66,14 @@ export function useBeerNavigation() {
         event.metaKey ||
         event.ctrlKey ||
         event.shiftKey ||
-        event.altKey ||
-        busy.current ||
-        pathname === href
+        event.altKey
       ) {
+        return;
+      }
+
+      // Block repeat taps on the nav, including Next's own Link navigation.
+      if (busy.current || pathname === href) {
+        event.preventDefault();
         return;
       }
 
