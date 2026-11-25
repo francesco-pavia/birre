@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-const MIN_VISIBLE_MS = 400;
-const FADE_MS = 280;
+const MIN_VISIBLE_MS = 500;
+const FADE_MS = 300;
 
 /** Branded overlay shown only on a cold start; see the inline script in layout.tsx. */
 export function BootSplash() {
@@ -45,8 +45,10 @@ export function BootSplash() {
 
   return (
     <div className={`boot-splash${hiding ? " hiding" : ""}`} aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="boot-mark" src="/birre-logo.png" alt="" width={96} height={96} />
+      <div className="boot-emblem">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="boot-mark" src="/birre-logo.png" alt="" width={96} height={96} />
+      </div>
     </div>
   );
 }
