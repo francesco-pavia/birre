@@ -1,20 +1,19 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 
 import { playNavClick } from "@/lib/ui/navigation-sound";
 
 /** Phases of the beer-glass page transition. */
-export type BeerPhase = "idle" | "pouring" | "waiting" | "leaving";
+export type BeerPhase = "idle" | "pouring" | "leaving";
 
-/** The pour, foam overflow and settle finish just before the route is pushed. */
+/** The pour, foam overflow and settle finish just before the overlay fades. */
 const POUR_MS = 1450;
-/** Reduced motion shows a static full glass only long enough to feel intentional. */
+/** Reduced motion shows a static full mug only long enough to feel intentional. */
 const REDUCED_POUR_MS = 180;
-const FADE_MS = 220;
-const GRACE_MS = 50;
+const FADE_MS = 140;
 /** Never leave the overlay stuck if a navigation fails or redirects elsewhere. */
 const MAX_WAIT_MS = 6000;
 
@@ -24,26 +23,24 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Delays a primary-navigation route change until the beer glass is full, then
- * holds the full glass until the destination has committed. Used by the shell;
- * the overlay itself is a separate, reusable presentational component.
+ * Runs the destination navigation behind the beer overlay, then reveals the new
+ * page as soon as the pour finishes and the route has committed. Used by the
+ * shell; the overlay itself is a separate, reusable presentational component.
  */
 export function useBeerNavigation() {
   const router = useRouter();
   const pathname = usePathname();
-  const [phase, setPhase] = useState<BeerPhase>("idle");
+  const [active, setActive] = useState(false);
   const [target, setTarget] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [poured, setPoured] = useState(false);
 
   const busy = useRef(false);
   const pourTimer = useRef(0);
-  const graceTimer = useRef(0);
   const fadeTimer = useRef(0);
   const safetyTimer = useRef(0);
 
   const clearTimers = useCallback(() => {
     window.clearTimeout(pourTimer.current);
-    window.clearTimeout(graceTimer.current);
     window.clearTimeout(fadeTimer.current);
     window.clearTimeout(safetyTimer.current);
   }, []);
@@ -51,8 +48,9 @@ export function useBeerNavigation() {
   const reset = useCallback(() => {
     clearTimers();
     busy.current = false;
-    setPhase("idle");
+    setActive(false);
     setTarget(null);
+    setPoured(false);
   }, [clearTimers]);
 
   useEffect(() => clearTimers, [clearTimers]);
@@ -78,29 +76,28 @@ export function useBeerNavigation() {
       event.preventDefault();
       busy.current = true;
       setTarget(href);
-      setPhase("pouring");
+      setPoured(false);
+      setActive(true);
+
+      // Navigate behind the overlay so the page is ready when the pour ends.
+      router.push(href);
 
       const pourMs = prefersReducedMotion() ? REDUCED_POUR_MS : POUR_MS;
-      pourTimer.current = window.setTimeout(() => {
-        setPhase("waiting");
-        startTransition(() => router.push(href));
-      }, pourMs);
+      pourTimer.current = window.setTimeout(() => setPoured(true), pourMs);
       safetyTimer.current = window.setTimeout(reset, pourMs + MAX_WAIT_MS);
     },
     [pathname, reset, router],
   );
 
+  // The leaving phase is derived so no effect needs to set state synchronously.
+  const leaving = active && poured && !!target && pathname === target;
+  const phase: BeerPhase = !active ? "idle" : leaving ? "leaving" : "pouring";
+
   useEffect(() => {
-    if (phase !== "waiting" || !target || pathname !== target || isPending) return;
-
-    // A frame of slack lets the newly committed page paint before the overlay goes.
-    graceTimer.current = window.setTimeout(() => {
-      setPhase("leaving");
-      fadeTimer.current = window.setTimeout(reset, FADE_MS);
-    }, GRACE_MS);
-
-    return () => window.clearTimeout(graceTimer.current);
-  }, [phase, target, pathname, isPending, reset]);
+    if (!leaving) return;
+    fadeTimer.current = window.setTimeout(reset, FADE_MS);
+    return () => window.clearTimeout(fadeTimer.current);
+  }, [leaving, reset]);
 
   return { phase, navigate };
 }

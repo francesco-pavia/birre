@@ -178,6 +178,8 @@ test.describe("beer-glass page transition", () => {
       await expect(overlay).toHaveAttribute("data-phase", "pouring");
       await expect(overlay).toHaveCSS("background-color", "rgb(239, 228, 207)");
       await expect(page).toHaveURL(tab.url);
+      // The route is already committed while the mug is still on screen.
+      await expect(overlay).toBeVisible();
       await expect(page.locator(".route-loading")).toHaveCount(0);
       await expect(page.getByRole("heading", { name: tab.heading, level: 1 })).toBeVisible();
       await expect(overlay).toHaveCount(0, { timeout: 6000 });
