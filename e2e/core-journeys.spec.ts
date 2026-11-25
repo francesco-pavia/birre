@@ -61,11 +61,7 @@ async function signInAsMember(page: Page): Promise<string> {
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
   expect(
-    (
-      await page
-        .locator(".bottom-nav-item > span:not(.nav-icon):not(.nav-pending)")
-        .allTextContents()
-    ).map((s) => s.trim()),
+    (await page.locator(".bottom-nav-item > span:last-child").allTextContents()).map((s) => s.trim()),
   ).toEqual([
     "Eventi",
     "Gioca",

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link, { useLinkStatus } from "next/link";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -30,17 +30,6 @@ export type NavCounts = { games: number; events: number; admin: number };
 
 function initialOf(name: string): string {
   return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
-}
-
-/** Must live inside a Link; shows a delayed shimmer while navigation is pending. */
-function NavPendingHint() {
-  const { pending } = useLinkStatus();
-  return (
-    <span aria-hidden="true" className={`nav-pending${pending ? " is-pending" : ""}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="nav-pending-logo" src="/birre-logo.png" alt="" width={16} height={16} />
-    </span>
-  );
 }
 
 function isActivePath(pathname: string, href: string): boolean {
@@ -168,7 +157,7 @@ export function AppShell({
                   ) : null}
                 </span>
                 {item.label}
-                <NavPendingHint />
+                
               </Link>
             );
           })}
@@ -188,7 +177,7 @@ export function AppShell({
                 ) : null}
               </span>
               Gestione
-              <NavPendingHint />
+              
             </Link>
           ) : null}
         </nav>
@@ -269,7 +258,7 @@ export function AppShell({
                   ) : null}
                 </span>
                 <span>{item.label}</span>
-                <NavPendingHint />
+                
               </Link>
             );
           })}

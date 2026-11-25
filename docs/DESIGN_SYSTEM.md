@@ -76,7 +76,7 @@ As the UI is implemented, create reusable components for:
 - Test safe-area insets on modern phones.
 - Ensure install icons, splash/theme colors, and browser chrome feel coherent once the visual identity is approved.
 - On a cold start or PWA launch (a fresh browser tab/session), a branded splash shows the Birre Calde logo on the paper background with a gentle scale/rotate animation and a pulsing halo for at least 500 ms, then fades out. It is static, contains no private data, respects reduced motion, and does not reappear on in-app navigation or same-tab reloads. The OS-native launch surface before the page paints remains under the browser's control.
-- In-app navigation uses two subtle cues: the route skeleton shows the small logo and a shimmer, and the tapped nav item gets a delayed (~100 ms) shimmer with the logo while the transition is pending. Both respect reduced motion and avoid flashing on fast, prefetched navigations.
+- In-app navigation shows a centered animated Birre Calde logo with a soft halo while the route loads. It respects reduced motion and replaces the earlier card-shaped skeleton and nav-item shimmer.
 
 ## 7. Tokens
 
