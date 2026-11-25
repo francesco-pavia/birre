@@ -350,11 +350,11 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
 
       {finished || cancelled ? (
         <div className="game-result">
-          {game.kind === "bet" ? (
+          {game.kind === "bet" && !cancelled ? (
             <p>
-              {game.refunded
-                ? "Esito non valido o nessuna puntata vincente: tutte le puntate sono state rimborsate."
-                : `Ha vinto: ${game.options[game.winningOption ?? 0] ?? "—"}`}
+              {game.refunded || game.winningOption === null
+                ? "Nessuna puntata vincente: tutte le puntate sono state rimborsate."
+                : `Ha vinto: ${game.options[game.winningOption] ?? "—"}`}
             </p>
           ) : null}
           {game.kind === "wheel" && finished ? (

@@ -291,23 +291,9 @@ reset role;
 select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
 set local role authenticated;
 
-select throws_ok(
-  $$select public.close_bet((select id from public.special_games where kind = 'bet'))$$,
-  '55000', null, 'a bet cannot close before its deadline'
-);
-
-reset role;
-
-update public.special_games
-set closes_at = now() - interval '1 hour'
-where kind = 'bet';
-
-select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
-set local role authenticated;
-
 select lives_ok(
   $$select public.close_bet((select id from public.special_games where kind = 'bet'))$$,
-  'the creator can close the bet at the deadline'
+  'the creator can close the bet early'
 );
 
 select lives_ok(

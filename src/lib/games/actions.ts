@@ -285,9 +285,6 @@ export async function closeBet(
 
   if (error) {
     const detail = error.message ?? "";
-    if (detail.includes("has not reached its closing time")) {
-      return FAIL("Le puntate si chiudono solo all’orario impostato.");
-    }
     if (detail.includes("not open")) {
       return FAIL("La scommessa non è più aperta.");
     }

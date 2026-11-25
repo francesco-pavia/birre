@@ -68,7 +68,7 @@ export function BetCreateForm({
       ) : null}
 
       <label className="field">
-        <span>Chiusura (ora di Zurigo)</span>
+        <span>Chiusura (Zurigo)</span>
         <input name="closes_at" type="datetime-local" required />
       </label>
       <p className="daily-footnote">Il tuo saldo: {formatBirre(balance)}.</p>
