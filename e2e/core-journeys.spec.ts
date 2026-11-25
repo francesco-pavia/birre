@@ -135,6 +135,10 @@ test("a member can edit their profile", async ({ page }) => {
 
   const response = await page.goto("/profile");
   expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Profilo", level: 1 })).toBeVisible();
+  await expect(page.getByText("IL TUO SPAZIO")).toHaveCount(0);
+  await expect(page.getByText("PRIVATO · VISIBILE SOLO A TE")).toHaveCount(0);
+  await expect(page.getByText(/La tua cronologia Birre/)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toHaveCount(0);
   await page.getByRole("link", { name: "Impostazioni" }).click();
   await expect(page).toHaveURL(/\/profile\/impostazioni$/);

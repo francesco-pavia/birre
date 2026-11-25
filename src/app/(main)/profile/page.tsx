@@ -33,7 +33,7 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <PageHeading eyebrow="IL TUO SPAZIO" title="Profilo" />
+      <PageHeading title="Profilo" />
       <div className="profile-grid">
         <section className="profile-card">
           <div className="profile-card-head">
@@ -102,7 +102,7 @@ export default async function ProfilePage() {
         </section>
 
         <section className="panel ledger-panel">
-          <SectionHeading eyebrow="PRIVATO · VISIBILE SOLO A TE" title="Movimenti Birre" />
+          <SectionHeading title="Movimenti Birre" />
 
           {ledger.length === 0 ? (
             <p className="muted">
@@ -126,9 +126,6 @@ export default async function ProfilePage() {
             ))
           )}
 
-          <p className="muted privacy-note">
-            La tua cronologia Birre resta privata. Mostriamo gli ultimi 5 movimenti.
-          </p>
         </section>
 
         <section className="panel badge-panel">
