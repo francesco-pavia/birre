@@ -201,3 +201,22 @@ export async function adjustMemberBirre(
     message: `${amount > 0 ? "Aggiunte" : "Sottratte"} ${formatBirre(Math.abs(amount))}.`,
   };
 }
+
+/** Called when an admin opens Gestione, to clear the review badge. */
+export async function markAdminReviewsSeen(): Promise<void> {
+  const identity = await requireAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase.from("section_reads").upsert({
+    user_id: identity.userId,
+    section: "admin",
+    read_at: new Date().toISOString(),
+  });
+  if (error) {
+    console.error("[admin] review read marker failed", {
+      code: error.code,
+      message: error.message,
+    });
+    return;
+  }
+  revalidatePath("/admin");
+}

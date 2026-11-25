@@ -3,10 +3,15 @@ import "server-only";
 import { cache } from "react";
 
 import { createClient } from "@/lib/supabase/server";
+import { getPendingChallengeReviews } from "@/lib/daily/review";
+import {
+  getPendingTeamContributionReviews,
+  getPendingTeamReviews,
+} from "@/lib/team/review";
 
-export type NavNotificationCounts = { games: number; events: number };
+export type NavNotificationCounts = { games: number; events: number; admin: number };
 
-export const getEventsReadAt = cache(async (): Promise<string | null> => {
+async function loadSectionReadAt(section: "events" | "admin"): Promise<string | null> {
   try {
     const supabase = await createClient();
     const {
@@ -18,11 +23,12 @@ export const getEventsReadAt = cache(async (): Promise<string | null> => {
       .from("section_reads")
       .select("read_at")
       .eq("user_id", user.id)
-      .eq("section", "events")
+      .eq("section", section)
       .maybeSingle();
 
     if (error) {
-      console.error("[notifications] event read marker failed", {
+      console.error("[notifications] section read marker failed", {
+        section,
         code: error.code,
         message: error.message,
       });
@@ -30,61 +36,97 @@ export const getEventsReadAt = cache(async (): Promise<string | null> => {
     }
     return data?.read_at ?? null;
   } catch (cause) {
-    console.error("[notifications] event read marker unavailable", {
+    console.error("[notifications] section read marker unavailable", {
+      section,
       message: cause instanceof Error ? cause.message : "unknown",
     });
     return null;
   }
-});
+}
 
-/** Counts for the navigation badges: pending game invites and new events. */
-export const getNavNotificationCounts = cache(async (): Promise<NavNotificationCounts> => {
+export const getEventsReadAt = cache(() => loadSectionReadAt("events"));
+export const getAdminReviewsReadAt = cache(() => loadSectionReadAt("admin"));
+
+async function countUnseenAdminReviews(): Promise<number> {
+  const readAt = await getAdminReviewsReadAt();
+  const afterRead = (timestamp: string) =>
+    readAt === null || new Date(timestamp) > new Date(readAt);
+
+  const [challenge, team, contributions] = await Promise.all([
+    getPendingChallengeReviews(),
+    getPendingTeamReviews(),
+    getPendingTeamContributionReviews(),
+  ]);
+
+  return (
+    challenge.filter((review) => afterRead(review.submittedAt)).length +
+    team.filter((review) => afterRead(review.submittedAt)).length +
+    contributions.filter((review) => afterRead(review.createdAt)).length
+  );
+}
+
+export const getAdminNotificationCount = cache(async (): Promise<number> => {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return { games: 0, events: 0 };
-
-    const readAt = await getEventsReadAt();
-    const [invites, events] = await Promise.all([
-      supabase
-        .from("game_invitations")
-        .select("game_id")
-        .eq("user_id", user.id)
-        .eq("status", "pending")
-        .gt("expires_at", new Date().toISOString()),
-      readAt
-        ? supabase
-            .from("events")
-            .select("id")
-            .is("cancelled_at", null)
-            .gt("created_at", readAt)
-            .neq("organizer_id", user.id)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-
-    if (invites.error) {
-      console.error("[notifications] game invite count failed", {
-        code: invites.error.code,
-        message: invites.error.message,
-      });
-    }
-    if (events.error) {
-      console.error("[notifications] new event count failed", {
-        code: events.error.code,
-        message: events.error.message,
-      });
-    }
-
-    return {
-      games: invites.error ? 0 : (invites.data?.length ?? 0),
-      events: events.error ? 0 : (events.data?.length ?? 0),
-    };
+    return await countUnseenAdminReviews();
   } catch (cause) {
-    console.error("[notifications] badge counts unavailable", {
+    console.error("[notifications] admin review count failed", {
       message: cause instanceof Error ? cause.message : "unknown",
     });
-    return { games: 0, events: 0 };
+    return 0;
   }
 });
+
+/** Counts for the navigation badges. Admin counts are only loaded for admins. */
+export const getNavNotificationCounts = cache(
+  async (includeAdmin = false): Promise<NavNotificationCounts> => {
+    try {
+      const supabase = await createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return { games: 0, events: 0, admin: 0 };
+
+      const readAt = await getEventsReadAt();
+      const [invites, events] = await Promise.all([
+        supabase
+          .from("game_invitations")
+          .select("game_id")
+          .eq("user_id", user.id)
+          .eq("status", "pending")
+          .gt("expires_at", new Date().toISOString()),
+        readAt
+          ? supabase
+              .from("events")
+              .select("id")
+              .is("cancelled_at", null)
+              .gt("created_at", readAt)
+              .neq("organizer_id", user.id)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+
+      if (invites.error) {
+        console.error("[notifications] game invite count failed", {
+          code: invites.error.code,
+          message: invites.error.message,
+        });
+      }
+      if (events.error) {
+        console.error("[notifications] new event count failed", {
+          code: events.error.code,
+          message: events.error.message,
+        });
+      }
+
+      return {
+        games: invites.error ? 0 : (invites.data?.length ?? 0),
+        events: events.error ? 0 : (events.data?.length ?? 0),
+        admin: includeAdmin ? await getAdminNotificationCount() : 0,
+      };
+    } catch (cause) {
+      console.error("[notifications] badge counts unavailable", {
+        message: cause instanceof Error ? cause.message : "unknown",
+      });
+      return { games: 0, events: 0, admin: 0 };
+    }
+  },
+);

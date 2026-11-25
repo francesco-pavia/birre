@@ -26,7 +26,7 @@ export type ShellMember = {
   avatarUrl: string | null;
 };
 
-export type NavCounts = { games: number; events: number };
+export type NavCounts = { games: number; events: number; admin: number };
 
 function initialOf(name: string): string {
   return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
@@ -115,7 +115,13 @@ export function AppShell({
   const initial = initialOf(member.displayName);
   const showAdmin = isAdminRole(member.role);
   const badgeFor = (href: string) =>
-    href === "/play" ? counts.games : href === "/events" ? counts.events : 0;
+    href === "/play"
+      ? counts.games
+      : href === "/events"
+        ? counts.events
+        : href === "/admin"
+          ? counts.admin
+          : 0;
 
   return (
     <div className="app-frame">
@@ -163,6 +169,11 @@ export function AppShell({
             >
               <span className="nav-icon">
                 <NavIcon name="settings" />
+                {counts.admin > 0 ? (
+                  <span className="nav-badge" aria-label={`${counts.admin} revisioni da fare`}>
+                    {counts.admin}
+                  </span>
+                ) : null}
               </span>
               Gestione
             </Link>

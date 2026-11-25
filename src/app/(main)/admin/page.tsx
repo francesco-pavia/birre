@@ -3,11 +3,13 @@ import { requireAdmin } from "@/lib/auth/identity";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { getPendingChallengeReviews } from "@/lib/daily/review";
 import { getStartedGames } from "@/lib/games/data";
+import { getAdminNotificationCount } from "@/lib/notifications/in-app";
 import { getAdminPoolEntries } from "@/lib/pool/data";
 import { getPendingTeamContributionReviews, getPendingTeamReviews } from "@/lib/team/review";
 import { createClient } from "@/lib/supabase/server";
 
 import { AdminCollapsible } from "@/components/admin-collapsible";
+import { AdminReviewsReadMarker } from "@/components/admin-reviews-read-marker";
 import { MemberAvatar } from "@/components/member-avatar";
 import { AdminPoolPanel } from "@/components/pool-manager";
 import { AdminGameVoidList } from "@/components/special-games";
@@ -28,6 +30,7 @@ function formatDate(value: string): string {
 export default async function AdminPage() {
   const identity = await requireAdmin();
   const supabase = await createClient();
+  const adminCount = await getAdminNotificationCount();
 
   const [membershipResult, invitationResult, challengeReviews, teamReviews, contributionReviews, startedGames, poolEntries] =
     await Promise.all([
@@ -91,10 +94,16 @@ export default async function AdminPage() {
 
   return (
     <>
+      <AdminReviewsReadMarker />
       <PageHeading
         eyebrow="AMMINISTRAZIONE"
         title="Gestione"
-        action={<span className="season-chip">Solo Mastro Birraio e Salsicciari Maggiori</span>}
+        action={
+          <span className="admin-heading-actions">
+            {adminCount > 0 ? <span className="panel-badge">{adminCount}</span> : null}
+            <span className="season-chip">Solo Mastro Birraio e Salsicciari Maggiori</span>
+          </span>
+        }
       />
 
       <div className="admin-layout">
