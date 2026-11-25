@@ -28,7 +28,6 @@ export default async function ImpostazioniPage() {
         />
         <SettingsPanel
           joinedAt={ownProfile?.joinedAt ?? identity.membership.joinedAt}
-          vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null}
           preferences={notificationPreferences}
         />
       </div>

@@ -143,12 +143,19 @@ test("a member can edit their profile", async ({ page }) => {
   await page.getByRole("link", { name: "Impostazioni" }).click();
   await expect(page).toHaveURL(/\/profile\/impostazioni$/);
   await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toBeVisible();
+  await expect(page.locator(".settings-collapsible[open]")).toHaveCount(0);
+  await expect(page.getByText(/La foto è visibile a tutti i membri/)).toHaveCount(0);
+  await expect(page.getByText(/Scegli e salva almeno una categoria/)).toHaveCount(0);
+  await expect(page.getByText("Non attive su questo dispositivo")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Attiva notifiche" })).toHaveCount(0);
 
+  await page.getByText("Modifica il profilo", { exact: true }).click();
   await page.getByLabel("Nome visualizzato").fill("E2E nuovo nome");
   await page.getByRole("button", { name: "Salva profilo" }).click();
   await expect(page.getByText("Profilo aggiornato.")).toBeVisible();
 
   // Notification preferences are private and opt-in; categories start unchecked.
+  await page.getByText("Account e preferenze", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Notifiche push" })).toBeVisible();
   await page.getByRole("checkbox", { name: /Giochi e attività/ }).check();
   await page.getByRole("button", { name: "Salva preferenze" }).click();

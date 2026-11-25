@@ -52,15 +52,16 @@ export function ProfileEditor({
   );
 
   return (
-    <section className="panel settings-panel">
-      <div className="section-heading">
-        <div>
-          <span className="eyebrow">IMPOSTAZIONI · ACCOUNT</span>
-          <h2>Modifica il profilo</h2>
-        </div>
-      </div>
-
-      <form action={textAction} className="form-stack">
+    <details className="settings-collapsible">
+      <summary>
+        <span className="eyebrow">IMPOSTAZIONI · ACCOUNT</span>
+        <h2>Modifica il profilo</h2>
+        <span className="settings-chevron" aria-hidden="true">
+          ⌄
+        </span>
+      </summary>
+      <div className="settings-collapsible-body">
+        <form action={textAction} className="form-stack">
         <label className="field">
           <span>Nome visualizzato</span>
           <input
@@ -118,21 +119,17 @@ export function ProfileEditor({
             <Message state={removeState} />
           </form>
         ) : null}
-        <p className="daily-footnote">
-          La foto è visibile a tutti i membri del gruppo. Le togliamo i dati di posizione.
-        </p>
+        </div>
       </div>
-    </section>
+    </details>
   );
 }
 
 export function SettingsPanel({
   joinedAt,
-  vapidPublicKey,
   preferences,
 }: {
   joinedAt: string;
-  vapidPublicKey: string | null;
   preferences: NotificationPreferences;
 }) {
   const joined = new Intl.DateTimeFormat("it-IT", {
@@ -142,48 +139,51 @@ export function SettingsPanel({
   }).format(new Date(joinedAt));
 
   return (
-    <section className="panel settings-panel">
-      <div className="section-heading">
-        <div>
-          <span className="eyebrow">IMPOSTAZIONI</span>
-          <h2>Account e preferenze</h2>
-        </div>
-      </div>
-      <dl className="settings-facts">
-        <div>
-          <dt>Iscritto dal</dt>
-          <dd>{joined}</dd>
-        </div>
-        <div>
-          <dt>Suono navigazione</dt>
-          <dd>
-            <NavSoundToggle />
-          </dd>
-        </div>
-        <div>
-          <dt>Musica di sottofondo</dt>
-          <dd>
-            <MusicToggle />
-          </dd>
-        </div>
-        <div>
-          <dt>Privacy</dt>
-          <dd>
-            <a className="text-link" href="/privacy">
-              Come gestiamo i dati del gruppo
-            </a>
-          </dd>
-        </div>
-        <div>
-          <dt>Installazione</dt>
-          <dd>
-            Su iPhone: Condividi → Aggiungi a Home. Su Android: Aggiungi a schermata
-            Home dal browser. L’app funziona solo online.
-          </dd>
-        </div>
-      </dl>
+    <details className="settings-collapsible">
+      <summary>
+        <span className="eyebrow">IMPOSTAZIONI</span>
+        <h2>Account e preferenze</h2>
+        <span className="settings-chevron" aria-hidden="true">
+          ⌄
+        </span>
+      </summary>
+      <div className="settings-collapsible-body">
+        <dl className="settings-facts">
+          <div>
+            <dt>Iscritto dal</dt>
+            <dd>{joined}</dd>
+          </div>
+          <div>
+            <dt>Suono navigazione</dt>
+            <dd>
+              <NavSoundToggle />
+            </dd>
+          </div>
+          <div>
+            <dt>Musica di sottofondo</dt>
+            <dd>
+              <MusicToggle />
+            </dd>
+          </div>
+          <div>
+            <dt>Privacy</dt>
+            <dd>
+              <a className="text-link" href="/privacy">
+                Come gestiamo i dati del gruppo
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>Installazione</dt>
+            <dd>
+              Su iPhone: Condividi → Aggiungi a Home. Su Android: Aggiungi a schermata
+              Home dal browser. L’app funziona solo online.
+            </dd>
+          </div>
+        </dl>
 
-      <NotificationSettings vapidPublicKey={vapidPublicKey} preferences={preferences} />
-    </section>
+        <NotificationSettings preferences={preferences} />
+      </div>
+    </details>
   );
 }

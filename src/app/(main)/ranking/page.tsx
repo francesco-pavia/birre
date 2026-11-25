@@ -74,7 +74,7 @@ export default async function RankingPage() {
         </section>
 
         <section className="panel weekly-panel">
-          <SectionHeading eyebrow={`SETTIMANA · ${weekRange.toUpperCase()}`} title="Squadre" />
+          <SectionHeading eyebrow={`SETTIMANALE · ${weekRange.toUpperCase()}`} title="Squadre" />
           <p className="muted">
             Le assegnazioni cambiano ogni lunedì.
             {teamWeek.status === "finalized" ? " Settimana chiusa." : ""}
