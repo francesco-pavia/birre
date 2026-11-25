@@ -75,7 +75,7 @@ As the UI is implemented, create reusable components for:
 - Avoid horizontal scrolling for core workflows.
 - Test safe-area insets on modern phones.
 - Ensure install icons, splash/theme colors, and browser chrome feel coherent once the visual identity is approved.
-- On a cold start or PWA launch (a fresh browser tab/session), a branded splash shows the Birre Calde logo on the paper background with a subtle pulse for at least 400 ms, then fades out. It is static, contains no private data, respects reduced motion, and does not reappear on in-app navigation or same-tab reloads.
+- On a cold start or PWA launch (a fresh browser tab/session), a branded splash shows the Birre Calde logo on the paper background with a subtle pulse for at least 400 ms, then fades out. It is static, contains no private data, respects reduced motion, and does not reappear on in-app navigation or same-tab reloads. iOS home-screen launches also use matching static startup images in `public/launch/` so the OS-native launch surface is paper-colored with the logo instead of black; support varies by iOS version.
 
 ## 7. Tokens
 

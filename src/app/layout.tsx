@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   description: "Il gioco privato del vostro gruppo.",
   applicationName: "Birre Calde",
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Birre Calde",
+  },
   icons: {
     icon: [
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -17,6 +22,20 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
+
+const STARTUP_IMAGES = [
+  { file: "iphone-se", width: 375, height: 667, ratio: 2 },
+  { file: "iphone-x", width: 375, height: 812, ratio: 3 },
+  { file: "iphone-xr", width: 414, height: 896, ratio: 2 },
+  { file: "iphone-x-max", width: 414, height: 896, ratio: 3 },
+  { file: "iphone-12", width: 390, height: 844, ratio: 3 },
+  { file: "iphone-12-max", width: 428, height: 926, ratio: 3 },
+  { file: "iphone-14-pro", width: 393, height: 852, ratio: 3 },
+  { file: "iphone-14-pro-max", width: 430, height: 932, ratio: 3 },
+  { file: "ipad", width: 810, height: 1080, ratio: 2 },
+  { file: "ipad-11", width: 834, height: 1194, ratio: 2 },
+  { file: "ipad-12-9", width: 1024, height: 1366, ratio: 2 },
+];
 
 export const viewport: Viewport = {
   themeColor: "#f3f4ef",
@@ -39,6 +58,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             __html: "<style>.boot-splash{display:none!important}</style>",
           }}
         />
+        {STARTUP_IMAGES.map((image) => (
+          <link
+            key={image.file}
+            rel="apple-touch-startup-image"
+            href={`/launch/${image.file}.png`}
+            media={`(device-width: ${image.width}px) and (device-height: ${image.height}px) and (-webkit-device-pixel-ratio: ${image.ratio})`}
+          />
+        ))}
       </head>
       <body>
         <BootSplash />
