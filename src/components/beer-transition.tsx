@@ -3,17 +3,20 @@
 import type { BeerPhase } from "@/lib/ui/use-beer-navigation";
 
 const BUBBLES = [
-  { cx: 64, cy: 206, r: 2.8, delay: "120ms", duration: "1500ms" },
-  { cx: 84, cy: 214, r: 3.2, delay: "520ms", duration: "1750ms" },
-  { cx: 104, cy: 200, r: 2.2, delay: "260ms", duration: "1350ms" },
-  { cx: 124, cy: 212, r: 3, delay: "780ms", duration: "1600ms" },
-  { cx: 72, cy: 190, r: 2, delay: "980ms", duration: "1250ms" },
-  { cx: 114, cy: 192, r: 2.8, delay: "400ms", duration: "1900ms" },
+  { cx: 72, cy: 204, r: 3, delay: "120ms", duration: "1500ms" },
+  { cx: 92, cy: 212, r: 3.4, delay: "520ms", duration: "1750ms" },
+  { cx: 112, cy: 198, r: 2.4, delay: "260ms", duration: "1350ms" },
+  { cx: 134, cy: 210, r: 3.2, delay: "780ms", duration: "1600ms" },
+  { cx: 80, cy: 186, r: 2.2, delay: "980ms", duration: "1250ms" },
+  { cx: 126, cy: 188, r: 3, delay: "400ms", duration: "1900ms" },
 ] as const;
+
+const HANDLE_OUTER = "M166 68 C204 64 220 84 220 122 C220 160 204 180 166 178";
+const HANDLE_HIGHLIGHT = "M172 74 C202 72 212 88 212 122 C212 154 202 170 172 170";
 
 /**
  * Fixed, decorative overlay shown while the shell switches primary pages.
- * The SVG holds its final "full mug" state until the parent unmounts it.
+ * The Bavarian stein holds its final "full mug" state until the parent unmounts it.
  */
 export function BeerTransition({ phase }: { phase: BeerPhase }) {
   if (phase === "idle") return null;
@@ -27,7 +30,7 @@ export function BeerTransition({ phase }: { phase: BeerPhase }) {
       aria-label="Caricamento pagina"
     >
       <div className="beer-scene" aria-hidden="true">
-        <svg className="beer-glass" viewBox="0 0 220 260" focusable="false">
+        <svg className="beer-glass" viewBox="0 0 240 280" focusable="false">
           <defs>
             <linearGradient id="beer-liquid-gradient" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#f8d36c" />
@@ -39,37 +42,44 @@ export function BeerTransition({ phase }: { phase: BeerPhase }) {
               <stop offset="100%" stopColor="#efe0c4" />
             </linearGradient>
             <clipPath id="beer-glass-clip">
-              <path d="M48 49 L152 49 L148 211 Q147 219 139 219 L61 219 Q53 219 52 211 Z" />
+              <path d="M56 45 L164 45 L161 218 Q160 227 152 227 L68 227 Q60 227 59 218 Z" />
             </clipPath>
           </defs>
 
-          {/* Mug handle sits behind the body so the glass wall stays in front. */}
+          {/* Heavy glass handle, drawn behind the body so the wall stays in front. */}
           <path
-            d="M156 76 C190 76 200 94 200 122 C200 152 190 172 156 172"
+            d={HANDLE_OUTER}
             fill="none"
-            stroke="rgba(255,255,255,.72)"
-            strokeWidth="15"
+            stroke="rgba(255,255,255,.75)"
+            strokeWidth="26"
             strokeLinecap="round"
           />
           <path
-            d="M156 76 C190 76 200 94 200 122 C200 152 190 172 156 172"
+            d={HANDLE_OUTER}
             fill="none"
-            stroke="rgba(42,33,25,.12)"
-            strokeWidth="7"
+            stroke="rgba(42,33,25,.13)"
+            strokeWidth="13"
+            strokeLinecap="round"
+          />
+          <path
+            d={HANDLE_HIGHLIGHT}
+            fill="none"
+            stroke="rgba(255,255,255,.5)"
+            strokeWidth="5"
             strokeLinecap="round"
           />
 
-          {/* Empty mug: translucent glass so the pour reads as liquid inside it. */}
+          {/* Empty stein: almost straight, sturdy glass with a heavy foot. */}
           <path
-            d="M42 44 L158 44 L153 214 Q152 224 142 224 L58 224 Q48 224 47 214 Z"
+            d="M48 40 L172 40 L167 226 Q166 238 154 238 L66 238 Q54 238 53 226 Z"
             fill="rgba(255,255,255,.16)"
           />
 
           {/* The clip stays on the static parent so rising beer never spills out. */}
           <g clipPath="url(#beer-glass-clip)">
             <g className="beer-liquid">
-              <rect x="46" y="68" width="108" height="156" fill="url(#beer-liquid-gradient)" />
-              <ellipse cx="100" cy="68" rx="52" ry="6" fill="#f8d36c" opacity=".85" />
+              <rect x="52" y="66" width="116" height="166" fill="url(#beer-liquid-gradient)" />
+              <ellipse cx="110" cy="66" rx="56" ry="6" fill="#f8d36c" opacity=".85" />
               {BUBBLES.map((bubble) => (
                 <circle
                   key={`${bubble.cx}-${bubble.cy}`}
@@ -86,55 +96,82 @@ export function BeerTransition({ phase }: { phase: BeerPhase }) {
 
           <g className="beer-foam">
             <path
-              d="M48 69 C47 57 58 52 67 58 C74 47 85 47 92 58 C101 45 112 46 118 58 C127 50 137 52 141 62 C148 57 153 62 152 69 Z"
+              d="M56 67 C55 54 67 49 76 56 C83 44 95 44 103 56 C112 42 125 43 132 56 C141 48 152 51 156 61 C163 56 164 62 164 67 Z"
               fill="url(#beer-foam-gradient)"
             />
-            <circle cx="66" cy="60" r="3" fill="#fffaf0" opacity=".7" />
-            <circle cx="90" cy="55" r="2.4" fill="#fffaf0" opacity=".65" />
-            <circle cx="112" cy="56" r="3.4" fill="#fffaf0" opacity=".6" />
-            <circle cx="134" cy="61" r="2.5" fill="#fffaf0" opacity=".7" />
+            <circle cx="73" cy="58" r="3.4" fill="#fffaf0" opacity=".7" />
+            <circle cx="98" cy="53" r="2.6" fill="#fffaf0" opacity=".65" />
+            <circle cx="121" cy="54" r="3.6" fill="#fffaf0" opacity=".6" />
+            <circle cx="146" cy="59" r="2.8" fill="#fffaf0" opacity=".7" />
           </g>
 
           <g className="beer-foam-overflow">
-            <ellipse cx="82" cy="34" rx="11" ry="7" fill="url(#beer-foam-gradient)" />
-            <ellipse cx="119" cy="33" rx="8" ry="5.5" fill="url(#beer-foam-gradient)" />
+            <ellipse cx="90" cy="36" rx="12" ry="8" fill="url(#beer-foam-gradient)" />
+            <ellipse cx="128" cy="35" rx="9" ry="6" fill="url(#beer-foam-gradient)" />
           </g>
 
-          {/* Rim, outline, thick base and reflections stay above the beer. */}
+          {/* Reinforced base, glass facets and a subtle Bavarian diamond etch. */}
           <path
-            d="M42 44 L158 44 L153 214 Q152 224 142 224 L58 224 Q48 224 47 214 Z"
+            d="M54 216 L166 216 L167 226 Q166 238 154 238 L66 238 Q54 238 53 226 Z"
+            fill="rgba(255,255,255,.2)"
+          />
+          <path d="M76 194 L86 204 L76 214 L66 204 Z" fill="#6d8fae" opacity=".3" />
+          <path d="M100 194 L110 204 L100 214 L90 204 Z" fill="#fffaf0" opacity=".26" />
+          <path d="M124 194 L134 204 L124 214 L114 204 Z" fill="#6d8fae" opacity=".3" />
+          <path d="M148 194 L158 204 L148 214 L138 204 Z" fill="#fffaf0" opacity=".26" />
+
+          {/* Outline, thick rim, base rings and reflections stay above the beer. */}
+          <path
+            d="M48 40 L172 40 L167 226 Q166 238 154 238 L66 238 Q54 238 53 226 Z"
             fill="none"
             stroke="rgba(255,255,255,.85)"
-            strokeWidth="4"
+            strokeWidth="5"
             strokeLinejoin="round"
           />
           <ellipse
-            cx="100"
-            cy="44"
-            rx="58"
-            ry="9"
+            cx="110"
+            cy="40"
+            rx="62"
+            ry="10"
             fill="none"
             stroke="rgba(255,255,255,.9)"
-            strokeWidth="3"
-          />
-          <path
-            d="M60 60 L68 196"
-            stroke="rgba(255,255,255,.5)"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-          <path
-            d="M143 58 L138 150"
-            stroke="rgba(255,255,255,.24)"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <path
-            d="M56 214 L144 214"
-            stroke="rgba(255,255,255,.35)"
             strokeWidth="4"
+          />
+          <ellipse
+            cx="110"
+            cy="40"
+            rx="55"
+            ry="7"
+            fill="none"
+            stroke="rgba(255,255,255,.45)"
+            strokeWidth="2"
+          />
+          <path
+            d="M55 220 L165 220"
+            stroke="rgba(255,255,255,.55)"
+            strokeWidth="5"
             strokeLinecap="round"
           />
+          <path
+            d="M59 231 L161 231"
+            stroke="rgba(255,255,255,.35)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path
+            d="M68 58 L74 200"
+            stroke="rgba(255,255,255,.5)"
+            strokeWidth="8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M150 58 L146 150"
+            stroke="rgba(255,255,255,.22)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path d="M92 62 L92 208" stroke="rgba(255,255,255,.08)" strokeWidth="2" />
+          <path d="M128 62 L128 208" stroke="rgba(255,255,255,.08)" strokeWidth="2" />
         </svg>
       </div>
     </div>
