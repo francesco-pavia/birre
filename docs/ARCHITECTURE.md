@@ -152,6 +152,7 @@ Likely entities:
 - Wheel requires at least two participants. Impostor requires at least four; the group only wins when more than half of valid votes identify the impostor. On a winning group split, return any indivisible remainder to the prize creator.
 - Before a game resolves, cancellation refunds escrowed bets and returns reserved creator prizes. Only an Administrator can void a started game.
 - Impostor discussion takes place outside the app, in person or in the group's existing messaging app; the game provides secret role assignment and one secret in-app vote per player, with no chat feature. Restrict role visibility to the intended participants and game phase. Wheel selections and Impostor role assignments must use trusted randomness.
+- Secret Santa registrations must form a one-to-one assignment of the participant set with no self-gifts, and both assignments and guesses stay owner-visible until the reveal. Correctness is derived server-side by matching each guess to the giver registered for that guesser; each correct guesser receives 50 newly credited Birre through the ledger. Nothing is reserved or debited at start, so cancellation before the reveal moves no Birre. Only the creator can end the game, and the reveal RPC must refuse to expose the mapping before the game is finished.
 
 ### Scoring invariants
 
@@ -167,7 +168,7 @@ Likely entities:
 - Finalization and reward distribution must be atomic or safely retryable and idempotent. A team-week reward must never be credited twice to the same member.
 - The ledger should preserve source team, team week, source challenge, member, amount, and timestamp so rewards can be audited.
 
-The individual ledger, monthly seasons, weekly teams, and season badges are implemented; daily activities, team challenges, and special games still need their migrations. Confirm the remaining domain details before creating each migration.
+The individual ledger, monthly seasons, weekly teams, season badges, daily activities, team challenges, and all four special games are implemented in migrations. Confirm any remaining domain details before creating further migrations.
 
 ## 5. Security and authorization
 
@@ -295,15 +296,16 @@ Clients get only `SELECT`: pool entries and their own team result are owner-scop
 
 ### Special games implementation
 
-`supabase/migrations/20261123230000_special_games.sql` and `20261123240000_admin_game_list.sql` add the three special games:
+`supabase/migrations/20261123230000_special_games.sql` and `20261123240000_admin_game_list.sql` add the original three special games; `20261125150000_secret_santa_kind.sql` and `20261125151000_secret_santa.sql` add Secret Santa:
 
 - `special_games` holds the kind, creator, title, status, prize, bet options and close time, recorded outcome, and the assigned impostor. `game_invitations` tracks one pending/accepted/declined/expired answer per invitee, with a 24-hour expiry. The three `create_*` functions accept an invitee array and a creator-participation flag and write the game, participants and invitations in one transaction, so invitations are sent at creation time. `set_creator_plays()` remains available to change participation while a game is inviting but is not shown in the creation flow. The creator can remove declined or expired invitations and replace them; `start_game()` refuses to start while any invitation is still pending and enforces the two-player minimum for Wheel/Bet and four for Impostor.
 - `game_participants` is the set locked at start. `game_bets`, `game_votes`, and `game_ledger_events` hold one wager, one secret vote, and one ledger-event id per member per game. Every Birre movement calls `private.game_move()`, which inserts a unique event and then a ledger row, so a retry cannot pay twice. Stakes and prizes are debited immediately and credited back on refunds.
 - Bet: `get_bet_odds()` computes live shares from the current stake pool; odds are never stored. `place_bet()` derives the bettor from the session, allows the creator to wager under the same one-active-wager and balance rules as everyone else, refunds the previous stake before deducting a changed one, and checks the balance from the ledger after locking the game row. `close_bet()` refunds and finishes the bet when fewer than two bettors besides the creator placed a stake. `close_bet()` and `record_bet_outcome()` let the creator pick a winning option or an explicit refund. A tie/invalid outcome, no winning bets, cancellation, voiding, and an outcome left unrecorded for 24 hours all refund the pool; floor shares leave any remainder to the earliest winning bettor so the full pool is paid with no house cut.
 - Wheel: no ledger debit happens at start. `draw_wheel()` selects a participant with trusted database randomness and credits the capped prize once as `wheel_prize`. The wheel UI spins with the confirmed participants' names and reveals the winner returned by the RPC.
 - Impostor: one participant is randomly assigned the hidden role at start. Each player sees only their own role until `close_impostor()`; votes are owner-visible RLS rows until then, and `get_impostor_reveal()` exposes roles and the tally only after the game finishes. More than half of valid votes identifying the impostor means the non-impostors split the prize, with any indivisible remainder returned to the creator; otherwise the impostor takes it.
+- Secret Santa: `game_santa_assignments` and `game_santa_guesses` hold the privately registered draw and one secret guess per player. `register_santa_assignment()` checks the recipient is another participant, permits corrections until the draw is complete, and then locks it; `place_santa_guess()` requires a complete draw. `close_secret_santa()` is creator-only and single-shot, compares guesses to stored assignments, and credits 50 `secret_santa_prize` Birre per correct guesser through `private.game_move()`; no balance is debited or reserved. `get_santa_reveal()` exposes assignments, guesses and winners only after the game is finished, while `get_my_games()` includes the viewer's own assignment, guess and registration progress.
 
-Clients have only `SELECT` on the game tables, scoped to their own invitation, bet, vote, and ledger events. All transitions that move Birre or reveal secrets run through `SECURITY DEFINER` functions; `get_my_games()` is scoped to the viewer, while `list_started_games()` is an Administrator-only view used to void started games. Expired invitations and overdue bets are swept lazily on page load, matching the daily activity cleanup.
+Clients have only `SELECT` on the game tables, scoped to their own invitation, bet, vote, Secret Santa assignment/guess, and ledger events. All transitions that move Birre or reveal secrets run through `SECURITY DEFINER` functions; `get_my_games()` is scoped to the viewer, while `list_started_games()` is an Administrator-only view used to void started games. Expired invitations and overdue bets are swept lazily on page load, matching the daily activity cleanup.
 
 ### Pool management
 

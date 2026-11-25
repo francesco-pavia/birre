@@ -11,10 +11,14 @@ import {
   castVote,
   closeBet,
   closeImpostor,
+  closeSecretSanta,
   createImpostor,
+  createSecretSanta,
   createWheel,
   placeBet,
+  placeSantaGuess,
   recordOutcome,
+  registerSantaAssignment,
   respondToInvite,
   startGame,
   voidGame,
@@ -157,6 +161,18 @@ export function CreatePanel({
             <InviteePicker members={members} viewerId={viewerId} />
           </ActionForm>
         </details>
+
+        <details className="create-game-card">
+          <summary>Babbo Natale segreto · Regalo segreto</summary>
+          <span className="game-motif motif-secret-santa" aria-hidden="true" />
+          <span className="eyebrow">BABBO NATALE SEGRETO</span>
+          <h3>Regalo segreto</h3>
+          <p>Il sorteggio è già fatto: ognuno registra il proprio destinatario. Chi indovina chi lo ha regalato riceve 50 nuove Birre.</p>
+          <ActionForm action={createSecretSanta} buttons={[{ label: "Crea la partita" }]}>
+            <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
+            <InviteePicker members={members} viewerId={viewerId} />
+          </ActionForm>
+        </details>
       </div>
     </section>
   );
@@ -165,10 +181,14 @@ export function CreatePanel({
 function GameCard({ game, view }: { game: GameView; view: GamesView }) {
   const odds = view.odds[game.id] ?? [];
   const reveal = view.reveals[game.id];
+  const santaReveal = view.santaReveals[game.id];
   const finished = game.status === "finished";
   const cancelled = game.status === "cancelled" || game.status === "voided";
   const pendingInvite = game.myInvite === "pending";
   const participant = game.isCreator || game.myInvite === "accepted";
+  const santaPlayer = game.participantIds.includes(view.viewerId);
+  const displayName = (id: string | null) =>
+    id ? (view.members.find((person) => person.id === id)?.displayName ?? "Ex membro") : "—";
   const wheelParticipants = game.kind === "wheel"
     ? game.participantIds.map((id) => ({
         id,
@@ -181,17 +201,28 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
       <div className="game-card-head">
         <span className={`game-motif motif-${game.kind}`} aria-hidden="true" />
         <span className="eyebrow">
-          {game.kind === "bet" ? "BET" : game.kind === "wheel" ? "RUOTA" : "IMPOSTORE"} ·{" "}
+          {game.kind === "bet"
+            ? "BET"
+            : game.kind === "wheel"
+              ? "RUOTA"
+              : game.kind === "impostor"
+                ? "IMPOSTORE"
+                : "BABBO NATALE"}{" · "}
           {game.status.toUpperCase()}
         </span>
         <h3>{game.title}</h3>
         <p className="muted">
           {game.participants} partecipanti
           {game.prize !== null
-            ? ` · ${game.kind === "wheel" ? "premio" : "posta"} ${formatBirre(game.prize)}`
+            ? game.kind === "secret_santa"
+              ? ` · ${formatBirre(game.prize)} a chi indovina`
+              : ` · ${game.kind === "wheel" ? "premio" : "posta"} ${formatBirre(game.prize)}`
             : ""}
           {game.kind === "impostor" && game.myRole
             ? ` · il tuo ruolo: ${game.myRole === "impostor" ? "impostore" : "membro"}`
+            : ""}
+          {game.kind === "secret_santa" && game.myAssignment
+            ? ` · regali a: ${view.members.find((person) => person.id === game.myAssignment)?.displayName ?? "—"}`
             : ""}
         </p>
       </div>
@@ -229,8 +260,8 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
             label="Annulla"
             confirmLabel="Annulla la partita"
             description={
-              game.kind === "wheel"
-                ? "Annullare la partita? Nessuna Birre è stata messa in palio."
+              game.kind === "wheel" || game.kind === "secret_santa"
+                ? "Annullare la partita? Nessuna Birra è stata messa in palio."
                 : "Annullare la partita? Tutte le puntate e la posta verranno restituite ai membri."
             }
             fields={{ game_id: game.id }}
@@ -348,6 +379,70 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
         </div>
       ) : null}
 
+      {game.kind === "secret_santa" && game.status === "active" && santaPlayer && !game.santaAssignmentsReady ? (
+        <div className="game-invite">
+          <p className="muted">
+            Registra a chi devi fare il regalo, come indicato dal sorteggio. Lo vedi solo tu e puoi correggerlo finché non hanno registrato tutti ({game.santaRegistered}/{game.participants}).
+          </p>
+          <ActionForm
+            action={registerSantaAssignment}
+            compact
+            fields={[{ name: "game_id", value: game.id }]}
+            buttons={[{ label: game.myAssignment ? "Cambia destinatario" : "Registra destinatario" }]}
+          >
+            <select name="recipient" required defaultValue={game.myAssignment ?? ""} aria-label="Scegli a chi regali">
+              <option value="" disabled>Scegli un giocatore</option>
+              {view.members
+                .filter((person) => game.participantIds.includes(person.id) && person.id !== view.viewerId)
+                .map((person) => (
+                  <option key={person.id} value={person.id}>{person.displayName}</option>
+                ))}
+            </select>
+          </ActionForm>
+        </div>
+      ) : null}
+
+      {game.kind === "secret_santa" && game.status === "active" && (santaPlayer || game.isCreator) && game.santaAssignmentsReady ? (
+        <div className="game-invite">
+          {santaPlayer ? (
+            <>
+              <p className="muted">Chi pensi ti abbia fatto il regalo? L’indovinello è segreto fino alla rivelazione.</p>
+              <ActionForm
+                action={placeSantaGuess}
+                compact
+                fields={[{ name: "game_id", value: game.id }]}
+                buttons={[{ label: game.myGuess ? "Cambia indovinello" : "Indovina" }]}
+              >
+                <select name="target" required defaultValue={game.myGuess ?? ""} aria-label="Scegli chi ti ha fatto il regalo">
+                  <option value="" disabled>Scegli un giocatore</option>
+                  {view.members
+                    .filter((person) => game.participantIds.includes(person.id) && person.id !== view.viewerId)
+                    .map((person) => (
+                      <option key={person.id} value={person.id}>{person.displayName}</option>
+                    ))}
+                </select>
+              </ActionForm>
+              {game.myGuess ? (
+                <p className="daily-footnote">
+                  Il tuo indovinello: {view.members.find((person) => person.id === game.myGuess)?.displayName ?? "—"}
+                </p>
+              ) : null}
+            </>
+          ) : null}
+          {game.isCreator ? (
+            <ConfirmAction
+              action={closeSecretSanta}
+              initial={INITIAL}
+              label="Concludi e rivela"
+              confirmLabel="Concludi e rivela"
+              description="Concludere la partita? I risultati diventeranno visibili e chi ha indovinato riceverà 50 nuove Birre."
+              fields={{ game_id: game.id }}
+              className="text-link"
+            />
+          ) : null}
+        </div>
+      ) : null}
+
       {finished || cancelled ? (
         <div className="game-result">
           {game.kind === "bet" && !cancelled ? (
@@ -390,10 +485,36 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
               </ul>
             </div>
           ) : null}
+          {game.kind === "secret_santa" && santaReveal?.revealed ? (
+            <div>
+              <p>Chi ha fatto il regalo a chi:</p>
+              <ul className="vote-list">
+                {santaReveal.assignments.map((pair) => (
+                  <li key={pair.giver}>
+                    {displayName(pair.giver)} → {displayName(pair.recipient)}
+                  </li>
+                ))}
+              </ul>
+              <p>Indovinelli:</p>
+              <ul className="vote-list">
+                {santaReveal.guesses.map((guess) => (
+                  <li key={guess.guesser}>
+                    {displayName(guess.guesser)} → {displayName(guess.target)}
+                    {guess.correct ? ` · esatto, +${santaReveal.prize} 🍺` : " · sbagliato"}
+                  </li>
+                ))}
+              </ul>
+              {santaReveal.winners.length > 0 ? (
+                <p>Hanno indovinato: {santaReveal.winners.map(displayName).join(", ")}.</p>
+              ) : (
+                <p>Nessuno ha indovinato: nessuna Birra assegnata.</p>
+              )}
+            </div>
+          ) : null}
           {cancelled ? (
             <p>
-              {game.kind === "wheel"
-                ? "Partita annullata: nessuna Birre era stata messa in palio."
+              {game.kind === "wheel" || game.kind === "secret_santa"
+                ? "Partita annullata: nessuna Birra era stata messa in palio."
                 : "Partita annullata: le Birre sono state restituite."}
             </p>
           ) : null}
@@ -407,8 +528,8 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
           label="Annulla"
           confirmLabel="Annulla la partita"
           description={
-            game.kind === "wheel"
-              ? "Annullare la partita? Nessuna Birre è stata messa in palio."
+            game.kind === "wheel" || game.kind === "secret_santa"
+              ? "Annullare la partita? Nessuna Birra è stata messa in palio."
               : "Annullare la partita? Tutte le puntate e la posta verranno restituite ai membri."
           }
           fields={{ game_id: game.id }}

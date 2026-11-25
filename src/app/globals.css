@@ -417,7 +417,8 @@ body{color:var(--ink)}
 .motif-bet{background-image:repeating-linear-gradient(0deg,transparent 0 9px,var(--gold) 9px 12px)}
 .motif-wheel{background-image:conic-gradient(from 0deg,var(--gold-pale) 0 25%,var(--coral-pale) 25% 50%,var(--gold-pale) 50% 75%,var(--coral-pale) 75% 100%)}
 .motif-impostor{background-image:radial-gradient(circle at 32% 45%,var(--ink) 0 2px,transparent 3px),radial-gradient(circle at 68% 45%,var(--ink) 0 2px,transparent 3px)}
-.motif-bet,.motif-wheel,.motif-impostor{color:transparent;text-shadow:none}
+.motif-secret-santa{background-image:linear-gradient(90deg,transparent 0 43%,var(--coral) 43% 57%,transparent 57%),linear-gradient(0deg,transparent 0 43%,var(--coral) 43% 57%,transparent 57%);background-color:var(--gold-pale)}
+.motif-bet,.motif-wheel,.motif-impostor,.motif-secret-santa{color:transparent;text-shadow:none}
 .privacy-copy{display:grid;gap:14px;margin:6px 0 22px}
 .privacy-copy section{border-top:1px solid var(--line);padding-top:11px}
 .privacy-copy h2{font:700 14px var(--display);margin:0 0 5px}

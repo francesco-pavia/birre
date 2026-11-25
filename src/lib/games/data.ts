@@ -31,6 +31,10 @@ export type GameView = {
   myBet: { option: number; stake: number } | null;
   myNet: number;
   myVote: string | null;
+  myAssignment: string | null;
+  myGuess: string | null;
+  santaRegistered: number;
+  santaAssignmentsReady: boolean;
 };
 
 export type BetOdd = {
@@ -48,10 +52,19 @@ export type ImpostorReveal = {
   participants: string[];
 };
 
+export type SantaReveal = {
+  revealed: boolean;
+  prize: number;
+  assignments: { giver: string; recipient: string }[];
+  guesses: { guesser: string; target: string; correct: boolean }[];
+  winners: string[];
+};
+
 export type GamesView = {
   games: GameView[];
   odds: Record<string, BetOdd[]>;
   reveals: Record<string, ImpostorReveal>;
+  santaReveals: Record<string, SantaReveal>;
   members: { id: string; displayName: string }[];
   balance: number;
   viewerId: string;
@@ -111,7 +124,7 @@ function parseGame(value: Json): GameView | null {
   if (
     !id ||
     !title ||
-    (kind !== "bet" && kind !== "wheel" && kind !== "impostor") ||
+    (kind !== "bet" && kind !== "wheel" && kind !== "impostor" && kind !== "secret_santa") ||
     !status ||
     !["inviting", "active", "closed", "finished", "cancelled", "voided"].includes(status)
   ) {
@@ -158,6 +171,10 @@ function parseGame(value: Json): GameView | null {
       : null,
     myNet: num(row.myNet) ?? 0,
     myVote: text(row.myVote),
+    myAssignment: text(row.myAssignment),
+    myGuess: text(row.myGuess),
+    santaRegistered: num(row.santaRegistered) ?? 0,
+    santaAssignmentsReady: bool(row.santaAssignmentsReady),
   };
 }
 
@@ -180,6 +197,39 @@ function parseReveal(value: Json | null): ImpostorReveal {
       : [],
     participants: Array.isArray(row.participants)
       ? row.participants.filter((id): id is string => typeof id === "string")
+      : [],
+  };
+}
+
+function parseSantaReveal(value: Json | null): SantaReveal {
+  const row = record(value ?? undefined);
+  if (!row || !bool(row.revealed)) {
+    return { revealed: false, prize: 0, assignments: [], guesses: [], winners: [] };
+  }
+
+  return {
+    revealed: true,
+    prize: num(row.prize) ?? 50,
+    assignments: Array.isArray(row.assignments)
+      ? row.assignments.flatMap((entry) => {
+          const pair = record(entry);
+          const giver = pair && text(pair.giver);
+          const recipient = pair && text(pair.recipient);
+          return giver && recipient ? [{ giver, recipient }] : [];
+        })
+      : [],
+    guesses: Array.isArray(row.guesses)
+      ? row.guesses.flatMap((entry) => {
+          const guess = record(entry);
+          const guesser = guess && text(guess.guesser);
+          const target = guess && text(guess.target);
+          return guesser && target
+            ? [{ guesser, target, correct: bool(guess?.correct) }]
+            : [];
+        })
+      : [],
+    winners: Array.isArray(row.winners)
+      ? row.winners.filter((id): id is string => typeof id === "string")
       : [],
   };
 }
@@ -229,6 +279,7 @@ async function loadGamesOverview(): Promise<GamesView> {
 
   const odds: Record<string, BetOdd[]> = {};
   const reveals: Record<string, ImpostorReveal> = {};
+  const santaReveals: Record<string, SantaReveal> = {};
 
   await Promise.all(
     games.map(async (game) => {
@@ -253,12 +304,20 @@ async function loadGamesOverview(): Promise<GamesView> {
         if (error) throw new Error(error.message);
         reveals[game.id] = parseReveal(data);
       }
+
+      if (game.kind === "secret_santa" && game.status === "finished") {
+        const { data, error } = await supabase.rpc("get_santa_reveal", {
+          p_game_id: game.id,
+        });
+        if (error) throw new Error(error.message);
+        santaReveals[game.id] = parseSantaReveal(data);
+      }
     }),
   );
 
   const balance = ledgerResult.data.reduce((sum, row) => sum + row.amount, 0);
 
-  return { games, odds, reveals, members, balance, viewerId: user.id };
+  return { games, odds, reveals, santaReveals, members, balance, viewerId: user.id };
 }
 
 export const getGamesOverview = cache(loadGamesOverview);

@@ -13,7 +13,7 @@ export type ChallengeForm = "numeric" | "task";
 export type ChallengeEvidence = "numeric_result" | "proof";
 export type ChallengeReviewStatus = "pending" | "approved" | "rejected";
 export type TeamChallengeType = "head_to_head" | "within_team";
-export type GameKind = "bet" | "wheel" | "impostor";
+export type GameKind = "bet" | "wheel" | "impostor" | "secret_santa";
 export type GameStatus =
   | "inviting"
   | "active"
@@ -39,6 +39,7 @@ export type PointReason =
   | "wheel_refund"
   | "impostor_reserve"
   | "impostor_refund"
+  | "secret_santa_prize"
   | "event_checkin"
   | "event_checkin_organizer"
   | "admin_adjustment"
@@ -864,6 +865,42 @@ export type Database = {
         Update: { target_id?: string; created_at?: string };
         Relationships: [];
       };
+      game_santa_assignments: {
+        Row: {
+          game_id: string;
+          giver_id: string;
+          recipient_id: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          game_id: string;
+          giver_id: string;
+          recipient_id: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: { recipient_id?: string; updated_at?: string };
+        Relationships: [];
+      };
+      game_santa_guesses: {
+        Row: {
+          game_id: string;
+          guesser_id: string;
+          target_id: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          game_id: string;
+          guesser_id: string;
+          target_id: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: { target_id?: string; updated_at?: string };
+        Relationships: [];
+      };
       game_ledger_events: {
         Row: {
           id: string;
@@ -1360,6 +1397,24 @@ export type Database = {
         };
         Returns: string;
       };
+      create_secret_santa: {
+        Args: {
+          p_title: string;
+          p_invitees?: string[];
+          p_creator_plays?: boolean;
+        };
+        Returns: string;
+      };
+      register_santa_assignment: {
+        Args: { p_game_id: string; p_recipient: string };
+        Returns: undefined;
+      };
+      place_santa_guess: {
+        Args: { p_game_id: string; p_target: string };
+        Returns: undefined;
+      };
+      close_secret_santa: { Args: { p_game_id: string }; Returns: undefined };
+      get_santa_reveal: { Args: { p_game_id: string }; Returns: Json };
       invite_to_game: { Args: { p_game_id: string; p_user: string }; Returns: undefined };
       respond_game_invite: {
         Args: { p_game_id: string; p_accept: boolean };

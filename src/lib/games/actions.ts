@@ -107,6 +107,28 @@ export async function createImpostor(
   return OK("Partita creata. Servono almeno quattro giocatori.");
 }
 
+export async function createSecretSanta(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const title = String(formData.get("title") ?? "").trim();
+
+  if (title.length < 3) {
+    return FAIL("Serve un nome per la partita.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_secret_santa", {
+    p_title: title,
+    ...inviteInput(formData),
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a creare la partita.");
+
+  refresh();
+  return OK("Partita creata. Gli invitati devono accettare.");
+}
+
 export async function inviteToGame(
   _previous: DailyActionState,
   formData: FormData,
@@ -383,4 +405,72 @@ export async function closeImpostor(
 
   refresh();
   return OK("Voti chiusi: ruoli e risultati sono visibili.");
+}
+
+export async function registerSantaAssignment(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const recipient = String(formData.get("recipient") ?? "");
+
+  if (!gameId || !recipient) return FAIL("Regalo non valido.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("register_santa_assignment", {
+    p_game_id: gameId,
+    p_recipient: recipient,
+  });
+
+  if (error) {
+    return fail(error, error.message.includes("locked")
+      ? "Le assegnazioni sono già bloccate."
+      : "Non siamo riusciti a registrare il tuo regalo.");
+  }
+
+  refresh();
+  return OK("Destinatario registrato: solo tu puoi vederlo.");
+}
+
+export async function placeSantaGuess(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const target = String(formData.get("target") ?? "");
+
+  if (!gameId || !target) return FAIL("Indovinello non valido.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("place_santa_guess", {
+    p_game_id: gameId,
+    p_target: target,
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a registrare il tuo indovinello.");
+
+  refresh();
+  return OK("Indovinello registrato. Rimane segreto fino alla rivelazione.");
+}
+
+export async function closeSecretSanta(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  if (!gameId) return FAIL("Partita non valida.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("close_secret_santa", {
+    p_game_id: gameId,
+  });
+
+  if (error) {
+    return fail(error, error.message.includes("Only the creator")
+      ? "Solo chi ha creato la partita può chiuderla."
+      : "Non siamo riusciti a chiudere la partita.");
+  }
+
+  refresh();
+  return OK("Risultati rivelati: 50 Birre a chi ha indovinato.");
 }
