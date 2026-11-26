@@ -50,7 +50,8 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     const item = queue.locator(".review-item").filter({ hasText: harness.label(0) });
     await expect(item).toBeVisible();
     await item.getByRole("button", { name: "Approva" }).click();
-    await expect(page.getByText("Completamento approvato.")).toBeVisible();
+    // Approval removes the completion from the pending queue.
+    await expect(item).toHaveCount(0, { timeout: 10_000 });
 
     const rows = await ledger(harness.db, member.id);
     expect(sumReason(rows, "daily_custom_reward")).toBe(25);
