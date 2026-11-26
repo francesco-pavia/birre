@@ -128,6 +128,10 @@ test("a member votes in the daily poll and sees it on Home", async ({ page }) =>
 
   await page.goto("/");
   await expect(page.getByText(/hanno votato/)).toBeVisible();
+
+  await page.goto("/play/pool");
+  await expect(page.getByRole("heading", { name: "Il tuo pool", level: 1 })).toBeVisible();
+  await expect(page.locator(".pool-entry").filter({ hasText: "Sondaggio end-to-end" })).toBeVisible();
 });
 
 test("a member can edit their profile", async ({ page }) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
@@ -35,6 +36,26 @@ function StateMessage({ state }: { state: DailyActionState }) {
   return null;
 }
 
+function poolStatus(entry: PoolEntryView): { key: string; label: string } {
+  if (entry.status === "withdrawn") return { key: "withdrawn", label: "Ritirata" };
+  if (entry.drawnCycle !== null) return { key: "drawn", label: "Sorteggiata" };
+  return { key: "active", label: "Nel pool" };
+}
+
+function entryMeta(entry: PoolEntryView): string {
+  const parts: string[] = [];
+  if (entry.kind === "poll" && entry.options?.length) {
+    parts.push(`${entry.options.length} opzioni`);
+  }
+  if (entry.photo) parts.push("Con foto");
+  if (entry.reward) parts.push(`${entry.reward} Birre`);
+  if (entry.target !== null) {
+    parts.push(`Obiettivo ${entry.target}${entry.unit ? ` ${entry.unit}` : ""}`);
+  }
+  if (entry.requireAllMembers) parts.push("Contributo di tutti");
+  return parts.join(" · ");
+}
+
 export function EditableEntry({ entry }: { entry: PoolEntryView }) {
   const [editState, editAction, editPending] = useActionState(editPoolEntry, INITIAL);
   const [withdrawState, withdrawAction, withdrawPending] = useActionState(
@@ -44,111 +65,160 @@ export function EditableEntry({ entry }: { entry: PoolEntryView }) {
   const locked = entry.drawnCycle !== null;
   const withdrawn = entry.status === "withdrawn";
   const canEdit = !locked && !withdrawn && !entry.photo;
+  const status = poolStatus(entry);
+  const meta = entryMeta(entry);
 
   return (
-    <li className="pool-manage-item">
-      <div className="pool-manage-copy">
-        <strong>{entry.label}</strong>
-        <small>
-          {KIND_LABELS[entry.kind] ?? entry.kind}
-          {withdrawn ? " · ritirata" : locked ? " · sorteggiata, non modificabile" : " · nel pool"}
-        </small>
+    <li className="pool-entry">
+      <div className="pool-entry-head">
+        <div className="pool-entry-copy">
+          <span className="pool-entry-kind">{KIND_LABELS[entry.kind] ?? entry.kind}</span>
+          <strong>{entry.label}</strong>
+          {meta ? <small>{meta}</small> : null}
+        </div>
+        <span className={`pool-status pool-status-${status.key}`}>{status.label}</span>
       </div>
+      <div className="pool-entry-actions">
+        {canEdit ? (
+          <details className="pool-edit">
+            <summary>Modifica</summary>
+            <form action={editAction} className="form-stack">
+              <input type="hidden" name="entry_id" value={entry.id} />
+              <input type="hidden" name="source" value={entry.source} />
+              <input type="hidden" name="kind" value={entry.kind} />
+              <input type="hidden" name="form" value={entry.form ?? "task"} />
+              <label className="field">
+                <span>{entry.kind === "poll" ? "Domanda" : "Obiettivo"}</span>
+                <input name="label" defaultValue={entry.label} required minLength={5} maxLength={140} />
+              </label>
+              {entry.kind === "poll" ? (
+                (entry.options ?? []).map((option, index) => (
+                  <label className="field" key={index}>
+                    <span>Opzione {index + 1}</span>
+                    <input name={`option_${index + 1}`} defaultValue={option} />
+                  </label>
+                ))
+              ) : entry.kind === "custom" ? (
+                <>
+                  <label className="field">
+                    <span>Unità di misura</span>
+                    <input name="unit" defaultValue={entry.unit ?? ""} maxLength={20} />
+                  </label>
+                  <label className="field">
+                    <span>Obiettivo numerico</span>
+                    <input name="target" type="number" step="any" defaultValue={entry.target ?? ""} />
+                  </label>
+                  <label className="field">
+                    <span>Ricompensa</span>
+                    <select name="reward" defaultValue={String(entry.reward ?? 50)}>
+                      <option value="25">25 🍺</option>
+                      <option value="50">50 🍺</option>
+                      <option value="100">100 🍺</option>
+                    </select>
+                  </label>
+                </>
+              ) : (
+                <>
+                  <label className="field">
+                    <span>Unità di misura</span>
+                    <input name="unit" defaultValue={entry.unit ?? ""} maxLength={20} />
+                  </label>
+                  {entry.kind === "within_team" ? (
+                    <>
+                      <label className="field">
+                        <span>Obiettivo numerico</span>
+                        <input name="target" type="number" step="any" defaultValue={entry.target ?? ""} />
+                      </label>
+                      <label className="checkbox-field">
+                        <input type="checkbox" name="require_all" defaultChecked={entry.requireAllMembers} />
+                        <span>Deve contribuire ogni membro</span>
+                      </label>
+                    </>
+                  ) : null}
+                </>
+              )}
+              <button className="button button-outline" type="submit" disabled={editPending}>
+                {editPending ? "Salvo…" : "Salva modifica"}
+              </button>
+              <StateMessage state={editState} />
+            </form>
+          </details>
+        ) : null}
 
-      {canEdit ? (
-        <details className="pool-edit">
-          <summary>Modifica</summary>
-          <form action={editAction} className="form-stack">
+        {!locked && !withdrawn ? (
+          <form action={withdrawAction}>
             <input type="hidden" name="entry_id" value={entry.id} />
             <input type="hidden" name="source" value={entry.source} />
-            <input type="hidden" name="kind" value={entry.kind} />
-            <input type="hidden" name="form" value={entry.form ?? "task"} />
-            <label className="field">
-              <span>{entry.kind === "poll" ? "Domanda" : "Obiettivo"}</span>
-              <input name="label" defaultValue={entry.label} required minLength={5} maxLength={140} />
-            </label>
-            {entry.kind === "poll" ? (
-              (entry.options ?? []).map((option, index) => (
-                <label className="field" key={index}>
-                  <span>Opzione {index + 1}</span>
-                  <input name={`option_${index + 1}`} defaultValue={option} />
-                </label>
-              ))
-            ) : entry.kind === "custom" ? (
-              <>
-                <label className="field">
-                  <span>Unità di misura</span>
-                  <input name="unit" defaultValue={entry.unit ?? ""} maxLength={20} />
-                </label>
-                <label className="field">
-                  <span>Obiettivo numerico</span>
-                  <input name="target" type="number" step="any" defaultValue={entry.target ?? ""} />
-                </label>
-                <label className="field">
-                  <span>Ricompensa</span>
-                  <select name="reward" defaultValue={String(entry.reward ?? 50)}>
-                    <option value="25">25 🍺</option>
-                    <option value="50">50 🍺</option>
-                    <option value="100">100 🍺</option>
-                  </select>
-                </label>
-              </>
-            ) : (
-              <>
-                <label className="field">
-                  <span>Unità di misura</span>
-                  <input name="unit" defaultValue={entry.unit ?? ""} maxLength={20} />
-                </label>
-                {entry.kind === "within_team" ? (
-                  <>
-                    <label className="field">
-                      <span>Obiettivo numerico</span>
-                      <input name="target" type="number" step="any" defaultValue={entry.target ?? ""} />
-                    </label>
-                    <label className="checkbox-field">
-                      <input type="checkbox" name="require_all" defaultChecked={entry.requireAllMembers} />
-                      <span>Deve contribuire ogni membro</span>
-                    </label>
-                  </>
-                ) : null}
-              </>
-            )}
-            <button className="button button-outline" type="submit" disabled={editPending}>
-              {editPending ? "Salvo…" : "Salva modifica"}
+            <button className="text-link danger" type="submit" disabled={withdrawPending}>
+              {withdrawPending ? "Ritiro…" : entry.photo ? "Ritira e rimanda" : "Ritira"}
             </button>
-            <StateMessage state={editState} />
+            <StateMessage state={withdrawState} />
           </form>
-        </details>
-      ) : null}
-
-      {!locked && !withdrawn ? (
-        <form action={withdrawAction}>
-          <input type="hidden" name="entry_id" value={entry.id} />
-          <input type="hidden" name="source" value={entry.source} />
-          <button className="text-link danger" type="submit" disabled={withdrawPending}>
-            {withdrawPending ? "Ritiro…" : entry.photo ? "Ritira e rimanda" : "Ritira"}
-          </button>
-          <StateMessage state={withdrawState} />
-        </form>
-      ) : null}
+        ) : null}
+      </div>
     </li>
   );
 }
 
 export function MyPoolPanel({ entries }: { entries: PoolEntryView[] }) {
-  if (entries.length === 0) return null;
+  const groups = [
+    {
+      key: "active",
+      title: "Nel pool",
+      hint: "Puoi ancora modificarle o ritirarle.",
+      items: entries.filter((entry) => poolStatus(entry).key === "active"),
+    },
+    {
+      key: "drawn",
+      title: "Sorteggiate",
+      hint: "Bloccate dopo il primo sorteggio.",
+      items: entries.filter((entry) => poolStatus(entry).key === "drawn"),
+    },
+    {
+      key: "withdrawn",
+      title: "Ritirate",
+      hint: "Non partecipano più alle estrazioni.",
+      items: entries.filter((entry) => poolStatus(entry).key === "withdrawn"),
+    },
+  ].filter((group) => group.items.length > 0);
+
+  if (groups.length === 0) {
+    return (
+      <section className="play-section pool-section">
+        <div className="empty-pool">
+          <span aria-hidden="true">✎</span>
+          <p>
+            <strong>Non hai ancora proposto nulla.</strong>
+            Qui trovi le tue proposte e il loro stato nel pool del gruppo.
+          </p>
+          <Link className="button button-outline" href="/play/crea">
+            Proponi un gioco
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section className="play-section">
+    <section className="play-section pool-section">
       <SectionHeading eyebrow="POOL" title="Le tue proposte" />
       <p className="muted section-description">
         Modificale o ritirale prima del primo sorteggio. Dopo essere state scelte restano bloccate.
       </p>
-      <ul className="review-list">
-        {entries.map((entry) => (
-          <EditableEntry key={`${entry.source}-${entry.id}`} entry={entry} />
-        ))}
-      </ul>
+      {groups.map((group) => (
+        <div className="pool-group" key={group.key}>
+          <div className="pool-group-head">
+            <h3>{group.title}</h3>
+            <span className="pool-count">{group.items.length}</span>
+            <small>{group.hint}</small>
+          </div>
+          <ul className="pool-entry-list">
+            {group.items.map((entry) => (
+              <EditableEntry key={`${entry.source}-${entry.id}`} entry={entry} />
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }

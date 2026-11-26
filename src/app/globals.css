@@ -64,12 +64,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .connection-banner button{border:0;border-radius:8px;background:var(--gold-deep);color:var(--surface);padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
 .update-banner{background:var(--green-pale);color:var(--green)}
 .update-banner button{background:var(--green)}
-.pool-manage-item{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}
-.pool-manage-copy{display:grid;gap:2px;min-width:0;flex:1}
-.pool-manage-copy strong{font-size:12px;overflow-wrap:anywhere}
-.pool-manage-copy small{font-size:10px;color:var(--muted)}
-.pool-edit{flex-basis:100%}
-.pool-edit summary{cursor:pointer;font-size:11px;font-weight:700;color:var(--link)}
+.pool-section{display:grid;gap:16px}
+.pool-section>.section-heading{margin-bottom:0}
+.pool-group{display:grid;gap:10px}
+.pool-group-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.pool-group-head h3{font:800 14px var(--display);margin:0}
+.pool-group-head small{font-size:10px;color:var(--muted)}
+.pool-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--surface-sunk);color:var(--muted);font:800 10px var(--mono)}
+.empty-pool .button{margin-left:auto}
+.pool-entry-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pool-entry{display:grid;gap:11px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-press)}
+.pool-entry-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pool-entry-copy{display:grid;gap:4px;min-width:0}
+.pool-entry-kind{font:800 9px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--gold-deep)}
+.pool-entry-copy strong{font:800 14px/1.35 var(--display);overflow-wrap:anywhere}
+.pool-entry-copy small{font-size:10px;color:var(--muted);line-height:1.5}
+.pool-status{flex:none;border-radius:20px;padding:4px 9px;font-size:9px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.pool-status-active{background:var(--green-pale);color:var(--link)}
+.pool-status-drawn{background:var(--gold-pale);color:var(--gold-deep)}
+.pool-status-withdrawn{background:var(--surface-sunk);color:var(--muted)}
+.pool-entry-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-top:1px solid var(--line-soft);padding-top:10px}
+.pool-entry-actions form{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pool-entry-actions form p{flex-basis:100%;margin:4px 0 0}
+.pool-edit{flex:0 1 auto}
+.pool-edit[open]{flex-basis:100%}
+.pool-edit summary{display:inline-flex;align-items:center;gap:5px;width:max-content;cursor:pointer;list-style:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--link);font-size:11px;font-weight:700}
+.pool-edit summary::-webkit-details-marker{display:none}
+.pool-edit summary::after{content:"▾";font-size:9px}
+.pool-edit[open] summary::after{content:"▴"}
+.pool-edit[open] summary{border-color:var(--gold);background:var(--gold-pale)}
+.pool-edit .form-stack{margin-top:12px;padding-top:13px;border-top:1px dashed var(--line-soft)}
+@media(max-width:760px){.pool-entry-head{flex-direction:column}.pool-status{align-self:flex-start}.empty-pool .button{margin-left:0;width:100%}}
 ::selection{background:var(--gold-pale);color:var(--ink)}
 .app-frame{min-height:100vh}
 .desktop-sidebar{position:fixed;inset:0 auto 0 0;width:242px;background:var(--surface-sunk);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:30px 18px 22px;z-index:20}
