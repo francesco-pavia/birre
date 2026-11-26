@@ -1,5 +1,6 @@
 import { signOutAction } from "@/app/(auth)/actions";
 import { RoleBadge } from "@/components/role-badge";
+import { SeasonBadge } from "@/components/season-badge";
 import { SettingsLink } from "@/components/settings-link";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
@@ -136,13 +137,7 @@ export default async function ProfilePage() {
           ) : (
             <div className="badge-list">
               {badges.map((badge) => (
-                <span className="season-badge" key={badge.seasonMonth}>
-                  ✦{" "}
-                  <span>
-                    <strong>{formatRank(badge.position)} posto</strong>
-                    <small>{formatMonthLabel(badge.seasonMonth)}</small>
-                  </span>
-                </span>
+                <SeasonBadge badge={badge} key={badge.seasonMonth} />
               ))}
             </div>
           )}

@@ -2,12 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { RoleBadge } from "@/components/role-badge";
+import { SeasonBadge } from "@/components/season-badge";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import {
   POINT_REASON_LABELS,
   formatBirre,
   formatLedgerDate,
-  formatMonthLabel,
   formatRank,
   formatSignedBirre,
 } from "@/lib/scoring/format";
@@ -121,14 +121,7 @@ export default async function InspectProfilePage({
           ) : (
             <div className="badge-list">
               {profile.badges.map((badge) => (
-                <span className="season-badge" key={badge.seasonMonth}>
-                  ✦{" "}
-                  <span>
-                    <strong>{formatRank(badge.position)} posto</strong>
-                    <small>{formatMonthLabel(badge.seasonMonth)}</small>
-                    <small>{formatSignedBirre(badge.score)}</small>
-                  </span>
-                </span>
+                <SeasonBadge badge={badge} key={badge.seasonMonth} />
               ))}
             </div>
           )}

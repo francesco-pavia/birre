@@ -95,7 +95,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 ## Current focus
 
-**Phase 5 — polish and launch — is current (24 November 2026).** Identity and events were phone-verified on 19 and 20 November; Play and leaderboard are implemented and live. Classifica now includes an all-time individual ranking, and events support shared-code QR check-in with a 25 Birre attendance reward. Remaining work: invite the group, collect feedback, enable operational alerts, and finish the deferred on-device checks above.
+**Phase 5 — polish and launch — is current (24 November 2026).** Identity and events were phone-verified on 19 and 20 November; Play and leaderboard are implemented and live. Classifica now includes an all-time individual ranking, and events support shared-code QR check-in with a 25 Birre attendance reward. Remaining work: invite the group, collect feedback, enable operational alerts, finish the deferred on-device checks above, and implement the approved Welcome/Recap screens (`docs/FEATURES.md` §9) and shared season-badge component (`docs/DESIGN_SYSTEM.md` §8).
 
 **Completed milestone — Phase 2 — identity and the private group — verified on a phone (19 November 2026).** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Shared and personal invitations, email binding, revocation, role changes, removal, and re-joining were checked with real accounts.
 
@@ -143,6 +143,8 @@ Operational facts learned while going live:
 - Monthly individual seasons and weekly randomly assigned team competitions, with the agreed score distribution rules in the product specification.
 - Equal monthly Birre totals share the same final ranking position, using dense ranking with no skipped positions (e.g. 1st, 2nd, 2nd, 3rd); every member receives a permanent end-of-season badge with their position and season month/year.
 - A tie in the weekly team competition does not change rewards: both teams receive their full accumulated points.
+- Decision (27 November 2026): on a cold start, after the branded splash and before the main app, show a weekly recap (finalized week's winner plus the new team assignments) and, after a closed monthly season, a season finale (final individual ranking plus permanent badges recorded in `season_badges`). There is no season team ranking. When both are pending, show the weekly recap first and the season finale after **Continua**, then enter the app. Each screen is recorded as viewed per member and period in a database table, so it never reappears. The cold-start gate and the shared screen shell are modular for future recap types. See `docs/FEATURES.md` §9 and `docs/DESIGN_SYSTEM.md` §8.
+- Permanent season badges become one reusable collectible medallion component derived from `season_badges` (position, month, Birre): tiered gold/silver/bronze/wood treatments and the existing month motifs, never new stored achievements. See `docs/DESIGN_SYSTEM.md` §8.
 
 ### Still to do in Phase 0
 

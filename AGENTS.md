@@ -53,7 +53,9 @@ The documentation is a working source of truth. If it conflicts with the code, d
 - Commit with clear, conventional messages.
 - Open a pull request only when requested or when a task explicitly requires review before integration.
 - If a task overlaps with another active task, stop and coordinate rather than editing the same files concurrently.
-- After pushing, check the CI run (for example `gh run list --branch main`, then `gh run view`/`gh run watch`) and report the result. Fix failed checks before reporting the task complete.
+- The agent owns CI and database delivery for a task; do not leave these steps to the product owner. After local checks pass, commit and push routine work to `main` without asking.
+- After pushing, watch the CI run (`gh run list --branch main`, then `gh run view`/`gh run watch`) and report the result. Fix failed checks and repeat before reporting the task complete.
+- If the change contains a new migration, apply it after CI is green: check pending versions with `supabase migration list`, run `supabase db push`, then re-run `supabase migration list` to confirm the remote ledger matches. Never apply migration SQL by hand or edit an applied migration. If the change has no migration, skip the database step.
 
 ## 6. Definition of done
 

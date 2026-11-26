@@ -53,6 +53,10 @@ Realtime publication, and the three scheduled cron jobs.
 `tests/push_notifications.test.sql` checks preference and subscription privacy,
 the owner-only RLS boundaries, idempotent event and time-based enqueueing, and
 the service-role claim/acknowledge queue.
+`tests/recap_views.test.sql` checks that a member can store their own cold-start
+weekly and season recap markers, cannot write or read another member's markers,
+and that removed members and anonymous users are denied.
+
 `tests/pool_management.test.sql` covers creator edits and withdrawals before
 first draw, locked entries, administrator removal, and the last-entry guard.
 `tests/invitation_pruning.test.sql` checks that redeemed and revoked invitations
@@ -93,11 +97,13 @@ The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.
 3. Keep **Deploy to production** off in the Supabase GitHub integration so a
-   push cannot change the production schema before CI runs. Check pending work
-   with `supabase migration list`, then apply it with `supabase db push` once
-   the policy suite is green. Never run migration SQL through the SQL editor:
-   the remote ledger (`supabase_migrations.schema_migrations`) would not record
-   it and the next push would fail.
+   push cannot change the production schema before CI runs. Coding agents own
+   this step: after CI is green, check pending work with `supabase migration
+   list`, apply it with `supabase db push`, then run `supabase migration list`
+   again to confirm the remote ledger. Never leave a pending migration for the
+   product owner. Never run migration SQL through the SQL editor: the remote
+   ledger (`supabase_migrations.schema_migrations`) would not record it and the
+   next push would fail.
 4. In **Authentication → URL Configuration**, set the Site URL to the canonical
    app origin and add `<origin>/**` to the redirect allow list. The app appends
    `/auth/confirm?next=…`, and a single `*` stops at the first slash.

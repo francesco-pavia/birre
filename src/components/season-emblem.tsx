@@ -149,6 +149,12 @@ const MOTIFS: Record<number, ReactNode> = {
   ),
 };
 
+/** The month motif of a stored season (YYYY-MM-DD), shared with season badges. */
+export function getSeasonMotif(seasonMonth: string) {
+  const month = Number(seasonMonth.slice(5, 7)) - 1;
+  return MOTIFS[month] ?? MOTIFS[10];
+}
+
 /** A reusable collectible brewery insignia for the current season month. */
 export function SeasonEmblem({ now = new Date() }: { now?: Date }) {
   const monthIndex = Number(monthNumberFormatter.format(now)) - 1;

@@ -23,6 +23,7 @@ export type GameStatus =
   | "voided";
 export type GameInviteStatus = "pending" | "accepted" | "declined" | "expired";
 export type NotificationCategory = "games" | "events" | "season" | "week";
+export type RecapKind = "week" | "season";
 export type PointReason =
   | "daily_photo_correct"
   | "daily_poll_vote"
@@ -1078,6 +1079,24 @@ export type Database = {
         };
         Update: {
           read_at?: string;
+        };
+        Relationships: [];
+      };
+      recap_views: {
+        Row: {
+          user_id: string;
+          kind: string;
+          period_key: string;
+          viewed_at: string;
+        };
+        Insert: {
+          user_id: string;
+          kind: string;
+          period_key: string;
+          viewed_at?: string;
+        };
+        Update: {
+          viewed_at?: string;
         };
         Relationships: [];
       };

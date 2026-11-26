@@ -222,7 +222,41 @@ Potential capabilities:
 
 Permissions must be enforced on the backend/database, not merely hidden in the interface.
 
-## 8. PWA requirements
+## 9. Welcome / Recap screens
+
+**Decision (27 November 2026):** two full-screen opening recaps are shown on a cold start, after the branded splash animation and before the member reaches the main app. They are informational only: they never change scores, teams, badges, or permissions, and they read results from the existing tables rather than duplicating or hardcoding them.
+
+### Weekly recap
+
+- Triggered when the app is entered for the first time after a team week has been finalized at Monday 00:00 Europe/Zurich. It shows the winner of the most recently finalized week and the fresh assignments for the week that has just started.
+- Contains: 🏆 the winning team prominently highlighted; a short Italian congratulatory message; and both teams with the members assigned to them for the new week.
+- On a tie, both teams are highlighted and labelled **Pareggio**, consistent with the weekly tie rule. There is no winner bonus or loser penalty to report.
+- The winning team is visually distinct from the new assignments. The established Birre (amber) and Salsicce (coral) identities stay consistent, and colour is never the only cue.
+- Skipped when there is no finalized week, no current assignments, or when the member joined after that week ended or is not assigned to the new week.
+
+### Season finale
+
+- Triggered when the app is entered for the first time after the monthly season has been closed. It shows the final individual ranking of that closed season and the permanent badges earned in it.
+- Contains: the full final ranking of every member in dense-rank order, each with their season badge; a congratulatory Italian message; and a more festive visual treatment than the weekly recap.
+- The finale is individual. Seasons are monthly individual competitions while teams are weekly, so there is no season team ranking; do not derive or invent one.
+- Final positions and badges are read from `season_badges` for the closed month. Scores, ranks, winners and badges are never recomputed, hardcoded or duplicated in the client. Missing or incomplete data degrades gracefully instead of breaking the app.
+
+### Sequencing, persistence and navigation
+
+- When both conditions are pending, show the weekly recap first; after **Continua**, show the season finale; after a second **Continua**, enter the main app.
+- Each screen is recorded as viewed only when its own **Continua** is pressed. Viewed state is stored per member in `recap_views`, keyed by member, recap kind and period (the week's `starts_at` date or the season's `month_start`), with RLS scoped to the viewer. It persists across app restarts, sessions and devices.
+- Recaps appear only on a cold start, after the boot icon animation finishes. They never appear during normal in-app navigation, after being viewed, or as a navigable route.
+- **Continua** dismisses the screen and reveals the main app; no extra navigation step is required.
+- Finalization is owned by scheduled database maintenance, so a recap appears on the first cold start after the finalized week or closed season exists. No maintenance RPC runs during a page render.
+
+### Data and modularity
+
+- Content comes from the existing `team_weeks`, `team_assignments`, `team_score_transactions`, `seasons`, `season_badges` and `profiles` data, plus the new viewed-state table. No result data is duplicated.
+- The signed-in member is resolved through `requireMember()`, and all reads and writes remain scoped by RLS.
+- The UI is a registry of independent recap screens so more can be added later without changing the trigger gate or the shared navigation shell.
+- Loading, empty, error and missing-data states show no recap rather than blocking access to the app.
+
+## 10. PWA requirements
 
 - Responsive mobile-first interface.
 - Web app manifest with app name, icons, and theme colors.

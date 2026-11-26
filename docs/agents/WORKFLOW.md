@@ -18,10 +18,12 @@ GitHub Issues define the scope of an individual assignment. If an issue conflict
 3. Agent claims one task and works on `main` by default. Create a separate branch only when the user asks for isolation or parallel work makes it necessary.
 4. Agent inspects the existing code and relevant documentation.
 5. Agent implements only the agreed scope.
-6. Agent runs relevant checks and updates docs/tests.
-7. Agent commits the completed change with a concise summary and verification results.
-8. Product owner or reviewer checks behavior, security, and scope as needed.
-9. Open a pull request only when requested or when the task explicitly requires review before integration. For isolated-branch work, merge only after approval and passing required checks.
+6. Agent runs relevant checks (`npm run verify`, available DB policy tests and E2E suites) and updates docs/tests.
+7. Agent commits the completed change and pushes routine work to `main` itself, with a concise conventional message. No branch or pull request unless the user requests isolation or review before integration.
+8. Agent watches the CI run with `gh run list --branch main` and `gh run view`/`gh run watch`. If a check fails, the agent fixes it and pushes again before reporting completion.
+9. If the change contains a new migration, the agent applies it after CI is green: `supabase migration list`, `supabase db push`, then `supabase migration list` again to confirm the remote ledger. Never run migration SQL by hand or edit an applied migration. If there is no migration, skip this step.
+10. Agent reports the commit, CI result, applied migrations and remaining limitations. Product owner or reviewer checks behavior, security, and scope as needed.
+11. Open a pull request only when explicitly requested or when the task requires review before integration. For isolated-branch work, merge only after approval and passing required checks.
 
 ## 3. Parallel work
 

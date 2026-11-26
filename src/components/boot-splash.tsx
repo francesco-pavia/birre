@@ -28,6 +28,7 @@ export function BootSplash() {
           } catch {
             // Storage can be blocked; the splash simply reappears next launch.
           }
+          window.dispatchEvent(new CustomEvent("birre:boot-complete"));
         }, FADE_MS);
       }, remaining);
     };

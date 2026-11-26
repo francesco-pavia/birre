@@ -13,6 +13,12 @@
   --coral:#a83e2c;
   --coral-deep:#8a2f20;
   --coral-pale:#f3d6cb;
+  --silver:#8f9096;
+  --silver-deep:#5f626a;
+  --silver-pale:#e7e8ec;
+  --bronze:#a2643a;
+  --bronze-deep:#734225;
+  --bronze-pale:#f1ddcb;
   --green:#476446;
   --green-pale:#dfe9d4;
   --forest:#2f4a35;
@@ -198,7 +204,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* Ranking */
 .ranking-layout{display:grid;grid-template-columns:1.1fr .9fr;align-items:start;gap:17px}.all-time-panel{grid-column:1/-1}.ranking-panel>.muted,.weekly-panel>.muted{margin:7px 0 13px}.ranking-list{list-style:none;margin:0;padding:0}.ranking-list li{display:flex;align-items:center;gap:11px;padding:10px 3px;border-top:1px solid var(--line-soft)}.rank-number{width:22px;text-align:center;font:800 14px var(--display);color:var(--muted)}.rank-name{flex:1;font-size:12px;font-weight:700}.rank-name small{display:block;font-size:9px;color:var(--muted);font-weight:500}.ranking-list li>strong{font:800 13px var(--display)}.ranking-list li>strong small{font:500 9px var(--sans);color:var(--muted)}.weekly-team{padding:13px;border-radius:14px;margin-top:10px}.birre-team{background:var(--gold-pale)}.salsicce-team{background:var(--coral-pale)}.weekly-team>div{display:flex;justify-content:space-between;align-items:center}.weekly-team>div>strong{font:800 15px var(--display)}.weekly-team>div>strong small{font:500 9px var(--sans);color:var(--muted)}.weekly-team>p{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(72,83,70,.1);padding-top:8px;margin:10px 0 0;font-size:10px}.weekly-team>p span{color:var(--muted);text-align:right}
 /* Profile */
-.profile-grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:17px}.profile-card{background:var(--surface-alt);border-radius:var(--radius);padding:24px}.profile-top{display:flex;align-items:center;gap:14px}.profile-avatar{width:66px;height:66px;background:#f0dba9;border-radius:22px;display:grid;place-items:center;font:800 26px var(--display);color:var(--gold-deep)}.profile-top h2{font:800 18px var(--display);margin:0}.profile-top p{font-size:11px;color:var(--muted);margin:3px 0}.profile-bio{font-size:12px;color:var(--muted);margin:19px 0}.profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:15px}.profile-stats div{background:rgba(255,255,255,.68);border-radius:12px;padding:11px;display:grid}.profile-stats div strong{font:800 16px var(--display)}.profile-stats div span{font-size:9px;color:var(--muted)}.ledger-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.ledger-icon{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:13px}.ledger-icon.gold{background:var(--gold-pale);color:var(--gold-deep)}.ledger-icon.coral{background:var(--coral-pale);color:var(--coral)}.ledger-icon.blue{background:var(--blue-pale);color:var(--blue)}.ledger-row>div{display:grid;flex:1}.ledger-row>div strong{font-size:11px}.ledger-row>div small{font-size:9px;color:var(--muted)}.ledger-row>b{font-size:12px;color:var(--link)}.privacy-note{margin:9px 0 0;font-size:10px}.badge-panel{grid-column:1/-1}.season-badge{display:inline-flex;align-items:center;gap:12px;margin-top:15px;padding:12px 15px;border:1px solid var(--gold-pale);border-radius:14px;background:#fbf3df;color:var(--gold-deep);font-size:23px}.season-badge span{display:grid;color:var(--ink)}.season-badge strong{font:800 12px var(--display)}.season-badge small{font-size:10px;color:var(--muted)}.badge-list{display:flex;flex-wrap:wrap;gap:10px}.badge-list .season-badge{margin-top:15px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:17px}.profile-card{background:var(--surface-alt);border-radius:var(--radius);padding:24px}.profile-top{display:flex;align-items:center;gap:14px}.profile-avatar{width:66px;height:66px;background:#f0dba9;border-radius:22px;display:grid;place-items:center;font:800 26px var(--display);color:var(--gold-deep)}.profile-top h2{font:800 18px var(--display);margin:0}.profile-top p{font-size:11px;color:var(--muted);margin:3px 0}.profile-bio{font-size:12px;color:var(--muted);margin:19px 0}.profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:15px}.profile-stats div{background:rgba(255,255,255,.68);border-radius:12px;padding:11px;display:grid}.profile-stats div strong{font:800 16px var(--display)}.profile-stats div span{font-size:9px;color:var(--muted)}.ledger-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.ledger-icon{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:13px}.ledger-icon.gold{background:var(--gold-pale);color:var(--gold-deep)}.ledger-icon.coral{background:var(--coral-pale);color:var(--coral)}.ledger-icon.blue{background:var(--blue-pale);color:var(--blue)}.ledger-row>div{display:grid;flex:1}.ledger-row>div strong{font-size:11px}.ledger-row>div small{font-size:9px;color:var(--muted)}.ledger-row>b{font-size:12px;color:var(--link)}.privacy-note{margin:9px 0 0;font-size:10px}.badge-panel{grid-column:1/-1}.badge-list{display:flex;flex-wrap:wrap;gap:10px}
 .role-badge{margin-top:6px}
 .role-badge-button{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:29px;padding:4px 9px 4px 8px;border:1px solid rgba(130,83,0,.3);border-radius:999px;background:linear-gradient(180deg,#f9e9bd,var(--gold-pale));color:var(--gold-deep);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 5px rgba(112,70,10,.16);font:800 11px/1.15 var(--display);letter-spacing:.01em;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
 .role-badge-button:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 9px rgba(112,70,10,.2)}
@@ -453,7 +459,6 @@ body{color:var(--ink)}
 .challenge-symbol{background:var(--gold-pale);color:var(--gold-deep)}
 .within-team .challenge-symbol{background:var(--green-pale);color:var(--green)}
 .special-icon{background:var(--surface-sunk);color:var(--gold-deep)}
-.season-badge{border:2px solid var(--gold-pale);border-radius:10px;background:var(--surface-sunk)}
 .motif-bet{background-image:repeating-linear-gradient(0deg,transparent 0 9px,var(--gold) 9px 12px)}
 .motif-wheel{background-image:conic-gradient(from 0deg,var(--gold-pale) 0 25%,var(--coral-pale) 25% 50%,var(--gold-pale) 50% 75%,var(--coral-pale) 75% 100%)}
 .motif-impostor{background-image:radial-gradient(circle at 32% 45%,var(--ink) 0 2px,transparent 3px),radial-gradient(circle at 68% 45%,var(--ink) 0 2px,transparent 3px)}
@@ -518,3 +523,87 @@ body{color:var(--ink)}
 .game-card-head{display:flex;align-items:center;gap:10px}
 .create-game-card>.game-motif{margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){.button:hover,.button:active:not(:disabled),.play-panel:hover,.season-emblem:hover,.season-emblem:active{transform:none}}
+
+/* Season badges: collectible brewery medallions built from stored results. */
+.season-badge{
+  --badge-accent:var(--gold);--badge-deep:var(--gold-deep);--badge-pale:var(--gold-pale);
+  position:relative;display:inline-flex;align-items:center;gap:9px;padding:9px 12px;
+  border:2px solid transparent;border-radius:14px;color:var(--badge-deep);
+  background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--badge-accent) border-box;
+  box-shadow:inset 0 0 0 2px var(--surface),inset 0 0 0 3px var(--badge-pale);
+  clip-path:polygon(14% 0,86% 0,100% 14%,100% 86%,86% 100%,14% 100%,0 86%,0 14%);
+  filter:drop-shadow(0 1px 0 var(--line)) drop-shadow(0 6px 10px rgba(71,48,24,.10));
+}
+.season-badge--silver{--badge-accent:var(--silver);--badge-deep:var(--silver-deep);--badge-pale:var(--silver-pale)}
+.season-badge--bronze{--badge-accent:var(--bronze);--badge-deep:var(--bronze-deep);--badge-pale:var(--bronze-pale)}
+.season-badge--wood{--badge-accent:var(--line);--badge-deep:var(--muted);--badge-pale:var(--surface-sunk)}
+.season-badge__motif{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:var(--badge-pale);color:var(--badge-deep)}
+.season-badge__motif .season-emblem-motif{width:22px;height:22px;color:currentColor}
+.season-badge__body{display:grid;line-height:1.15;color:var(--ink)}
+.season-badge__rank{font:800 18px var(--display);color:var(--badge-deep)}
+.season-badge__tier{font:600 9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--badge-deep)}
+.season-badge__month{font-size:10px;color:var(--muted)}
+.season-badge__score{font:800 11px var(--display);color:var(--badge-deep)}
+.season-badge--lg{flex-direction:column;justify-content:center;gap:6px;text-align:center;width:min(100%,150px);padding:16px 12px}
+.season-badge--lg .season-badge__motif{width:60px;height:60px}
+.season-badge--lg .season-badge__motif .season-emblem-motif{width:40px;height:40px}
+.season-badge--lg .season-badge__rank{font:800 30px var(--display)}
+.season-badge--lg .season-badge__tier{font-size:8px}
+.season-badge--lg .season-badge__month{font-size:11px}
+
+/* Opening recaps: a full-screen overlay shown only on a cold start. */
+.recap-overlay{position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:1fr auto;background:var(--paper);animation:recap-in .22s ease-out both}
+.recap-scroll{width:100%;max-width:720px;margin:0 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(24px + env(safe-area-inset-top)) 16px 26px}
+.recap-head{text-align:center;margin-bottom:20px}
+.recap-head h1{font:800 clamp(26px,7vw,38px)/1.1 var(--display);margin:6px 0 0;color:var(--ink)}
+.recap-footer{border-top:1px solid var(--line);background:var(--paper);padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.recap-continue{display:block;width:100%;max-width:330px;margin:0 auto;min-height:48px;font-size:13px;letter-spacing:.05em}
+.recap-content{display:grid;gap:22px}
+.recap-hero{position:relative;overflow:hidden;text-align:center;padding:28px 18px 24px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow);animation:recap-rise .42s ease-out both}
+.recap-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 0,var(--gold-pale),transparent 68%);opacity:.45}
+.recap-hero.birre-team{background:var(--gold-pale)}
+.recap-hero.salsicce-team{background:var(--coral-pale)}
+.recap-hero--season{background:var(--surface-alt);border-color:var(--gold)}
+.recap-hero>*{position:relative}
+.recap-trophy{display:block;font-size:44px;line-height:1;animation:recap-pop .6s cubic-bezier(.2,.9,.25,1.2) both}
+.recap-confetti{display:block;font-family:var(--mono);font-size:15px;letter-spacing:.35em;color:var(--gold-deep);animation:recap-pop .7s ease-out both}
+.recap-hero-kicker{margin:12px 0 3px;font:600 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.recap-hero-team{margin:0;font:800 clamp(28px,8vw,42px)/1.1 var(--display)}
+.recap-hero-copy{margin:10px auto 0;max-width:44ch;font-size:13px;color:var(--ink)}
+.recap-hero-period{margin:12px 0 0;font:600 10px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.recap-section{animation:recap-rise .46s ease-out .08s both}
+.recap-section-title{margin:0 0 4px;font:800 20px var(--display);color:var(--ink)}
+.recap-section>.muted{margin:0 0 12px}
+.recap-team-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.recap-team{min-width:0;padding:15px;border-radius:var(--radius);border:1px solid transparent}
+.recap-team.is-winner{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-pale),var(--shadow)}
+.recap-team-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.recap-team-score{font:800 14px var(--display);white-space:nowrap}
+.recap-winner-flag{margin:9px 0 0;font:700 10px var(--sans);color:var(--gold-deep)}
+.recap-member-list{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid rgba(72,83,70,.14);display:grid;gap:5px;font-size:12px}
+.recap-you{font-weight:800;color:var(--gold-deep)}
+.recap-podium{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-top:14px}
+.recap-podium-item{display:grid;justify-items:center;gap:7px;animation:recap-pop .5s ease-out both}
+.recap-podium-item:nth-child(2){animation-delay:.06s}
+.recap-podium-item:nth-child(3){animation-delay:.12s}
+.recap-podium-name{font:700 12px var(--display);text-align:center}
+.recap-ranking{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
+.recap-ranking li{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:var(--surface)}
+.recap-ranking li.is-viewer{border-color:var(--gold);background:var(--gold-pale)}
+.recap-ranking-position{width:24px;flex:none;text-align:center;font:800 14px var(--display);color:var(--muted)}
+.recap-ranking-name{flex:1;font-size:12px;font-weight:700}
+.recap-ranking li>strong{font:800 13px var(--display);white-space:nowrap}
+@keyframes recap-in{from{opacity:0}to{opacity:1}}
+@keyframes recap-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes recap-pop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+@media(max-width:600px){
+  .recap-scroll{padding:calc(16px + env(safe-area-inset-top)) 13px 22px}
+  .recap-hero{padding:22px 14px 19px}
+  .recap-team-grid{grid-template-columns:1fr}
+  .recap-ranking li{gap:7px;padding:7px 8px}
+  .recap-ranking li>strong{font-size:11px}
+  .season-badge--lg{width:min(100%,128px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .recap-overlay,.recap-hero,.recap-section,.recap-podium-item,.recap-trophy,.recap-confetti{animation:none!important}
+}
