@@ -140,6 +140,17 @@ test("a member can edit their profile", async ({ page }) => {
   await expect(page.getByText("PRIVATO · VISIBILE SOLO A TE")).toHaveCount(0);
   await expect(page.getByText(/La tua cronologia Birre/)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toHaveCount(0);
+
+  const roleBadge = page.getByRole("button", { name: "Bevitore Semplice" });
+  await expect(roleBadge).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByText("Bevo, quindi sono.")).toBeHidden();
+  await roleBadge.click();
+  await expect(roleBadge).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("Bevo, quindi sono.")).toBeVisible();
+  await roleBadge.click();
+  await expect(roleBadge).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByText("Bevo, quindi sono.")).toBeHidden();
+
   await page.getByRole("link", { name: "Impostazioni" }).click();
   await expect(page).toHaveURL(/\/profile\/impostazioni$/);
   await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toBeVisible();

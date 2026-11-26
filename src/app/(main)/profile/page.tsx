@@ -1,9 +1,9 @@
 import { signOutAction } from "@/app/(auth)/actions";
+import { RoleBadge } from "@/components/role-badge";
 import { SettingsLink } from "@/components/settings-link";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
 import { getMemberProfile } from "@/lib/profile/data";
-import { ROLE_LABELS } from "@/lib/auth/roles";
 import {
   getMyLedger,
   getMySeasonBadges,
@@ -71,10 +71,8 @@ export default async function ProfilePage() {
             )}
             <div>
               <h2>{displayName}</h2>
-              <p>
-                {ROLE_LABELS[identity.membership.role]}
-                {identity.email ? ` · ${identity.email}` : ""}
-              </p>
+              <RoleBadge role={identity.membership.role} />
+              {identity.email ? <p>{identity.email}</p> : null}
             </div>
           </div>
           <p className="profile-bio">
