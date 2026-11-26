@@ -128,6 +128,7 @@ test("a member votes in the daily poll and sees it on Home", async ({ page }) =>
 
   await page.goto("/");
   await expect(page.getByText(/hanno votato/)).toBeVisible();
+  await expect(page.locator(".daily-participation")).toContainText("Voto registrato");
 
   await page.goto("/play/pool");
   await expect(page.getByRole("heading", { name: "Il tuo pool", level: 1 })).toBeVisible();

@@ -137,7 +137,7 @@ export function DailyPhoto({ activity }: { activity: DailyActivityView }) {
         )}
 
         {!closed && myGuess ? (
-          <p className="daily-footnote">
+          <p className="daily-footnote guess-note">
             La tua ipotesi: {myGuess}. Il risultato arriva alla chiusura.
           </p>
         ) : null}

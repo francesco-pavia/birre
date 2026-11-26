@@ -69,18 +69,57 @@ export default async function HomePage() {
       : isMeme
         ? "Crea il tuo meme sul template di oggi: 10 🍺 per ogni voto ricevuto."
         : "25 🍺 per votare, altre 25 🍺 se scegli l’opzione più votata.";
+  const guessed = Boolean(daily && daily.myGuessMonth !== null && daily.myGuessYear !== null);
+  const voted = Boolean(daily && daily.myOption !== null);
+  const submission = daily?.mySubmission ?? null;
+  const memeSubmitted = Boolean(daily && daily.myMemeId !== null);
+  const memeVoted = Boolean(daily && daily.myMemeVoteId !== null);
+  const participationLabel =
+    !daily
+      ? null
+      : isPhoto
+        ? guessed
+          ? "Ipotesi registrata"
+          : null
+        : isChallenge
+          ? submission
+            ? submission.status === "approved"
+              ? "Sfida completata"
+              : submission.status === "rejected"
+                ? "Prova da rifare"
+                : "Prova in revisione"
+            : null
+          : isMeme
+            ? memeSubmitted && memeVoted
+              ? "Meme e voto registrati"
+              : memeSubmitted
+                ? "Meme inviato"
+                : memeVoted
+                  ? "Voto registrato"
+                  : null
+            : voted
+              ? "Voto registrato"
+              : null;
   const dailyAction = daily
     ? daily.status === "closed"
       ? "Guarda com’è andata"
       : isPhoto
-        ? "Fai la tua ipotesi"
+        ? guessed
+          ? "Vedi il tuo stato"
+          : "Fai la tua ipotesi"
         : isChallenge
-          ? daily?.mySubmission
+          ? submission
             ? "Vedi il tuo stato"
             : "Completa la sfida"
           : isMeme
-            ? "Crea il tuo meme"
-            : "Vota ora"
+            ? memeSubmitted
+              ? memeVoted
+                ? "Vedi il tuo stato"
+                : "Vota gli altri meme"
+              : "Crea il tuo meme"
+            : voted
+              ? "Vedi il tuo stato"
+              : "Vota ora"
     : "Proponi un’attività";
   const dailyProgress = daily
     ? isMeme
@@ -161,6 +200,11 @@ export default async function HomePage() {
               ? dailyPitch
               : "Il pool è vuoto: proponi tu la foto o la domanda del giorno e il sorteggio la assegnerà al gruppo."}
           </p>
+          {participationLabel ? (
+            <span className="daily-participation">
+              <i className="live-dot" aria-hidden="true" /> {participationLabel}
+            </span>
+          ) : null}
           <Link className="button button-dark" href="/play/giornaliera">
             {dailyAction} <span aria-hidden="true">↗</span>
           </Link>
