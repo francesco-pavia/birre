@@ -174,7 +174,7 @@ test("a member can edit their profile", async ({ page }) => {
 });
 
 test("a member can open the ranking and their profile", async ({ page }) => {
-  await signInAsMember(page);
+  const userId = await signInAsMember(page);
 
   const ranking = await page.goto("/ranking");
   expect(ranking?.status()).toBe(200);
@@ -184,6 +184,16 @@ test("a member can open the ranking and their profile", async ({ page }) => {
   await expect(page.getByText("ALL-TIME")).toBeVisible();
   await expect(page.getByText(/pari merito/i)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Classifica assoluta", level: 2 })).toBeVisible();
+
+  const inspect = await page.goto(`/profile/${userId}`);
+  expect(inspect?.status()).toBe(200);
+  await expect(page.getByText("PROFILO DEL GRUPPO")).toBeVisible();
+  const groupRoleBadge = page.getByRole("button", { name: "Bevitore Semplice" });
+  await expect(groupRoleBadge).toHaveAttribute("aria-expanded", "false");
+  await groupRoleBadge.click();
+  await expect(page.getByText("Bevo, quindi sono.")).toBeVisible();
+  await groupRoleBadge.click();
+  await expect(page.getByText("Bevo, quindi sono.")).toBeHidden();
 
   const profile = await page.goto("/profile");
   expect(profile?.status()).toBe(200);

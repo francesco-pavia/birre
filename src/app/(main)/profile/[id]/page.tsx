@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { RoleBadge } from "@/components/role-badge";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { formatBirre, formatMonthLabel, formatRank, formatSignedBirre } from "@/lib/scoring/format";
-import { ROLE_LABELS } from "@/lib/auth/roles";
 import { getMemberProfile } from "@/lib/profile/data";
 
 export default async function InspectProfilePage({
@@ -41,7 +41,7 @@ export default async function InspectProfilePage({
             )}
             <div>
               <h2>{profile.nickname ?? profile.displayName}</h2>
-              <p>{ROLE_LABELS[profile.role]}</p>
+              <RoleBadge role={profile.role} />
             </div>
           </div>
           <p className="profile-bio">{profile.bio || "Nessuna bio scritta."}</p>
