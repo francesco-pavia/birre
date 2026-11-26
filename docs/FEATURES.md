@@ -93,7 +93,7 @@ The Classifica section provides the monthly individual ranking, an all-time indi
 - Every member accumulates individual Birre during the month.
 - The leaderboard ranks members by their Birre for the active season. Members with equal Birre share the same final position, and positions are not skipped after ties (dense ranking: 1st, 2nd, 2nd, 3rd, 4th).
 - All members appear in rankings; members cannot hide their ranking or opt out of competitions in the initial release. Display tied members at the same position.
-- All three Classifica views — monthly, weekly teams and all-time — show each member's role as a plain-text label beside their name.
+- The monthly and all-time Classifica views show each member's role as a plain-text label beside their name; the weekly teams view keeps plain member names.
 - At month-end, results are archived and the next season starts from zero.
 - At the end of each season, every member receives a permanent badge showing their final position and the season month/year (for example, **“3rd — September 2027”**). Badges remain visible on member profiles and in season history.
 - Members can inspect their own full transaction history. Other active members see only the latest five movements, including notes, on that member's group profile; the complete ledger stays owner-only.

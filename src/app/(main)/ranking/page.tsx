@@ -104,13 +104,11 @@ export default async function RankingPage() {
                     {members.length === 0
                       ? "Nessun membro assegnato"
                       : members
-                          .map((member) => {
-                            const role = roles.get(member.userId);
-                            const label = role
-                              ? `${member.displayName} · ${ROLE_LABELS[role]}`
-                              : member.displayName;
-                            return member.isViewer ? `${label} (tu)` : label;
-                          })
+                          .map((member) =>
+                            member.isViewer
+                              ? `${member.displayName} (tu)`
+                              : member.displayName,
+                          )
                           .join(" · ")}
                   </span>
                 </p>

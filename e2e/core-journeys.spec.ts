@@ -195,7 +195,7 @@ test("a member can open the ranking and their profile", async ({ page }) => {
   await expect(
     page.locator(".all-time-panel").getByText(/Bevitore Semplice/).first(),
   ).toBeVisible();
-  await expect(page.locator(".weekly-panel")).toContainText(
+  await expect(page.locator(".weekly-panel")).not.toContainText(
     /Mastro Birraio|Salsicciaro Maggiore|Bevitore Semplice/,
   );
 
