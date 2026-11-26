@@ -145,14 +145,15 @@ test("a member can edit their profile", async ({ page }) => {
     page.locator(".signed-in").getByRole("button", { name: "Bevitore Semplice" }),
   ).toBeVisible();
   const roleBadge = page.locator(".profile-card").getByRole("button", { name: "Bevitore Semplice" });
+  const profileMotto = page.locator(".profile-card").getByText("Bevo, quindi sono.");
   await expect(roleBadge).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByText("Bevo, quindi sono.")).toBeHidden();
+  await expect(profileMotto).toBeHidden();
   await roleBadge.click();
   await expect(roleBadge).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByText("Bevo, quindi sono.")).toBeVisible();
+  await expect(profileMotto).toBeVisible();
   await roleBadge.click();
   await expect(roleBadge).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByText("Bevo, quindi sono.")).toBeHidden();
+  await expect(profileMotto).toBeHidden();
 
   await page.getByRole("link", { name: "Impostazioni" }).click();
   await expect(page).toHaveURL(/\/profile\/impostazioni$/);
@@ -192,11 +193,14 @@ test("a member can open the ranking and their profile", async ({ page }) => {
   expect(inspect?.status()).toBe(200);
   await expect(page.getByText("PROFILO DEL GRUPPO")).toBeVisible();
   const groupRoleBadge = page.locator(".profile-card").getByRole("button", { name: "Bevitore Semplice" });
+  const groupMotto = page.locator(".profile-card").getByText("Bevo, quindi sono.");
   await expect(groupRoleBadge).toHaveAttribute("aria-expanded", "false");
   await groupRoleBadge.click();
-  await expect(page.getByText("Bevo, quindi sono.")).toBeVisible();
+  await expect(groupRoleBadge).toHaveAttribute("aria-expanded", "true");
+  await expect(groupMotto).toBeVisible();
   await groupRoleBadge.click();
-  await expect(page.getByText("Bevo, quindi sono.")).toBeHidden();
+  await expect(groupRoleBadge).toHaveAttribute("aria-expanded", "false");
+  await expect(groupMotto).toBeHidden();
 
   await expect(page.getByRole("heading", { name: "Movimenti Birre" })).toBeVisible();
   await expect(page.getByText("Nessun movimento ancora.")).toBeVisible();
