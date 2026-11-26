@@ -42,13 +42,12 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
 
     await signInBotPage(page, harness.adminBot, harness.db);
     await page.goto("/admin");
-    await page
+    const queue = page
       .locator(".admin-collapsible")
-      .filter({ hasText: "Completamenti da revisionare" })
-      .locator("summary")
-      .click();
+      .filter({ hasText: "Completamenti da revisionare" });
+    await queue.locator("summary").click();
 
-    const item = page.locator(".review-item").filter({ hasText: harness.label(0) });
+    const item = queue.locator(".review-item").filter({ hasText: harness.label(0) });
     await expect(item).toBeVisible();
     await item.getByRole("button", { name: "Approva" }).click();
     await expect(page.getByText("Completamento approvato.")).toBeVisible();

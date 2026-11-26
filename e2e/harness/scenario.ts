@@ -30,16 +30,17 @@ export async function createHarness(memberCount = 4): Promise<Harness> {
   const db = serviceClient();
   const runId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const bots: Bot[] = [];
+  // Unique display names keep UI assertions scoped to this harness even when
+  // earlier scenarios left pending reviews in the shared local database.
+  const label = (index: number): string => `${LABELS[index % LABELS.length]}-${runId.slice(-6)}`;
 
   try {
-    const adminBot = await createBot(db, runId, 0, "QA Admin", "admin");
+    const adminBot = await createBot(db, runId, 0, `QA Admin-${runId.slice(-6)}`, "admin");
     bots.push(adminBot);
 
     const members: Bot[] = [];
     for (let index = 0; index < memberCount; index += 1) {
-      members.push(
-        await createBot(db, runId, index + 1, LABELS[index % LABELS.length], "member"),
-      );
+      members.push(await createBot(db, runId, index + 1, label(index), "member"));
     }
     bots.push(...members);
 
@@ -50,7 +51,7 @@ export async function createHarness(memberCount = 4): Promise<Harness> {
       adminBot,
       members,
       bots,
-      label: (index: number) => LABELS[index % LABELS.length],
+      label,
       cleanup: () => deleteBots(db, bots),
     };
   } catch (error) {
