@@ -171,7 +171,7 @@ The profile owner can also see their join date and Birre transaction history. A 
 
 ## 6. Notifications
 
-**Decision (24 November 2026):** opt-in Web Push notifications replace the earlier deferral. Notification preferences are private to the profile owner, and every category starts disabled. A member can enable delivery on a device after granting the browser permission; on iOS, notifications only arrive when Birre Calde is installed on the home screen (iOS 16.4 or newer). Installation guidance remains in Profilo. The app continues to work in the browser and the online requirement is unchanged.
+**Decision (24 November 2026):** opt-in Web Push notifications replace the earlier deferral. Notification preferences are private to the profile owner, and every category starts disabled. Saving at least one enabled category requests browser permission and subscribes the current device automatically; there are no separate device subscription controls. On iOS, notifications only arrive when Birre Calde is installed on the home screen (iOS 16.4 or newer). Installation guidance remains in Profilo. The app continues to work in the browser and the online requirement is unchanged.
 
 Four categories can be switched on independently in Profilo → Impostazioni:
 

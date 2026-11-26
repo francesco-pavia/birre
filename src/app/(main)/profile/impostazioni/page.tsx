@@ -8,6 +8,7 @@ import { getMemberProfile } from "@/lib/profile/data";
 
 export default async function ImpostazioniPage() {
   const identity = await requireMember();
+  const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null;
   const [ownProfile, notificationPreferences] = await Promise.all([
     getMemberProfile(identity.userId),
     getMyNotificationPreferences(),
@@ -29,6 +30,7 @@ export default async function ImpostazioniPage() {
         <SettingsPanel
           joinedAt={ownProfile?.joinedAt ?? identity.membership.joinedAt}
           preferences={notificationPreferences}
+          vapidPublicKey={vapidPublicKey}
         />
       </div>
     </>

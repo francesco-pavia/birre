@@ -127,9 +127,11 @@ export function ProfileEditor({
 export function SettingsPanel({
   joinedAt,
   preferences,
+  vapidPublicKey,
 }: {
   joinedAt: string;
   preferences: NotificationPreferences;
+  vapidPublicKey: string | null;
 }) {
   const joined = new Intl.DateTimeFormat("it-IT", {
     day: "numeric",
@@ -180,7 +182,7 @@ export function SettingsPanel({
           </div>
         </dl>
 
-        <NotificationSettings preferences={preferences} />
+        <NotificationSettings preferences={preferences} vapidPublicKey={vapidPublicKey} />
       </div>
     </details>
   );

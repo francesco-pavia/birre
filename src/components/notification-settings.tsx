@@ -1,12 +1,26 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
-import { saveNotificationPreferences } from "@/lib/notifications/actions";
+import {
+  saveNotificationPreferences,
+  savePushSubscription,
+} from "@/lib/notifications/actions";
 import type { NotificationPreferences } from "@/lib/notifications/data";
 
 const INITIAL: DailyActionState = { status: "idle" };
+
+function urlBase64ToUint8Array(value: string): Uint8Array<ArrayBuffer> {
+  const padding = "=".repeat((4 - (value.length % 4)) % 4);
+  const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const bytes = new Uint8Array(raw.length);
+  for (let index = 0; index < raw.length; index += 1) {
+    bytes[index] = raw.charCodeAt(index);
+  }
+  return bytes;
+}
 
 const CATEGORIES: { name: keyof NotificationPreferences; label: string; hint: string }[] = [
   {
@@ -51,19 +65,73 @@ function Message({ state }: { state: DailyActionState }) {
 
 export function NotificationSettings({
   preferences,
+  vapidPublicKey,
 }: {
   preferences: NotificationPreferences;
+  vapidPublicKey: string | null;
 }) {
   const [prefsState, prefsAction, prefsPending] = useActionState(
     saveNotificationPreferences,
     INITIAL,
   );
+  const [deviceMessage, setDeviceMessage] = useState<string | null>(null);
+
+  async function activateDevice() {
+    setDeviceMessage(null);
+    if (!vapidPublicKey) {
+      setDeviceMessage("Le notifiche non sono configurate su questo server.");
+      return;
+    }
+    if (
+      typeof Notification === "undefined" ||
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window)
+    ) {
+      setDeviceMessage("Questo browser non supporta le notifiche.");
+      return;
+    }
+
+    try {
+      if (Notification.permission !== "granted") {
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          setDeviceMessage("Autorizzazione alle notifiche non concessa.");
+          return;
+        }
+      }
+
+      await navigator.serviceWorker.register("/sw.js");
+      const registration = await navigator.serviceWorker.ready;
+      const subscription =
+        (await registration.pushManager.getSubscription()) ??
+        (await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+        }));
+
+      const saved = await savePushSubscription(JSON.stringify(subscription));
+      setDeviceMessage(
+        saved.ok
+          ? "Notifiche attive su questo dispositivo."
+          : (saved.message ?? "Non siamo riusciti ad attivare le notifiche su questo dispositivo."),
+      );
+    } catch {
+      setDeviceMessage("Non siamo riusciti ad attivare le notifiche su questo dispositivo.");
+    }
+  }
+
+  function handlePreferencesSubmit(event: FormEvent<HTMLFormElement>) {
+    const data = new FormData(event.currentTarget);
+    const anyEnabled = CATEGORIES.some((category) => data.get(category.name) === "on");
+    if (anyEnabled) void activateDevice();
+    else setDeviceMessage(null);
+  }
 
   return (
     <div className="settings-subsection">
       <h3>Notifiche push</h3>
 
-      <form action={prefsAction} className="form-stack">
+      <form action={prefsAction} onSubmit={handlePreferencesSubmit} className="form-stack">
         {CATEGORIES.map((category) => (
           <label className="checkbox-field" key={category.name}>
             <input
@@ -83,9 +151,16 @@ export function NotificationSettings({
         <Message state={prefsState} />
       </form>
 
+      {deviceMessage ? (
+        <p className="auth-note" role="status">
+          {deviceMessage}
+        </p>
+      ) : null}
+
       <p className="daily-footnote">
-        Su iPhone le notifiche arrivano solo se hai aggiunto Birre Calde alla
-        schermata Home. L’app funziona solo online.
+        Salva almeno una categoria per attivare le notifiche su questo dispositivo.
+        Su iPhone arrivano solo se hai aggiunto Birre Calde alla schermata Home.
+        L’app funziona solo online.
       </p>
     </div>
   );
