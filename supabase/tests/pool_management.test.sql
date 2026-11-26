@@ -276,13 +276,13 @@ values
    array['A', 'B'], 'withdrawn', now() - interval '30 days', 1);
 
 insert into public.team_challenge_entries
-  (kind, created_by, objective, form, evidence, status, withdrawn_at)
+  (kind, created_by, objective, form, evidence, unit, target, status, withdrawn_at)
 values
   ('head_to_head', '11111111-1111-1111-1111-111111111111',
-   'Vecchia sfida ritirata', 'numeric', 'numeric_result', 'withdrawn',
+   'Vecchia sfida ritirata', 'numeric', 'numeric_result', 'km', null, 'withdrawn',
    now() - interval '9 days'),
-  ('head_to_head', '11111111-1111-1111-1111-111111111111',
-   'Recente sfida ritirata', 'task', 'proof', 'withdrawn',
+  ('within_team', '11111111-1111-1111-1111-111111111111',
+   'Recente sfida ritirata', 'task', 'proof', null, null, 'withdrawn',
    now() - interval '1 day');
 
 select public.prune_withdrawn_pool_entries();
