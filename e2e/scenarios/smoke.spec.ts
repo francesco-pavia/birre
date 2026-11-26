@@ -35,6 +35,8 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     const submitted = await member.client.rpc("submit_daily_challenge", {
       p_activity_id: activityId,
       p_value: 12,
+      p_note: null,
+      p_proof_path: null,
     });
     expect(submitted.error).toBeNull();
 

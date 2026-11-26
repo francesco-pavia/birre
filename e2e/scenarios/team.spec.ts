@@ -34,6 +34,7 @@ async function approveAll(harness: Harness, weekId: string): Promise<void> {
     const reviewed = await harness.adminBot.client.rpc("review_team_contribution", {
       p_contribution_id: row.contribution_id,
       p_approved: true,
+      p_note: null,
     });
     expect(reviewed.error).toBeNull();
   }
@@ -46,6 +47,7 @@ async function approveAll(harness: Harness, weekId: string): Promise<void> {
       p_kind: row.kind,
       p_team: row.team,
       p_approved: true,
+      p_note: null,
     });
     expect(reviewed.error).toBeNull();
   }
@@ -87,6 +89,7 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
       const contributed = await bot.client.rpc("submit_team_contribution", {
         p_team_week_id: weekId,
         p_value: value,
+        p_note: null,
       });
       expect(contributed.error).toBeNull();
     }
@@ -98,6 +101,8 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
         p_team_week_id: weekId,
         p_kind: "within_team",
         p_result_value: 100,
+        p_note: null,
+        p_proof_path: null,
       });
       expect(submitted.error).toBeNull();
     }
@@ -133,6 +138,7 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
       const contributed = await bot.client.rpc("submit_team_contribution", {
         p_team_week_id: weekId,
         p_value: 50,
+        p_note: null,
       });
       expect(contributed.error).toBeNull();
     }

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { expect, test } from "@playwright/test";
 
 import { unwrap } from "../harness/env";
@@ -86,7 +88,7 @@ test.describe("daily activities", { tag: "@deep" }, () => {
 
   test("a photo hides the answer until close and pays correct guesses 50 Birre", async () => {
     const author = harness.members[0];
-    const photoPath = `qa/${harness.runId}/photo.jpg`;
+    const photoPath = `${randomUUID()}.jpg`;
     await uploadJpeg(harness.db, "daily-photos", photoPath);
 
     const activity = await forceDailyActivity(harness.db, harness.adminBot, "photo", {
@@ -146,6 +148,8 @@ test.describe("daily activities", { tag: "@deep" }, () => {
     const first = await author.client.rpc("submit_daily_challenge", {
       p_activity_id: activityId,
       p_value: 12,
+      p_note: null,
+      p_proof_path: null,
     });
     expect(first.error).toBeNull();
 
@@ -161,6 +165,8 @@ test.describe("daily activities", { tag: "@deep" }, () => {
     const resubmitted = await author.client.rpc("submit_daily_challenge", {
       p_activity_id: activityId,
       p_value: 13,
+      p_note: null,
+      p_proof_path: null,
     });
     expect(resubmitted.error).toBeNull();
 
@@ -168,13 +174,14 @@ test.describe("daily activities", { tag: "@deep" }, () => {
       p_activity_id: activityId,
       p_user_id: author.id,
       p_approved: true,
+      p_note: null,
     });
     expect(approved.error).toBeNull();
     expect(sumReason(await ledger(harness.db, author.id), "daily_custom_reward")).toBe(50);
   });
 
   test("memes are anonymous until close, cannot be self-voted and pay per vote", async () => {
-    const templatePath = `qa/${harness.runId}/template.jpg`;
+    const templatePath = `${randomUUID()}.jpg`;
     await uploadJpeg(harness.db, "meme-templates", templatePath);
 
     const activity = await forceDailyActivity(harness.db, harness.adminBot, "meme", {
@@ -185,7 +192,7 @@ test.describe("daily activities", { tag: "@deep" }, () => {
     const activityId = activity.id as string;
 
     for (const [index, bot] of harness.members.slice(0, 3).entries()) {
-      const path = `qa/${harness.runId}/meme-${index}.jpg`;
+      const path = `${randomUUID()}.jpg`;
       await uploadJpeg(harness.db, "meme-submissions", path);
       const submitted = await bot.client.rpc("submit_daily_meme", {
         p_activity_id: activityId,

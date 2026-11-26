@@ -93,6 +93,12 @@ export async function signInBotPage(page: Page, bot: Bot, db?: Db): Promise<void
 }
 
 export async function deleteBots(db: Db, bots: Bot[]): Promise<void> {
+  const ids = bots.map((bot) => bot.id);
+  if (ids.length === 0) return;
+
+  // Auth user deletion does not always cascade to memberships when game rows
+  // still reference the user, so end membership explicitly first.
+  await db.from("memberships").update({ status: "removed" }).in("user_id", ids);
   for (const bot of bots) {
     await db.auth.admin.deleteUser(bot.id);
   }
