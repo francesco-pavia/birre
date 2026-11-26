@@ -87,7 +87,7 @@ e2e/
 
 Playwright runs serially (`fullyParallel: false`, `workers: 1`), and the full multi-user suite would add several minutes to every push. Coverage is therefore split by *when* it runs, not by *what* it covers:
 
-- **`smoke` project** (`grepInvert: /@deep/`) runs in `.github/workflows/ci.yml` `database-and-e2e` on every PR and push. It includes the untagged `core-journeys.spec.ts` plus a poll/admin-review, Bet, and week-finalisation scenario.
+- **`smoke` project** (`grepInvert: /@deep/`) runs in `.github/workflows/ci.yml` `database-and-e2e` on every PR and push. It includes the untagged `core-journeys.spec.ts` plus an admin-review, Bet, and week-finalisation scenario.
 - **`deep` project** (`grep: /@deep/`) runs in `.github/workflows/qa-deep.yml` with the same Supabase and environment setup. Triggers: `workflow_dispatch` (manual), a PR labelled `full-qa`, and pushes touching `supabase/migrations/**`, `src/lib/games/**`, `src/lib/daily/**`, `src/lib/team/**`, `e2e/**` or `playwright.config.ts`.
 
 Scripts: `npm run test:e2e` runs `--project=smoke`; `npm run test:e2e:deep` runs `--project=deep`.
