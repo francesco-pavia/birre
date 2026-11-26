@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { unwrap } from "../harness/env";
 import { forceTeamWeek, ledger, sumReason } from "../harness/fixtures";
-import { createHarness, membersOfTeam, teamOf, type Harness } from "../harness/scenario";
+import { createHarness, harnessMemberOfTeam, teamOf, type Harness } from "../harness/scenario";
 import { finishCurrentWeek } from "../harness/time";
 
 async function seeds(harness: Harness) {
@@ -76,16 +76,16 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
   test("approved contributions and within-team results pay each member their team total", async () => {
     const [head, within] = await seeds(harness);
     const weekId = await forceTeamWeek(harness.db, harness.adminBot, head, within);
-    const birre = await membersOfTeam(weekId, "birre", harness.db);
-    const salsicce = await membersOfTeam(weekId, "salsicce", harness.db);
-    expect(birre.length).toBeGreaterThan(0);
-    expect(salsicce.length).toBeGreaterThan(0);
+    const birreBot = await harnessMemberOfTeam(harness, weekId, "birre");
+    const salsicceBot = await harnessMemberOfTeam(harness, weekId, "salsicce");
+    expect(birreBot).toBeDefined();
+    expect(salsicceBot).toBeDefined();
+    if (!birreBot || !salsicceBot) return;
 
     for (const [bot, value] of [
-      [harness.bots.find((bot) => bot.id === birre[0]), 60],
-      [harness.bots.find((bot) => bot.id === salsicce[0]), 30],
+      [birreBot, 60],
+      [salsicceBot, 30],
     ] as const) {
-      if (!bot) throw new Error("Team member not found");
       const contributed = await bot.client.rpc("submit_team_contribution", {
         p_team_week_id: weekId,
         p_value: value,
@@ -94,9 +94,7 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
       expect(contributed.error).toBeNull();
     }
 
-    for (const teamMemberId of [birre[0], salsicce[0]]) {
-      const bot = harness.bots.find((bot) => bot.id === teamMemberId);
-      if (!bot) throw new Error("Team member not found");
+    for (const bot of [birreBot, salsicceBot]) {
       const submitted = await bot.client.rpc("submit_team_result", {
         p_team_week_id: weekId,
         p_kind: "within_team",
@@ -129,12 +127,13 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
   test("equal head-to-head totals award 200 points to both teams", async () => {
     const [head, within] = await seeds(harness);
     const weekId = await forceTeamWeek(harness.db, harness.adminBot, head, within);
-    const birre = await membersOfTeam(weekId, "birre", harness.db);
-    const salsicce = await membersOfTeam(weekId, "salsicce", harness.db);
+    const birreBot = await harnessMemberOfTeam(harness, weekId, "birre");
+    const salsicceBot = await harnessMemberOfTeam(harness, weekId, "salsicce");
+    expect(birreBot).toBeDefined();
+    expect(salsicceBot).toBeDefined();
+    if (!birreBot || !salsicceBot) return;
 
-    for (const teamMemberId of [birre[0], salsicce[0]]) {
-      const bot = harness.bots.find((bot) => bot.id === teamMemberId);
-      if (!bot) throw new Error("Team member not found");
+    for (const bot of [birreBot, salsicceBot]) {
       const contributed = await bot.client.rpc("submit_team_contribution", {
         p_team_week_id: weekId,
         p_value: 50,

@@ -95,3 +95,15 @@ export async function membersOfTeam(
   if (result.error) throw result.error;
   return (result.data ?? []).map((row) => row.user_id);
 }
+
+/** Finds a bot from this harness that is assigned to the requested team. */
+export async function harnessMemberOfTeam(
+  harness: Harness,
+  weekId: string,
+  team: "birre" | "salsicce",
+): Promise<Bot | undefined> {
+  const ids = await membersOfTeam(weekId, team, harness.db);
+  const ours = new Set(harness.bots.map((bot) => bot.id));
+  const assigned = ids.find((id) => ours.has(id));
+  return assigned ? harness.bots.find((bot) => bot.id === assigned) : undefined;
+}
