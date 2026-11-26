@@ -13,13 +13,19 @@ const SHARED_TABLES = [
   "special_games",
   "game_invitations",
   "game_participants",
+  "game_bets",
+  "game_votes",
+  "game_ledger_events",
+  "game_santa_assignments",
+  "game_santa_guesses",
+  "point_transactions",
 ] as const;
 
 /**
- * Keeps open tabs in sync with shared group data. Events are used only as a
- * signal to re-fetch through the normal server-rendered path; no row data is
- * read from the socket, and RLS decides which events a member receives.
- * If Realtime is unavailable, focus refresh still keeps the screens current.
+ * Keeps open tabs in sync with group data. Events are used only as a signal to
+ * re-fetch through the normal server-rendered path; no row data is read from
+ * the socket, and RLS filters owner-scoped rows to their owner. If Realtime is
+ * unavailable, focus and visibility refresh still keep the screens current.
  */
 export function LiveRefresh() {
   const router = useRouter();
@@ -43,11 +49,15 @@ export function LiveRefresh() {
     }
     channel.subscribe();
 
-    const onFocus = () => router.refresh();
-    window.addEventListener("focus", onFocus);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshSoon();
+    };
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
-      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
       if (timer) clearTimeout(timer);
       void supabase.removeChannel(channel);
     };
