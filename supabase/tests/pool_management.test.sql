@@ -258,5 +258,72 @@ select is(
   'administrator removal marks the entry withdrawn'
 );
 
+-- ---------------------------------------------------------------------------
+-- Time-based retention: withdrawn proposals expire after 7 days
+-- ---------------------------------------------------------------------------
+
+reset role;
+
+insert into public.daily_pool_entries (kind, created_by, title, options, status, withdrawn_at, drawn_cycle)
+values
+  ('poll', '11111111-1111-1111-1111-111111111111', 'Vecchia ritirata',
+   array['A', 'B'], 'withdrawn', now() - interval '8 days', null),
+  ('poll', '11111111-1111-1111-1111-111111111111', 'Recente ritirata',
+   array['A', 'B'], 'withdrawn', now() - interval '2 days', null),
+  ('poll', '11111111-1111-1111-1111-111111111111', 'Ancora attiva',
+   array['A', 'B'], 'active', null, null),
+  ('poll', '11111111-1111-1111-1111-111111111111', 'Ritirata sorteggiata',
+   array['A', 'B'], 'withdrawn', now() - interval '30 days', 1);
+
+insert into public.team_challenge_entries
+  (kind, created_by, objective, form, evidence, status, withdrawn_at)
+values
+  ('head_to_head', '11111111-1111-1111-1111-111111111111',
+   'Vecchia sfida ritirata', 'numeric', 'numeric_result', 'withdrawn',
+   now() - interval '9 days'),
+  ('head_to_head', '11111111-1111-1111-1111-111111111111',
+   'Recente sfida ritirata', 'task', 'proof', 'withdrawn',
+   now() - interval '1 day');
+
+select public.prune_withdrawn_pool_entries();
+
+select is(
+  (select count(*)::int from public.daily_pool_entries where title = 'Vecchia ritirata'),
+  0,
+  'a daily proposal withdrawn more than 7 days ago is deleted'
+);
+
+select is(
+  (select count(*)::int from public.daily_pool_entries where title = 'Recente ritirata'),
+  1,
+  'a daily proposal withdrawn less than 7 days ago is kept'
+);
+
+select is(
+  (select count(*)::int from public.daily_pool_entries where title = 'Ancora attiva'),
+  1,
+  'an active daily proposal is never deleted'
+);
+
+select is(
+  (select count(*)::int from public.daily_pool_entries where title = 'Ritirata sorteggiata'),
+  1,
+  'a withdrawn proposal that was drawn is kept for history'
+);
+
+select is(
+  (select count(*)::int from public.team_challenge_entries
+    where objective = 'Vecchia sfida ritirata'),
+  0,
+  'an old withdrawn team challenge is deleted'
+);
+
+select is(
+  (select count(*)::int from public.team_challenge_entries
+    where objective = 'Recente sfida ritirata'),
+  1,
+  'a recent withdrawn team challenge is kept'
+);
+
 select * from finish();
 rollback;
