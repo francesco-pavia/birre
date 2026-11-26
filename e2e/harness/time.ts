@@ -42,7 +42,12 @@ export async function finishCurrentWeek(db: SupabaseClient, bot: Bot): Promise<v
 export async function closeCurrentSeason(db: SupabaseClient, bot: Bot): Promise<void> {
   await assertNoError(
     await db.from("seasons").upsert(
-      { month_start: "2020-01-01", month_end: "2020-01-31", status: "active" },
+      {
+        month_start: "2020-01-01",
+        month_end: "2020-01-31",
+        status: "active",
+        closed_at: null,
+      },
       { onConflict: "month_start" },
     ),
   );
