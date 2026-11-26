@@ -169,7 +169,7 @@ export function MyPoolPanel({ entries }: { entries: PoolEntryView[] }) {
     {
       key: "drawn",
       title: "Sorteggiate",
-      hint: "Bloccate, ma tornano in estrazione quando le tutte le rimanenti nel pool vengono estratte.",
+      hint: "Bloccate, ma tornano in estrazione quando tutte le rimanenti nel pool vengono estratte.",
       items: entries.filter((entry) => poolStatus(entry) === "drawn"),
     },
     {
