@@ -111,7 +111,6 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
         form: "numeric",
         evidence: "numeric_result",
         unit: "passi",
-        target: 100,
       },
       {
         created_by: author.id,

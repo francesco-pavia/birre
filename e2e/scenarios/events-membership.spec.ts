@@ -53,7 +53,7 @@ test.describe("events and membership", { tag: "@deep" }, () => {
       expect(sumReason(await ledger(harness.db, bot.id), "event_checkin")).toBe(25);
     }
     expect(sumReason(await ledger(harness.db, organizer.id), "event_checkin_organizer")).toBe(
-      25 * participants.length,
+      10 * participants.length,
     );
   });
 

@@ -16,7 +16,9 @@ test.describe("ranking and notifications", { tag: "@deep" }, () => {
   });
 
   test("monthly and all-time rankings use dense positions", async () => {
-    await fundBots(harness, 100);
+    // A large, identical balance isolates these bots from ledger rows left by
+    // earlier scenarios in the same local database.
+    await fundBots(harness, 100000);
     const leader = harness.members[0];
     const adjusted = await harness.adminBot.client.rpc("adjust_member_birre", {
       p_user_id: leader.id,
@@ -28,7 +30,10 @@ test.describe("ranking and notifications", { tag: "@deep" }, () => {
     const monthly = await harness.members[1].client.rpc("get_monthly_leaderboard");
     expect(monthly.error).toBeNull();
     const leaderRow = unwrap(monthly).find((row) => row.user_id === leader.id);
-    const otherRows = unwrap(monthly).filter((row) => row.user_id !== leader.id);
+    const ourIds = new Set(harness.bots.map((bot) => bot.id));
+    const otherRows = unwrap(monthly).filter(
+      (row) => row.user_id !== leader.id && ourIds.has(row.user_id),
+    );
     expect(leaderRow?.position).toBe(1);
     expect(otherRows.every((row) => row.position === 2)).toBe(true);
 

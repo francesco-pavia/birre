@@ -48,9 +48,8 @@ async function deleteDailyActivities(db: Db, ids: string[]): Promise<void> {
   await assertNoError(
     await db.from("daily_participations").delete().in("activity_id", ids),
   );
-  await assertNoError(
-    await db.from("point_transactions").delete().in("source_id", ids),
-  );
+  // The ledger is append-only, so old rows stay. Each scenario uses distinct
+  // bot ids and asserts only its own members' ledger.
   await assertNoError(await db.from("daily_activities").delete().in("id", ids));
 }
 
@@ -104,7 +103,6 @@ export async function forceTeamWeek(
     await assertNoError(await db.from("team_score_transactions").delete().in("team_week_id", ids));
     await assertNoError(await db.from("team_week_challenges").delete().in("team_week_id", ids));
     await assertNoError(await db.from("team_assignments").delete().in("team_week_id", ids));
-    await assertNoError(await db.from("point_transactions").delete().in("source_id", ids));
     await assertNoError(await db.from("team_weeks").delete().in("id", ids));
   }
 

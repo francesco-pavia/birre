@@ -34,10 +34,18 @@ export async function finishCurrentWeek(db: SupabaseClient, bot: Bot): Promise<v
   await assertNoError(await bot.client.rpc("process_due_team_weeks"));
 }
 
-/** Moves the active season's month end into the past, then closes it. */
+/**
+ * Seasons must end on the real last day of their month, so instead of editing
+ * today's season we insert an already-finished one and close it through the
+ * real maintenance function.
+ */
 export async function closeCurrentSeason(db: SupabaseClient, bot: Bot): Promise<void> {
-  const monthEnd = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  await assertNoError(await db.from("seasons").update({ month_end: monthEnd }).eq("status", "active"));
+  await assertNoError(
+    await db.from("seasons").upsert(
+      { month_start: "2020-01-01", month_end: "2020-01-31", status: "active" },
+      { onConflict: "month_start" },
+    ),
+  );
   await assertNoError(await bot.client.rpc("close_due_seasons"));
 }
 
