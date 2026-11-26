@@ -148,7 +148,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .button{border:0;border-radius:12px;padding:12px 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:700;cursor:pointer;transition:transform .14s ease,background .14s ease}
 .button:hover{transform:translateY(-1px)}.button:disabled{opacity:.5;cursor:not-allowed;transform:none}.button-dark{background:var(--button);color:var(--surface)}.button-dark:hover{background:var(--button-hover)}.button-outline{border:1px solid var(--line);background:transparent;color:var(--muted)}.button-outline:hover{background:var(--surface-sunk)}.full-width{width:100%}
 .daily-footnote{font-size:10px;color:var(--muted);margin-top:11px}
-.guess-note{margin-top:19px}
+.photo-copy > p:not(.daily-footnote){margin-bottom:14px}
+.photo-copy .live-pill{margin-bottom:14px}
+.photo-copy .live-pill + .daily-footnote{margin-top:0}
 .daily-participation{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;border-radius:20px;background:var(--green-pale);color:var(--link);padding:6px 9px;font-size:9px;font-weight:800;letter-spacing:.6px}
 .content-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:22px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:23px;box-shadow:var(--shadow)}
