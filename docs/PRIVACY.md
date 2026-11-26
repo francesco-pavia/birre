@@ -13,7 +13,7 @@ This document records what Birre Calde actually stores, who can see it, and how 
 | Events, descriptions, places, RSVPs | `events`, `event_responses` | Active members; cancelled events hidden from all reads | Ended events readable for 30 days; cancelled hidden immediately |
 | Daily photos, challenge/proof images | Private Storage buckets `daily-photos`, `challenge-proof` | Server-generated one-hour signed URLs; owner sees own proof | Image deleted 30 days after close; result and hidden answer kept |
 | Questions, guesses, votes, contributions, game state | Daily and game tables | Shared results to active members; individual votes/roles owner-scoped | Kept as game history |
-| Birre ledger and season badges | `point_transactions`, `season_badges` | Ledger visible only to its owner; badges visible to all members | Permanent, needed for ranking and audit |
+| Birre ledger and season badges | `point_transactions`, `season_badges` | Full ledger owner-only; latest five movements with notes visible to active members on group profiles; badges visible to all members | Permanent, needed for ranking and audit |
 | Notification preferences and browser subscription | `notification_preferences`, `push_subscriptions` | Owner only; never shown to other members | Until the member disables notifications or the account is removed |
 | Meme templates, submitted memes and votes | `meme-templates`, `meme-submissions`, `daily_memes`, `daily_meme_votes` | Authors hidden until the activity closes; afterwards revealed to the group | Meme images deleted 30 days after close; results kept |
 | Queued notifications | `notification_queue` | No client access; service-role sender only | Removed after delivery or after five failed attempts |

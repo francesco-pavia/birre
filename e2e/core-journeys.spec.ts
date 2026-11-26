@@ -141,7 +141,10 @@ test("a member can edit their profile", async ({ page }) => {
   await expect(page.getByText(/La tua cronologia Birre/)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Modifica il profilo" })).toHaveCount(0);
 
-  const roleBadge = page.getByRole("button", { name: "Bevitore Semplice" });
+  await expect(
+    page.locator(".signed-in").getByRole("button", { name: "Bevitore Semplice" }),
+  ).toBeVisible();
+  const roleBadge = page.locator(".profile-card").getByRole("button", { name: "Bevitore Semplice" });
   await expect(roleBadge).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByText("Bevo, quindi sono.")).toBeHidden();
   await roleBadge.click();
@@ -188,12 +191,15 @@ test("a member can open the ranking and their profile", async ({ page }) => {
   const inspect = await page.goto(`/profile/${userId}`);
   expect(inspect?.status()).toBe(200);
   await expect(page.getByText("PROFILO DEL GRUPPO")).toBeVisible();
-  const groupRoleBadge = page.getByRole("button", { name: "Bevitore Semplice" });
+  const groupRoleBadge = page.locator(".profile-card").getByRole("button", { name: "Bevitore Semplice" });
   await expect(groupRoleBadge).toHaveAttribute("aria-expanded", "false");
   await groupRoleBadge.click();
   await expect(page.getByText("Bevo, quindi sono.")).toBeVisible();
   await groupRoleBadge.click();
   await expect(page.getByText("Bevo, quindi sono.")).toBeHidden();
+
+  await expect(page.getByRole("heading", { name: "Movimenti Birre" })).toBeVisible();
+  await expect(page.getByText("Nessun movimento ancora.")).toBeVisible();
 
   const profile = await page.goto("/profile");
   expect(profile?.status()).toBe(200);

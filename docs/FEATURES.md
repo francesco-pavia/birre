@@ -95,7 +95,7 @@ The Classifica section provides the monthly individual ranking, an all-time indi
 - All members appear in rankings; members cannot hide their ranking or opt out of competitions in the initial release. Display tied members at the same position.
 - At month-end, results are archived and the next season starts from zero.
 - At the end of each season, every member receives a permanent badge showing their final position and the season month/year (for example, **“3rd — September 2027”**). Badges remain visible on member profiles and in season history.
-- Members can inspect their own transactions; individual Birre transaction history is private and is not visible to other members.
+- Members can inspect their own full transaction history. Other active members see only the latest five movements, including notes, on that member's group profile; the complete ledger stays owner-only.
 
 
 ### All-time individual leaderboard
@@ -154,17 +154,17 @@ Keep the profile's default view simple and uncluttered. It should show the membe
 
 On the member's own Profilo card, the role is a compact amber title badge rather than plain metadata. Toggling it expands a small panel below it with the motto for that role — **Mastro Birraio:** "Trasformo l’acqua in birra calda."; **Salsicciaro Maggiore:** "Da grandi salsicce derivano grandi responsabilità."; **Bevitore Semplice:** "Bevo, quindi sono." The badge is a disclosure only: it does not navigate or change any data.
 
-The detailed profile inspection view is visible to every member of the private group and shows the selected member's statistics and history, including current and historical monthly rankings, participation statistics, and permanent season badges. The membership role is clearly visible as the same interactive badge used on the owner's card, but it is informational and does not grant permissions by itself. Birre transaction history is private to the profile owner. Do not expose private email addresses, account metadata, or other private settings to other members.
+The detailed profile inspection view is visible to every member of the private group and shows the selected member's statistics and history, including current and historical monthly rankings, participation statistics, and permanent season badges. The membership role is clearly visible as the same interactive badge used on the owner's card, but it is informational and does not grant permissions by itself. The complete Birre transaction history is private to the profile owner; the latest five movements, with notes, are visible to every active group member on this inspect view. Do not expose private email addresses, account metadata, or other private settings to other members.
 
 The profile owner can also see their join date and Birre transaction history. A gear link labelled **Impostazioni** sits at the top right of the **Il mio profilo** card and opens the dedicated `/profile/impostazioni` page. Profile editing, account details, notification preferences, the navigation sound and an optional looping background-music toggle live there; the default Profilo view stays uncluttered. Music is off by default, stored per device in the browser, starts only after the member switches it on, and pauses when the tab is hidden.
 
 ### Privacy and group visibility
 
-- Game-related information is transparent to all group members: individual Birre totals, monthly rankings, team assignments and scores, and participation in daily and weekly challenges. Individual Birre transaction history remains private to its owner.
+- Game-related information is transparent to all group members: individual Birre totals, monthly rankings, team assignments and scores, participation in daily and weekly challenges, and the latest five Birre movements on a group profile. The complete Birre transaction history remains private to its owner.
 - Profile photos, display names/nicknames, bios, membership roles, and the agreed detailed profile statistics are visible to all group members. Members can choose what to write in their optional bio, but profile photos do not have per-photo visibility controls.
 - Event information and RSVP records are visible to group members as part of the shared group experience.
 - Private account information, including email addresses and account settings, is never exposed to other members.
-- Birre transaction history is private to the profile owner.
+- The complete Birre transaction history is private to the profile owner; only the latest five movements, with notes, are group-visible.
 - Notification preferences and other personal settings are private to the profile owner.
 - Access to all group content is restricted to authorized members; this visibility policy does not make the group or its content public.
 
@@ -198,7 +198,7 @@ The founding group consists of 8 members and is expected to remain stable. Membe
 
 Birre Calde supports one private group. There is no group creation, multi-group membership, or group switching. All members share the same group space, events, activities, competitions, rankings, and history.
 
-The Creator and Administrators can add or subtract any whole number of Birre (non-zero, within the ledger's ±1,000,000 limit) for any active member, including themselves, from a **Modifica saldo** panel in the Admin area. The amount and an optional note are recorded in the affected member's private ledger with reason **Modifica Birre** and the administrator as the author. Plain members cannot call this operation.
+The Creator and Administrators can add or subtract any whole number of Birre (non-zero, within the ledger's ±1,000,000 limit) for any active member, including themselves, from a **Modifica saldo** panel in the Admin area. The amount and an optional note are recorded in the affected member's ledger with reason **Modifica Birre** and the administrator as the author. Plain members cannot call this operation.
 
 The app includes a dedicated **Admin panel** that is visible and accessible only to the Creator and Administrators. Members do not see administrative navigation or controls. The panel groups the tools for managing the private group and its activities into collapsed sections with item counts in their headers; permissions within it still follow the Creator/Administrator hierarchy below. The panel also includes an administrative dashboard with group-level statistics: total membership, recent activity, daily-game participation, event participation, and weekly/monthly engagement. These are operational overview metrics, not additional member rankings or rewards.
 

@@ -114,7 +114,7 @@ Likely entities:
 - `team_weeks`: weekly competition periods running Monday through Sunday, with status and finalization metadata.
 - `team_assignments`: the team to which each member is assigned for a given team week.
 - `team_score_transactions` (or equivalent ledger entries): points earned by a team for a challenge during a team week.
-- `point_transactions`: append-only individual Birre ledger, including individual awards and weekly team rewards distributed to members. Transaction history is visible only to its owner.
+- `point_transactions`: append-only individual Birre ledger, including individual awards and weekly team rewards distributed to members. The complete history is owner-only; the latest five movements (with notes) are group-visible on a member's profile through the bounded `get_member_ledger()` function.
 - `activity_items`: optional feed records derived from relevant actions.
 
 ### Daily activity and scheduling invariants
@@ -212,7 +212,7 @@ Magic links never rely on the PKCE `code` exchange. The email templates link to 
 
 Profilo lets a member edit display name, nickname and bio, and upload or remove a personal photo. Photos go through the same server-side re-encode as game images, so EXIF/GPS is stripped, and are stored in the private `profile-photos` bucket. Only the server signs or deletes them; the owner's `avatar_path` is written through the existing owner-only RLS policy, and replacing a photo deletes the old object.
 
-`get_member_profile()` is the read model for the inspectable profile at `/profile/[id]`. It returns only group-visible fields — name/nickname/bio/photo, role, join date, current score and position, team, participation counts and season badges — and explicitly excludes email and the private Birre ledger. It rejects outsiders and profiles of removed members. Ranking rows link to these views. The role on this inspect view uses the same `RoleBadge` disclosure as the owner's card; the motto comes from the group-visible role and reveals no private data.
+`get_member_profile()` is the read model for the inspectable profile at `/profile/[id]`. It returns only group-visible fields — name/nickname/bio/photo, role, join date, current score and position, team, participation counts and season badges — and excludes email and private settings. The group-facing recent ledger is read separately through `get_member_ledger()`, while the full ledger stays owner-only. It rejects outsiders and profiles of removed members. Ranking rows link to these views. The role on this inspect view uses the same `RoleBadge` disclosure as the owner's card; the motto comes from the group-visible role and reveals no private data. The same badge replaces plain-text role labels in the shell and the Gestione member list; only role options inside the `<select>` control keep their plain label.
 
 A single `MemberAvatar` component renders a member's photo wherever identity appears — the shell's top-right circle, Home's event organizer, the event RSVP list, Classifica, admin member list and the inspect view — falling back to the stable coloured initial when no photo exists. Signed URLs are generated server-side and never cached in a service worker.
 

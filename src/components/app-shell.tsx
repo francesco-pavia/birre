@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 
 import { signOutAction } from "@/app/(auth)/actions";
 import { BeerTransition } from "@/components/beer-transition";
-import { ROLE_LABELS, isAdminRole } from "@/lib/auth/roles";
+import { RoleBadge } from "@/components/role-badge";
+import { isAdminRole } from "@/lib/auth/roles";
 import type { MemberRole } from "@/lib/supabase/database.types";
 import { playNavClick } from "@/lib/ui/navigation-sound";
 import { useBeerNavigation } from "@/lib/ui/use-beer-navigation";
@@ -201,7 +202,7 @@ export function AppShell({
             )}
             <span>
               <strong>{member.displayName}</strong>
-              <small>{ROLE_LABELS[member.role]}</small>
+              <RoleBadge role={member.role} />
             </span>
           </Link>
           <form action={signOutAction} className="shell-signout">

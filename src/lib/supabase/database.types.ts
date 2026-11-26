@@ -1534,6 +1534,10 @@ export type Database = {
         Args: { p_user_id: string };
         Returns: Json;
       };
+      get_member_ledger: {
+        Args: { p_user_id: string; p_limit?: number };
+        Returns: Json;
+      };
     };
     Enums: {
       member_role: MemberRole;

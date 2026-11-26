@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 
 import { GROUP_TIME_ZONE } from "@/lib/events/time";
+import { POINT_REASON_LABELS } from "@/lib/scoring/format";
 import type {
   Database,
   PointReason,
@@ -259,6 +260,43 @@ async function loadMyLedger(limit = 5): Promise<LedgerEntry[]> {
   }));
 }
 
+/** Latest movements of another active member, scoped by a trusted database function. */
+async function loadMemberLedger(userId: string, limit = 5): Promise<LedgerEntry[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_member_ledger", {
+    p_user_id: userId,
+    p_limit: limit,
+  });
+
+  if (error) throw new Error(error.message);
+  if (!Array.isArray(data)) return [];
+
+  return data.flatMap((value) => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+    const row = value as Record<string, unknown>;
+    if (
+      typeof row.id !== "string" ||
+      typeof row.amount !== "number" ||
+      typeof row.reason !== "string" ||
+      !(row.reason in POINT_REASON_LABELS) ||
+      typeof row.createdAt !== "string" ||
+      (row.note !== null && typeof row.note !== "string")
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        id: row.id,
+        amount: row.amount,
+        reason: row.reason as PointReason,
+        note: row.note,
+        createdAt: row.createdAt,
+      },
+    ];
+  });
+}
+
 async function loadMySeasonBadges(): Promise<SeasonBadge[]> {
   const supabase = await createClient();
   const { data: userData, error: userError } = await supabase.auth.getUser();
@@ -285,4 +323,5 @@ async function loadMySeasonBadges(): Promise<SeasonBadge[]> {
 export const getScoringOverview = cache(loadScoringOverview);
 export const getRankingOverview = cache(loadRankingOverview);
 export const getMyLedger = cache(loadMyLedger);
+export const getMemberLedger = cache(loadMemberLedger);
 export const getMySeasonBadges = cache(loadMySeasonBadges);

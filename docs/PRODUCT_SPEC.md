@@ -40,9 +40,9 @@ The founding group consists of **8 members**, and the product is expected to ser
 ## 5. Product principles
 
 - **Private by default:** content is visible only to authorized members.
-- **Transparent gameplay:** game scores, Birre totals, rankings, team assignments, and challenge participation are visible to all members of the private group.
+- **Transparent gameplay:** game scores, Birre totals, rankings, team assignments, challenge participation, and the latest five Birre movements (with notes) on a member's group profile are visible to all members of the private group.
 - No member can hide their ranking or opt out of competition in the initial release.
-- **Personal data stays private:** email addresses, account details, notification preferences, personal settings, and Birre transaction histories are not visible to other members. Profile information and shared group activity follow the visibility rules defined in the feature specification.
+- **Personal data stays private:** email addresses, account details, notification preferences and personal settings are not visible to other members. The full Birre transaction history stays owner-only; active members can see only the latest five movements, with notes, on a member's group profile. Profile information and shared group activity follow the visibility rules defined in the feature specification.
 - **Game first:** prioritize features that make the group experience more fun, competitive, or rewarding. Avoid duplicating general-purpose messaging and chat features that the group already handles elsewhere.
 - **Social, not noisy:** prioritize meaningful group activity over engagement gimmicks.
 - **Playful, not punitive:** rankings and challenges should create fun, not shame or pressure.
@@ -60,7 +60,7 @@ The app is organized around five primary sections:
 2. **Gioca** — the interactive area for daily activities, team challenges, and special games.
 3. **Eventi** — the social planning area for dinners, nights out, parties, outings, and trips, including invitations, RSVPs, and planning details.
 4. **Classifica** — individual monthly standings, an all-time individual ranking, weekly team results, permanent season badges, and previous season results.
-5. **Profilo** — a member's identity, personal statistics, private Birre transaction history, season badges, and preferences.
+5. **Profilo** — a member's identity, personal statistics, full owner-only Birre transaction history (with the latest five movements visible on group profiles), season badges, and preferences.
 
 These are the agreed top-level product areas. Exact page layouts can evolve without changing the five-section structure. MVP scope is defined in Section 9.
 
@@ -106,7 +106,7 @@ For example, if a weekly competition spans the end of November and the beginning
 - The server is the authority for calculating and awarding points.
 - Every award must be recorded in an auditable points ledger.
 - A weekly team reward must be awarded once per team member and once per week; retries must not duplicate it.
-- The ledger should identify the source of each award (individual activity, team-week reward, event check-in, or an authorized administrator adjustment). The Creator and Administrators can add or subtract any whole number of Birre for any active member, including themselves; the adjustment is written to that member's private ledger with the administrator recorded and an optional note.
+- The ledger should identify the source of each award (individual activity, team-week reward, event check-in, or an authorized administrator adjustment). The Creator and Administrators can add or subtract any whole number of Birre for any active member, including themselves; the adjustment is written to that member's ledger with the administrator recorded and an optional note.
 - The user interface must explain the scoring rules clearly.
 
 ### 7.5 Daily activity
@@ -192,7 +192,7 @@ The MVP includes:
 - Basic event creation, listing, details, and RSVP only.
 - A Play experience with the three daily activity types, two weekly team challenge types, and the special games Bet, Wheel, Impostor, and Babbo Natale segreto (Secret Santa).
 - Monthly individual Birre and leaderboard.
-- Private member-owned Birre transaction history and permanent season-ranking badges.
+- Member-owned full Birre transaction history, with the latest five movements visible on the group profile, and permanent season-ranking badges.
 - Weekly random team assignment, team challenge scoring, and weekly reward distribution.
 - A transparent, auditable points ledger.
 - Installable, responsive PWA foundations.

@@ -517,6 +517,53 @@ select is(
   'closing the season twice does not duplicate badges'
 );
 
+-- ---------------------------------------------------------------------------
+-- Recent group-facing ledger: five movements with notes, active members only
+-- ---------------------------------------------------------------------------
+
+insert into public.point_transactions
+  (user_id, amount, reason, season_month, note, created_at)
+select '11111111-1111-1111-1111-111111111111', 1, 'correction', '2026-11-01',
+       'Recente ' || seq.n,
+       '2026-11-20T12:00:00Z'::timestamptz + seq.n * interval '1 hour'
+from generate_series(1, 6) as seq(n);
+
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+
+select is(
+  (select jsonb_array_length(public.get_member_ledger('11111111-1111-1111-1111-111111111111'))),
+  5,
+  'a member sees at most five recent movements of another active member'
+);
+
+select ok(
+  (select bool_and(movement->>'note' like 'Recente %')
+    from jsonb_array_elements(
+      public.get_member_ledger('11111111-1111-1111-1111-111111111111')
+    ) movement),
+  'the five newest movements, including notes, are returned'
+);
+
+select throws_ok(
+  $$select public.get_member_ledger('44444444-4444-4444-4444-444444444444')$$,
+  '42501',
+  null,
+  'a removed member has no group-facing ledger'
+);
+
+reset role;
+
+select public.test_claims('55555555-5555-5555-5555-555555555555', 'outsider@example.com');
+set local role authenticated;
+
+select throws_ok(
+  $$select public.get_member_ledger('11111111-1111-1111-1111-111111111111')$$,
+  '42501',
+  null,
+  'an outsider cannot read another member ledger through the function'
+);
+
 reset role;
 
 select * from finish();

@@ -185,6 +185,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .role-badge-panel[data-open=true]{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .24s ease,opacity .24s ease,visibility 0s}
 .role-badge-panel-inner{min-height:0;overflow:hidden}
 .role-badge-motto{margin:7px 0 0;max-width:34ch;padding:7px 10px;border-left:2px solid var(--gold);border-radius:0 9px 9px 0;background:rgba(255,255,255,.64);font:italic 500 12px/1.45 var(--display);color:var(--muted)}
+.signed-in .role-badge{margin-top:4px}
+.admin-member-copy .role-badge{margin-top:5px}
+.admin-member-copy small{margin-top:3px}
 .score-note{margin:13px 0 0;border-top:1px solid var(--line-soft);padding-top:11px;font-size:10px;line-height:1.5}
 .weekly-team>p span:last-child{max-width:66%;overflow-wrap:anywhere}
 

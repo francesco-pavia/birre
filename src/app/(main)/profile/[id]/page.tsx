@@ -3,7 +3,15 @@ import { notFound } from "next/navigation";
 
 import { RoleBadge } from "@/components/role-badge";
 import { PageHeading, SectionHeading } from "@/components/ui";
-import { formatBirre, formatMonthLabel, formatRank, formatSignedBirre } from "@/lib/scoring/format";
+import {
+  POINT_REASON_LABELS,
+  formatBirre,
+  formatLedgerDate,
+  formatMonthLabel,
+  formatRank,
+  formatSignedBirre,
+} from "@/lib/scoring/format";
+import { getMemberLedger } from "@/lib/scoring/data";
 import { getMemberProfile } from "@/lib/profile/data";
 
 export default async function InspectProfilePage({
@@ -15,6 +23,7 @@ export default async function InspectProfilePage({
   const profile = await getMemberProfile(id);
   if (!profile) notFound();
 
+  const ledger = await getMemberLedger(id);
   const initial = Array.from(profile.displayName)[0]?.toUpperCase() ?? "?";
 
   return (
@@ -61,6 +70,32 @@ export default async function InspectProfilePage({
           </div>
         </section>
 
+        <section className="panel ledger-panel">
+          <SectionHeading eyebrow="RECENTI" title="Movimenti Birre" />
+          {ledger.length === 0 ? (
+            <p className="muted">Nessun movimento ancora.</p>
+          ) : (
+            ledger.map((entry) => (
+              <div className="ledger-row" key={entry.id}>
+                <span className={`ledger-icon ${entry.amount > 0 ? "gold" : "coral"}`}>
+                  {entry.amount > 0 ? "✓" : "−"}
+                </span>
+                <div>
+                  <strong>{POINT_REASON_LABELS[entry.reason]}</strong>
+                  <small>
+                    {formatLedgerDate(entry.createdAt)}
+                    {entry.note ? ` · ${entry.note}` : ""}
+                  </small>
+                </div>
+                <b>{formatSignedBirre(entry.amount)}</b>
+              </div>
+            ))
+          )}
+          <p className="muted privacy-note">
+            Ultimi 5 movimenti, visibili a tutti i membri del gruppo.
+          </p>
+        </section>
+
         <section className="panel">
           <SectionHeading eyebrow="GRUPPO" title="Partecipazione" />
           <dl className="settings-facts">
@@ -78,7 +113,7 @@ export default async function InspectProfilePage({
             </div>
           </dl>
           <p className="muted privacy-note">
-            La cronologia delle Birre e l’email restano private.
+            La cronologia completa delle Birre e l’email restano private.
           </p>
         </section>
 
