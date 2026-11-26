@@ -356,9 +356,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .play-panel-grid{grid-template-columns:1fr}
 .daily-poll-art{min-height:150px}.daily-poll-art strong{font-size:36px}.daily-poll-art .daily-poll-glyph{font-size:20px}.poll-proposal{padding:13px}}
 .photo-card{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
-.photo-figure{position:relative;min-height:280px;background:#e7ece4}
-.daily-photo-image{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
-.photo-figure .daily-photo-image{position:absolute;inset:0}
+.photo-figure{position:relative;min-height:0;background:#e7ece4;overflow:hidden}
+.daily-photo-image{display:block;width:100%;height:auto;object-fit:contain;object-position:center}
 .daily-hero-photo{min-height:255px;height:auto;max-height:320px;object-fit:contain}
 .photo-missing{display:grid;place-content:center;min-height:280px;font-size:30px;color:var(--gold-deep);background:repeating-linear-gradient(135deg,#f4f6f1 0 12px,#eef1ea 12px 24px)}
 .photo-copy{padding:24px 26px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
@@ -370,7 +369,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .photo-result{display:grid;gap:2px}
 .proposal-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field input[type=file]{height:auto;padding:9px 11px;font-size:11px}
-@media(max-width:760px){.photo-card{grid-template-columns:1fr}.photo-figure{min-height:210px}.photo-missing{min-height:150px}.daily-hero-photo{min-height:170px}.photo-copy{padding:18px}.proposal-row{grid-template-columns:1fr}}
+@media(max-width:760px){.photo-card{grid-template-columns:1fr}.photo-figure{min-height:0}.photo-missing{min-height:150px}.daily-hero-photo{min-height:170px}.photo-copy{padding:18px}.proposal-row{grid-template-columns:1fr}}
 .challenge-daily{display:flex;flex-direction:column;align-items:flex-start;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
 .challenge-daily h2{font:800 25px/1.16 var(--display);letter-spacing:-1px;margin:10px 0 7px;max-width:520px}
 .challenge-daily p{font-size:13px;color:var(--muted);margin:0 0 12px;max-width:520px}
