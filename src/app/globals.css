@@ -64,10 +64,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .connection-banner button{border:0;border-radius:8px;background:var(--gold-deep);color:var(--surface);padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
 .update-banner{background:var(--green-pale);color:var(--green)}
 .update-banner button{background:var(--green)}
-.pool-section{display:grid;gap:8px;margin-top:10px}
-.pool-section>.section-heading{margin:0}
+.play-section.pool-section{display:grid;gap:6px;margin-top:8px}
+.play-section.pool-section>.section-heading{margin:0}
 .pool-section>.section-heading h2{font:800 26px/1.15 var(--display);letter-spacing:-.9px;margin:0}
-.pool-section>.section-description{margin:2px 0 4px}
+.play-section.pool-section>.section-description{margin:0 0 2px}
 .pool-group{display:grid;gap:10px}
 .pool-group-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
 .pool-group-head h3{font:800 14px var(--display);margin:0}
@@ -92,7 +92,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .pool-edit[open] summary::after{content:"▴"}
 .pool-edit[open] summary{border-color:var(--gold);background:var(--gold-pale)}
 .pool-edit .form-stack{margin-top:12px;padding-top:13px;border-top:1px dashed var(--line-soft)}
-@media(max-width:760px){.pool-section{margin-top:6px}.pool-section>.section-heading h2{font-size:22px}.empty-pool .button{margin-left:0;width:100%}}
+@media(max-width:760px){.play-section.pool-section{margin-top:4px}.pool-section>.section-heading h2{font-size:22px}.empty-pool .button{margin-left:0;width:100%}}
 ::selection{background:var(--gold-pale);color:var(--ink)}
 .app-frame{min-height:100vh}
 .desktop-sidebar{position:fixed;inset:0 auto 0 0;width:242px;background:var(--surface-sunk);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:30px 18px 22px;z-index:20}
