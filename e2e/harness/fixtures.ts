@@ -94,17 +94,16 @@ export async function forceTeamWeek(
   head: Omit<TeamEntryInsert, "kind">,
   within: Omit<TeamEntryInsert, "kind">,
 ): Promise<string> {
-  const weeks = await db.from("team_weeks").select("id").eq("status", "open");
-  await assertNoError(weeks);
-  const ids = (weeks.data ?? []).map((row) => row.id);
-  if (ids.length > 0) {
-    await assertNoError(await db.from("team_challenge_contributions").delete().in("team_week_id", ids));
-    await assertNoError(await db.from("team_challenge_submissions").delete().in("team_week_id", ids));
-    await assertNoError(await db.from("team_score_transactions").delete().in("team_week_id", ids));
-    await assertNoError(await db.from("team_week_challenges").delete().in("team_week_id", ids));
-    await assertNoError(await db.from("team_assignments").delete().in("team_week_id", ids));
-    await assertNoError(await db.from("team_weeks").delete().in("id", ids));
-  }
+  // A previous scenario may have finalised a week with the same Zurich start
+  // and left assignments from deleted bots. Remove all week history in the
+  // local stack so `ensure_current_team_week` assigns only this harness's bots.
+  const none = "00000000-0000-0000-0000-000000000000";
+  await assertNoError(await db.from("team_challenge_contributions").delete().neq("id", none));
+  await assertNoError(await db.from("team_challenge_submissions").delete().neq("team_week_id", none));
+  await assertNoError(await db.from("team_score_transactions").delete().neq("id", none));
+  await assertNoError(await db.from("team_week_challenges").delete().neq("team_week_id", none));
+  await assertNoError(await db.from("team_assignments").delete().neq("team_week_id", none));
+  await assertNoError(await db.from("team_weeks").delete().neq("id", none));
 
   await assertNoError(
     await db
