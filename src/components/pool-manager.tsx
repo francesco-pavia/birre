@@ -36,10 +36,10 @@ function StateMessage({ state }: { state: DailyActionState }) {
   return null;
 }
 
-function poolStatus(entry: PoolEntryView): { key: string; label: string } {
-  if (entry.status === "withdrawn") return { key: "withdrawn", label: "Ritirata" };
-  if (entry.drawnCycle !== null) return { key: "drawn", label: "Sorteggiata" };
-  return { key: "active", label: "Nel pool" };
+function poolStatus(entry: PoolEntryView): "active" | "drawn" | "withdrawn" {
+  if (entry.status === "withdrawn") return "withdrawn";
+  if (entry.drawnCycle !== null) return "drawn";
+  return "active";
 }
 
 function entryMeta(entry: PoolEntryView): string {
@@ -65,7 +65,6 @@ export function EditableEntry({ entry }: { entry: PoolEntryView }) {
   const locked = entry.drawnCycle !== null;
   const withdrawn = entry.status === "withdrawn";
   const canEdit = !locked && !withdrawn && !entry.photo;
-  const status = poolStatus(entry);
   const meta = entryMeta(entry);
 
   return (
@@ -76,7 +75,6 @@ export function EditableEntry({ entry }: { entry: PoolEntryView }) {
           <strong>{entry.label}</strong>
           {meta ? <small>{meta}</small> : null}
         </div>
-        <span className={`pool-status pool-status-${status.key}`}>{status.label}</span>
       </div>
       <div className="pool-entry-actions">
         {canEdit ? (
@@ -166,19 +164,19 @@ export function MyPoolPanel({ entries }: { entries: PoolEntryView[] }) {
       key: "active",
       title: "Nel pool",
       hint: "Puoi ancora modificarle o ritirarle.",
-      items: entries.filter((entry) => poolStatus(entry).key === "active"),
+      items: entries.filter((entry) => poolStatus(entry) === "active"),
     },
     {
       key: "drawn",
       title: "Sorteggiate",
       hint: "Bloccate dopo il primo sorteggio.",
-      items: entries.filter((entry) => poolStatus(entry).key === "drawn"),
+      items: entries.filter((entry) => poolStatus(entry) === "drawn"),
     },
     {
       key: "withdrawn",
       title: "Ritirate",
       hint: "Non partecipano più alle estrazioni.",
-      items: entries.filter((entry) => poolStatus(entry).key === "withdrawn"),
+      items: entries.filter((entry) => poolStatus(entry) === "withdrawn"),
     },
   ].filter((group) => group.items.length > 0);
 
@@ -201,7 +199,7 @@ export function MyPoolPanel({ entries }: { entries: PoolEntryView[] }) {
 
   return (
     <section className="play-section pool-section">
-      <SectionHeading eyebrow="POOL" title="Le tue proposte" />
+      <SectionHeading title="Le tue proposte" />
       <p className="muted section-description">
         Modificale o ritirale prima del primo sorteggio. Dopo essere state scelte restano bloccate.
       </p>

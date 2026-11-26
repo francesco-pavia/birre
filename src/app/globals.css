@@ -66,6 +66,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .update-banner button{background:var(--green)}
 .pool-section{display:grid;gap:16px}
 .pool-section>.section-heading{margin-bottom:0}
+.pool-section>.section-heading h2{font:800 26px/1.15 var(--display);letter-spacing:-.9px}
 .pool-group{display:grid;gap:10px}
 .pool-group-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
 .pool-group-head h3{font:800 14px var(--display);margin:0}
@@ -74,15 +75,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .empty-pool .button{margin-left:auto}
 .pool-entry-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pool-entry{display:grid;gap:11px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-press)}
-.pool-entry-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pool-entry-head{display:grid}
 .pool-entry-copy{display:grid;gap:4px;min-width:0}
 .pool-entry-kind{font:800 9px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--gold-deep)}
 .pool-entry-copy strong{font:800 14px/1.35 var(--display);overflow-wrap:anywhere}
 .pool-entry-copy small{font-size:10px;color:var(--muted);line-height:1.5}
-.pool-status{flex:none;border-radius:20px;padding:4px 9px;font-size:9px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
-.pool-status-active{background:var(--green-pale);color:var(--link)}
-.pool-status-drawn{background:var(--gold-pale);color:var(--gold-deep)}
-.pool-status-withdrawn{background:var(--surface-sunk);color:var(--muted)}
 .pool-entry-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-top:1px solid var(--line-soft);padding-top:10px}
 .pool-entry-actions form{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .pool-entry-actions form p{flex-basis:100%;margin:4px 0 0}
@@ -94,7 +91,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .pool-edit[open] summary::after{content:"▴"}
 .pool-edit[open] summary{border-color:var(--gold);background:var(--gold-pale)}
 .pool-edit .form-stack{margin-top:12px;padding-top:13px;border-top:1px dashed var(--line-soft)}
-@media(max-width:760px){.pool-entry-head{flex-direction:column}.pool-status{align-self:flex-start}.empty-pool .button{margin-left:0;width:100%}}
+@media(max-width:760px){.pool-section>.section-heading h2{font-size:22px}.empty-pool .button{margin-left:0;width:100%}}
 ::selection{background:var(--gold-pale);color:var(--ink)}
 .app-frame{min-height:100vh}
 .desktop-sidebar{position:fixed;inset:0 auto 0 0;width:242px;background:var(--surface-sunk);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:30px 18px 22px;z-index:20}
