@@ -118,8 +118,33 @@ test.describe("Bet", { tag: "@deep" }, () => {
     expect(await gameNet(harness.db, gameId, first.id)).toBe(0);
   });
 
-  // Known gap: the current close_bet no longer enforces the documented minimum
-  // of two bettors besides the creator. Keep the intended rule visible until
-  // it is restored in the database.
-  test.fixme("fewer than two bettors besides the creator refunds all stakes");
+  test("one bettor besides the creator is enough to resolve the bet", async () => {
+    const { gameId, creator, first } = await openBet(harness);
+
+    const creatorBet = await creator.client.rpc("place_bet", {
+      p_game_id: gameId,
+      p_option: 0,
+      p_stake: 100,
+    });
+    expect(creatorBet.error).toBeNull();
+    const otherBet = await first.client.rpc("place_bet", {
+      p_game_id: gameId,
+      p_option: 1,
+      p_stake: 100,
+    });
+    expect(otherBet.error).toBeNull();
+
+    expect((await creator.client.rpc("close_bet", { p_game_id: gameId })).error).toBeNull();
+    const resolved = await creator.client.rpc("record_bet_outcome", {
+      p_game_id: gameId,
+      p_option: 1,
+      p_refund: false,
+    });
+    expect(resolved.error).toBeNull();
+
+    const game = await harness.db.from("special_games").select("refunded").eq("id", gameId).single();
+    expect(unwrap(game).refunded).toBe(false);
+    expect(await gameNet(harness.db, gameId, creator.id)).toBe(-100);
+    expect(await gameNet(harness.db, gameId, first.id)).toBe(100);
+  });
 });

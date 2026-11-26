@@ -46,7 +46,7 @@ The helpers are in `e2e/harness/time.ts` and `e2e/harness/fixtures.ts`; the raw 
 - **Custom daily challenge:** submit, admin reject, resubmit, approve; reward read from the activity snapshot; no double payout.
 - **Make it Meme:** captions, anonymity while voting, no self-vote, 10 Birre per received vote, authors revealed only after close.
 - **Team challenges:** balanced Monday assignment, contributions summed per team, tie pays both teams, no contributions pays neither, within-team 200 points immediate, full team score credited to every assigned member.
-- **Bet:** odds from the live pool, changeable wager, proportional split with remainder, explicit refund, 24-hour no-outcome auto-refund.
+- **Bet:** odds from the live pool, changeable wager, one bettor besides the creator is enough to resolve, proportional split with remainder, explicit refund, 24-hour no-outcome auto-refund.
 - **Wheel:** creator opt-out path in setup, prize of 1–100 newly credited Birre, single winner, cancellation moves nothing.
 - **Impostor:** four players, role visibility, majority group win and split, impostor wins, administrator void and creator refund.
 - **Secret Santa:** one-to-one registration with no self-gift, secret guesses, reveal RPC refuses before the creator ends the game, 50 Birre per correct guesser, cancellation moves nothing.
@@ -55,9 +55,9 @@ The helpers are in `e2e/harness/time.ts` and `e2e/harness/fixtures.ts`; the raw 
 
 Image-based prompts (photo-date, proof, meme templates) use small locally generated JPEG fixtures uploaded through the existing server-side storage path.
 
-### Known gap found by the suite
+### Bet minimum decision (26 November 2026)
 
-`close_bet` was overridden by migration `20261125130000_allow_early_bet_close.sql`, which removed both the closing-time check and the "fewer than two bettors besides the creator" refund rule that `20261123250000_creator_bet_and_odds_fix.sql` had added. The intended rule is recorded as a `test.fixme` in `e2e/scenarios/games-bet.spec.ts` rather than silently asserted as working. Restoring it needs a **new** migration; applied migrations are immutable. This is a production behaviour gap, not a test-harness limitation.
+The earlier product rule required at least two bettors besides the creator. The product owner changed it to **at least one**. The suite asserts the new rule: a bet with exactly one other bettor resolves and pays normally. `close_bet` was already permissive, so no production migration is needed; with no other bettors there is no payout beyond returning the creator's own stake, and a result with no winning bets is still refunded.
 
 ## 6. Harness layout
 
