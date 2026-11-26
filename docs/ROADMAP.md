@@ -77,7 +77,12 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Profilo settings open from a gear icon on a dedicated `/profile/impostazioni` page; Gioca overview links to four dedicated section pages (decided 24 November 2026).
 - [X] Opt-in Web Push notifications for games, events, new season and new week (decided 24 November 2026).
 - [X] Fourth daily format **Make it Meme**: template pool, anonymous in-app captioning, one changeable vote, 10 Birre per vote (decided 24 November 2026).
+- [ ] Add automated multi-user bot QA (approved 26 November 2026; plan in [docs/QA_BOTS.md](QA_BOTS.md)).
 - [ ] Invite initial group and collect feedback.
+
+### Planned: multi-user bot QA (approved 26 November 2026)
+
+The approved plan in [docs/QA_BOTS.md](QA_BOTS.md) replaces testing with real friends by scripted bots on an isolated local Supabase stack. It adds several member bots plus one admin bot (no creator bot), covers every daily format, team challenge, special game, event, ranking and notification path, and bypasses time-based transitions by shifting stored deadlines in the test database and calling the existing trusted functions — without changing production logic. Coverage is split into a fast per-push `smoke` project and a full `deep` project run by a separate on-demand workflow. This is a plan only; no harness, scenarios, or workflow exist yet.
 
 ## Later / candidate features
 

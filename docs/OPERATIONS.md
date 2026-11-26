@@ -27,6 +27,7 @@ If automatic alerting is wanted later, it requires either a Vercel Pro upgrade o
 - **Weekly:** check Storage usage for `daily-photos`, `challenge-proof`, `meme-templates` and `meme-submissions`, and confirm expired images are being removed.
 - **Before inviting someone new:** send a test magic link to that address and confirm it arrives within a minute; Apple iCloud SMTP can throttle or delay unusual volumes.
 - **Before risky changes:** take a logical backup with `supabase db dump --remote > birre-dump.sql` and store it outside the repository.
+- **Before launch and after game/scoring changes (planned):** run the full multi-user bot QA suite described in [docs/QA_BOTS.md](QA_BOTS.md). Only the fast smoke project runs on every push; the deep suite and its on-demand workflow are not implemented yet.
 
 ## Backup and restore
 
