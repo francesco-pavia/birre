@@ -106,7 +106,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     const author = harness.members[0];
     const weekId = await forceTeamWeek(
       harness.db,
-      harness.adminBot,
+      harness.bots,
       {
         created_by: author.id,
         objective: "QA testa a testa",

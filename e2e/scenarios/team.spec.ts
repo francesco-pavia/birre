@@ -75,7 +75,7 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
 
   test("approved contributions and within-team results pay each member their team total", async () => {
     const [head, within] = await seeds(harness);
-    const weekId = await forceTeamWeek(harness.db, harness.adminBot, head, within);
+    const weekId = await forceTeamWeek(harness.db, harness.bots, head, within);
     const birreBot = await harnessMemberOfTeam(harness, weekId, "birre");
     const salsicceBot = await harnessMemberOfTeam(harness, weekId, "salsicce");
     expect(birreBot).toBeDefined();
@@ -126,7 +126,7 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
 
   test("equal head-to-head totals award 200 points to both teams", async () => {
     const [head, within] = await seeds(harness);
-    const weekId = await forceTeamWeek(harness.db, harness.adminBot, head, within);
+    const weekId = await forceTeamWeek(harness.db, harness.bots, head, within);
     const birreBot = await harnessMemberOfTeam(harness, weekId, "birre");
     const salsicceBot = await harnessMemberOfTeam(harness, weekId, "salsicce");
     expect(birreBot).toBeDefined();
@@ -156,7 +156,7 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
 
   test("no approved contributions pay no head-to-head points", async () => {
     const [head, within] = await seeds(harness);
-    const weekId = await forceTeamWeek(harness.db, harness.adminBot, head, within);
+    const weekId = await forceTeamWeek(harness.db, harness.bots, head, within);
     await finishCurrentWeek(harness.raw, harness.adminBot);
 
     const points = await teamPoints(harness, weekId);

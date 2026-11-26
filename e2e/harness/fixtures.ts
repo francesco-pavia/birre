@@ -1,6 +1,6 @@
 import type { Database } from "../../src/lib/supabase/database.types";
 import type { Bot } from "./bots";
-import type { Db } from "./env";
+import { unwrap, type Db } from "./env";
 
 type DailyEntryInsert = Database["public"]["Tables"]["daily_pool_entries"]["Insert"];
 type TeamEntryInsert = Database["public"]["Tables"]["team_challenge_entries"]["Insert"];
@@ -87,50 +87,66 @@ export async function forceDailyActivity(
   return activity.data as Record<string, unknown>;
 }
 
-/** Replaces the open team week with one whose two challenges are known. */
+/**
+ * Creates a fresh, open team week with deterministic assignments and two known
+ * challenges. A dedicated week avoids colliding with append-only score rows
+ * left by earlier scenarios; `ensure_current_team_week` is covered by smoke.
+ */
 export async function forceTeamWeek(
   db: Db,
-  bot: Bot,
+  bots: Bot[],
   head: Omit<TeamEntryInsert, "kind">,
   within: Omit<TeamEntryInsert, "kind">,
 ): Promise<string> {
-  // A previous scenario may have finalised a week with the same Zurich start
-  // and left assignments from deleted bots. Remove all week history in the
-  // local stack so `ensure_current_team_week` assigns only this harness's bots.
-  const none = "00000000-0000-0000-0000-000000000000";
-  await assertNoError(await db.from("team_challenge_contributions").delete().neq("id", none));
-  await assertNoError(await db.from("team_challenge_submissions").delete().neq("team_week_id", none));
-  await assertNoError(await db.from("team_score_transactions").delete().neq("id", none));
-  await assertNoError(await db.from("team_week_challenges").delete().neq("team_week_id", none));
-  await assertNoError(await db.from("team_assignments").delete().neq("team_week_id", none));
-  await assertNoError(await db.from("team_weeks").delete().neq("id", none));
+  const week = await db
+    .from("team_weeks")
+    .insert({
+      starts_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      ends_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      status: "open",
+    })
+    .select("id")
+    .single();
+  await assertNoError(week);
+  const weekId = unwrap(week).id;
 
   await assertNoError(
-    await db
-      .from("team_challenge_entries")
-      .update({ status: "withdrawn" })
-      .neq("id", "00000000-0000-0000-0000-000000000000"),
+    await db.from("team_assignments").insert(
+      bots.map((bot, index) => ({
+        team_week_id: weekId,
+        user_id: bot.id,
+        team: index % 2 === 0 ? ("birre" as const) : ("salsicce" as const),
+      })),
+    ),
   );
+
   for (const entry of [
     { ...head, kind: "head_to_head" as const },
     { ...within, kind: "within_team" as const },
   ]) {
+    const inserted = await db
+      .from("team_challenge_entries")
+      .insert({ ...entry, status: "active", drawn_cycle: null })
+      .select("id")
+      .single();
+    await assertNoError(inserted);
+
     await assertNoError(
-      await db
-        .from("team_challenge_entries")
-        .insert({ ...entry, status: "active", drawn_cycle: null }),
-    );
-  }
-  for (const kind of ["head_to_head", "within_team"] as const) {
-    await assertNoError(
-      await db.from("team_challenge_state").upsert({ kind, cycle: 1 }, { onConflict: "kind" }),
+      await db.from("team_week_challenges").insert({
+        team_week_id: weekId,
+        kind: entry.kind,
+        pool_entry_id: unwrap(inserted).id,
+        objective: entry.objective,
+        form: entry.form,
+        evidence: entry.evidence,
+        unit: entry.unit ?? null,
+        target: entry.target ?? null,
+        require_all_members: "require_all_members" in entry ? entry.require_all_members : false,
+      }),
     );
   }
 
-  const week = await bot.client.rpc("ensure_current_team_week");
-  await assertNoError(week);
-  if (!week.data) throw new Error("Team week was not created");
-  return week.data;
+  return weekId;
 }
 
 export type LedgerRow = Database["public"]["Tables"]["point_transactions"]["Row"];
