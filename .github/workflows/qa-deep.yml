@@ -1,0 +1,63 @@
+name: Deep bot QA
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize, opened]
+  push:
+    paths:
+      - "supabase/migrations/**"
+      - "src/lib/games/**"
+      - "src/lib/daily/**"
+      - "src/lib/team/**"
+      - "e2e/**"
+      - "playwright.config.ts"
+
+jobs:
+  deep-bot-suite:
+    name: Full multi-user bot suite
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Clean up any previous local stack
+        run: supabase stop --no-backup
+        continue-on-error: true
+      - run: supabase start
+      - run: supabase db reset
+      - run: supabase test db
+      - name: Expose local Supabase keys
+        run: |
+          supabase status -o json > supabase-status.json
+          echo "E2E_SUPABASE_URL=$(jq -r '.API_URL // .api_url' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "E2E_SUPABASE_ANON_KEY=$(jq -r '.anon_key // .ANON_KEY // .publishable_key' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "E2E_SUPABASE_SERVICE_KEY=$(jq -r '.service_role_key // .SERVICE_ROLE_KEY // .secret_key' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$(jq -r '.API_URL // .api_url' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(jq -r '.anon_key // .ANON_KEY // .publishable_key' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "SUPABASE_SECRET_KEY=$(jq -r '.service_role_key // .SERVICE_ROLE_KEY // .secret_key' supabase-status.json)" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000" >> "$GITHUB_ENV"
+          echo "CREATOR_EMAIL=creator@example.com" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_VAPID_PUBLIC_KEY=ci-public-key" >> "$GITHUB_ENV"
+          echo "VAPID_PRIVATE_KEY=ci-private-key" >> "$GITHUB_ENV"
+          echo "VAPID_SUBJECT=mailto:test@example.com" >> "$GITHUB_ENV"
+          echo "PUSH_CRON_SECRET=ci-cron-secret-not-a-real-secret" >> "$GITHUB_ENV"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e:deep
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-deep
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

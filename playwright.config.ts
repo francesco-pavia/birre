@@ -1,6 +1,12 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices, type ReporterDescription } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:3000";
+
+const reporters: ReporterDescription[] = [
+  ["html", { open: "never" }],
+  ["json", { outputFile: "test-results/results.json" }],
+  process.env.CI ? ["line"] : ["list"],
+];
 
 export default defineConfig({
   testDir: "./e2e",
@@ -8,7 +14,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   workers: 1,
-  reporter: process.env.CI ? "line" : "list",
+  reporter: reporters,
+  projects: [
+    { name: "smoke", grepInvert: /@deep/ },
+    { name: "deep", grep: /@deep/ },
+  ],
   timeout: 60_000,
   expect: { timeout: 10_000 },
   use: {

@@ -1,0 +1,247 @@
+import { expect, test } from "@playwright/test";
+
+import { unwrap } from "../harness/env";
+import { forceDailyActivity, ledger, sumReason, uploadJpeg } from "../harness/fixtures";
+import { createHarness, type Harness } from "../harness/scenario";
+import { closeDueActivity } from "../harness/time";
+
+test.describe("daily activities", { tag: "@deep" }, () => {
+  let harness: Harness;
+
+  test.beforeEach(async () => {
+    harness = await createHarness(4);
+  });
+
+  test.afterEach(async () => {
+    if (harness) await harness.cleanup();
+  });
+
+  test("a poll closes early, keeps one vote per member and pays the plurality bonus", async () => {
+    const author = harness.members[0];
+    const activity = await forceDailyActivity(harness.db, harness.adminBot, "poll", {
+      created_by: author.id,
+      title: "QA sondaggio",
+      options: ["Birre", "Salsicce"],
+    });
+    const activityId = activity.id as string;
+
+    // The first bot changes its mind; only the first vote is rewarded.
+    const first = harness.bots[0];
+    expect(
+      (await first.client.rpc("vote_daily_poll", { p_activity_id: activityId, p_option_index: 1 }))
+        .error,
+    ).toBeNull();
+    expect(
+      (await first.client.rpc("vote_daily_poll", { p_activity_id: activityId, p_option_index: 0 }))
+        .error,
+    ).toBeNull();
+
+    for (const bot of harness.bots.slice(1)) {
+      const vote = await bot.client.rpc("vote_daily_poll", {
+        p_activity_id: activityId,
+        p_option_index: 0,
+      });
+      expect(vote.error).toBeNull();
+    }
+
+    const closed = await harness.db
+      .from("daily_activities")
+      .select("status")
+      .eq("id", activityId)
+      .single();
+    expect(unwrap(closed).status).toBe("closed");
+
+    for (const bot of harness.bots) {
+      const rows = await ledger(harness.db, bot.id);
+      expect(sumReason(rows, "daily_poll_vote")).toBe(25);
+      expect(sumReason(rows, "daily_poll_bonus")).toBe(25);
+    }
+  });
+
+  test("a tied poll closes without a bonus", async () => {
+    const author = harness.members[0];
+    const activity = await forceDailyActivity(harness.db, harness.adminBot, "poll", {
+      created_by: author.id,
+      title: "QA pareggio",
+      options: ["Birre", "Salsicce"],
+    });
+    const activityId = activity.id as string;
+
+    for (const [index, bot] of harness.bots.slice(0, 4).entries()) {
+      const vote = await bot.client.rpc("vote_daily_poll", {
+        p_activity_id: activityId,
+        p_option_index: index % 2,
+      });
+      expect(vote.error).toBeNull();
+    }
+
+    await closeDueActivity(harness.raw, harness.adminBot);
+
+    for (const bot of harness.bots.slice(0, 4)) {
+      const rows = await ledger(harness.db, bot.id);
+      expect(sumReason(rows, "daily_poll_vote")).toBe(25);
+      expect(sumReason(rows, "daily_poll_bonus")).toBe(0);
+    }
+  });
+
+  test("a photo hides the answer until close and pays correct guesses 50 Birre", async () => {
+    const author = harness.members[0];
+    const photoPath = `qa/${harness.runId}/photo.jpg`;
+    await uploadJpeg(harness.db, "daily-photos", photoPath);
+
+    const activity = await forceDailyActivity(harness.db, harness.adminBot, "photo", {
+      created_by: author.id,
+      title: "QA foto del giorno",
+      photo_path: photoPath,
+      answer_month: 6,
+      answer_year: 2024,
+    });
+    const activityId = activity.id as string;
+
+    for (const [bot, month, year] of [
+      [harness.members[0], 6, 2024],
+      [harness.members[1], 6, 2024],
+      [harness.members[2], 1, 2020],
+    ] as const) {
+      const guess = await bot.client.rpc("guess_daily_photo", {
+        p_activity_id: activityId,
+        p_month: month,
+        p_year: year,
+      });
+      expect(guess.error).toBeNull();
+    }
+
+    const open = await harness.adminBot.client.rpc("get_daily_activity");
+    expect(open.error).toBeNull();
+    expect((open.data as Record<string, unknown>).answerMonth).toBeNull();
+
+    await closeDueActivity(harness.raw, harness.adminBot);
+
+    const closed = await harness.adminBot.client.rpc("get_daily_activity");
+    expect(closed.error).toBeNull();
+    const payload = closed.data as Record<string, unknown>;
+    expect(payload.answerMonth).toBe(6);
+    expect(payload.answerYear).toBe(2024);
+
+    for (const bot of [harness.members[0], harness.members[1]]) {
+      expect(sumReason(await ledger(harness.db, bot.id), "daily_photo_correct")).toBe(50);
+    }
+    expect(sumReason(await ledger(harness.db, harness.members[2].id), "daily_photo_correct")).toBe(0);
+  });
+
+  test("a rejected custom completion can be resubmitted and approved once", async () => {
+    const author = harness.members[0];
+    const activity = await forceDailyActivity(harness.db, harness.adminBot, "custom", {
+      created_by: author.id,
+      title: "QA sfida con revisione",
+      challenge_form: "numeric",
+      challenge_evidence: "numeric_result",
+      challenge_objective: "Fai 10 passi",
+      challenge_unit: "passi",
+      challenge_target: 10,
+      challenge_reward: 50,
+    });
+    const activityId = activity.id as string;
+
+    const first = await author.client.rpc("submit_daily_challenge", {
+      p_activity_id: activityId,
+      p_value: 12,
+    });
+    expect(first.error).toBeNull();
+
+    const rejected = await harness.adminBot.client.rpc("review_daily_challenge", {
+      p_activity_id: activityId,
+      p_user_id: author.id,
+      p_approved: false,
+      p_note: "Riprova",
+    });
+    expect(rejected.error).toBeNull();
+    expect(sumReason(await ledger(harness.db, author.id), "daily_custom_reward")).toBe(0);
+
+    const resubmitted = await author.client.rpc("submit_daily_challenge", {
+      p_activity_id: activityId,
+      p_value: 13,
+    });
+    expect(resubmitted.error).toBeNull();
+
+    const approved = await harness.adminBot.client.rpc("review_daily_challenge", {
+      p_activity_id: activityId,
+      p_user_id: author.id,
+      p_approved: true,
+    });
+    expect(approved.error).toBeNull();
+    expect(sumReason(await ledger(harness.db, author.id), "daily_custom_reward")).toBe(50);
+  });
+
+  test("memes are anonymous until close, cannot be self-voted and pay per vote", async () => {
+    const templatePath = `qa/${harness.runId}/template.jpg`;
+    await uploadJpeg(harness.db, "meme-templates", templatePath);
+
+    const activity = await forceDailyActivity(harness.db, harness.adminBot, "meme", {
+      created_by: harness.members[0].id,
+      title: "QA meme del giorno",
+      meme_path: templatePath,
+    });
+    const activityId = activity.id as string;
+
+    for (const [index, bot] of harness.members.slice(0, 3).entries()) {
+      const path = `qa/${harness.runId}/meme-${index}.jpg`;
+      await uploadJpeg(harness.db, "meme-submissions", path);
+      const submitted = await bot.client.rpc("submit_daily_meme", {
+        p_activity_id: activityId,
+        p_object_path: path,
+        p_top_text: `Testa ${index}`,
+        p_bottom_text: "QA",
+      });
+      expect(submitted.error).toBeNull();
+    }
+
+    const open = await harness.members[0].client.rpc("get_daily_activity");
+    const openMemes = (open.data as Record<string, unknown>).memes as Record<string, unknown>[];
+    expect(openMemes.every((meme) => meme.authorName === undefined || meme.authorName === null)).toBe(
+      true,
+    );
+
+    const own = await harness.db
+      .from("daily_memes")
+      .select("id")
+      .eq("activity_id", activityId)
+      .eq("user_id", harness.members[0].id)
+      .single();
+    expect(own.error).toBeNull();
+    const selfVote = await harness.members[0].client.rpc("vote_daily_meme", {
+      p_activity_id: activityId,
+      p_meme_id: own.data?.id ?? "",
+    });
+    expect(selfVote.error).not.toBeNull();
+
+    const voters = [
+      [harness.members[0], 1],
+      [harness.members[1], 2],
+      [harness.members[2], 0],
+      [harness.adminBot, 0],
+    ] as const;
+    for (const [voter, target] of voters) {
+      const ids = await harness.db
+        .from("daily_memes")
+        .select("id")
+        .eq("activity_id", activityId);
+      const targetId = unwrap(ids)[target].id;
+      const vote = await voter.client.rpc("vote_daily_meme", {
+        p_activity_id: activityId,
+        p_meme_id: targetId,
+      });
+      expect(vote.error).toBeNull();
+    }
+
+    await closeDueActivity(harness.raw, harness.adminBot);
+
+    expect(sumReason(await ledger(harness.db, harness.members[0].id), "daily_meme_vote")).toBe(20);
+    expect(sumReason(await ledger(harness.db, harness.members[1].id), "daily_meme_vote")).toBe(10);
+    expect(sumReason(await ledger(harness.db, harness.members[2].id), "daily_meme_vote")).toBe(10);
+
+    const closed = await harness.members[0].client.rpc("get_daily_activity");
+    const closedMemes = (closed.data as Record<string, unknown>).memes as Record<string, unknown>[];
+    expect(closedMemes.some((meme) => typeof meme.authorName === "string")).toBe(true);
+  });
+});

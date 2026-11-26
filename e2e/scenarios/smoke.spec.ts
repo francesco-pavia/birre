@@ -1,0 +1,132 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { signInBotPage } from "../harness/bots";
+import { unwrap } from "../harness/env";
+import { acceptInvitesAndStart, gameNet } from "../harness/games";
+import { forceDailyActivity, forceTeamWeek, ledger, sumReason } from "../harness/fixtures";
+import { createHarness, fundBots, type Harness } from "../harness/scenario";
+import { finishCurrentWeek } from "../harness/time";
+
+test.describe("bot QA smoke", { tag: "@smoke" }, () => {
+  let harness: Harness;
+
+  test.beforeEach(async () => {
+    harness = await createHarness(4);
+  });
+
+  test.afterEach(async () => {
+    if (harness) await harness.cleanup();
+  });
+
+  test("the admin bot approves a daily challenge through Gestione", async ({ page }: { page: Page }) => {
+    const member = harness.members[0];
+    const activity = await forceDailyActivity(harness.db, harness.adminBot, "custom", {
+      created_by: member.id,
+      title: "QA sfida giornaliera",
+      challenge_form: "numeric",
+      challenge_evidence: "numeric_result",
+      challenge_objective: "Fai 10 passi",
+      challenge_unit: "passi",
+      challenge_target: 10,
+      challenge_reward: 25,
+    });
+    const activityId = activity.id as string;
+
+    const submitted = await member.client.rpc("submit_daily_challenge", {
+      p_activity_id: activityId,
+      p_value: 12,
+    });
+    expect(submitted.error).toBeNull();
+
+    await signInBotPage(page, harness.adminBot, harness.db);
+    await page.goto("/admin");
+    await page
+      .locator(".admin-collapsible")
+      .filter({ hasText: "Completamenti da revisionare" })
+      .locator("summary")
+      .click();
+
+    const item = page.locator(".review-item").filter({ hasText: harness.label(0) });
+    await expect(item).toBeVisible();
+    await item.getByRole("button", { name: "Approva" }).click();
+    await expect(page.getByText("Completamento approvato.")).toBeVisible();
+
+    const rows = await ledger(harness.db, member.id);
+    expect(sumReason(rows, "daily_custom_reward")).toBe(25);
+  });
+
+  test("a bet resolves and pays the winner proportionally", async () => {
+    await fundBots(harness, 500);
+    const [creator, first, second] = harness.members;
+
+    const created = await creator.client.rpc("create_bet", {
+      p_title: "QA scommessa",
+      p_options: ["Birre", "Salsicce"],
+      p_closes_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      p_invitees: [first.id, second.id],
+      p_creator_plays: true,
+    });
+    expect(created.error).toBeNull();
+    const gameId = unwrap(created);
+
+    await acceptInvitesAndStart([first, second], creator, gameId);
+
+    for (const [bot, option, stake] of [
+      [creator, 0, 100],
+      [first, 0, 100],
+      [second, 1, 50],
+    ] as const) {
+      const placed = await bot.client.rpc("place_bet", {
+        p_game_id: gameId,
+        p_option: option,
+        p_stake: stake,
+      });
+      expect(placed.error).toBeNull();
+    }
+
+    expect((await creator.client.rpc("close_bet", { p_game_id: gameId })).error).toBeNull();
+    expect(
+      (
+        await creator.client.rpc("record_bet_outcome", {
+          p_game_id: gameId,
+          p_option: 0,
+          p_refund: false,
+        })
+      ).error,
+    ).toBeNull();
+
+    expect(await gameNet(harness.db, gameId, creator.id)).toBe(25);
+    expect(await gameNet(harness.db, gameId, first.id)).toBe(25);
+    expect(await gameNet(harness.db, gameId, second.id)).toBe(-50);
+  });
+
+  test("a team week finalizes once its deadline is advanced", async () => {
+    const author = harness.members[0];
+    const weekId = await forceTeamWeek(
+      harness.db,
+      harness.adminBot,
+      {
+        created_by: author.id,
+        objective: "QA testa a testa",
+        form: "numeric",
+        evidence: "numeric_result",
+        unit: "passi",
+        target: 100,
+      },
+      {
+        created_by: author.id,
+        objective: "QA dentro squadra",
+        form: "numeric",
+        evidence: "numeric_result",
+        unit: "passi",
+        target: 100,
+        require_all_members: false,
+      },
+    );
+
+    await finishCurrentWeek(harness.raw, harness.adminBot);
+    const week = await harness.db.from("team_weeks").select("status").eq("id", weekId).single();
+    expect(week.error).toBeNull();
+    expect(unwrap(week).status).toBe("finalized");
+  });
+});

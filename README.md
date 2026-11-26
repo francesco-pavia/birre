@@ -24,7 +24,7 @@ The project is being designed as a **Progressive Web App (PWA)**: usable from a 
 - [Agent workflow](docs/agents/WORKFLOW.md)
 - [Task template](docs/agents/TASK_TEMPLATE.md)
 - [Architecture decisions](docs/decisions/)
-- [Automated bot QA (approved plan)](docs/QA_BOTS.md)
+- [Automated bot QA](docs/QA_BOTS.md)
 
 ## Project status
 
@@ -73,7 +73,7 @@ npm run verify
 
 That runs lint, type checking, and a production build in one go. The same commands are available individually as `npm run lint`, `npm run typecheck`, and `npm run build`.
 
-`npm run test:e2e` runs the Playwright journeys against the local Supabase stack from `E2E_SUPABASE_*`. An **approved plan, not yet implemented**, extends this into multiple scripted member bots plus an admin bot so every game can be tested without involving real friends; it also splits fast per-push smoke coverage from a full on-demand suite. See [docs/QA_BOTS.md](docs/QA_BOTS.md).
+`npm run test:e2e` runs the Playwright **smoke** journeys against the local Supabase stack from `E2E_SUPABASE_*`. `npm run test:e2e:deep` runs the full multi-user bot suite: scripted member bots plus an admin bot exercise every game and scoring flow without involving real friends. See [docs/QA_BOTS.md](docs/QA_BOTS.md) for the harness, time-travel rules, and the split between per-push smoke coverage and the on-demand deep workflow.
 
 Database policy tests require Docker: `supabase start`, `supabase db reset`, and `supabase test db`.
 
