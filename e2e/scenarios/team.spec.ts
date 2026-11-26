@@ -107,15 +107,19 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
 
     await approveAll(harness, weekId);
 
+    const pointsBeforeClose = await teamPoints(harness, weekId);
+    expect(
+      pointsBeforeClose.filter((row) => row.reason === "within_team" && row.points === 200),
+    ).toHaveLength(2);
+    // Head-to-head points are awarded when the week is finalised, not on approval.
+    expect(pointsBeforeClose.filter((row) => row.reason === "head_to_head")).toHaveLength(0);
+
+    await finishCurrentWeek(harness.raw, harness.adminBot);
+
     const points = await teamPoints(harness, weekId);
-    expect(points.filter((row) => row.reason === "within_team" && row.points === 200)).toHaveLength(
-      2,
-    );
     const headAward = points.find((row) => row.reason === "head_to_head");
     expect(headAward?.team).toBe("birre");
     expect(headAward?.points).toBe(200);
-
-    await finishCurrentWeek(harness.raw, harness.adminBot);
 
     for (const bot of harness.bots) {
       const team = await teamOf(weekId, bot.id, harness.db);
@@ -142,6 +146,7 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
       expect(contributed.error).toBeNull();
     }
     await approveAll(harness, weekId);
+    await finishCurrentWeek(harness.raw, harness.adminBot);
 
     const points = await teamPoints(harness, weekId);
     expect(points.filter((row) => row.reason === "head_to_head")).toHaveLength(2);
@@ -149,7 +154,6 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
       true,
     );
 
-    await finishCurrentWeek(harness.raw, harness.adminBot);
     const week = await harness.db.from("team_weeks").select("status").eq("id", weekId).single();
     expect(unwrap(week).status).toBe("finalized");
   });
