@@ -525,7 +525,7 @@ insert into public.point_transactions
   (user_id, amount, reason, season_month, note, created_at)
 select '11111111-1111-1111-1111-111111111111', 1, 'correction', '2026-11-01',
        'Recente ' || seq.n,
-       '2026-11-20T12:00:00Z'::timestamptz + seq.n * interval '1 hour'
+       now() + seq.n * interval '1 hour'
 from generate_series(1, 6) as seq(n);
 
 select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');

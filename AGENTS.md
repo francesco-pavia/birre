@@ -53,6 +53,7 @@ The documentation is a working source of truth. If it conflicts with the code, d
 - Commit with clear, conventional messages.
 - Open a pull request only when requested or when a task explicitly requires review before integration.
 - If a task overlaps with another active task, stop and coordinate rather than editing the same files concurrently.
+- After pushing, check the CI run (for example `gh run list --branch main`, then `gh run view`/`gh run watch`) and report the result. Fix failed checks before reporting the task complete.
 
 ## 6. Definition of done
 
