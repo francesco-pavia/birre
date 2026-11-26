@@ -100,7 +100,7 @@ export default async function ProfilePage() {
         </section>
 
         <section className="panel ledger-panel">
-          <SectionHeading title="Movimenti Birre" />
+          <SectionHeading eyebrow="RECENTI" title="Movimenti Birre" />
 
           {ledger.length === 0 ? (
             <p className="muted">

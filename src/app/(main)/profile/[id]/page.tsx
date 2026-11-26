@@ -91,9 +91,6 @@ export default async function InspectProfilePage({
               </div>
             ))
           )}
-          <p className="muted privacy-note">
-            Ultimi 5 movimenti, visibili a tutti i membri del gruppo.
-          </p>
         </section>
 
         <section className="panel">

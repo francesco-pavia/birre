@@ -1,6 +1,6 @@
-import { RoleBadge } from "@/components/role-badge";
 import { PageHeading } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/identity";
+import { ROLE_LABELS } from "@/lib/auth/roles";
 import { getPendingChallengeReviews } from "@/lib/daily/review";
 import { getStartedGames } from "@/lib/games/data";
 import { getAdminPoolEntries } from "@/lib/pool/data";
@@ -134,8 +134,9 @@ export default async function AdminPage() {
                       {displayName}
                       {isSelf ? " (tu)" : ""}
                     </strong>
-                    <RoleBadge role={membership.role} />
-                    <small>dal {formatDate(membership.joined_at)}</small>
+                    <small>
+                      {ROLE_LABELS[membership.role]} · dal {formatDate(membership.joined_at)}
+                    </small>
                   </div>
                   {isActive ? (
                     <MemberControls

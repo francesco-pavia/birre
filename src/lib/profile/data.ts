@@ -105,26 +105,24 @@ export const getAvatarUrl = cache(async (userId: string): Promise<string | null>
   return data?.avatar_path ? await signProfilePhoto(data.avatar_path) : null;
 });
 
-/** Active members for links to their inspectable profiles. */
+/** Active members with their group-visible role, for directory and ranking labels. */
 export async function getMemberDirectory(): Promise<
-  { id: string; displayName: string; nickname: string | null }[]
+  { id: string; displayName: string; nickname: string | null; role: MemberRole }[]
 > {
   const supabase = await createClient();
 
   const [memberships, profiles] = await Promise.all([
-    supabase.from("memberships").select("user_id").eq("status", "active"),
+    supabase.from("memberships").select("user_id, role").eq("status", "active"),
     supabase.from("profiles").select("id, display_name, nickname"),
   ]);
 
   if (memberships.error) throw new Error(memberships.error.message);
   if (profiles.error) throw new Error(profiles.error.message);
 
-  const activeIds = new Set(memberships.data.map((row) => row.user_id));
-  return profiles.data
-    .filter((row) => activeIds.has(row.id))
-    .map((row) => ({
-      id: row.id,
-      displayName: row.display_name,
-      nickname: row.nickname,
-    }));
+  const roleById = new Map(memberships.data.map((row) => [row.user_id, row.role] as const));
+  return profiles.data.flatMap((row) => {
+    const role = roleById.get(row.id);
+    if (!role) return [];
+    return [{ id: row.id, displayName: row.display_name, nickname: row.nickname, role }];
+  });
 }

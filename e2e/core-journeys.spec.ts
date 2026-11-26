@@ -144,6 +144,7 @@ test("a member can edit their profile", async ({ page }) => {
   await expect(
     page.locator(".signed-in").getByRole("button", { name: "Bevitore Semplice" }),
   ).toBeVisible();
+  await expect(page.locator(".ledger-panel").getByText("RECENTI")).toBeVisible();
   const roleBadge = page.locator(".profile-card").getByRole("button", { name: "Bevitore Semplice" });
   const profileMotto = page.locator(".profile-card").getByText("Bevo, quindi sono.");
   await expect(roleBadge).toHaveAttribute("aria-expanded", "false");
@@ -188,6 +189,15 @@ test("a member can open the ranking and their profile", async ({ page }) => {
   await expect(page.getByText("ALL-TIME")).toBeVisible();
   await expect(page.getByText(/pari merito/i)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Classifica assoluta", level: 2 })).toBeVisible();
+  await expect(
+    page.locator(".ranking-panel").getByText(/Bevitore Semplice/).first(),
+  ).toBeVisible();
+  await expect(
+    page.locator(".all-time-panel").getByText(/Bevitore Semplice/).first(),
+  ).toBeVisible();
+  await expect(page.locator(".weekly-panel")).toContainText(
+    /Mastro Birraio|Salsicciaro Maggiore|Bevitore Semplice/,
+  );
 
   const inspect = await page.goto(`/profile/${userId}`);
   expect(inspect?.status()).toBe(200);
@@ -204,6 +214,7 @@ test("a member can open the ranking and their profile", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Movimenti Birre" })).toBeVisible();
   await expect(page.getByText("Nessun movimento ancora.")).toBeVisible();
+  await expect(page.getByText("Ultimi 5 movimenti, visibili a tutti i membri del gruppo.")).toHaveCount(0);
 
   const profile = await page.goto("/profile");
   expect(profile?.status()).toBe(200);

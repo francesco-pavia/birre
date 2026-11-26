@@ -3,6 +3,8 @@ import Link from "next/link";
 import { MemberAvatar } from "@/components/member-avatar";
 import { SeasonEmblem } from "@/components/season-emblem";
 import { PageHeading, SectionHeading } from "@/components/ui";
+import { ROLE_LABELS } from "@/lib/auth/roles";
+import { getMemberDirectory } from "@/lib/profile/data";
 import { getRankingOverview, type LeaderboardRow } from "@/lib/scoring/data";
 import {
   TEAM_LABELS,
@@ -10,7 +12,7 @@ import {
   formatBirre,
   formatWeekRange,
 } from "@/lib/scoring/format";
-import type { TeamName } from "@/lib/supabase/database.types";
+import type { MemberRole, TeamName } from "@/lib/supabase/database.types";
 
 const TEAM_TEXT_CLASS: Record<TeamName, string> = {
   birre: "birre-text",
@@ -27,14 +29,14 @@ const TEAM_CARD_CLASS: Record<TeamName, string> = {
   salsicce: "salsicce-team",
 };
 
-function RankRow({ row }: { row: LeaderboardRow }) {
+function RankRow({ row, role }: { row: LeaderboardRow; role?: MemberRole }) {
   return (
     <li>
       <span className="rank-number">{row.position}</span>
       <MemberAvatar userId={row.userId} displayName={row.displayName} />
       <span className="rank-name">
         <Link href={`/profile/${row.userId}`}>{row.displayName}</Link>
-        {row.isViewer ? <small>Tu</small> : null}
+        {role ? <small>{ROLE_LABELS[role]}{row.isViewer ? " · Tu" : ""}</small> : null}
       </span>
       <strong>{formatBirre(row.score)}</strong>
     </li>
@@ -42,7 +44,11 @@ function RankRow({ row }: { row: LeaderboardRow }) {
 }
 
 export default async function RankingPage() {
-  const { month, leaderboard, allTimeLeaderboard, teamWeek } = await getRankingOverview();
+  const [{ month, leaderboard, allTimeLeaderboard, teamWeek }, directory] = await Promise.all([
+    getRankingOverview(),
+    getMemberDirectory(),
+  ]);
+  const roles = new Map(directory.map((member) => [member.id, member.role] as const));
   const weekRange = formatWeekRange(teamWeek.startsAt, teamWeek.endsAt);
   const teamOrder: TeamName[] = ["birre", "salsicce"];
 
@@ -62,7 +68,7 @@ export default async function RankingPage() {
           ) : (
             <ol className="ranking-list">
               {leaderboard.map((row) => (
-                <RankRow row={row} key={row.userId} />
+                <RankRow row={row} role={roles.get(row.userId)} key={row.userId} />
               ))}
             </ol>
           )}
@@ -98,11 +104,13 @@ export default async function RankingPage() {
                     {members.length === 0
                       ? "Nessun membro assegnato"
                       : members
-                          .map((member) =>
-                            member.isViewer
-                              ? `${member.displayName} (tu)`
-                              : member.displayName,
-                          )
+                          .map((member) => {
+                            const role = roles.get(member.userId);
+                            const label = role
+                              ? `${member.displayName} · ${ROLE_LABELS[role]}`
+                              : member.displayName;
+                            return member.isViewer ? `${label} (tu)` : label;
+                          })
                           .join(" · ")}
                   </span>
                 </p>
@@ -125,7 +133,7 @@ export default async function RankingPage() {
           ) : (
             <ol className="ranking-list">
               {allTimeLeaderboard.map((row) => (
-                <RankRow row={row} key={row.userId} />
+                <RankRow row={row} role={roles.get(row.userId)} key={row.userId} />
               ))}
             </ol>
           )}
