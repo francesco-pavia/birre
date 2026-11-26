@@ -39,7 +39,7 @@ export function SeasonBadge({
 }) {
   const tier = tierFor(badge.position);
   const month = formatMonthLabel(badge.seasonMonth);
-  const label = `${formatRank(badge.position)} posto — ${month} · ${formatBirre(badge.score)} 🍺 · ${tier.label}`;
+  const label = `${formatRank(badge.position)} posto — ${month} · ${formatBirre(badge.score)} · ${tier.label}`;
 
   return (
     <span
@@ -55,7 +55,7 @@ export function SeasonBadge({
         <span className="season-badge__tier">{tier.label}</span>
         <small className="season-badge__month">{month}</small>
         {size === "lg" ? (
-          <span className="season-badge__score">{formatBirre(badge.score)} 🍺</span>
+          <span className="season-badge__score">{formatBirre(badge.score)}</span>
         ) : null}
       </span>
     </span>

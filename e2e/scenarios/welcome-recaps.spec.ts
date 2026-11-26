@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { signInBotPage } from "../harness/bots";
 import { unwrap } from "../harness/env";
 import { createHarness, type Harness } from "../harness/scenario";
-import { closeCurrentSeason, finishCurrentWeek } from "../harness/time";
+import { closeCurrentSeason } from "../harness/time";
 
 test.describe("welcome recaps", { tag: "@deep" }, () => {
   let harness: Harness;
@@ -28,31 +28,61 @@ test.describe("welcome recaps", { tag: "@deep" }, () => {
       .in("user_id", ids);
     expect(joined.error).toBeNull();
 
-    const ensured = await harness.adminBot.client.rpc("ensure_current_team_week");
-    expect(ensured.error).toBeNull();
-    await finishCurrentWeek(harness.db, harness.adminBot);
-
-    const finalized = await harness.db
+    // Build two isolated, ordered weeks: a just-finished one with a known
+    // winner, and the open week whose assignments the recap presents. Other
+    // scenarios share the local database, so do not rely on today's real week.
+    const now = Date.now();
+    const lastWeek = await harness.db
       .from("team_weeks")
+      .insert({
+        starts_at: new Date(now - 95 * 60 * 1000).toISOString(),
+        ends_at: new Date(now - 35 * 60 * 1000).toISOString(),
+        status: "finalized",
+        finalized_at: new Date(now - 35 * 60 * 1000).toISOString(),
+      })
       .select("id")
-      .eq("status", "finalized")
-      .order("starts_at", { ascending: false })
-      .limit(1)
       .single();
-    expect(finalized.error).toBeNull();
-    if (!finalized.data) throw new Error("No finalized team week");
+    expect(lastWeek.error).toBeNull();
+    if (!lastWeek.data) throw new Error("Could not create the finished week");
+
+    const lastAssignments = await harness.db.from("team_assignments").insert(
+      ids.map((id, index) => ({
+        team_week_id: lastWeek.data.id,
+        user_id: id,
+        team: index % 2 === 0 ? ("birre" as const) : ("salsicce" as const),
+      })),
+    );
+    expect(lastAssignments.error).toBeNull();
 
     const score = await harness.db.from("team_score_transactions").insert({
-      team_week_id: finalized.data.id,
+      team_week_id: lastWeek.data.id,
       team: "birre",
       points: 200,
       reason: "correction",
     });
     expect(score.error).toBeNull();
 
-    // The new assignment is the one the recap presents for the coming week.
-    const next = await harness.members[1].client.rpc("ensure_current_team_week");
-    expect(next.error).toBeNull();
+    const currentWeek = await harness.db
+      .from("team_weeks")
+      .insert({
+        starts_at: new Date(now - 30 * 60 * 1000).toISOString(),
+        ends_at: new Date(now + 6 * 24 * 60 * 60 * 1000).toISOString(),
+        status: "open",
+        finalized_at: null,
+      })
+      .select("id")
+      .single();
+    expect(currentWeek.error).toBeNull();
+    if (!currentWeek.data) throw new Error("Could not create the current week");
+
+    const currentAssignments = await harness.db.from("team_assignments").insert(
+      ids.map((id, index) => ({
+        team_week_id: currentWeek.data.id,
+        user_id: id,
+        team: index % 2 === 0 ? ("birre" as const) : ("salsicce" as const),
+      })),
+    );
+    expect(currentAssignments.error).toBeNull();
 
     await closeCurrentSeason(harness.db, harness.adminBot);
 

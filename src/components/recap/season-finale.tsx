@@ -58,7 +58,7 @@ export function SeasonFinale({ data }: { data: SeasonRecapData }) {
                 {row.displayName}
                 {row.isViewer ? <span className="recap-you"> · tu</span> : null}
               </span>
-              <strong>{formatBirre(row.score)} 🍺</strong>
+              <strong>{formatBirre(row.score)}</strong>
             </li>
           ))}
         </ol>

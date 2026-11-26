@@ -54,7 +54,7 @@ export function WeeklyRecap({ data }: { data: WeeklyRecapData }) {
                     {TEAM_LABELS[team]}
                   </span>
                   <strong className="recap-team-score">
-                    {formatBirre(data.scores[team])} 🍺
+                    {formatBirre(data.scores[team])}
                   </strong>
                 </div>
                 {won ? (
