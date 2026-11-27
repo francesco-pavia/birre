@@ -95,7 +95,7 @@ test.describe("welcome recaps", { tag: "@deep" }, () => {
 
     await dialog.getByRole("button", { name: "Continua" }).click();
 
-    await expect(dialog.getByText("Che stagione!")).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: "Che stagione!" })).toBeVisible();
     await expect(dialog.getByText("Classifica finale")).toBeVisible();
     await expect(
       dialog.getByRole("heading", { name: "Gennaio 2020" }),
