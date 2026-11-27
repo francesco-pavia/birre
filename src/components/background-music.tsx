@@ -2,7 +2,11 @@
 
 import { useEffect } from "react";
 
-import { getMusicPlayer, getMusicSnapshot } from "@/lib/ui/background-music";
+import {
+  getMusicPlayer,
+  getMusicSnapshot,
+  resumeMusicContext,
+} from "@/lib/ui/background-music";
 
 /** Mounted once in the root layout so music survives client-side navigation. */
 export function BackgroundMusic() {
@@ -21,6 +25,7 @@ export function BackgroundMusic() {
       if (document.hidden) {
         audio.pause();
       } else if (getMusicSnapshot()) {
+        resumeMusicContext();
         void audio.play().catch(() => {});
       }
     }
