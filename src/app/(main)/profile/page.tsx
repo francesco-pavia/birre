@@ -30,6 +30,7 @@ export default async function ProfilePage() {
   ]);
 
   const displayName = identity.profile?.displayName ?? identity.email ?? "Membro";
+  const nickname = ownProfile?.nickname?.trim() || null;
   const initial = Array.from(displayName)[0]?.toUpperCase() ?? "?";
 
   return (
@@ -71,7 +72,8 @@ export default async function ProfilePage() {
               <span className="profile-avatar">{initial}</span>
             )}
             <div>
-              <h2>{displayName}</h2>
+              <h2>{nickname ?? displayName}</h2>
+              {nickname ? <p>{displayName}</p> : null}
               <RoleBadge role={identity.membership.role} />
               {identity.email ? <p>{identity.email}</p> : null}
             </div>
