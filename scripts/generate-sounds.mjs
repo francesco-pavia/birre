@@ -1,5 +1,5 @@
 /**
- * Generates the five short sound effects used by the centralized sound manager.
+ * Generates the short sound effects used by the centralized sound manager.
  * No dependencies and no external audio sources: the output is deterministic,
  * dependency-free PCM WAV that can be committed with the app.
  *
@@ -49,20 +49,84 @@ function generate(duration, render) {
   return normalize(samples);
 }
 
-/** Short wooden tap: a low thump with a dry, filtered knock on top. */
+/** Soft neutral UI tick for ordinary buttons: a brief high, quiet blip. */
 function click() {
-  let lp = 0;
+  let hpInput = 0;
+  let hpOutput = 0;
+  return generate(0.06, (time) => {
+    const body = tone(880, time) * Math.exp(-time / 0.012) * 0.4;
+    const raw = noise();
+    hpOutput = highPass(hpInput, hpOutput, raw, 3200);
+    hpInput = raw;
+    const tick = hpOutput * Math.exp(-time / 0.004) * 0.22;
+    return (body + tick) * Math.min(1, time / 0.001);
+  });
+}
+
+/** Soft mechanical tick for Salva/submit: two short switch-like transients. */
+function submit() {
+  const taps = [
+    { at: 0, frequency: 1150, amplitude: 0.5 },
+    { at: 0.022, frequency: 920, amplitude: 0.32 },
+  ];
   let hpInput = 0;
   let hpOutput = 0;
   return generate(0.09, (time) => {
-    const attack = Math.min(1, time / 0.0015);
-    const body = tone(185, time) * Math.exp(-time / 0.022) * 0.55;
-    lp = lowPass(lp, noise(), 1900);
-    hpOutput = highPass(hpInput, hpOutput, lp, 260);
+    let sample = 0;
+    for (const tap of taps) {
+      const local = time - tap.at;
+      if (local < 0) continue;
+      sample += tone(tap.frequency, local) * Math.exp(-local / 0.011) * tap.amplitude;
+    }
+    const raw = noise();
+    hpOutput = highPass(hpInput, hpOutput, raw, 2600);
+    hpInput = raw;
+    sample += hpOutput * Math.exp(-time / 0.006) * 0.14;
+    return sample * Math.min(1, time / 0.001);
+  });
+}
+
+/** Subtle page flick for navigation: a quiet, filtered paper-like sweep. */
+function navigate() {
+  const duration = 0.22;
+  let lp = 0;
+  let hpInput = 0;
+  let hpOutput = 0;
+  return generate(duration, (time) => {
+    lp = lowPass(lp, noise(), 2600);
+    hpOutput = highPass(hpInput, hpOutput, lp, 520);
     hpInput = lp;
-    const knock = hpOutput * Math.exp(-time / 0.012) * 0.85;
-    const tick = noise() * Math.exp(-time / 0.0035) * 0.12;
-    return (body + knock + tick) * attack;
+    const envelope = Math.pow(Math.sin((Math.PI * time) / duration), 2);
+    const body = tone(620, time) * Math.exp(-time / 0.055) * 0.08;
+    return hpOutput * envelope * 1.1 + body;
+  });
+}
+
+/** Mechanical gear ratchet for Impostazioni and Gestione: a row of tiny clicks. */
+function gear() {
+  const teeth = [
+    { at: 0, frequency: 1520 },
+    { at: 0.045, frequency: 1270 },
+    { at: 0.09, frequency: 1610 },
+    { at: 0.135, frequency: 1180 },
+    { at: 0.18, frequency: 1440 },
+    { at: 0.225, frequency: 1320 },
+  ];
+  let hpInput = 0;
+  let hpOutput = 0;
+  return generate(0.32, (time) => {
+    let sample = 0;
+    for (const tooth of teeth) {
+      const local = time - tooth.at;
+      if (local < 0) continue;
+      sample += tone(tooth.frequency, local) * Math.exp(-local / 0.012) * 0.38;
+      sample += tone(tooth.frequency * 2.7, local) * Math.exp(-local / 0.008) * 0.12;
+    }
+    const raw = noise();
+    hpOutput = highPass(hpInput, hpOutput, raw, 3400);
+    hpInput = raw;
+    sample += hpOutput * Math.exp(-time / 0.14) * 0.09;
+    return sample * Math.min(1, time / 0.001);
   });
 }
 
@@ -88,35 +152,6 @@ function confirm() {
     hpInput = transient;
     sample += hpOutput * Math.exp(-time / 0.007) * 0.22;
     return sample * Math.min(1, time / 0.001);
-  });
-}
-
-/** Subtle pour: soft filtered flow with a few rising bubbles. */
-function navigate() {
-  const duration = 0.36;
-  const bubbles = [
-    { at: 0.025, from: 480, to: 760 },
-    { at: 0.085, from: 620, to: 940 },
-    { at: 0.145, from: 520, to: 830 },
-    { at: 0.22, from: 700, to: 1080 },
-    { at: 0.29, from: 560, to: 880 },
-  ];
-  let lp = 0;
-  let hpInput = 0;
-  let hpOutput = 0;
-  return generate(duration, (time) => {
-    lp = lowPass(lp, noise(), 1150);
-    hpOutput = highPass(hpInput, hpOutput, lp, 180);
-    hpInput = lp;
-    const envelope = Math.pow(Math.sin((Math.PI * time) / duration), 1.4);
-    let sample = hpOutput * envelope * 1.5;
-    for (const bubble of bubbles) {
-      const local = time - bubble.at;
-      if (local < 0 || local > 0.07) continue;
-      const frequency = bubble.from + ((bubble.to - bubble.from) * local) / 0.07;
-      sample += Math.sin(2 * Math.PI * frequency * local) * Math.exp(-local / 0.019) * 0.22;
-    }
-    return sample;
   });
 }
 
@@ -148,7 +183,7 @@ function achievement() {
   });
 }
 
-/** Soft, low-pitched wooden knock for errors. */
+/** Soft, low-pitched knock for errors. */
 function error() {
   let lp = 0;
   return generate(0.22, (time) => {
@@ -185,7 +220,9 @@ function writeWav(name, samples) {
 
 mkdirSync(OUT_DIR, { recursive: true });
 writeWav("click", click());
-writeWav("confirm", confirm());
+writeWav("submit", submit());
 writeWav("navigate", navigate());
+writeWav("gear", gear());
+writeWav("confirm", confirm());
 writeWav("achievement", achievement());
 writeWav("error", error());

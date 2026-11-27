@@ -46,9 +46,12 @@ export function SoundProvider() {
         if (isSoundEffect(value)) playSound(value);
         return;
       }
-      // Submit buttons already get the confirmation/error effect when the
-      // action resolves; adding a wooden tap on press makes saves feel noisy.
-      if (control instanceof HTMLButtonElement && control.type === "submit") return;
+      // Submit/Salva gets its own soft mechanical tick on press; the
+      // confirmation or error effect still follows the action result.
+      if (control instanceof HTMLButtonElement && control.type === "submit") {
+        playSound("submit");
+        return;
+      }
       if (target.closest("button.button, a.button")) playSound("click");
     }
 

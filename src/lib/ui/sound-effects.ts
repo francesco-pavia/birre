@@ -4,12 +4,21 @@
  * buffers so playback starts immediately. No background music lives here.
  */
 
-export type SoundEffect = "click" | "confirm" | "navigate" | "achievement" | "error";
+export type SoundEffect =
+  | "click"
+  | "submit"
+  | "navigate"
+  | "gear"
+  | "confirm"
+  | "achievement"
+  | "error";
 
 const SOURCES: Record<SoundEffect, string> = {
   click: "/sounds/click.wav",
-  confirm: "/sounds/confirm.wav",
+  submit: "/sounds/submit.wav",
   navigate: "/sounds/navigate.wav",
+  gear: "/sounds/gear.wav",
+  confirm: "/sounds/confirm.wav",
   achievement: "/sounds/achievement.wav",
   error: "/sounds/error.wav",
 };
@@ -18,9 +27,11 @@ const EFFECTS = Object.keys(SOURCES) as SoundEffect[];
 
 /** Minimum gap between two plays of the same effect, in milliseconds. */
 const THROTTLE_MS: Record<SoundEffect, number> = {
-  click: 120,
+  click: 100,
+  submit: 150,
+  navigate: 200,
+  gear: 300,
   confirm: 250,
-  navigate: 250,
   achievement: 600,
   error: 350,
 };

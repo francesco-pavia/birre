@@ -169,7 +169,7 @@ export function AppShell({
               href="/admin"
               className={`nav-item ${isActivePath(pathname, "/admin") ? "active" : ""}`}
               aria-current={isActivePath(pathname, "/admin") ? "page" : undefined}
-              data-sfx="navigate"
+              data-sfx="gear"
             >
               <span className="nav-icon">
                 <NavIcon name="settings" />
@@ -219,7 +219,7 @@ export function AppShell({
           </Link>
           <div className="mobile-header-actions">
             {showAdmin ? (
-              <Link className="header-admin-link" href="/admin" data-sfx="navigate">
+              <Link className="header-admin-link" href="/admin" data-sfx="gear">
                 Gestione
                 {counts.admin > 0 ? (
                   <span className="nav-badge" aria-label={`${counts.admin} revisioni da fare`}>
