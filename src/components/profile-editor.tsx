@@ -38,12 +38,10 @@ function Message({ state }: { state: DailyActionState }) {
 
 export function ProfileEditor({
   displayName,
-  nickname,
   bio,
   avatarUrl,
 }: {
   displayName: string;
-  nickname: string | null;
   bio: string | null;
   avatarUrl: string | null;
 }) {
@@ -73,10 +71,6 @@ export function ProfileEditor({
             minLength={1}
             maxLength={50}
           />
-        </label>
-        <label className="field">
-          <span>Soprannome (facoltativo)</span>
-          <input name="nickname" defaultValue={nickname ?? ""} maxLength={30} />
         </label>
         <label className="field">
           <span>Bio (facoltativa)</span>

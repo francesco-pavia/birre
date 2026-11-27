@@ -29,17 +29,11 @@ export async function updateProfile(
   formData: FormData,
 ): Promise<DailyActionState> {
   const displayName = String(formData.get("display_name") ?? "").trim();
-  const nicknameRaw = String(formData.get("nickname") ?? "").trim();
   const bioRaw = String(formData.get("bio") ?? "").trim();
-  const nickname = nicknameRaw.length > 0 ? nicknameRaw : null;
   const bio = bioRaw.length > 0 ? bioRaw : null;
 
   if (displayName.length < 1 || displayName.length > 50) {
     return fail("Il nome visualizzato deve avere tra 1 e 50 caratteri.");
-  }
-
-  if (nickname && nickname.length > 30) {
-    return fail("Il soprannome può avere al massimo 30 caratteri.");
   }
 
   if (bio && bio.length > 500) {
@@ -49,7 +43,7 @@ export async function updateProfile(
   const { supabase, userId } = await viewerId();
   const { error } = await supabase
     .from("profiles")
-    .update({ display_name: displayName, nickname, bio })
+    .update({ display_name: displayName, bio })
     .eq("id", userId);
 
   if (error) return fail("Non siamo riusciti a salvare il profilo. Riprova.");

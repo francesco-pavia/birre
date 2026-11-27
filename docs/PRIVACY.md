@@ -7,7 +7,7 @@ This document records what Birre Calde actually stores, who can see it, and how 
 | Data | Where | Who can read it | Retention today |
 |---|---|---|---|
 | Email, auth user id, verification tokens | Supabase Auth | The member and server-side auth flows | While the account exists; no automated deletion |
-| Display name, nickname, bio, `avatar_path` | `profiles` | Active members see name/nickname/bio; email is never exposed to other members | While the account exists; no automated deletion |
+| Display name, bio, `avatar_path` | `profiles` | Active members see name/bio; email is never exposed to other members | While the account exists; no automated deletion |
 | Membership role, status, joined/removed dates | `memberships` | Active members; admins manage it | Kept as group history |
 | Invitation kind, email, token hash, redemption | `invitations`, `invitation_redemptions` | Administrators only | Indefinite; no expiry or cleanup |
 | Events, descriptions, places, RSVPs | `events`, `event_responses` | Active members; cancelled events hidden from all reads | Ended events readable for 30 days; cancelled hidden immediately |

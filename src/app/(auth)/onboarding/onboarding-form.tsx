@@ -28,7 +28,7 @@ export function OnboardingForm({
         <input
           name="displayName"
           type="text"
-          autoComplete="nickname"
+          autoComplete="name"
           required
           maxLength={50}
           defaultValue={defaultDisplayName}

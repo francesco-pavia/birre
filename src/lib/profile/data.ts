@@ -10,7 +10,6 @@ import { signProfilePhoto } from "./photos";
 export type MemberProfileView = {
   id: string;
   displayName: string;
-  nickname: string | null;
   bio: string | null;
   avatarUrl: string | null;
   role: MemberRole;
@@ -75,7 +74,6 @@ export async function getMemberProfile(userId: string): Promise<MemberProfileVie
   return {
     id,
     displayName,
-    nickname: text(row.nickname),
     bio: text(row.bio),
     avatarUrl: avatarPath ? await signProfilePhoto(avatarPath) : null,
     role,
@@ -107,13 +105,13 @@ export const getAvatarUrl = cache(async (userId: string): Promise<string | null>
 
 /** Active members with their group-visible role, for directory and ranking labels. */
 export async function getMemberDirectory(): Promise<
-  { id: string; displayName: string; nickname: string | null; role: MemberRole }[]
+  { id: string; displayName: string; role: MemberRole }[]
 > {
   const supabase = await createClient();
 
   const [memberships, profiles] = await Promise.all([
     supabase.from("memberships").select("user_id, role").eq("status", "active"),
-    supabase.from("profiles").select("id, display_name, nickname"),
+    supabase.from("profiles").select("id, display_name"),
   ]);
 
   if (memberships.error) throw new Error(memberships.error.message);
@@ -123,6 +121,6 @@ export async function getMemberDirectory(): Promise<
   return profiles.data.flatMap((row) => {
     const role = roleById.get(row.id);
     if (!role) return [];
-    return [{ id: row.id, displayName: row.display_name, nickname: row.nickname, role }];
+    return [{ id: row.id, displayName: row.display_name, role }];
   });
 }

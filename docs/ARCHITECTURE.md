@@ -187,7 +187,7 @@ The individual ledger, monthly seasons, weekly teams, season badges, daily activ
 
 The first migration (`supabase/migrations/20261118090000_identity_core.sql`) creates:
 
-- `profiles`: display name (required), nickname, bio, avatar path, timestamps.
+- `profiles`: display name (required), bio, avatar path, timestamps.
 - `group_settings`: a singleton row with the group name and the `Europe/Zurich` timezone.
 - `memberships`: one row per user with `creator` / `admin` / `member`, active/removed state, and removal history. A partial unique index enforces exactly one Creator.
 - `invitations`: individual or shared, optional email, a SHA-256 token hash, creator, and redemption/revocation metadata.
@@ -210,9 +210,9 @@ Magic links never rely on the PKCE `code` exchange. The email templates link to 
 
 ### Profile implementation
 
-Profilo lets a member edit display name, nickname and bio, and upload or remove a personal photo. Photos go through the same server-side re-encode as game images, so EXIF/GPS is stripped, and are stored in the private `profile-photos` bucket. Only the server signs or deletes them; the owner's `avatar_path` is written through the existing owner-only RLS policy, and replacing a photo deletes the old object.
+Profilo lets a member edit display name and bio, and upload or remove a personal photo. Photos go through the same server-side re-encode as game images, so EXIF/GPS is stripped, and are stored in the private `profile-photos` bucket. Only the server signs or deletes them; the owner's `avatar_path` is written through the existing owner-only RLS policy, and replacing a photo deletes the old object.
 
-`get_member_profile()` is the read model for the inspectable profile at `/profile/[id]`. It returns only group-visible fields — name/nickname/bio/photo, role, join date, current score and position, team, participation counts and season badges — and excludes email and private settings. The group-facing recent ledger is read separately through `get_member_ledger()`, while the full ledger stays owner-only. It rejects outsiders and profiles of removed members. Ranking rows link to these views. The role on this inspect view uses the same `RoleBadge` disclosure as the owner's card; the motto comes from the group-visible role and reveals no private data. The same badge also replaces the plain-text role label in the shell. Gestione keeps the plain-text role label; the monthly and all-time Classifica views show a plain-text role label beside each member while the weekly teams view keeps plain names; role options inside the `<select>` control keep their plain label too. Classifica reads active members' roles from the RLS-scoped `memberships` table through `getMemberDirectory()`.
+`get_member_profile()` is the read model for the inspectable profile at `/profile/[id]`. It returns only group-visible fields — name/bio/photo, role, join date, current score and position, team, participation counts and season badges — and excludes email and private settings. The group-facing recent ledger is read separately through `get_member_ledger()`, while the full ledger stays owner-only. It rejects outsiders and profiles of removed members. Ranking rows link to these views. The role on this inspect view uses the same `RoleBadge` disclosure as the owner's card; the motto comes from the group-visible role and reveals no private data. The same badge also replaces the plain-text role label in the shell. Gestione keeps the plain-text role label; the monthly and all-time Classifica views show a plain-text role label beside each member while the weekly teams view keeps plain names; role options inside the `<select>` control keep their plain label too. Classifica reads active members' roles from the RLS-scoped `memberships` table through `getMemberDirectory()`.
 
 A single `MemberAvatar` component renders a member's photo wherever identity appears — the shell's top-right circle, Home's event organizer, the event RSVP list, Classifica, admin member list and the inspect view — falling back to the stable coloured initial when no photo exists. Signed URLs are generated server-side and never cached in a service worker.
 

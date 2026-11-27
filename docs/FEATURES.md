@@ -149,9 +149,9 @@ Avoid adding punitive streak mechanics or rewards that shame members for inactiv
 Profile personalization:
 - Members can upload and use their own personal photos as profile pictures. Profile photos are visible to every member of the private group; there is no per-photo visibility setting. Do not provide a curated library of illustrated or pre-made avatars.
 - Members can set and edit a short personal bio.
-- Members can set and edit their display name and nickname. A display name is required during onboarding; bio and profile photo are optional.
+- Members can set and edit their display name. A display name is required during onboarding; bio and profile photo are optional.
 
-Keep the profile's default view simple and uncluttered. It should show the member's photo, display name/nickname, short bio, membership role (**Mastro Birraio, Salsicciaro Maggiore, or Bevitore Semplice**, stored as `creator`, `admin`, or `member`), current team, and a concise summary of current monthly Birre and ranking. Include a clearly labelled **Inspect profile** action that opens a separate detailed view.
+Keep the profile's default view simple and uncluttered. It should show the member's photo, display name, short bio, membership role (**Mastro Birraio, Salsicciaro Maggiore, or Bevitore Semplice**, stored as `creator`, `admin`, or `member`), current team, and a concise summary of current monthly Birre and ranking. Include a clearly labelled **Inspect profile** action that opens a separate detailed view.
 
 On the member's own Profilo card, the role is a compact amber title badge rather than plain metadata. Toggling it expands a small panel below it with the motto for that role — **Mastro Birraio:** "Trasformo l’acqua in birra calda."; **Salsicciaro Maggiore:** "Da grandi salsicce derivano grandi responsabilità."; **Bevitore Semplice:** "Bevo, quindi sono." The badge is a disclosure only: it does not navigate or change any data.
 
@@ -162,7 +162,7 @@ The profile owner can also see their join date and Birre transaction history. A 
 ### Privacy and group visibility
 
 - Game-related information is transparent to all group members: individual Birre totals, monthly rankings, team assignments and scores, participation in daily and weekly challenges, and the latest five Birre movements on a group profile. The complete Birre transaction history remains private to its owner.
-- Profile photos, display names/nicknames, bios, membership roles, and the agreed detailed profile statistics are visible to all group members. Members can choose what to write in their optional bio, but profile photos do not have per-photo visibility controls.
+- Profile photos, display names, bios, membership roles, and the agreed detailed profile statistics are visible to all group members. Members can choose what to write in their optional bio, but profile photos do not have per-photo visibility controls.
 - Event information and RSVP records are visible to group members as part of the shared group experience.
 - Private account information, including email addresses and account settings, is never exposed to other members.
 - The complete Birre transaction history is private to the profile owner; only the latest five movements, with notes, are group-visible.

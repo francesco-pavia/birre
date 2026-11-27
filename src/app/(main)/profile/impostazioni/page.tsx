@@ -23,7 +23,6 @@ export default async function ImpostazioniPage() {
       <div className="settings-page-grid">
         <ProfileEditor
           displayName={ownProfile?.displayName ?? identity.profile?.displayName ?? "Membro"}
-          nickname={ownProfile?.nickname ?? null}
           bio={ownProfile?.bio ?? identity.profile?.bio ?? null}
           avatarUrl={ownProfile?.avatarUrl ?? null}
         />

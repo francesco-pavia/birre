@@ -49,7 +49,7 @@ export default async function InspectProfilePage({
               <span className="profile-avatar">{initial}</span>
             )}
             <div>
-              <h2>{profile.nickname ?? profile.displayName}</h2>
+              <h2>{profile.displayName}</h2>
               <RoleBadge role={profile.role} />
             </div>
           </div>
