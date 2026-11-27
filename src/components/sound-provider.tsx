@@ -18,9 +18,10 @@ export function SoundProvider() {
     preloadSounds();
 
     function handleClick(event: MouseEvent) {
+      // Do not bail on defaultPrevented: Next's <Link> and our navigation hook
+      // preventDefault for client-side routing before this document listener runs.
       if (
         event.button !== 0 ||
-        event.defaultPrevented ||
         event.metaKey ||
         event.ctrlKey ||
         event.shiftKey ||
@@ -45,6 +46,9 @@ export function SoundProvider() {
         if (isSoundEffect(value)) playSound(value);
         return;
       }
+      // Submit buttons already get the confirmation/error effect when the
+      // action resolves; adding a wooden tap on press makes saves feel noisy.
+      if (control instanceof HTMLButtonElement && control.type === "submit") return;
       if (target.closest("button.button, a.button")) playSound("click");
     }
 
