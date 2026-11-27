@@ -2,12 +2,17 @@
 
 import { useEffect } from "react";
 
-import { playSound, preloadSounds, resumeSoundContext } from "@/lib/ui/sound-effects";
+import {
+  isSoundEffect,
+  playSound,
+  preloadSounds,
+  resumeSoundContext,
+} from "@/lib/ui/sound-effects";
 
 /**
- * Mounted once in the root layout. One delegated listener plays the same soft
- * tick for button presses and explicitly marked navigation links. Semantic
- * hooks reuse the same service for action results.
+ * Mounted once in the root layout. One delegated listener covers button-like
+ * controls, links, collapsible summaries and choice options. Specific moments
+ * use a `data-sfx` marker to opt into the achievement bell instead of the tick.
  */
 export function SoundProvider() {
   useEffect(() => {
@@ -28,16 +33,27 @@ export function SoundProvider() {
       const target = event.target;
       if (!(target instanceof Element)) return;
 
-      const control = target.closest<HTMLElement>("button, a");
-      if (!control || control.hasAttribute("disabled")) return;
-      if (control.getAttribute("aria-disabled") === "true") return;
-
-      // Unlock audio in the same user gesture, then apply the mapping.
-      resumeSoundContext();
-
       const marked = target.closest<HTMLElement>("[data-sfx]");
       if (marked?.dataset.sfx === "off") return;
-      if (marked || target.closest("button.button, a.button")) playSound();
+      if (marked) {
+        resumeSoundContext();
+        const value = marked.dataset.sfx;
+        playSound(value && isSoundEffect(value) ? value : "click");
+        return;
+      }
+
+      const control = target.closest<HTMLElement>("button, a");
+      if (control?.hasAttribute("disabled")) return;
+      if (control?.getAttribute("aria-disabled") === "true") return;
+
+      const soundTarget = target.closest(
+        "button.button, a.button, summary, .play-panel, .text-link, .poll-option, .rsvp-option",
+      );
+      if (!soundTarget) return;
+
+      // Unlock audio in the same user gesture before playing.
+      resumeSoundContext();
+      playSound();
     }
 
     document.addEventListener("click", handleClick);

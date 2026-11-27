@@ -50,7 +50,7 @@ Then:
 
 `SUPABASE_SECRET_KEY` and `CREATOR_EMAIL` are server-only. Never commit `.env.local` or expose those values to the browser. Until the public keys are present, every route shows the setup screen at `/setup`.
 
-A single short UI sound (a soft neutral tick) is generated into `public/sounds/` by `node scripts/generate-sounds.mjs` and played for every interactive feedback moment through one client-side sound manager. Members can switch **Effetti sonori** on or off (on by default) and adjust both effects volume and music volume in Profilo → Impostazioni; all four preferences are local to each browser. The sound-effects system never starts background music.
+Two short UI sounds are generated into `public/sounds/` by `node scripts/generate-sounds.mjs` and played through one client-side sound manager: a soft neutral tick for buttons, links, choices and collapsible sections, and a cheerful bell for the **Continua** button on weekly/season recaps and the season insignia on Home and Classifica. Members can switch **Effetti sonori** on or off (on by default) and adjust both effects volume and music volume in Profilo → Impostazioni; all four preferences are local to each browser. The sound-effects system never starts background music.
 
 Optional background music: place a loopable, licensed audio file at `public/birre-theme.mp3` (or replace the existing file with your own). Members enable it in Profilo → Impostazioni; the choice is local to each browser, music starts only after they switch it on, and its volume defaults to 35%.
 

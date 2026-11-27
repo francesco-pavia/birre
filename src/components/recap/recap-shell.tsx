@@ -41,6 +41,7 @@ export function RecapShell({
           ref={buttonRef}
           className="button button-dark recap-continue"
           type="button"
+          data-sfx="achievement"
           onClick={onContinue}
           disabled={busy}
         >

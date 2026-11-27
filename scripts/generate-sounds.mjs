@@ -49,6 +49,34 @@ function click() {
   });
 }
 
+/** Cheerful bell motif for recaps and the season insignia. */
+function achievement() {
+  const notes = [
+    { at: 0, frequency: 784 },
+    { at: 0.14, frequency: 988 },
+    { at: 0.28, frequency: 1175 },
+  ];
+  const partials = [
+    { ratio: 1, amplitude: 0.55, decay: 0.24 },
+    { ratio: 2.01, amplitude: 0.22, decay: 0.16 },
+    { ratio: 3.03, amplitude: 0.1, decay: 0.1 },
+  ];
+  return generate(0.75, (time) => {
+    let sample = 0;
+    for (const note of notes) {
+      const local = time - note.at;
+      if (local < 0) continue;
+      for (const partial of partials) {
+        sample +=
+          Math.sin(2 * Math.PI * note.frequency * partial.ratio * local) *
+          Math.exp(-local / partial.decay) *
+          partial.amplitude;
+      }
+    }
+    return sample * Math.min(1, time / 0.002);
+  });
+}
+
 function writeWav(name, samples) {
   const bytes = Buffer.alloc(44 + samples.length * 2);
   bytes.write("RIFF", 0);
@@ -74,3 +102,4 @@ function writeWav(name, samples) {
 
 mkdirSync(OUT_DIR, { recursive: true });
 writeWav("click", click());
+writeWav("achievement", achievement());

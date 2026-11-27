@@ -161,7 +161,7 @@ export function SeasonEmblem({ now = new Date() }: { now?: Date }) {
   const motif = MOTIFS[monthIndex] ?? MOTIFS[10];
 
   return (
-    <span className="season-emblem">
+    <span className="season-emblem" data-sfx="achievement">
       {motif}
       <span className="season-emblem-label">
         <span className="season-emblem-kicker">Stagione di</span>
