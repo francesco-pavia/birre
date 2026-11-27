@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState, type ChangeEvent } from "react";
 
 import { createEvent, updateEvent, type EventFormState } from "@/lib/events/actions";
+import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const initialState: EventFormState = { status: "idle" };
 
@@ -26,6 +27,7 @@ export function EventForm(props: EventFormProps) {
     props.mode === "create" ? createEvent : updateEvent,
     initialState,
   );
+  useActionSound(state);
 
   const [values, setValues] = useState({
     title: event?.title ?? "",

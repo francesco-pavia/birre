@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { signInBotPage } from "../harness/bots";
 import { unwrap } from "../harness/env";
@@ -100,6 +100,55 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     expect(await gameNet(harness.db, gameId, creator.id)).toBe(25);
     expect(await gameNet(harness.db, gameId, first.id)).toBe(25);
     expect(await gameNet(harness.db, gameId, second.id)).toBe(-50);
+  });
+
+  test("sound preferences persist and UI works with effects disabled", async ({ page }: { page: Page }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+
+    await signInBotPage(page, harness.members[0], harness.db);
+    await page.goto("/profile/impostazioni");
+
+    const preferences = page
+      .locator(".settings-collapsible")
+      .filter({ hasText: "Preferenze" });
+    await preferences.locator("summary").click();
+
+    const effectsRow = preferences.locator(".settings-facts > div").filter({ hasText: "Effetti sonori" });
+    const musicRow = preferences.locator(".settings-facts > div").filter({ hasText: "Musica di sottofondo" });
+    const effectsToggle = effectsRow.getByRole("checkbox");
+    const effectsVolume = effectsRow.getByRole("slider");
+    const musicVolume = musicRow.getByRole("slider");
+
+    await expect(effectsToggle).toBeChecked();
+    await expect(effectsVolume).toHaveValue("60");
+    await expect(musicVolume).toHaveValue("35");
+
+    await effectsToggle.uncheck();
+
+    async function setRange(locator: Locator, value: number) {
+      await locator.evaluate((element, next) => {
+        const input = element as HTMLInputElement;
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+        setter?.call(input, String(next));
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }, value);
+    }
+
+    await setRange(effectsVolume, 20);
+    await setRange(musicVolume, 70);
+
+    await page.reload();
+    await preferences.locator("summary").click();
+    await expect(effectsToggle).not.toBeChecked();
+    await expect(effectsVolume).toHaveValue("20");
+    await expect(musicVolume).toHaveValue("70");
+
+    // Sound being off must never block ordinary navigation.
+    await page.getByRole("link", { name: "Torna al profilo" }).click();
+    await expect(page).toHaveURL(/\/profile$/);
+    expect(pageErrors).toEqual([]);
   });
 
   test("a team week finalizes once its deadline is advanced", async () => {

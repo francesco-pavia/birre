@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { drawWheel, type WheelActionState } from "@/lib/games/actions";
+import { playSound } from "@/lib/ui/sound-effects";
 
 const INITIAL: WheelActionState = { status: "idle" };
 
@@ -30,6 +31,13 @@ export function WheelStage({
   const [animating, setAnimating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const celebrateRef = useRef(false);
+
+  useEffect(() => {
+    if (!celebrateRef.current || animating || !winner) return;
+    celebrateRef.current = false;
+    playSound("achievement");
+  }, [animating, winner]);
 
   const count = participants.length;
   const winnerIndex = winner ? participants.findIndex((person) => person.id === winner) : -1;
@@ -52,6 +60,7 @@ export function WheelStage({
 
   function spin() {
     setError(null);
+    celebrateRef.current = true;
     setAnimating(true);
     startTransition(async () => {
       const formData = new FormData();
@@ -59,7 +68,9 @@ export function WheelStage({
       const result = await drawWheel(INITIAL, formData);
       if (result.status === "error") {
         setError(result.message ?? "Non siamo riusciti a girare la ruota.");
+        celebrateRef.current = false;
         setAnimating(false);
+        playSound("error");
         return;
       }
       if (result.winnerId) setWinner(result.winnerId);

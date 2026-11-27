@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { BackgroundMusic } from "@/components/background-music";
 import { BootSplash } from "@/components/boot-splash";
 import { ServiceWorker } from "@/components/service-worker";
+import { SoundProvider } from "@/components/sound-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <BootSplash />
         <ServiceWorker />
         <BackgroundMusic />
+        <SoundProvider />
         {children}
       </body>
     </html>

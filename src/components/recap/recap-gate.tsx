@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { markRecapViewed } from "@/lib/recap/actions";
 import type { RecapData } from "@/lib/recap/types";
+import { playSound } from "@/lib/ui/sound-effects";
 
 import { RECAP_COPY, RecapContent } from "./recap-content";
 import { RecapShell } from "./recap-shell";
@@ -55,6 +56,13 @@ export function RecapGate({ recaps }: { recaps: RecapData[] }) {
     bootFinished,
     bootFinishedOnServer,
   );
+  const celebrated = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!ready || index >= queue.length || celebrated.current === index) return;
+    celebrated.current = index;
+    playSound("achievement");
+  }, [ready, index, queue.length]);
 
   if (!ready || index >= queue.length) return null;
 

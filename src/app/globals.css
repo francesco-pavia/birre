@@ -444,7 +444,9 @@ body{color:var(--ink)}
 .season-chip{border-radius:8px;border:1px solid var(--line);background:var(--surface-sunk)}
 .button{box-shadow:var(--shadow-press);border-bottom:2px solid rgba(42,33,25,.14)}
 .button:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
-.button:active:not(:disabled){transform:translateY(1px);box-shadow:none;border-bottom-width:1px}
+.button:active:not(:disabled){transform:translateY(1px) scale(.96);box-shadow:none;border-bottom-width:1px}
+.nav-item,.bottom-nav-item,.poll-option,.rsvp-option{transition:transform .14s ease,background .14s ease,border-color .14s ease,color .14s ease}
+.nav-item:active,.bottom-nav-item:active,.poll-option:active,.rsvp-option:not(:disabled):active,.play-panel:active{transform:scale(.96)}
 .button-dark{background:var(--button);color:var(--button-ink)}
 .button-dark:hover{background:var(--button-hover)}
 .button-outline{background:var(--surface);color:var(--ink);border-color:var(--line)}
@@ -497,6 +499,10 @@ body{color:var(--ink)}
 .settings-facts dd{margin:0;font-size:11px;line-height:1.5}
 .sound-toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;font-weight:700;color:var(--ink)}
 .sound-toggle input{width:17px;height:17px;accent-color:var(--green);cursor:pointer}
+.settings-facts dd .sound-toggle,.settings-facts dd .volume-control{display:flex}
+.volume-control{display:flex;align-items:center;gap:9px;max-width:260px;margin-top:5px;font-size:10px;font-weight:700;color:var(--muted)}
+.volume-control input{flex:1;min-width:80px;height:18px;accent-color:var(--green);cursor:pointer}
+.volume-control output{min-width:34px;text-align:right;font:700 10px var(--mono);color:var(--ink)}
 .rank-name a:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:1050px){.settings-page-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.settings-facts>div{grid-template-columns:1fr;gap:2px}}
@@ -522,7 +528,7 @@ body{color:var(--ink)}
 .game-motif{display:block;width:32px;height:32px;flex:none;border-radius:8px;border:1px solid var(--line);background-color:var(--surface-sunk);box-shadow:var(--shadow-press)}
 .game-card-head{display:flex;align-items:center;gap:10px}
 .create-game-card>.game-motif{margin-bottom:8px}
-@media(prefers-reduced-motion:reduce){.button:hover,.button:active:not(:disabled),.play-panel:hover,.season-emblem:hover,.season-emblem:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.button:hover,.button:active:not(:disabled),.nav-item:active,.bottom-nav-item:active,.poll-option:active,.rsvp-option:active,.play-panel:hover,.play-panel:active,.season-emblem:hover,.season-emblem:active{transform:none}}
 
 /* Season badges: collectible brewery medallions built from stored results. */
 .season-badge{

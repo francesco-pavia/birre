@@ -8,6 +8,7 @@ import {
   savePushSubscription,
 } from "@/lib/notifications/actions";
 import type { NotificationPreferences } from "@/lib/notifications/data";
+import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -46,6 +47,7 @@ const CATEGORIES: { name: keyof NotificationPreferences; label: string; hint: st
 ];
 
 function Message({ state }: { state: DailyActionState }) {
+  useActionSound(state);
   if (state.status === "error") {
     return (
       <p className="auth-alert" role="alert">

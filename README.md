@@ -50,7 +50,9 @@ Then:
 
 `SUPABASE_SECRET_KEY` and `CREATOR_EMAIL` are server-only. Never commit `.env.local` or expose those values to the browser. Until the public keys are present, every route shows the setup screen at `/setup`.
 
-Optional background music: place a loopable, licensed audio file at `public/birre-theme.mp3` (or replace the existing file with your own). Members enable it in Profilo → Impostazioni; the choice is local to each browser and music starts only after they switch it on.
+Short UI sound effects (wooden tap, glass clink, beer pour, achievement bell and low knock) are generated into `public/sounds/` by `node scripts/generate-sounds.mjs` and played through one client-side sound manager. Members can switch **Effetti sonori** on or off (on by default) and adjust both effects volume and music volume in Profilo → Impostazioni; all four preferences are local to each browser. The sound-effects system never starts background music.
+
+Optional background music: place a loopable, licensed audio file at `public/birre-theme.mp3` (or replace the existing file with your own). Members enable it in Profilo → Impostazioni; the choice is local to each browser, music starts only after they switch it on, and its volume defaults to 35%.
 
 See [`supabase/README.md`](supabase/README.md) for the local database workflow and the authorization model.
 

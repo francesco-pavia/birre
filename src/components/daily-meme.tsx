@@ -6,10 +6,12 @@ import type { DailyActionState } from "@/lib/daily/actions";
 import { proposeMemeTemplate, submitDailyMeme, voteDailyMeme } from "@/lib/daily/actions";
 import type { DailyActivityView } from "@/lib/daily/data";
 import { resizeForUpload } from "@/lib/daily/resize";
+import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
 function Message({ state }: { state: DailyActionState }) {
+  useActionSound(state);
   if (state.status === "error") {
     return <p className="auth-alert" role="alert">{state.message}</p>;
   }

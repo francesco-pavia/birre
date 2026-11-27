@@ -4,8 +4,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 
-import { playNavClick } from "@/lib/ui/navigation-sound";
-
 /** Phases of the beer-glass page transition. */
 export type BeerPhase = "idle" | "pouring" | "leaving";
 
@@ -57,8 +55,6 @@ export function useBeerNavigation() {
 
   const navigate = useCallback(
     (href: string, event: MouseEvent<HTMLAnchorElement>) => {
-      playNavClick();
-
       // Preserve native Link behaviour for new tabs, downloads and modified clicks.
       if (
         event.defaultPrevented ||

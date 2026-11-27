@@ -9,6 +9,7 @@ import {
 } from "@/lib/daily/actions";
 import type { DailyActivityView } from "@/lib/daily/data";
 import { formatBirre } from "@/lib/scoring/format";
+import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -18,6 +19,7 @@ function votesLabel(votes: number): string {
 
 export function DailyPoll({ activity }: { activity: DailyActivityView }) {
   const [voteState, voteAction, voting] = useActionState(voteDailyPoll, INITIAL);
+  useActionSound(voteState);
   const closed = activity.status === "closed";
   const winner = activity.options.find((option) => option.index === activity.winner);
   const chosen = activity.options.find((option) => option.index === activity.myOption);
@@ -100,6 +102,7 @@ export function DailyPoll({ activity }: { activity: DailyActivityView }) {
 
 export function PollProposal() {
   const [state, action, pending] = useActionState(proposePoll, INITIAL);
+  useActionSound(state);
 
   return (
     <details className="poll-proposal">

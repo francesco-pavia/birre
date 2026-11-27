@@ -7,6 +7,7 @@ import type { DailyActionState } from "@/lib/daily/actions";
 import { editPoolEntry, withdrawPoolEntry } from "@/lib/pool/actions";
 import type { PoolEntryView } from "@/lib/pool/data";
 import { SectionHeading } from "@/components/ui";
+import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -19,6 +20,7 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 function StateMessage({ state }: { state: DailyActionState }) {
+  useActionSound(state);
   if (state.status === "error") {
     return (
       <p className="auth-alert" role="alert">

@@ -3,8 +3,9 @@
 import { useActionState } from "react";
 
 import { MusicToggle } from "@/components/music-toggle";
-import { NavSoundToggle } from "@/components/nav-sound-toggle";
 import { NotificationSettings } from "@/components/notification-settings";
+import { SoundEffectsToggle } from "@/components/sound-effects-toggle";
+import { MusicVolumeSlider, SoundVolumeSlider } from "@/components/volume-slider";
 import type { DailyActionState } from "@/lib/daily/actions";
 import type { NotificationPreferences } from "@/lib/notifications/data";
 import {
@@ -12,10 +13,12 @@ import {
   saveProfilePhoto,
   updateProfile,
 } from "@/lib/profile/actions";
+import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
 function Message({ state }: { state: DailyActionState }) {
+  useActionSound(state);
   if (state.status === "error") {
     return (
       <p className="auth-alert" role="alert">
@@ -154,15 +157,17 @@ export function SettingsPanel({
             <dd>{joined}</dd>
           </div>
           <div>
-            <dt>Suono navigazione</dt>
+            <dt>Effetti sonori</dt>
             <dd>
-              <NavSoundToggle />
+              <SoundEffectsToggle />
+              <SoundVolumeSlider />
             </dd>
           </div>
           <div>
             <dt>Musica di sottofondo</dt>
             <dd>
               <MusicToggle />
+              <MusicVolumeSlider />
             </dd>
           </div>
           <div>

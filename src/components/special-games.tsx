@@ -25,6 +25,8 @@ import {
 } from "@/lib/games/actions";
 import type { GameView, GamesView, StartedGame } from "@/lib/games/data";
 import { formatBirre, formatSignedBirre } from "@/lib/scoring/format";
+import { useActionSound } from "@/lib/ui/use-action-sound";
+import type { SoundEffect } from "@/lib/ui/sound-effects";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -39,14 +41,17 @@ function ActionForm({
   children,
   buttons,
   compact = false,
+  successSound = "confirm",
 }: {
   action: Action;
   fields?: { name: string; value: string }[];
   children?: ReactNode;
   buttons: { label: string; value?: string; name?: string; outline?: boolean }[];
   compact?: boolean;
+  successSound?: SoundEffect;
 }) {
   const [state, formAction, pending] = useActionState(action, INITIAL);
+  useActionSound(state, successSound);
 
   return (
     <form action={formAction} className={compact ? "game-inline-form" : "form-stack"}>
@@ -374,6 +379,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
               compact
               fields={[{ name: "game_id", value: game.id }]}
               buttons={[{ label: "Chiudi i voti e rivela" }]}
+              successSound="achievement"
             />
           ) : null}
         </div>
@@ -438,6 +444,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
               description="Concludere la partita? I risultati diventeranno visibili e chi ha indovinato riceverà 50 nuove Birre."
               fields={{ game_id: game.id }}
               className="text-link"
+              successSound="achievement"
             />
           ) : null}
         </div>

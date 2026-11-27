@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { setRsvp, type RsvpState } from "@/lib/events/actions";
 import { RSVP_GROUPS, RSVP_LABELS } from "@/lib/events/format";
 import type { RsvpStatus } from "@/lib/supabase/database.types";
+import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const initialState: RsvpState = { status: "idle" };
 
@@ -16,6 +17,7 @@ type RsvpPickerProps = {
 
 export function RsvpPicker({ eventId, ownStatus, closed }: RsvpPickerProps) {
   const [state, formAction, pending] = useActionState(setRsvp, initialState);
+  useActionSound(state);
 
   if (closed) {
     return (

@@ -10,7 +10,6 @@ import { BeerTransition } from "@/components/beer-transition";
 import { RoleBadge } from "@/components/role-badge";
 import { isAdminRole } from "@/lib/auth/roles";
 import type { MemberRole } from "@/lib/supabase/database.types";
-import { playNavClick } from "@/lib/ui/navigation-sound";
 import { useBeerNavigation } from "@/lib/ui/use-beer-navigation";
 
 type NavIconName = "home" | "dice" | "calendar" | "trophy" | "user" | "settings";
@@ -150,7 +149,7 @@ export function AppShell({
                 href={item.href}
                 className={`nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
-                onClick={playNavClick}
+                data-sfx="navigate"
               >
                 <span className="nav-icon">
                   <NavIcon name={item.icon} />
@@ -170,7 +169,7 @@ export function AppShell({
               href="/admin"
               className={`nav-item ${isActivePath(pathname, "/admin") ? "active" : ""}`}
               aria-current={isActivePath(pathname, "/admin") ? "page" : undefined}
-              onClick={playNavClick}
+              data-sfx="navigate"
             >
               <span className="nav-icon">
                 <NavIcon name="settings" />
@@ -220,7 +219,7 @@ export function AppShell({
           </Link>
           <div className="mobile-header-actions">
             {showAdmin ? (
-              <Link className="header-admin-link" href="/admin">
+              <Link className="header-admin-link" href="/admin" data-sfx="navigate">
                 Gestione
                 {counts.admin > 0 ? (
                   <span className="nav-badge" aria-label={`${counts.admin} revisioni da fare`}>
@@ -251,6 +250,7 @@ export function AppShell({
                 href={item.href}
                 className={`bottom-nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
+                data-sfx="navigate"
                 onClick={(event) => navigate(item.href, event)}
               >
                 <span className="nav-icon">

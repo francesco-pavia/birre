@@ -5,6 +5,7 @@ import { useActionState, useState, type ReactNode } from "react";
 import type { DailyActionState } from "@/lib/daily/actions";
 import { createBet } from "@/lib/games/actions";
 import { formatBirre } from "@/lib/scoring/format";
+import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
 const MAX_OPTIONS = 12;
@@ -17,6 +18,7 @@ export function BetCreateForm({
   children: ReactNode;
 }) {
   const [state, action, pending] = useActionState(createBet, INITIAL);
+  useActionSound(state);
   const [options, setOptions] = useState<string[]>(["", ""]);
 
   return (

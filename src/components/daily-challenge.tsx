@@ -15,6 +15,7 @@ import {
 import type { DailyActivityView, DailyChallengeSpec } from "@/lib/daily/data";
 import { resizeForUpload } from "@/lib/daily/resize";
 import { formatBirre } from "@/lib/scoring/format";
+import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
 
@@ -32,6 +33,7 @@ function CompletionForm({
   spec: DailyChallengeSpec;
 }) {
   const [state, setState] = useState<DailyActionState>(INITIAL);
+  useActionSound(state);
   const [pending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -191,6 +193,7 @@ export function DailyChallenge({ activity }: { activity: DailyActivityView }) {
 
 export function ChallengeProposal() {
   const [state, action, pending] = useActionState(proposeCustomChallenge, INITIAL);
+  useActionSound(state);
   const [form, setForm] = useState<"numeric" | "task">("task");
 
   return (

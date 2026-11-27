@@ -4,6 +4,7 @@ import { useActionState, useState, useTransition, type FormEvent } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
 import { resizeForUpload } from "@/lib/daily/resize";
+import { useActionSound } from "@/lib/ui/use-action-sound";
 import { TEAM_LABELS, formatBirre, formatWeekRange } from "@/lib/scoring/format";
 import {
   proposeTeamChallenge,
@@ -25,6 +26,7 @@ function ResultForm({
   detail: TeamChallengeDetail;
 }) {
   const [state, setState] = useState<DailyActionState>(INITIAL);
+  useActionSound(state);
   const [pending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -97,6 +99,7 @@ function ContributionForm({
   spec: TeamChallengeDetail;
 }) {
   const [state, setState] = useState<DailyActionState>(INITIAL);
+  useActionSound(state);
   const [pending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -271,6 +274,7 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
 
 export function TeamProposal() {
   const [state, action, pending] = useActionState(proposeTeamChallenge, INITIAL);
+  useActionSound(state);
   const [kind, setKind] = useState<"head_to_head" | "within_team">("within_team");
   const [form, setForm] = useState<"task" | "numeric">("task");
 

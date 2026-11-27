@@ -2,6 +2,8 @@
 
 import { useId, useRef, useState, useTransition } from "react";
 
+import { playSound, type SoundEffect } from "@/lib/ui/sound-effects";
+
 type StateWithMessage = { status: string; message?: string };
 
 type ConfirmActionProps<S extends StateWithMessage> = {
@@ -13,6 +15,7 @@ type ConfirmActionProps<S extends StateWithMessage> = {
   fields: Record<string, string>;
   className?: string;
   successStatuses?: string[];
+  successSound?: SoundEffect;
 };
 
 /** Native dialog gives focus trapping and Escape handling for free. */
@@ -25,6 +28,7 @@ export function ConfirmAction<S extends StateWithMessage>({
   fields,
   className = "text-link danger",
   successStatuses = ["success", "saved"],
+  successSound = "confirm",
 }: ConfirmActionProps<S>) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -43,8 +47,10 @@ export function ConfirmAction<S extends StateWithMessage>({
 
       const result = await action(initial, data);
       if (successStatuses.includes(result.status)) {
+        playSound(successSound);
         dialogRef.current?.close();
       } else {
+        playSound("error");
         setError(result.message ?? "Operazione non riuscita. Riprova.");
       }
     });
