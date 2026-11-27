@@ -1,40 +1,12 @@
 /**
- * One service for every UI sound effect: preference, volume, preloading and
- * playback. Effects are short local WAV assets, decoded once into Web Audio
- * buffers so playback starts immediately. No background music lives here.
+ * One centralized UI sound: a short, soft tick. The same sound is used for
+ * every interactive feedback moment so the app stays quiet and predictable.
+ * The asset is fetched once and decoded into a cached Web Audio buffer.
+ * No background music lives here.
  */
 
-export type SoundEffect =
-  | "click"
-  | "submit"
-  | "navigate"
-  | "gear"
-  | "confirm"
-  | "achievement"
-  | "error";
-
-const SOURCES: Record<SoundEffect, string> = {
-  click: "/sounds/click.wav",
-  submit: "/sounds/submit.wav",
-  navigate: "/sounds/navigate.wav",
-  gear: "/sounds/gear.wav",
-  confirm: "/sounds/confirm.wav",
-  achievement: "/sounds/achievement.wav",
-  error: "/sounds/error.wav",
-};
-
-const EFFECTS = Object.keys(SOURCES) as SoundEffect[];
-
-/** Minimum gap between two plays of the same effect, in milliseconds. */
-const THROTTLE_MS: Record<SoundEffect, number> = {
-  click: 100,
-  submit: 150,
-  navigate: 200,
-  gear: 300,
-  confirm: 250,
-  achievement: 600,
-  error: 350,
-};
+const SOURCE = "/sounds/click.wav";
+const THROTTLE_MS = 100;
 
 const ENABLED_KEY = "birre-sound-effects";
 const LEGACY_KEY = "birre-nav-sound";
@@ -47,9 +19,9 @@ type AudioContextConstructor = typeof AudioContext;
 let context: AudioContext | null = null;
 let masterGain: GainNode | null = null;
 let preloadPromise: Promise<void> | null = null;
-const buffers = new Map<SoundEffect, AudioBuffer>();
-const lastPlayed = new Map<SoundEffect, number>();
-const activeSources = new Map<SoundEffect, AudioBufferSourceNode>();
+let buffer: AudioBuffer | null = null;
+let activeSource: AudioBufferSourceNode | null = null;
+let lastPlayed = 0;
 
 /** Tiny external store shared by the settings controls and playback. */
 const listeners = new Set<() => void>();
@@ -135,15 +107,13 @@ export function setSoundEnabled(enabled: boolean): void {
   } catch {
     // The preference just won't persist; the session still respects it.
   }
-  if (!enabled) {
-    for (const [effect, source] of activeSources) {
-      try {
-        source.stop();
-      } catch {
-        // Already ended.
-      }
-      activeSources.delete(effect);
+  if (!enabled && activeSource) {
+    try {
+      activeSource.stop();
+    } catch {
+      // Already ended.
     }
+    activeSource = null;
   }
   notify();
 }
@@ -162,10 +132,6 @@ export function setSoundVolume(volume: number): void {
     masterGain.gain.setValueAtTime(clamped / 100, context.currentTime);
   }
   notify();
-}
-
-export function isSoundEffect(value: string): value is SoundEffect {
-  return (EFFECTS as string[]).includes(value);
 }
 
 function getContext(): AudioContext | null {
@@ -197,25 +163,22 @@ function decode(contextToUse: AudioContext, data: ArrayBuffer): Promise<AudioBuf
 }
 
 /**
- * Starts fetching and decoding all effects. Safe to call on mount: a suspended
+ * Starts fetching and decoding the effect. Safe to call on mount: a suspended
  * context can still decode, and playback is unlocked by a later user gesture.
  */
 export function preloadSounds(): void {
   if (typeof window === "undefined" || preloadPromise) return;
   const audio = getContext();
   if (!audio) return;
-  preloadPromise = Promise.all(
-    EFFECTS.map(async (effect) => {
-      try {
-        const response = await fetch(SOURCES[effect]);
-        if (!response.ok) return;
-        const data = await response.arrayBuffer();
-        buffers.set(effect, await decode(audio, data));
-      } catch {
-        // A missing or undecodable asset simply leaves that effect silent.
-      }
-    }),
-  ).then(() => undefined);
+  preloadPromise = (async () => {
+    try {
+      const response = await fetch(SOURCE);
+      if (!response.ok) return;
+      buffer = await decode(audio, await response.arrayBuffer());
+    } catch {
+      // A missing or undecodable asset simply leaves the UI silent.
+    }
+  })();
 }
 
 /** Must be called inside a user gesture so iOS unlocks audio playback. */
@@ -224,8 +187,8 @@ export function resumeSoundContext(): void {
   if (audio && audio.state === "suspended") void audio.resume().catch(() => {});
 }
 
-/** Plays one effect. Never throws and never blocks the underlying interaction. */
-export function playSound(effect: SoundEffect): void {
+/** Plays the tick. Never throws and never blocks the underlying interaction. */
+export function playSound(): void {
   if (!getSoundEnabledSnapshot()) return;
   if (typeof document !== "undefined" && document.hidden) return;
 
@@ -234,16 +197,13 @@ export function playSound(effect: SoundEffect): void {
   if (audio.state === "suspended") void audio.resume().catch(() => {});
 
   const now = Date.now();
-  if (now - (lastPlayed.get(effect) ?? 0) < THROTTLE_MS[effect]) return;
-
-  const buffer = buffers.get(effect);
+  if (now - lastPlayed < THROTTLE_MS) return;
   if (!buffer) return;
 
   try {
-    const previous = activeSources.get(effect);
-    if (previous) {
+    if (activeSource) {
       try {
-        previous.stop();
+        activeSource.stop();
       } catch {
         // Already ended.
       }
@@ -252,11 +212,11 @@ export function playSound(effect: SoundEffect): void {
     source.buffer = buffer;
     source.connect(masterGain);
     source.onended = () => {
-      if (activeSources.get(effect) === source) activeSources.delete(effect);
+      if (activeSource === source) activeSource = null;
     };
     source.start();
-    activeSources.set(effect, source);
-    lastPlayed.set(effect, now);
+    activeSource = source;
+    lastPlayed = now;
   } catch {
     // Playback must never interfere with the interaction that triggered it.
   }

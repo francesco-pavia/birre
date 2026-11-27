@@ -2,16 +2,12 @@
 
 import { useEffect } from "react";
 
-import {
-  isSoundEffect,
-  playSound,
-  preloadSounds,
-  resumeSoundContext,
-} from "@/lib/ui/sound-effects";
+import { playSound, preloadSounds, resumeSoundContext } from "@/lib/ui/sound-effects";
 
 /**
- * Mounted once in the root layout. One delegated listener owns click and
- * navigation sounds; semantic moments call playSound() through small hooks.
+ * Mounted once in the root layout. One delegated listener plays the same soft
+ * tick for button presses and explicitly marked navigation links. Semantic
+ * hooks reuse the same service for action results.
  */
 export function SoundProvider() {
   useEffect(() => {
@@ -40,19 +36,8 @@ export function SoundProvider() {
       resumeSoundContext();
 
       const marked = target.closest<HTMLElement>("[data-sfx]");
-      if (marked) {
-        const value = marked.dataset.sfx;
-        if (!value || value === "off") return;
-        if (isSoundEffect(value)) playSound(value);
-        return;
-      }
-      // Submit/Salva gets its own soft mechanical tick on press; the
-      // confirmation or error effect still follows the action result.
-      if (control instanceof HTMLButtonElement && control.type === "submit") {
-        playSound("submit");
-        return;
-      }
-      if (target.closest("button.button, a.button")) playSound("click");
+      if (marked?.dataset.sfx === "off") return;
+      if (marked || target.closest("button.button, a.button")) playSound();
     }
 
     document.addEventListener("click", handleClick);

@@ -26,7 +26,7 @@ export function SoundEffectsToggle() {
         onChange={(event) => {
           const next = event.target.checked;
           setSoundEnabled(next);
-          if (next) playSound("click");
+          if (next) playSound();
         }}
       />
       <span>{enabled ? "Attivo" : "Disattivato"}</span>

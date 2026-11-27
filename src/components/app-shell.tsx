@@ -149,7 +149,7 @@ export function AppShell({
                 href={item.href}
                 className={`nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
-                data-sfx="navigate"
+                data-sfx="click"
               >
                 <span className="nav-icon">
                   <NavIcon name={item.icon} />
@@ -169,7 +169,7 @@ export function AppShell({
               href="/admin"
               className={`nav-item ${isActivePath(pathname, "/admin") ? "active" : ""}`}
               aria-current={isActivePath(pathname, "/admin") ? "page" : undefined}
-              data-sfx="gear"
+              data-sfx="click"
             >
               <span className="nav-icon">
                 <NavIcon name="settings" />
@@ -219,7 +219,7 @@ export function AppShell({
           </Link>
           <div className="mobile-header-actions">
             {showAdmin ? (
-              <Link className="header-admin-link" href="/admin" data-sfx="gear">
+              <Link className="header-admin-link" href="/admin" data-sfx="click">
                 Gestione
                 {counts.admin > 0 ? (
                   <span className="nav-badge" aria-label={`${counts.admin} revisioni da fare`}>
@@ -250,7 +250,7 @@ export function AppShell({
                 href={item.href}
                 className={`bottom-nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
-                data-sfx="navigate"
+                data-sfx="click"
                 onClick={(event) => navigate(item.href, event)}
               >
                 <span className="nav-icon">

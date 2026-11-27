@@ -36,7 +36,7 @@ export function WheelStage({
   useEffect(() => {
     if (!celebrateRef.current || animating || !winner) return;
     celebrateRef.current = false;
-    playSound("achievement");
+    playSound();
   }, [animating, winner]);
 
   const count = participants.length;
@@ -70,7 +70,7 @@ export function WheelStage({
         setError(result.message ?? "Non siamo riusciti a girare la ruota.");
         celebrateRef.current = false;
         setAnimating(false);
-        playSound("error");
+        playSound();
         return;
       }
       if (result.winnerId) setWinner(result.winnerId);

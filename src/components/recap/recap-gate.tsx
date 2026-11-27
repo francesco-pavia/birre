@@ -61,7 +61,7 @@ export function RecapGate({ recaps }: { recaps: RecapData[] }) {
   useEffect(() => {
     if (!ready || index >= queue.length || celebrated.current === index) return;
     celebrated.current = index;
-    playSound("achievement");
+    playSound();
   }, [ready, index, queue.length]);
 
   if (!ready || index >= queue.length) return null;
