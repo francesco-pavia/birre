@@ -35,7 +35,9 @@ function RankRow({ row, role }: { row: LeaderboardRow; role?: MemberRole }) {
       <span className="rank-number">{row.position}</span>
       <MemberAvatar userId={row.userId} displayName={row.displayName} />
       <span className="rank-name">
-        <Link href={`/profile/${row.userId}`}>{row.displayName}</Link>
+        <Link href={`/profile/${row.userId}`} data-sfx="click">
+          {row.displayName}
+        </Link>
         {role ? <small>{ROLE_LABELS[role]}{row.isViewer ? " · Tu" : ""}</small> : null}
       </span>
       <strong>{formatBirre(row.score)}</strong>

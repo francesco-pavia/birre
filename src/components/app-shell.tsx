@@ -192,7 +192,7 @@ export function AppShell({
               <small>Privato · su invito</small>
             </div>
           </div>
-          <Link className="signed-in" href="/profile">
+          <Link className="signed-in" href="/profile" data-sfx="click">
             {member.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img className="avatar avatar-gold" src={member.avatarUrl} alt="" width={39} height={39} />
@@ -228,7 +228,12 @@ export function AppShell({
                 ) : null}
               </Link>
             ) : null}
-            <Link className="avatar avatar-gold" href="/profile" aria-label="Apri profilo">
+            <Link
+              className="avatar avatar-gold"
+              href="/profile"
+              aria-label="Apri profilo"
+              data-sfx="click"
+            >
               {member.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="avatar-image" src={member.avatarUrl} alt="" width={34} height={34} />
