@@ -590,12 +590,12 @@ body{color:var(--ink)}
 .game-result[open]>summary::after{content:"−"}
 .empty-pool .text-link{margin-top:2px}
 .create-game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.create-game-card{padding:0;background-color:var(--surface-sunk);background-image:none}
+.create-game-card{padding:0;background-color:var(--surface);background-image:none}
 .create-game-card>summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none;font-size:inherit;color:inherit;margin:0}
 .create-game-card>summary::-webkit-details-marker{display:none}
 .create-game-card>summary::after{content:"+";margin-left:auto;font:700 18px var(--display);color:var(--muted)}
 .create-game-card[open]>summary::after{content:"−"}
-.create-game-card[open]>summary{border-bottom:1px solid var(--line)}
+.create-game-card[open]>summary{border-bottom:1px solid var(--line);background:var(--surface-alt)}
 .create-game-label{display:grid;gap:3px;min-width:0}
 .create-game-label strong{font:800 15px/1.2 var(--display)}
 .create-game-label small{font-size:11px;color:var(--muted);line-height:1.35}
