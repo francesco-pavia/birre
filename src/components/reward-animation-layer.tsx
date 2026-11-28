@@ -10,7 +10,7 @@ import {
   celebrateBirre,
   type BirreReward,
 } from "@/lib/ui/birre-reward";
-import { playSound } from "@/lib/ui/sound-effects";
+import { playSound, playSoundWhenReady } from "@/lib/ui/sound-effects";
 
 /** The shape already returned by the owner's RLS-scoped ledger query. */
 export type RecentAward = {
@@ -114,7 +114,7 @@ function RewardBurst({
           },
         );
 
-    // The appear sound is played by celebrateBirre() at the trigger moment.
+    // The appear sound is started by the reward event listener, with the text.
 
     // Reduced motion, no visible nav for a gain, or no Web Animations support:
     // still show the signed amount and reason, but never move anything around.
@@ -289,6 +289,9 @@ export function RewardAnimationLayer({ recentAwards }: { recentAwards: RecentAwa
     const onReward = (event: Event) => {
       const detail = (event as CustomEvent<BirreReward>).detail;
       if (!detail || !Number.isFinite(detail.amount) || detail.amount === 0) return;
+      // Same tick as the message: the event listener runs synchronously before
+      // React commits the new burst.
+      playSoundWhenReady(detail.amount < 0 ? "loss" : "coin");
       nextId.current += 1;
       const reward: ActiveReward = {
         id: nextId.current,

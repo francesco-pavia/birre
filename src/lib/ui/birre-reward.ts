@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import type { PointReason } from "@/lib/supabase/database.types";
-import { playSoundWhenReady, resumeSoundContext } from "@/lib/ui/sound-effects";
+import { resumeSoundContext } from "@/lib/ui/sound-effects";
 
 export type BirreReward = { amount: number; reason: PointReason };
 
@@ -19,9 +19,6 @@ export function celebrateBirre(reward: BirreReward): void {
   if (typeof window === "undefined") return;
   if (!Number.isFinite(reward.amount) || reward.amount === 0) return;
   resumeSoundContext();
-  // Play here, in the same tick as the announcement, so the sound lands with
-  // the `+X 🍺` text instead of waiting for the animation layer to render.
-  playSoundWhenReady(reward.amount < 0 ? "loss" : "coin");
   window.dispatchEvent(new CustomEvent<BirreReward>(BIRRE_REWARD_EVENT, { detail: reward }));
 }
 
