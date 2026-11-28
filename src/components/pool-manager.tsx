@@ -49,7 +49,7 @@ function entryMeta(entry: PoolEntryView): string {
   if (entry.kind === "poll" && entry.options?.length) {
     parts.push(`${entry.options.length} opzioni`);
   }
-  if (entry.photo) parts.push("Con foto");
+  if (entry.photo) parts.push("Con immagine");
   if (entry.reward) parts.push(`${entry.reward} Birre`);
   if (entry.target !== null) {
     parts.push(`Obiettivo ${entry.target}${entry.unit ? ` ${entry.unit}` : ""}`);
@@ -72,6 +72,22 @@ export function EditableEntry({ entry }: { entry: PoolEntryView }) {
   return (
     <li className="pool-entry">
       <div className="pool-entry-head">
+        {entry.photoUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            className="pool-entry-thumb"
+            src={entry.photoUrl}
+            alt={
+              entry.kind === "meme"
+                ? "Anteprima del template meme proposto"
+                : "Anteprima della foto proposta"
+            }
+          />
+        ) : entry.photo ? (
+          <span className="pool-entry-thumb pool-entry-thumb-missing">
+            Immagine rimossa
+          </span>
+        ) : null}
         <div className="pool-entry-copy">
           <span className="pool-entry-kind">{KIND_LABELS[entry.kind] ?? entry.kind}</span>
           <strong>{entry.label}</strong>

@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import { signDailyPhotoUrl, signMemeTemplateUrl } from "@/lib/daily/photos";
 import type { PoolEntryStatus } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,6 +21,7 @@ export type PoolEntryView = {
   reward: number | null;
   requireAllMembers: boolean;
   photo: boolean;
+  photoUrl: string | null;
   author: string | null;
 };
 
@@ -31,7 +33,7 @@ async function loadMyPoolEntries(): Promise<PoolEntryView[]> {
     supabase
       .from("daily_pool_entries")
       .select(
-        "id, kind, title, options, status, drawn_cycle, challenge_form, challenge_evidence, challenge_objective, challenge_unit, challenge_target, challenge_reward, photo_path",
+        "id, kind, title, options, status, drawn_cycle, challenge_form, challenge_evidence, challenge_objective, challenge_unit, challenge_target, challenge_reward, photo_path, meme_path",
       )
       .order("created_at", { ascending: false }),
     supabase
@@ -45,23 +47,35 @@ async function loadMyPoolEntries(): Promise<PoolEntryView[]> {
   if (daily.error) throw new Error(daily.error.message);
   if (team.error) throw new Error(team.error.message);
 
-  const fromDaily: PoolEntryView[] = daily.data.map((entry) => ({
-    id: entry.id,
-    source: "daily",
-    kind: entry.kind,
-    label: entry.challenge_objective ?? entry.title,
-    status: entry.status,
-    drawnCycle: entry.drawn_cycle,
-    options: entry.options,
-    form: entry.challenge_form,
-    evidence: entry.challenge_evidence,
-    unit: entry.challenge_unit,
-    target: entry.challenge_target,
-    reward: entry.challenge_reward,
-    requireAllMembers: false,
-    photo: entry.photo_path !== null,
-    author: null,
-  }));
+  const fromDaily: PoolEntryView[] = await Promise.all(
+    daily.data.map(async (entry) => {
+      const imagePath = entry.kind === "meme" ? entry.meme_path : entry.photo_path;
+      const photoUrl = imagePath
+        ? entry.kind === "meme"
+          ? await signMemeTemplateUrl(imagePath)
+          : await signDailyPhotoUrl(imagePath)
+        : null;
+
+      return {
+        id: entry.id,
+        source: "daily",
+        kind: entry.kind,
+        label: entry.challenge_objective ?? entry.title,
+        status: entry.status,
+        drawnCycle: entry.drawn_cycle,
+        options: entry.options,
+        form: entry.challenge_form,
+        evidence: entry.challenge_evidence,
+        unit: entry.challenge_unit,
+        target: entry.challenge_target,
+        reward: entry.challenge_reward,
+        requireAllMembers: false,
+        photo: imagePath !== null,
+        photoUrl,
+        author: null,
+      };
+    }),
+  );
 
   const fromTeam: PoolEntryView[] = team.data.map((entry) => ({
     id: entry.id,
@@ -78,6 +92,7 @@ async function loadMyPoolEntries(): Promise<PoolEntryView[]> {
     reward: null,
     requireAllMembers: entry.require_all_members,
     photo: false,
+    photoUrl: null,
     author: null,
   }));
 
@@ -105,6 +120,7 @@ async function loadAdminPoolEntries(): Promise<PoolEntryView[]> {
     reward: null,
     requireAllMembers: false,
     photo: false,
+    photoUrl: null,
     author: row.author,
   }));
 }
