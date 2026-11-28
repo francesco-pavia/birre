@@ -10,7 +10,7 @@ import {
   celebrateBirre,
   type BirreReward,
 } from "@/lib/ui/birre-reward";
-import { playSound, playSoundWhenReady } from "@/lib/ui/sound-effects";
+import { playSoundWhenReady } from "@/lib/ui/sound-effects";
 
 /** The shape already returned by the owner's RLS-scoped ledger query. */
 export type RecentAward = {
@@ -195,7 +195,6 @@ function RewardBurst({
     if (!isLoss && target) {
       timers.push(
         window.setTimeout(() => {
-          playSound("coin");
           if (target.isConnected) target.setAttribute("data-reward-hit", "");
           timers.push(
             window.setTimeout(() => target.removeAttribute("data-reward-hit"), GLOW_MS),

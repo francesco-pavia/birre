@@ -103,6 +103,13 @@ test.describe("Birre reward animation", () => {
       () => (window as unknown as { soundStarts?: number[] }).soundStarts?.length ?? 0,
     );
     expect(starts).toBeGreaterThanOrEqual(1);
+    // A gain must not play a second chime when it reaches Classifica.
+    await page.waitForTimeout(3800);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { soundStarts?: number[] }).soundStarts?.length ?? 0,
+      ),
+    ).toBe(1);
   });
 
   test("shows a signed loss that never reaches the Classifica icon", async ({ page }) => {

@@ -79,17 +79,17 @@ function achievement() {
   });
 }
 
-/** Bright two-note coin chime played when Birre appear and land on Classifica. */
+/** Bright two-note coin chime played when earned Birre appear. */
 function coin() {
   const notes = [
     { at: 0, frequency: 1318 },
-    { at: 0.055, frequency: 1760 },
+    { at: 0.08, frequency: 1760 },
   ];
   const partials = [
-    { ratio: 1, amplitude: 0.7, decay: 0.075 },
-    { ratio: 2.4, amplitude: 0.18, decay: 0.045 },
+    { ratio: 1, amplitude: 0.7, decay: 0.19 },
+    { ratio: 2.4, amplitude: 0.18, decay: 0.11 },
   ];
-  return generate(0.18, (time) => {
+  return generate(0.42, (time) => {
     let sample = 0;
     for (const note of notes) {
       const local = time - note.at;
