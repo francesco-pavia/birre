@@ -127,7 +127,7 @@ Likely entities:
 - Custom daily creators choose a reward from 25, 50, or 100 Birre before pool entry. MVP objectives use either a numeric result with a unit and target, or a clearly defined completion task. The creator selects an in-app measurable result or text/photo proof reviewed by an Administrator. Automatically validate only objectives the app can verify; use Administrator review for judgment-based results. Do not require GPS tracking. Creators may participate in and earn rewards from their own challenge under the same rules as other members.
 - Enforce one official participation per member per activity where applicable, and prevent duplicate score awards.
 - The photo submitter records the hidden month/year and is eligible for the same 50 Birre as other members. Remove location metadata from uploaded photos.
-- All members can submit photo-date prompts, polls, and custom daily/team challenges. Tag entries by type and select uniformly within the chosen pool. Do not repeat until all eligible entries of that type have been used, then shuffle and allow repeats. Administrators cannot remove the last eligible entry of a required type without a replacement.
+- All members can submit photo-date prompts, polls, and custom daily/team challenges. Tag entries by type and select uniformly within the chosen pool. Do not repeat until all eligible entries of that type have been used, then shuffle and allow repeats. Administrators can remove the last eligible entry of a type, which pauses that type until a replacement is submitted.
 - Creators can edit or withdraw entries until their first draw. Selection locks the entry. Administrators can remove a selected entry from future draws without changing its history.
 - Daily activity rewards and eligibility must be clear to members before participation. Use trusted server-side logic for selection, validation, closing, and Birre awards.
 
@@ -313,7 +313,7 @@ Clients have only `SELECT` on the game tables, scoped to their own invitation, b
 
 ### Pool management
 
-Creators can edit or withdraw their own daily and team pool entries only while `drawn_cycle` is null. After the first draw the entry is locked, so changing it cannot rewrite what members actually played. Photo entries are withdraw-and-resubmit because the image and hidden date are inseparable. Administrators can withdraw any entry from future draws; activities and team weeks that already reference it keep their snapshot. Both creator and administrator withdrawals are refused when the entry is the last active one of its type, so a draw always has a candidate. `list_admin_pool_entries()` gives administrators a combined view of both pools. `withdrawn_at` is recorded on every withdrawal path and drives the 7-day retention sweep.
+Creators can edit or withdraw their own daily and team pool entries only while `drawn_cycle` is null. After the first draw the entry is locked, so changing it cannot rewrite what members actually played. Photo entries are withdraw-and-resubmit because the image and hidden date are inseparable. Administrators can withdraw any entry from future draws; activities and team weeks that already reference it keep their snapshot. Creators and administrators may withdraw the last active entry of a type; an empty type is skipped by the draw until a new eligible entry is submitted. `list_admin_pool_entries()` gives administrators a combined view of both pools. `withdrawn_at` is recorded on every withdrawal path and drives the 7-day retention sweep.
 
 ## 6. PWA and offline behavior
 

@@ -18,9 +18,6 @@ function fail(message: string): DailyActionState {
 function report(error: { code?: string; message: string }, fallback: string): DailyActionState {
   console.error("[pool] action failed", { code: error.code, message: error.message });
 
-  if (error.message.includes("last one")) {
-    return fail("Aggiungi un’altra proposta dello stesso tipo prima di ritirare l’ultima.");
-  }
   if (error.message.includes("locked") || error.message.includes("already been drawn")) {
     return fail("Questa proposta è già stata sorteggiata e non si può più modificare.");
   }

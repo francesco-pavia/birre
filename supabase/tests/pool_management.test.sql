@@ -1,5 +1,5 @@
 -- Pool management: creator edit/withdraw before first draw, administrator
--- removal from future draws, and protection of the last entry per type (pgTAP).
+-- removal from future draws, and withdrawal of the last entry per type (pgTAP).
 -- Run with: supabase test db
 --
 -- The whole file runs in one transaction and rolls back.
@@ -167,10 +167,16 @@ select throws_ok(
   '22023', null, 'photo entries must be withdrawn and re-submitted'
 );
 
-select throws_ok(
+select lives_ok(
   $$select public.withdraw_daily_pool_entry(
       public.test_daily_pool_id('Quando è stata scattata questa foto?'))$$,
-  '55000', null, 'the last entry of a type cannot be withdrawn'
+  'the creator can withdraw the last entry of a type'
+);
+
+select is(
+  public.test_daily_pool_status('Quando è stata scattata questa foto?'),
+  'withdrawn',
+  'the last daily entry is marked withdrawn'
 );
 
 select lives_ok(
@@ -179,10 +185,10 @@ select lives_ok(
   'the creator can withdraw one of several polls'
 );
 
-select throws_ok(
+select lives_ok(
   $$select public.withdraw_daily_pool_entry(
       public.test_daily_pool_id('Secondo sondaggio'))$$,
-  '55000', null, 'the remaining poll cannot be withdrawn'
+  'the creator can withdraw the remaining poll'
 );
 
 select lives_ok(
@@ -204,28 +210,27 @@ reset role;
 -- Locking after first draw, administrator removal
 -- ---------------------------------------------------------------------------
 
-update public.daily_pool_entries
-set drawn_cycle = 1
-where title = 'Secondo sondaggio';
-
--- The creator already withdrew one poll; add another so the administrator can
--- remove the drawn one without leaving the type empty.
+-- Add another poll and lock it by marking it drawn.
 insert into public.daily_pool_entries (kind, created_by, title, options)
 values ('poll', '11111111-1111-1111-1111-111111111111', 'Terzo sondaggio', array['X', 'Y']);
+
+update public.daily_pool_entries
+set drawn_cycle = 1
+where title = 'Terzo sondaggio';
 
 select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
 set local role authenticated;
 
 select throws_ok(
   $$select public.edit_daily_pool_entry(
-      public.test_daily_pool_id('Secondo sondaggio'),
+      public.test_daily_pool_id('Terzo sondaggio'),
       'Troppo tardi', array['A', 'B'], null, null, null, null)$$,
   '55000', null, 'a drawn entry is locked for its creator'
 );
 
 select throws_ok(
   $$select public.withdraw_daily_pool_entry(
-      public.test_daily_pool_id('Secondo sondaggio'))$$,
+      public.test_daily_pool_id('Terzo sondaggio'))$$,
   '55000', null, 'a drawn entry cannot be withdrawn by its creator'
 );
 
@@ -242,18 +247,24 @@ select is(
 
 select lives_ok(
   $$select public.admin_withdraw_daily_pool_entry(
-      public.test_daily_pool_id('Secondo sondaggio'))$$,
+      public.test_daily_pool_id('Terzo sondaggio'))$$,
   'an administrator can remove a drawn entry from future draws'
 );
 
-select throws_ok(
+select lives_ok(
   $$select public.admin_withdraw_team_pool_entry(
       public.test_team_pool_id('within_team'))$$,
-  '55000', null, 'an administrator cannot remove the last entry of a type'
+  'an administrator can remove the last entry of a type from future draws'
 );
 
 select is(
-  public.test_daily_pool_status('Secondo sondaggio'),
+  (select status::text from public.team_challenge_entries where kind = 'within_team'),
+  'withdrawn',
+  'administrator removal withdraws the last team entry'
+);
+
+select is(
+  public.test_daily_pool_status('Terzo sondaggio'),
   'withdrawn',
   'administrator removal marks the entry withdrawn'
 );
