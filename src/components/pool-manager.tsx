@@ -256,11 +256,6 @@ export function AdminPoolPanel({ entries }: { entries: PoolEntryView[] }) {
   return (
     <section className="panel admin-panel">
       <SectionHeading eyebrow="POOL" title="Proposte nel pool" />
-      <p className="panel-subtitle">
-        {entries.length === 0
-          ? "Nessuna proposta nel pool."
-          : "Rimuovi una proposta dalle estrazioni future, anche l’ultima del suo tipo. La storia delle attività già scelte non cambia; se un tipo resta senza proposte, quel sorteggio resta in pausa finché non ne aggiungi una nuova."}
-      </p>
       {entries.length > 0 ? (
         <ul className="review-list">
           {entries.map((entry) => (

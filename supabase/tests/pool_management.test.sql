@@ -279,7 +279,7 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- Time-based retention: withdrawn proposals expire after 7 days
+-- Time-based retention: withdrawn proposals expire after 3 days
 -- ---------------------------------------------------------------------------
 
 reset role;
@@ -310,13 +310,13 @@ select public.prune_withdrawn_pool_entries();
 select is(
   (select count(*)::int from public.daily_pool_entries where title = 'Vecchia ritirata'),
   0,
-  'a daily proposal withdrawn more than 7 days ago is deleted'
+  'a daily proposal withdrawn more than 3 days ago is deleted'
 );
 
 select is(
   (select count(*)::int from public.daily_pool_entries where title = 'Recente ritirata'),
   1,
-  'a daily proposal withdrawn less than 7 days ago is kept'
+  'a daily proposal withdrawn less than 3 days ago is kept'
 );
 
 select is(
