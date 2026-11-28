@@ -359,7 +359,8 @@ select lives_ok(
 reset role;
 
 update public.game_intesa_rounds
-set ends_at = now() - interval '1 second'
+set started_at = now() - interval '61 seconds',
+    ends_at = now() - interval '1 second'
 where game_id = (select id from public.special_games where title = 'Intesa tempo')
   and round_no = 1;
 

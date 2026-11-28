@@ -145,9 +145,13 @@ test.describe("Intesa vincente", { tag: "@deep" }, () => {
     const gameId = unwrap(created);
     await acceptInvitesAndStart([first, second], creator, gameId);
 
+    const expiredStart = Date.now() - 61_000;
     const shifted = await harness.db
       .from("game_intesa_rounds")
-      .update({ ends_at: new Date(Date.now() - 1000).toISOString() })
+      .update({
+        started_at: new Date(expiredStart).toISOString(),
+        ends_at: new Date(expiredStart + 60_000).toISOString(),
+      })
       .eq("game_id", gameId)
       .eq("round_no", 1);
     if (shifted.error) throw shifted.error;
