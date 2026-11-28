@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useActionState, useState, type ReactNode } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
@@ -131,7 +130,7 @@ export function CreatePanel({
   viewerId: string;
 }) {
   return (
-    <section className="proposal-panel" id="crea-una-partita">
+    <section className="proposal-panel">
       <h3>Crea una partita</h3>
       <p className="muted">
         Scegli gli invitati mentre crei la partita: riceveranno l’invito subito e
@@ -142,7 +141,7 @@ export function CreatePanel({
           <summary>
             <FormatMotif kind="bet" variant="game" />
             <span className="create-game-label">
-              <strong>Bet · Scommessa</strong>
+              <strong>Bet</strong>
               <small>Imposta le opzioni, la chiusura e lascia che il gruppo punti le Birre.</small>
             </span>
           </summary>
@@ -155,7 +154,7 @@ export function CreatePanel({
           <summary>
             <FormatMotif kind="wheel" variant="game" />
             <span className="create-game-label">
-              <strong>Ruota · Estrazione</strong>
+              <strong>Ruota</strong>
               <small>Il premio è in nuove Birre e va a chi esce estratto.</small>
             </span>
           </summary>
@@ -170,7 +169,7 @@ export function CreatePanel({
           <summary>
             <FormatMotif kind="impostor" variant="game" />
             <span className="create-game-label">
-              <strong>Impostore · Ruolo segreto</strong>
+              <strong>Impostore</strong>
               <small>Almeno quattro giocatori. La discussione avviene fuori dall’app.</small>
             </span>
           </summary>
@@ -185,7 +184,7 @@ export function CreatePanel({
           <summary>
             <FormatMotif kind="secret_santa" variant="game" />
             <span className="create-game-label">
-              <strong>Babbo Natale segreto · Regalo segreto</strong>
+              <strong>Babbo Natale segreto</strong>
               <small>Il sorteggio è già fatto: ognuno registra il proprio destinatario e chi indovina riceve 50 nuove Birre.</small>
             </span>
           </summary>
@@ -199,7 +198,7 @@ export function CreatePanel({
           <summary>
             <FormatMotif kind="intesa_vincente" variant="game" />
             <span className="create-game-label">
-              <strong>Intesa vincente · Indovina la parola</strong>
+              <strong>Intesa vincente</strong>
               <small>Almeno tre giocatori: a turno uno indovina e gli altri descrivono.</small>
             </span>
           </summary>
@@ -225,7 +224,6 @@ const STATUS_LABELS: Record<string, string> = {
   inviting: "IN ATTESA",
   active: "IN CORSO",
   closed: "CHIUSO",
-  finished: "CONCLUSO",
   cancelled: "ANNULLATO",
   voided: "ANNULLATO",
 };
@@ -413,8 +411,10 @@ function GameCard({
                 ? "IMPOSTORE"
                 : game.kind === "secret_santa"
                   ? "BABBO NATALE"
-                  : "INTESA VINCENTE"}{" · "}
-          {STATUS_LABELS[game.status] ?? game.status.toUpperCase()}
+                  : "INTESA VINCENTE"}
+          {game.status !== "finished"
+            ? ` · ${STATUS_LABELS[game.status] ?? game.status.toUpperCase()}`
+            : ""}
         </span>
         <h3>{game.title}</h3>
         <p className="muted">
@@ -780,7 +780,7 @@ export function SpecialGames({ view }: { view: GamesView }) {
       <div className="game-counts" aria-label="Panoramica delle partite">
         <span><strong>{invites.length}</strong> inviti in attesa</span>
         <span><strong>{active.length}</strong> in corso</span>
-        <span><strong>{past.length}</strong> risultati</span>
+        <span><strong>{past.length}</strong> concluse</span>
       </div>
 
       <div className="game-group">
@@ -795,7 +795,6 @@ export function SpecialGames({ view }: { view: GamesView }) {
           <div className="empty-pool">
             <span aria-hidden="true">✦</span>
             <p>Nessuna partita in corso. Creane una o attendi un invito.</p>
-            <Link className="text-link" href="#crea-una-partita">Crea una partita →</Link>
           </div>
         )}
       </div>
@@ -821,7 +820,7 @@ export function SpecialGames({ view }: { view: GamesView }) {
 
       {past.length > 0 ? (
         <div className="game-group">
-          <h3>Risultati</h3>
+          <h3>Partite concluse</h3>
           <div className="game-grid">
             {past.slice(0, 5).map((game) => (
               <GameCard key={game.id} game={game} view={view} variant="result" />
