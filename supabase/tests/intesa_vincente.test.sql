@@ -236,12 +236,21 @@ select is(
 );
 reset role;
 
+-- Remember the private word as a session setting: the rounds table deliberately
+-- has no client SELECT grant, so the expectation cannot be read as authenticated.
+select set_config(
+  'test.intesa_word',
+  (select word from public.game_intesa_rounds
+    where game_id = (select id from public.special_games where title = 'Intesa QA')
+      and round_no = 1),
+  true
+);
+
 select public.test_intesa_claims('71000000-0000-0000-0000-000000000002', 'intesa-first@example.com');
 set local role authenticated;
 select is(
   public.get_my_intesa_state((select id from public.special_games where title = 'Intesa QA')) ->> 'word',
-  (select word from public.game_intesa_rounds
-    where game_id = (select id from public.special_games where title = 'Intesa QA') and round_no = 1),
+  current_setting('test.intesa_word'),
   'a describer sees the current word'
 );
 select throws_ok(
