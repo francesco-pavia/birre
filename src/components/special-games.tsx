@@ -25,6 +25,7 @@ import {
 } from "@/lib/games/actions";
 import type { GameView, GamesView, StartedGame } from "@/lib/games/data";
 import { formatBirre, formatSignedBirre } from "@/lib/scoring/format";
+import { useBirreReward } from "@/lib/ui/birre-reward";
 import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
@@ -189,6 +190,16 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
   const pendingInvite = game.myInvite === "pending";
   const participant = game.isCreator || game.myInvite === "accepted";
   const santaPlayer = game.participantIds.includes(view.viewerId);
+  useBirreReward(
+    game.kind === "wheel" && game.winnerId === view.viewerId ? (game.prize ?? 0) : 0,
+    "wheel_prize",
+  );
+  useBirreReward(
+    santaReveal?.revealed && santaReveal.winners.includes(view.viewerId)
+      ? santaReveal.prize
+      : 0,
+    "secret_santa_prize",
+  );
   const displayName = (id: string | null) =>
     id ? (view.members.find((person) => person.id === id)?.displayName ?? "Ex membro") : "—";
   const wheelParticipants = game.kind === "wheel"

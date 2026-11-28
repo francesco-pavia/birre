@@ -16,6 +16,7 @@ import type { DailyActivityView } from "@/lib/daily/data";
 import { MONTH_NAMES, formatPhotoDate, photoYears } from "@/lib/daily/format";
 import { resizeForUpload } from "@/lib/daily/resize";
 import { formatBirre } from "@/lib/scoring/format";
+import { useBirreReward } from "@/lib/ui/birre-reward";
 import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
@@ -59,6 +60,7 @@ function YearSelect({ name, defaultValue }: { name: string; defaultValue?: numbe
 export function DailyPhoto({ activity }: { activity: DailyActivityView }) {
   const [state, action, pending] = useActionState(guessDailyPhoto, INITIAL);
   useActionSound(state);
+  useBirreReward(activity.myPoints, "daily_photo_correct");
   const closed = activity.status === "closed";
   const guessed = activity.myGuessMonth !== null && activity.myGuessYear !== null;
   const answer =

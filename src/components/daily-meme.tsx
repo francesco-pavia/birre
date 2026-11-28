@@ -6,6 +6,7 @@ import type { DailyActionState } from "@/lib/daily/actions";
 import { proposeMemeTemplate, submitDailyMeme, voteDailyMeme } from "@/lib/daily/actions";
 import type { DailyActivityView } from "@/lib/daily/data";
 import { resizeForUpload } from "@/lib/daily/resize";
+import { useBirreReward } from "@/lib/ui/birre-reward";
 import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
@@ -82,6 +83,7 @@ function VoteForm({ activityId, memeId }: { activityId: string; memeId: string }
 
 export function DailyMeme({ activity }: { activity: DailyActivityView }) {
   const [state, formAction, pending] = useActionState(submitDailyMeme, INITIAL);
+  useBirreReward(activity.myPoints, "daily_meme_vote");
   const closed = activity.status === "closed";
   const topVotes = Math.max(0, ...activity.memes.map((meme) => meme.votes));
 

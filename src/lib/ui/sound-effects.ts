@@ -1,15 +1,16 @@
 /**
- * Centralized UI sounds: a short soft tick for nearly everything, plus a
- * cheerful bell reserved for recap continuation and the season insignia.
- * Assets are fetched once and decoded into cached Web Audio buffers.
+ * Centralized UI sounds: a short soft tick for nearly everything, a cheerful
+ * bell reserved for recap continuation and the season insignia, and a coin
+ * chime for Birre rewards. Assets are fetched once and decoded into buffers.
  * No background music lives here.
  */
 
-export type SoundEffect = "click" | "achievement";
+export type SoundEffect = "click" | "achievement" | "coin";
 
 const SOURCES: Record<SoundEffect, string> = {
   click: "/sounds/click.wav",
   achievement: "/sounds/achievement.wav",
+  coin: "/sounds/coin.wav",
 };
 
 const EFFECTS = Object.keys(SOURCES) as SoundEffect[];
@@ -18,6 +19,7 @@ const EFFECTS = Object.keys(SOURCES) as SoundEffect[];
 const THROTTLE_MS: Record<SoundEffect, number> = {
   click: 100,
   achievement: 600,
+  coin: 60,
 };
 
 const ENABLED_KEY = "birre-sound-effects";

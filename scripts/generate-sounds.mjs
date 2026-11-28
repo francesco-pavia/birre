@@ -1,7 +1,8 @@
 /**
- * Generates the single UI sound effect: a short, soft neutral tick.
- * No dependencies and no external audio sources: the output is deterministic,
- * dependency-free PCM WAV that can be committed with the app.
+ * Generates the three UI sound effects: a soft neutral tick, a cheerful bell
+ * and a short coin chime for Birre rewards. No dependencies and no external
+ * audio sources: the output is deterministic, dependency-free PCM WAV that can
+ * be committed with the app.
  *
  * Run: node scripts/generate-sounds.mjs
  */
@@ -77,6 +78,32 @@ function achievement() {
   });
 }
 
+/** Bright two-note coin chime played when Birre appear and land on Classifica. */
+function coin() {
+  const notes = [
+    { at: 0, frequency: 1318 },
+    { at: 0.055, frequency: 1760 },
+  ];
+  const partials = [
+    { ratio: 1, amplitude: 0.7, decay: 0.075 },
+    { ratio: 2.4, amplitude: 0.18, decay: 0.045 },
+  ];
+  return generate(0.18, (time) => {
+    let sample = 0;
+    for (const note of notes) {
+      const local = time - note.at;
+      if (local < 0) continue;
+      for (const partial of partials) {
+        sample +=
+          Math.sin(2 * Math.PI * note.frequency * partial.ratio * local) *
+          Math.exp(-local / partial.decay) *
+          partial.amplitude;
+      }
+    }
+    return sample * Math.min(1, time / 0.001);
+  });
+}
+
 function writeWav(name, samples) {
   const bytes = Buffer.alloc(44 + samples.length * 2);
   bytes.write("RIFF", 0);
@@ -103,3 +130,4 @@ function writeWav(name, samples) {
 mkdirSync(OUT_DIR, { recursive: true });
 writeWav("click", click());
 writeWav("achievement", achievement());
+writeWav("coin", coin());

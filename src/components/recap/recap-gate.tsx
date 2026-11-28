@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { markRecapViewed } from "@/lib/recap/actions";
 import type { RecapData } from "@/lib/recap/types";
+import { APP_READY_EVENT } from "@/lib/ui/birre-reward";
 import { playSound } from "@/lib/ui/sound-effects";
 
 import { RECAP_COPY, RecapContent } from "./recap-content";
@@ -57,11 +58,19 @@ export function RecapGate({ recaps }: { recaps: RecapData[] }) {
     bootFinishedOnServer,
   );
   const celebrated = useRef<number | null>(null);
+  const appReadyAnnounced = useRef(false);
 
   useEffect(() => {
     if (!ready || index >= queue.length || celebrated.current === index) return;
     celebrated.current = index;
     playSound();
+  }, [ready, index, queue.length]);
+
+  useEffect(() => {
+    if (!ready || index < queue.length || appReadyAnnounced.current) return;
+    appReadyAnnounced.current = true;
+    // Let every layout-level listener mount before announcing readiness.
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent(APP_READY_EVENT)), 0);
   }, [ready, index, queue.length]);
 
   if (!ready || index >= queue.length) return null;

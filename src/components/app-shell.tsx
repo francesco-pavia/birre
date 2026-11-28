@@ -150,6 +150,7 @@ export function AppShell({
                 className={`nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
                 data-sfx="click"
+                data-nav={item.href === "/" ? "home" : item.href.slice(1)}
               >
                 <span className="nav-icon">
                   <NavIcon name={item.icon} />
@@ -256,6 +257,7 @@ export function AppShell({
                 className={`bottom-nav-item ${active ? "active" : ""}`}
                 aria-current={active ? "page" : undefined}
                 data-sfx="click"
+                data-nav={item.href === "/" ? "home" : item.href.slice(1)}
                 onClick={(event) => navigate(item.href, event)}
               >
                 <span className="nav-icon">

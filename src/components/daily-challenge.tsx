@@ -15,6 +15,7 @@ import {
 import type { DailyActivityView, DailyChallengeSpec } from "@/lib/daily/data";
 import { resizeForUpload } from "@/lib/daily/resize";
 import { formatBirre } from "@/lib/scoring/format";
+import { useBirreReward } from "@/lib/ui/birre-reward";
 import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: DailyActionState = { status: "idle" };
@@ -107,6 +108,7 @@ export function DailyChallenge({ activity }: { activity: DailyActivityView }) {
   const spec = activity.challenge;
   const submission = activity.mySubmission;
   const closed = activity.status === "closed";
+  useBirreReward(activity.myPoints, "daily_custom_reward");
 
   if (!spec) {
     return (

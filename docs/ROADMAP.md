@@ -78,6 +78,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Opt-in Web Push notifications for games, events, new season and new week (decided 24 November 2026).
 - [X] Fourth daily format **Make it Meme**: template pool, anonymous in-app captioning, one changeable vote, 10 Birre per vote (decided 24 November 2026).
 - [X] Add automated multi-user bot QA (approved and implemented 26 November 2026; see [docs/QA_BOTS.md](QA_BOTS.md)).
+- [X] Animated Birre reward collection: a visual-only `+X 🍺` burst that flies to Classifica, with a coin chime, reason label, reduced-motion fallback and one-time cold-start catch-up for offline awards. No scoring or ledger changes.
 - [ ] Invite initial group and collect feedback.
 
 ### Planned: multi-user bot QA (approved 26 November 2026)

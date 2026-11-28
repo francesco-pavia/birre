@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 
 import { checkInToEvent, type CheckInState } from "@/lib/events/actions";
+import { celebrateBirre } from "@/lib/ui/birre-reward";
 import { useActionSound } from "@/lib/ui/use-action-sound";
 
 const INITIAL: CheckInState = { status: "idle" };
@@ -32,6 +33,15 @@ export function CheckInForm({
 }) {
   const [state, action, pending] = useActionState(checkInToEvent, INITIAL);
   useActionSound(state);
+  const rewarded = useRef<CheckInState | null>(null);
+  useEffect(() => {
+    if (rewarded.current === state) return;
+    rewarded.current = state;
+    const reward = state.reward ?? 0;
+    if (state.status === "success" && reward > 0) {
+      celebrateBirre({ amount: reward, reason: "event_checkin" });
+    }
+  }, [state]);
   const [code, setCode] = useState(initialCode);
   const [scanning, setScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
