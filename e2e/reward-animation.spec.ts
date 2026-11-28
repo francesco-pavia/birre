@@ -79,7 +79,9 @@ test.describe("Birre reward animation", () => {
     // The destination must come from the live DOM, not a hardcoded position.
     const nav = page.locator('.bottom-nav-item[data-nav="ranking"]');
     await expect(nav).toHaveCount(1);
-    await expect(nav).toHaveAttribute("data-reward-hit", "", { timeout: 2500 });
+    await expect
+      .poll(() => nav.getAttribute("data-reward-hit"), { intervals: [50], timeout: 2500 })
+      .toBe("");
     await expect(burst).toHaveCount(0, { timeout: 3500 });
   });
 
