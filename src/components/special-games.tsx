@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useActionState, useState, type ReactNode } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
@@ -130,7 +131,7 @@ export function CreatePanel({
   viewerId: string;
 }) {
   return (
-    <section className="proposal-panel">
+    <section className="proposal-panel" id="crea-una-partita">
       <h3>Crea una partita</h3>
       <p className="muted">
         Scegli gli invitati mentre crei la partita: riceveranno l’invito subito e
@@ -138,22 +139,26 @@ export function CreatePanel({
       </p>
       <div className="create-game-grid">
         <details className="create-game-card">
-          <summary>Bet · Scommessa</summary>
-          <FormatMotif kind="bet" variant="game" />
-          <span className="eyebrow">BET</span>
-          <h3>Scommessa</h3>
-          <p>Imposta le opzioni, la chiusura e lascia che il gruppo punti le Birre.</p>
+          <summary>
+            <FormatMotif kind="bet" variant="game" />
+            <span className="create-game-label">
+              <strong>Bet · Scommessa</strong>
+              <small>Imposta le opzioni, la chiusura e lascia che il gruppo punti le Birre.</small>
+            </span>
+          </summary>
           <BetCreateForm balance={balance}>
             <InviteePicker members={members} viewerId={viewerId} />
           </BetCreateForm>
         </details>
 
         <details className="create-game-card">
-          <summary>Ruota · Estrazione</summary>
-          <FormatMotif kind="wheel" variant="game" />
-          <span className="eyebrow">RUOTA</span>
-          <h3>Estrazione</h3>
-          <p>Il premio è in nuove Birre e va a chi esce estratto.</p>
+          <summary>
+            <FormatMotif kind="wheel" variant="game" />
+            <span className="create-game-label">
+              <strong>Ruota · Estrazione</strong>
+              <small>Il premio è in nuove Birre e va a chi esce estratto.</small>
+            </span>
+          </summary>
           <ActionForm action={createWheel} buttons={[{ label: "Crea la ruota" }]}>
             <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
             <label className="field"><span>Premio in Birre (max 100, nuove Birre)</span><input name="prize" type="number" min="1" max="100" required /></label>
@@ -162,11 +167,13 @@ export function CreatePanel({
         </details>
 
         <details className="create-game-card">
-          <summary>Impostore · Ruolo segreto</summary>
-          <FormatMotif kind="impostor" variant="game" />
-          <span className="eyebrow">IMPOSTORE</span>
-          <h3>Ruolo segreto</h3>
-          <p>Almeno quattro giocatori. La discussione avviene fuori dall’app.</p>
+          <summary>
+            <FormatMotif kind="impostor" variant="game" />
+            <span className="create-game-label">
+              <strong>Impostore · Ruolo segreto</strong>
+              <small>Almeno quattro giocatori. La discussione avviene fuori dall’app.</small>
+            </span>
+          </summary>
           <ActionForm action={createImpostor} buttons={[{ label: "Crea la partita" }]}>
             <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
             <label className="field"><span>Posta in Birre (max 100)</span><input name="prize" type="number" min="1" max="100" required /></label>
@@ -175,11 +182,13 @@ export function CreatePanel({
         </details>
 
         <details className="create-game-card">
-          <summary>Babbo Natale segreto · Regalo segreto</summary>
-          <FormatMotif kind="secret_santa" variant="game" />
-          <span className="eyebrow">BABBO NATALE SEGRETO</span>
-          <h3>Regalo segreto</h3>
-          <p>Il sorteggio è già fatto: ognuno registra il proprio destinatario. Chi indovina chi lo ha regalato riceve 50 nuove Birre.</p>
+          <summary>
+            <FormatMotif kind="secret_santa" variant="game" />
+            <span className="create-game-label">
+              <strong>Babbo Natale segreto · Regalo segreto</strong>
+              <small>Il sorteggio è già fatto: ognuno registra il proprio destinatario e chi indovina riceve 50 nuove Birre.</small>
+            </span>
+          </summary>
           <ActionForm action={createSecretSanta} buttons={[{ label: "Crea la partita" }]}>
             <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
             <InviteePicker members={members} viewerId={viewerId} />
@@ -187,11 +196,13 @@ export function CreatePanel({
         </details>
 
         <details className="create-game-card">
-          <summary>Intesa vincente · Indovina la parola</summary>
-          <FormatMotif kind="intesa_vincente" variant="game" />
-          <span className="eyebrow">INTESA VINCENTE</span>
-          <h3>Indovina la parola</h3>
-          <p>Almeno tre giocatori: a turno uno indovina e gli altri descrivono. Chi fa più punti vince il premio in nuove Birre.</p>
+          <summary>
+            <FormatMotif kind="intesa_vincente" variant="game" />
+            <span className="create-game-label">
+              <strong>Intesa vincente · Indovina la parola</strong>
+              <small>Almeno tre giocatori: a turno uno indovina e gli altri descrivono.</small>
+            </span>
+          </summary>
           <ActionForm action={createIntesaVincente} buttons={[{ label: "Crea la partita" }]}>
             <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
             <label className="field"><span>Premio in Birre (max 100, nuove Birre)</span><input name="prize" type="number" min="1" max="100" required /></label>
@@ -208,6 +219,15 @@ const INTESA_OUTCOMES: Record<string, string> = {
   wrong: "Sbagliato",
   pass: "Passo",
   timeout: "Tempo scaduto",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  inviting: "IN ATTESA",
+  active: "IN CORSO",
+  closed: "CHIUSO",
+  finished: "CONCLUSO",
+  cancelled: "ANNULLATO",
+  voided: "ANNULLATO",
 };
 
 function memberName(view: GamesView, id: string | null): string {
@@ -327,7 +347,15 @@ function IntesaResults({ reveal, view }: { reveal: IntesaReveal; view: GamesView
   );
 }
 
-function GameCard({ game, view }: { game: GameView; view: GamesView }) {
+function GameCard({
+  game,
+  view,
+  variant,
+}: {
+  game: GameView;
+  view: GamesView;
+  variant: "live" | "invite" | "result";
+}) {
   const odds = view.odds[game.id] ?? [];
   const reveal = view.reveals[game.id];
   const santaReveal = view.santaReveals[game.id];
@@ -373,7 +401,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
     : [];
 
   return (
-    <article className="game-card">
+    <article className={`game-card game-card--${variant}`}>
       <div className="game-card-head">
         <FormatMotif kind={game.kind} variant="game" />
         <span className="eyebrow">
@@ -386,7 +414,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
                 : game.kind === "secret_santa"
                   ? "BABBO NATALE"
                   : "INTESA VINCENTE"}{" · "}
-          {game.status.toUpperCase()}
+          {STATUS_LABELS[game.status] ?? game.status.toUpperCase()}
         </span>
         <h3>{game.title}</h3>
         <p className="muted">
@@ -628,7 +656,8 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
       ) : null}
 
       {finished || cancelled ? (
-        <div className="game-result">
+        <details className="game-result">
+          <summary>Risultato</summary>
           {game.kind === "bet" && !cancelled ? (
             <p>
               {game.refunded || game.winningOption === null
@@ -705,7 +734,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
                 : "Partita annullata: le Birre sono state restituite."}
             </p>
           ) : null}
-        </div>
+        </details>
       ) : null}
 
       {!finished && !cancelled && game.status !== "inviting" && game.isCreator ? (
@@ -741,21 +770,35 @@ export function SpecialGames({ view }: { view: GamesView }) {
 
   return (
     <section className="play-section">
-      <div className="section-heading">
-        <div>
-          <span className="eyebrow">QUANDO VUOI</span>
-          <h2>Partite speciali</h2>
-        </div>
+      <div className="game-topline">
+        <span className="muted">Il tuo saldo</span>
         <span className="season-chip">{formatBirre(view.balance)}</span>
       </div>
       <p className="muted section-description">
         Crea una partita, invita chi vuoi e gioca con le Birre del gruppo.
       </p>
-      <CreatePanel
-        balance={view.balance}
-        members={view.members}
-        viewerId={view.viewerId}
-      />
+      <div className="game-counts" aria-label="Panoramica delle partite">
+        <span><strong>{invites.length}</strong> inviti in attesa</span>
+        <span><strong>{active.length}</strong> in corso</span>
+        <span><strong>{past.length}</strong> risultati</span>
+      </div>
+
+      <div className="game-group">
+        <h3>Partite in corso</h3>
+        {active.length > 0 ? (
+          <div className="game-grid">
+            {active.map((game) => (
+              <GameCard key={game.id} game={game} view={view} variant="live" />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-pool">
+            <span aria-hidden="true">✦</span>
+            <p>Nessuna partita in corso. Creane una o attendi un invito.</p>
+            <Link className="text-link" href="#crea-una-partita">Crea una partita →</Link>
+          </div>
+        )}
+      </div>
 
       {invites.length > 0 ? (
         <div className="game-group">
@@ -763,30 +806,26 @@ export function SpecialGames({ view }: { view: GamesView }) {
             Inviti per te <span className="panel-badge">{invites.length}</span>
           </h3>
           <div className="game-grid">
-            {invites.map((game) => <GameCard key={game.id} game={game} view={view} />)}
+            {invites.map((game) => (
+              <GameCard key={game.id} game={game} view={view} variant="invite" />
+            ))}
           </div>
         </div>
       ) : null}
 
-      <div className="game-group">
-        <h3>Partite in corso</h3>
-        {active.length > 0 ? (
-          <div className="game-grid">
-            {active.map((game) => <GameCard key={game.id} game={game} view={view} />)}
-          </div>
-        ) : (
-          <div className="empty-pool">
-            <span>✦</span>
-            <p>Nessuna partita in corso. Il gruppo sta fingendo di essere innocente.</p>
-          </div>
-        )}
-      </div>
+      <CreatePanel
+        balance={view.balance}
+        members={view.members}
+        viewerId={view.viewerId}
+      />
 
       {past.length > 0 ? (
         <div className="game-group">
           <h3>Risultati</h3>
           <div className="game-grid">
-            {past.slice(0, 5).map((game) => <GameCard key={game.id} game={game} view={view} />)}
+            {past.slice(0, 5).map((game) => (
+              <GameCard key={game.id} game={game} view={view} variant="result" />
+            ))}
           </div>
         </div>
       ) : null}

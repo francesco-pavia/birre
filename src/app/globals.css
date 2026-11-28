@@ -561,6 +561,54 @@ body{color:var(--ink)}
 .create-game-card>.game-motif{margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){.button:hover,.button:active:not(:disabled),.nav-item:active,.bottom-nav-item:active,.poll-option:active,.rsvp-option:active,.play-panel:hover,.play-panel:active,.season-emblem:hover,.season-emblem:active{transform:none}}
 
+/* Partite speciali: the state of a game decides how loud its card is. */
+.game-topline{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.game-counts{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 18px}
+.game-counts span{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:6px 11px;font-size:11px;color:var(--muted)}
+.game-counts strong{font:800 14px var(--display);color:var(--ink)}
+.game-grid{grid-template-columns:1fr}
+.game-card--live{background-color:var(--button);background-image:none;border-color:var(--gold);border-radius:var(--radius-lg);box-shadow:var(--shadow);color:var(--button-ink);padding:18px}
+.game-card--live .game-motif{width:44px;height:44px;border-color:var(--gold);background:var(--surface-sunk);color:var(--gold-deep)}
+.game-card--live .game-card-head h3{font-size:clamp(21px,6vw,28px);color:var(--button-ink)}
+.game-card--live>.game-card-head .eyebrow,
+.game-card--live>.game-card-head .muted,
+.game-card--live>.game-invite:not(.intesa-stage) .muted{color:var(--gold-pale)}
+.game-card--live .intesa-stage .eyebrow{color:var(--gold-deep)}
+.game-card--live .intesa-stage .muted{color:var(--muted)}
+.game-card--live .game-invite{border-top-color:var(--line)}
+.game-card--live input,.game-card--live select{color:var(--ink)}
+.game-card--live .intesa-stage{background:var(--surface);color:var(--ink)}
+.game-card--live .wheel-pointer{border-top-color:var(--button-ink)}
+.game-card--live .button-dark{background:var(--gold-deep);color:var(--button-ink)}
+.game-card--live .button-outline{background:var(--surface);color:var(--ink)}
+.game-card--live .text-link{color:var(--gold-pale)}
+.game-card--invite{border-left:4px solid var(--link);background-color:var(--green-pale);background-image:none}
+.game-card--result{border-style:dashed;background-color:var(--surface-alt);background-image:none}
+.game-result>summary{cursor:pointer;list-style:none;font:700 12px var(--display);color:var(--muted)}
+.game-result>summary::-webkit-details-marker{display:none}
+.game-result>summary::after{content:"+";margin-left:6px;font-weight:800}
+.game-result[open]>summary::after{content:"−"}
+.empty-pool .text-link{margin-top:2px}
+.create-game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.create-game-card{padding:0;background-color:var(--surface-sunk);background-image:none}
+.create-game-card>summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none;font-size:inherit;color:inherit;margin:0}
+.create-game-card>summary::-webkit-details-marker{display:none}
+.create-game-card>summary::after{content:"+";margin-left:auto;font:700 18px var(--display);color:var(--muted)}
+.create-game-card[open]>summary::after{content:"−"}
+.create-game-card[open]>summary{border-bottom:1px solid var(--line)}
+.create-game-label{display:grid;gap:3px;min-width:0}
+.create-game-label strong{font:800 15px/1.2 var(--display)}
+.create-game-label small{font-size:11px;color:var(--muted);line-height:1.35}
+.create-game-card>form{padding:14px}
+@keyframes game-live-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.game-card--live:first-child{animation:game-live-in .32s ease-out both}
+@media(max-width:760px){
+  .game-card>.game-card-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center}
+  .game-card>.game-card-head h3,.game-card>.game-card-head p{grid-column:1/-1}
+}
+@media(max-width:900px){.create-game-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.game-card--live:first-child{animation:none}}
+
 /* Season badges: collectible brewery medallions built from stored results. */
 .season-badge{
   --badge-accent:var(--gold);--badge-deep:var(--gold-deep);--badge-pale:var(--gold-pale);
