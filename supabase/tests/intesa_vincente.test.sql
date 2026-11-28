@@ -70,7 +70,8 @@ values (
   date_trunc('month', now())::date,
   (date_trunc('month', now()) + interval '1 month - 1 day')::date,
   'active'
-);
+)
+on conflict (month_start) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- Outsider denials

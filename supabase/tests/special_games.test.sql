@@ -76,7 +76,8 @@ values (
   date_trunc('month', now())::date,
   (date_trunc('month', now()) + interval '1 month - 1 day')::date,
   'active'
-);
+)
+on conflict (month_start) do nothing;
 
 insert into public.point_transactions (user_id, amount, reason, note)
 select user_id, 1000, 'correction', 'Dotazione iniziale'
