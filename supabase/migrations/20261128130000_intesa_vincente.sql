@@ -659,7 +659,7 @@ begin
           and round.ends_at <= now()
       )
   loop
-    perform private.advance_intesa_round(v_intesa_game, 'pass');
+    perform private.advance_intesa_round(v_intesa_game, 'timeout');
   end loop;
 
   -- Daily activities whose window has ended. The next activity is still drawn
