@@ -609,6 +609,31 @@ body{color:var(--ink)}
 @media(max-width:900px){.create-game-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.game-card--live:first-child{animation:none}}
 
+/* Crea un gioco: the same compact submission cards as the game menu. */
+.crea-section>.crea-intro{margin:0 0 14px;font-size:12px;line-height:1.5}
+.crea-section-block{margin-top:12px;border:1px dashed var(--line);border-radius:var(--radius);padding:14px 16px;background:var(--surface-sunk)}
+.crea-section-block>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.crea-section-block>summary::-webkit-details-marker{display:none}
+.crea-section-block>summary::after{content:"+";margin-left:auto;font:700 18px var(--display);color:var(--muted)}
+.crea-section-block[open]>summary::after{content:"−"}
+.crea-section-block[open]>summary{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px;background:var(--surface-alt)}
+.crea-block-label,.crea-card-label{display:grid;gap:3px;min-width:0}
+.crea-block-label strong{font:800 15px var(--display)}
+.crea-card-label strong{font:800 13px var(--display)}
+.crea-block-label small,.crea-card-label small{font-size:11px;color:var(--muted);line-height:1.35}
+.crea-proposal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}
+.crea-proposal{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);overflow:hidden}
+.crea-proposal>summary{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;list-style:none}
+.crea-proposal>summary::-webkit-details-marker{display:none}
+.crea-proposal>summary::after{content:"+";margin-left:auto;font:700 18px var(--display);color:var(--muted)}
+.crea-proposal[open]>summary::after{content:"−"}
+.crea-proposal[open]>summary{background:var(--surface-alt);border-bottom:1px solid var(--line)}
+.crea-proposal>form{padding:12px}
+.crea-proposal .form-stack,.crea-team-form .form-stack{margin-top:0}
+.crea-team-form{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);padding:12px}
+.crea-team-form .proposal-panel{margin:0;padding:0;border:0;border-radius:0;background:transparent;background-image:none}
+@media(max-width:900px){.crea-proposal-grid{grid-template-columns:1fr}}
+
 /* Season badges: collectible brewery medallions built from stored results. */
 .season-badge{
   --badge-accent:var(--gold);--badge-deep:var(--gold-deep);--badge-pale:var(--gold-pale);

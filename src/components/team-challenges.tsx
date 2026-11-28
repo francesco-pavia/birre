@@ -280,7 +280,6 @@ export function TeamProposal() {
 
   return (
     <section className="proposal-panel">
-      <h3>Proponi una sfida di squadra</h3>
       <form action={action} className="form-stack">
         <label className="field">
           <span>Tipo di sfida</span>

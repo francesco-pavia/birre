@@ -48,8 +48,14 @@ export function MemeTemplateProposal() {
   }
 
   return (
-    <details className="poll-proposal">
-      <summary>Proponi un template per i meme</summary>
+    <details className="crea-proposal">
+      <summary>
+        <FormatMotif kind="meme" variant="game" />
+        <span className="crea-card-label">
+          <strong>Make it Meme</strong>
+          <small>Un template di sfondo con le didascalie del gruppo.</small>
+        </span>
+      </summary>
       <form onSubmit={onSubmit} className="form-stack">
         <label className="field">
           <span>Nome del template</span>

@@ -203,8 +203,14 @@ export function ChallengeProposal() {
   const [form, setForm] = useState<"numeric" | "task">("task");
 
   return (
-    <details className="poll-proposal">
-      <summary>Proponi una sfida del giorno</summary>
+    <details className="crea-proposal">
+      <summary>
+        <FormatMotif kind="target" variant="game" />
+        <span className="crea-card-label">
+          <strong>Sfida del giorno</strong>
+          <small>Un compito o un risultato, con premio in Birre.</small>
+        </span>
+      </summary>
       <form action={action} className="form-stack">
         <label className="field">
           <span>Obiettivo</span>

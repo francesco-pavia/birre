@@ -192,8 +192,14 @@ export function PhotoProposal() {
   }
 
   return (
-    <details className="poll-proposal">
-      <summary>Proponi una foto</summary>
+    <details className="crea-proposal">
+      <summary>
+        <FormatMotif kind="frame" variant="game" />
+        <span className="crea-card-label">
+          <strong>Foto del giorno</strong>
+          <small>Una foto del gruppo con mese e anno da indovinare.</small>
+        </span>
+      </summary>
       <form onSubmit={handleSubmit} className="form-stack">
         <label className="field">
           <span>Foto del gruppo</span>

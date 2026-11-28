@@ -112,8 +112,14 @@ export function PollProposal() {
   useActionSound(state);
 
   return (
-    <details className="poll-proposal">
-      <summary>Proponi un sondaggio</summary>
+    <details className="crea-proposal">
+      <summary>
+        <FormatMotif kind="ballot" variant="game" />
+        <span className="crea-card-label">
+          <strong>Sondaggio</strong>
+          <small>Una domanda con opzioni: vince la più votata.</small>
+        </span>
+      </summary>
       <form action={action} className="form-stack">
         <label className="field">
           <span>Domanda</span>
