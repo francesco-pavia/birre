@@ -543,27 +543,15 @@ body{color:var(--ink)}
 @keyframes beer-bubble{0%{transform:translateY(0);opacity:0}15%{opacity:.85}80%{opacity:.55}100%{transform:translateY(-145px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.beer-overlay,.beer-overlay.is-leaving,.beer-scene::before,.beer-glass,.beer-liquid,.beer-foam,.beer-foam-overflow,.beer-bubble{animation:none!important}.beer-overlay.is-leaving{opacity:0}.beer-scene::before{opacity:.24;transform:none}.beer-glass,.beer-liquid,.beer-foam{transform:none}.beer-foam{opacity:1}.beer-foam-overflow,.beer-bubble{opacity:0}}
 .game-motif{display:block;width:32px;height:32px;flex:none;border-radius:8px;border:1px solid var(--line);background-color:var(--surface-sunk);box-shadow:var(--shadow-press)}
-.play-motif{position:relative;display:block;width:38px;height:38px;flex:none;border-radius:11px;border:1px solid var(--line);background-color:var(--surface-sunk);box-shadow:var(--shadow-press);overflow:hidden}
+.play-motif{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:11px;border:1px solid var(--line);background-color:var(--surface-sunk);box-shadow:var(--shadow-press);color:var(--gold-deep);overflow:hidden}
 .play-panel-hero .play-motif{width:46px;height:46px;border-radius:13px}
-.play-motif::before,.play-motif::after{content:"";position:absolute}
-.play-motif.motif-frame{background:linear-gradient(155deg,var(--gold-pale),var(--surface-sunk))}
-.play-motif.motif-frame::before{inset:19%;border:2px solid var(--gold-deep);border-radius:2px;box-shadow:inset 0 0 0 3px var(--surface)}
-.play-motif.motif-frame::after{left:25%;bottom:22%;width:16%;height:16%;border-radius:50%;background:var(--gold);box-shadow:12px -9px 0 -2px var(--green)}
-.play-motif.motif-ballot{background:var(--green-pale)}
-.play-motif.motif-ballot::before{inset:17% 21%;border:2px solid var(--link);border-radius:2px}
-.play-motif.motif-ballot::after{left:28%;top:27%;width:8%;height:8%;background:var(--link);box-shadow:0 8px 0 var(--link)}
-.play-motif.motif-target{background:var(--surface-sunk)}
-.play-motif.motif-target::before{inset:14%;border:2px solid var(--coral);border-radius:50%;box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 6px var(--gold)}
-.play-motif.motif-target::after{inset:42%;border-radius:50%;background:var(--coral)}
-.play-motif.motif-flag{background:linear-gradient(90deg,var(--gold-pale) 0 50%,var(--coral-pale) 50%)}
-.play-motif.motif-flag::before{inset:17% 20%;background:linear-gradient(90deg,var(--gold) 0 50%,var(--coral) 50%);clip-path:polygon(0 0,100% 0,78% 50%,100% 100%,0 100%)}
-.play-motif.motif-flag::after{left:19%;top:12%;bottom:12%;width:2px;background:var(--ink)}
-.play-motif.motif-wheel::after{inset:41%;border-radius:50%;background:var(--ink);box-shadow:0 -13px 0 -4px var(--ink)}
-.play-motif.motif-plus{background:var(--surface-sunk)}
-.play-motif.motif-plus::before,.play-motif.motif-plus::after{left:26%;top:47%;width:48%;height:3px;border-radius:2px;background:var(--gold-deep)}
-.play-motif.motif-plus::after{transform:rotate(90deg)}
-.play-motif.motif-stack{background:var(--surface-alt)}
-.play-motif.motif-stack::before{inset:22% 19%;background:repeating-linear-gradient(0deg,var(--muted) 0 2px,transparent 2px 8px)}
+.play-motif svg{display:block;width:74%;height:74%}
+.play-motif.motif-frame,.play-motif.motif-meme,.play-motif.motif-games{background:var(--gold-pale);color:var(--gold-deep)}
+.play-motif.motif-ballot{background:var(--green-pale);color:var(--link)}
+.play-motif.motif-target{background:var(--coral-pale);color:var(--coral-deep)}
+.play-motif.motif-flag{background:linear-gradient(90deg,var(--gold-pale) 0 50%,var(--coral-pale) 50%);color:var(--gold-deep)}
+.play-motif.motif-plus{background:var(--surface-sunk);color:var(--gold-deep)}
+.play-motif.motif-stack{background:var(--surface-alt);color:var(--muted)}
 .game-card-head{display:flex;align-items:center;gap:10px}
 .create-game-card>.game-motif{margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){.button:hover,.button:active:not(:disabled),.nav-item:active,.bottom-nav-item:active,.poll-option:active,.rsvp-option:active,.play-panel:hover,.play-panel:active,.season-emblem:hover,.season-emblem:active{transform:none}}

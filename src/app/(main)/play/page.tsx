@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { FormatMotif, type FormatMotifKind } from "@/components/format-motif";
 import { PageHeading } from "@/components/ui";
 import { getDailyActivity } from "@/lib/daily/data";
 import { formatToday } from "@/lib/events/format";
@@ -17,7 +18,7 @@ const DAILY_MOTIFS = {
   poll: "ballot",
   photo: "frame",
   custom: "target",
-  meme: "frame",
+  meme: "meme",
 } as const;
 
 type PanelTone = "live" | "alert" | "muted";
@@ -37,7 +38,7 @@ export default async function PlayPage() {
     title: string;
     description: string;
     status: string;
-    motif: string;
+    motif: FormatMotifKind;
     tone: PanelTone;
     badge?: number;
     hero?: boolean;
@@ -67,7 +68,7 @@ export default async function PlayPage() {
       title: "Partite speciali",
       description: "Crea una partita, invita chi vuoi e consulta i risultati.",
       status: pendingInvites > 0 ? `${pendingInvites} inviti in attesa` : "Nessun invito in attesa",
-      motif: "wheel",
+      motif: "games",
       tone: pendingInvites > 0 ? "alert" : "muted",
       badge: pendingInvites,
     },
@@ -102,7 +103,7 @@ export default async function PlayPage() {
             key={panel.href}
           >
             <span className="play-panel-top">
-              <span className={`play-motif motif-${panel.motif}`} aria-hidden="true" />
+              <FormatMotif kind={panel.motif} />
               <span className="eyebrow">
                 {panel.eyebrow}
                 {panel.badge ? <span className="panel-badge">{panel.badge}</span> : null}
