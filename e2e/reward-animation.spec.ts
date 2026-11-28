@@ -61,6 +61,33 @@ function announceReward(page: Page, amount: number, reason: string) {
   );
 }
 
+async function seedAward(userId: string, amount: number, reason: string): Promise<string> {
+  const db = adminClient();
+  const now = new Date();
+  const monthStart = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-01`;
+  const monthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0))
+    .toISOString()
+    .slice(0, 10);
+  const season = await db.from("seasons").upsert(
+    { month_start: monthStart, month_end: monthEnd, status: "active" },
+    { onConflict: "month_start" },
+  );
+  if (season.error) throw season.error;
+  const inserted = await db
+    .from("point_transactions")
+    .insert({
+      user_id: userId,
+      amount,
+      reason,
+      season_month: monthStart,
+      note: "E2E reward timing",
+    })
+    .select("id")
+    .single();
+  if (inserted.error || !inserted.data) throw inserted.error;
+  return inserted.data.id;
+}
+
 test.describe("Birre reward animation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -142,6 +169,17 @@ test.describe("Birre reward animation", () => {
     await expect(
       page.locator('.reward-burst[data-reward-amount="1000000"] .reward-beer'),
     ).toHaveCount(14);
+  });
+
+  test("does not replay an award already celebrated live", async ({ page }) => {
+    const userId = await signInAsMember(page);
+    await seedAward(userId, 20, "admin_adjustment");
+    await announceReward(page, 20, "admin_adjustment");
+    await expect(page.locator(".reward-text strong")).toHaveText("+20 🍺");
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
+    await expect(page.locator(".reward-burst")).toHaveCount(0, { timeout: 2000 });
   });
 
   test("supports overlapping rewards without dropping either amount", async ({ page }) => {

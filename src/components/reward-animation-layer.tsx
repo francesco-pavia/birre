@@ -23,6 +23,9 @@ export type RecentAward = {
 type ActiveReward = { id: number; amount: number; reason: PointReason };
 
 const LAST_SEEN_KEY = "birre-reward-last-seen";
+const LAST_SHOWN_KEY = "birre-reward-last-shown";
+/** Small allowance for clock skew between the device and the database. */
+const CLOCK_TOLERANCE_MS = 15_000;
 const CATCH_UP_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_CATCH_UP_GROUPS = 3;
 const CATCH_UP_GAP_MS = 450;
@@ -85,6 +88,26 @@ function writeLastSeen(id: string): void {
     window.localStorage.setItem(LAST_SEEN_KEY, id);
   } catch {
     // Storage can be blocked; catch-up simply replays on the next cold start.
+  }
+}
+
+function readLastShown(): number | null {
+  try {
+    const stored = window.localStorage.getItem(LAST_SHOWN_KEY);
+    if (stored === null) return null;
+    const value = Number(stored);
+    return Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Marks a movement as already celebrated live, so catch-up cannot replay it. */
+function writeLastShown(): void {
+  try {
+    window.localStorage.setItem(LAST_SHOWN_KEY, String(Date.now()));
+  } catch {
+    // Without storage, catch-up may replay once; the animation is still correct.
   }
 }
 
@@ -288,6 +311,9 @@ export function RewardAnimationLayer({ recentAwards }: { recentAwards: RecentAwa
     const onReward = (event: Event) => {
       const detail = (event as CustomEvent<BirreReward>).detail;
       if (!detail || !Number.isFinite(detail.amount) || detail.amount === 0) return;
+      // A movement shown live is already accounted for; do not replay it on
+      // the next cold start.
+      writeLastShown();
       // Same tick as the message: the event listener runs synchronously before
       // React commits the new burst.
       playSoundWhenReady(detail.amount < 0 ? "loss" : "coin");
@@ -315,10 +341,15 @@ export function RewardAnimationLayer({ recentAwards }: { recentAwards: RecentAwa
       const awards = awardsRef.current;
       if (awards.length === 0) return;
       const lastSeen = readLastSeen();
+      const lastShown = readLastShown();
+      const shownCutoff = lastShown === null ? -Infinity : lastShown + CLOCK_TOLERANCE_MS;
       const unseen: RecentAward[] = [];
       for (const award of awards) {
         if (award.id === lastSeen) break;
-        if (Date.now() - new Date(award.createdAt).getTime() > CATCH_UP_WINDOW_MS) continue;
+        const created = new Date(award.createdAt).getTime();
+        if (!Number.isFinite(created)) continue;
+        if (Date.now() - created > CATCH_UP_WINDOW_MS) continue;
+        if (created <= shownCutoff) continue;
         unseen.push(award);
       }
       writeLastSeen(awards[0].id);
