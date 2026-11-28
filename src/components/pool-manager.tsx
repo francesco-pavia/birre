@@ -72,6 +72,11 @@ export function EditableEntry({ entry }: { entry: PoolEntryView }) {
   return (
     <li className="pool-entry">
       <div className="pool-entry-head">
+        <div className="pool-entry-copy">
+          <span className="pool-entry-kind">{KIND_LABELS[entry.kind] ?? entry.kind}</span>
+          <strong>{entry.label}</strong>
+          {meta ? <small>{meta}</small> : null}
+        </div>
         {entry.photoUrl ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -88,11 +93,6 @@ export function EditableEntry({ entry }: { entry: PoolEntryView }) {
             Immagine rimossa
           </span>
         ) : null}
-        <div className="pool-entry-copy">
-          <span className="pool-entry-kind">{KIND_LABELS[entry.kind] ?? entry.kind}</span>
-          <strong>{entry.label}</strong>
-          {meta ? <small>{meta}</small> : null}
-        </div>
       </div>
       <div className="pool-entry-actions">
         {canEdit ? (
