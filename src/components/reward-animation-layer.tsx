@@ -26,19 +26,10 @@ const LAST_SEEN_KEY = "birre-reward-last-seen";
 const CATCH_UP_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_CATCH_UP_GROUPS = 3;
 const CATCH_UP_GAP_MS = 450;
-const FLIGHT_MS = 2400;
-const ARRIVAL_MS = 2050;
-const GLOW_MS = 600;
-const CLEANUP_MS = 3400;
-
-const PARTICLE_PATTERN = [
-  { x: -54, y: -20 },
-  { x: -28, y: -48 },
-  { x: 4, y: -58 },
-  { x: 36, y: -42 },
-  { x: 58, y: -10 },
-  { x: 18, y: -12 },
-];
+const FLIGHT_MS = 4000;
+const ARRIVAL_MS = 3400;
+const GLOW_MS = 800;
+const CLEANUP_MS = 5400;
 
 const SPARKLE_PATTERN = [
   { x: -78, y: -34, delay: "100ms" },
@@ -49,12 +40,26 @@ const SPARKLE_PATTERN = [
   { x: -10, y: -30, delay: "300ms" },
 ];
 
-function patternFor(id: number) {
-  const shift = (id % 5) * 9;
-  return PARTICLE_PATTERN.map((point, index) => ({
-    x: point.x + (index % 2 === 0 ? -shift : shift),
-    y: point.y + (index % 3) * 6,
-  }));
+/** Burst size follows the magnitude of the movement, using its absolute value. */
+export function birreParticleCount(amount: number): number {
+  const magnitude = Math.abs(amount);
+  if (magnitude <= 25) return 6;
+  if (magnitude <= 50) return 8;
+  if (magnitude <= 100) return 10;
+  if (magnitude <= 200) return 12;
+  return 14;
+}
+
+/** Evenly spaced arc above the text with deterministic per-reward jitter. */
+function patternFor(count: number, id: number) {
+  return Array.from({ length: count }, (_, index) => {
+    const angle = Math.PI * (1 + (index + 0.5) / count);
+    const radius = 52 + ((index * 7 + id * 3) % 5) * 6;
+    return {
+      x: Math.round(Math.cos(angle) * radius) + ((id * 7 + index * 11) % 9) - 4,
+      y: Math.round(Math.sin(angle) * radius * 0.72) + ((id + index) % 3) * 4,
+    };
+  });
 }
 
 function quadratic(from: number, control: number, to: number, t: number): number {
@@ -93,7 +98,8 @@ function RewardBurst({
   const [reduced] = useState(prefersReducedMotion);
   const textRef = useRef<HTMLDivElement>(null);
   const particleRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const particles = useMemo(() => patternFor(reward.id), [reward.id]);
+  const particleCount = birreParticleCount(reward.amount);
+  const particles = useMemo(() => patternFor(particleCount, reward.id), [particleCount, reward.id]);
   const isLoss = reward.amount < 0;
 
   useEffect(() => {
@@ -118,7 +124,7 @@ function RewardBurst({
           () => {
             if (!cancelled) onDone(reward.id);
           },
-          reduced ? 2000 : 1400,
+          reduced ? 3000 : 2000,
         ),
       );
       return () => {

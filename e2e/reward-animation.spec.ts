@@ -80,9 +80,9 @@ test.describe("Birre reward animation", () => {
     const nav = page.locator('.bottom-nav-item[data-nav="ranking"]');
     await expect(nav).toHaveCount(1);
     await expect
-      .poll(() => nav.getAttribute("data-reward-hit"), { intervals: [50], timeout: 2500 })
+      .poll(() => nav.getAttribute("data-reward-hit"), { intervals: [50], timeout: 4200 })
       .toBe("");
-    await expect(burst).toHaveCount(0, { timeout: 3500 });
+    await expect(burst).toHaveCount(0, { timeout: 6000 });
   });
 
   test("shows a signed loss that never reaches the Classifica icon", async ({ page }) => {
@@ -97,7 +97,24 @@ test.describe("Birre reward animation", () => {
     await expect(page.locator('.bottom-nav-item[data-nav="ranking"][data-reward-hit]')).toHaveCount(
       0,
     );
-    await expect(burst).toHaveCount(0, { timeout: 4500 });
+    await expect(burst).toHaveCount(0, { timeout: 6000 });
+  });
+
+  test("scales the beer burst with the amount for gains and losses", async ({ page }) => {
+    await signInAsMember(page);
+
+    await announceReward(page, 100, "daily_custom_reward");
+    await expect(
+      page.locator('.reward-burst[data-reward-amount="100"] .reward-beer'),
+    ).toHaveCount(10);
+    await announceReward(page, -100, "bet_stake");
+    await expect(
+      page.locator('.reward-burst[data-reward-amount="-100"] .reward-beer'),
+    ).toHaveCount(10);
+    await announceReward(page, 1000000, "admin_adjustment");
+    await expect(
+      page.locator('.reward-burst[data-reward-amount="1000000"] .reward-beer'),
+    ).toHaveCount(14);
   });
 
   test("supports overlapping rewards without dropping either amount", async ({ page }) => {
@@ -107,7 +124,7 @@ test.describe("Birre reward animation", () => {
 
     await expect(page.locator('.reward-burst[data-reward-amount="25"]')).toHaveCount(1);
     await expect(page.locator('.reward-burst[data-reward-amount="50"]')).toHaveCount(1);
-    await expect(page.locator(".reward-burst")).toHaveCount(0, { timeout: 4000 });
+    await expect(page.locator(".reward-burst")).toHaveCount(0, { timeout: 7000 });
   });
 
   test("reduced motion shows a static amount and never flies", async ({ page }) => {
@@ -120,7 +137,7 @@ test.describe("Birre reward animation", () => {
     await expect(page.locator('.bottom-nav-item[data-nav="ranking"]')).not.toHaveAttribute(
       "data-reward-hit",
     );
-    await expect(page.locator(".reward-burst")).toHaveCount(0, { timeout: 2500 });
+    await expect(page.locator(".reward-burst")).toHaveCount(0, { timeout: 4000 });
   });
 
   test("replays offline awards, adjustments and losses once on a cold start", async ({ page }) => {
@@ -176,7 +193,7 @@ test.describe("Birre reward animation", () => {
     await expect
       .poll(() => page.evaluate(() => window.localStorage.getItem("birre-reward-last-seen")))
       .toBe(negative.data.id);
-    await expect(page.locator(".reward-burst")).toHaveCount(0, { timeout: 5000 });
+    await expect(page.locator(".reward-burst")).toHaveCount(0, { timeout: 7500 });
 
     // Ordinary in-app navigation must not replay the same award.
     await page.locator('.bottom-nav-item[data-nav="ranking"]').click();

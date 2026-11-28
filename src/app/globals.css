@@ -617,14 +617,14 @@ body{color:var(--ink)}
 /* Birre reward celebration: a floating amount, beer burst and a Classifica landing. */
 .reward-layer{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
 .reward-burst{position:absolute;inset:0}
-.reward-text{position:absolute;left:50%;top:46%;display:grid;justify-items:center;gap:4px;transform:translate(-50%,-50%);text-align:center;animation:reward-text-in 2.85s cubic-bezier(.2,.8,.25,1) both}
+.reward-text{position:absolute;left:50%;top:46%;display:grid;justify-items:center;gap:4px;transform:translate(-50%,-50%);text-align:center;animation:reward-text-in 4.75s cubic-bezier(.2,.8,.25,1) both}
 .reward-burst.is-loss .reward-text{animation-name:reward-loss-in}
 .reward-burst.is-loss .reward-text strong{color:var(--danger);text-shadow:0 2px 0 var(--surface),0 9px 18px rgba(71,48,24,.22)}
 .reward-burst.is-loss .reward-text span{border-color:var(--line);background:rgba(255,250,240,.94)}
 .reward-text strong{font:800 clamp(27px,8vw,39px)/1 var(--display);white-space:nowrap;color:var(--gold-deep);text-shadow:0 2px 0 var(--surface),0 9px 18px rgba(71,48,24,.28)}
 .reward-text span{max-width:calc(100vw - 32px);padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,250,240,.94);box-shadow:var(--shadow-press);font:700 10px/1.25 var(--mono);letter-spacing:.02em;color:var(--ink)}
 .reward-beer{position:absolute;left:50%;top:46%;font-size:24px;line-height:1;opacity:0;transform:translate(-50%,-50%);will-change:transform,opacity;filter:drop-shadow(0 4px 6px rgba(42,33,25,.22))}
-.reward-sparkle{position:absolute;left:50%;top:46%;font:700 14px/1 var(--mono);color:var(--gold-deep);opacity:0;transform:translate(-50%,-50%);animation:reward-sparkle 1.15s ease-out both}
+.reward-sparkle{position:absolute;left:50%;top:46%;font:700 14px/1 var(--mono);color:var(--gold-deep);opacity:0;transform:translate(-50%,-50%);animation:reward-sparkle 1.6s ease-out both}
 .reward-burst.is-loss .reward-sparkle{color:var(--danger)}
 @keyframes reward-text-in{0%{opacity:0;transform:translate(-50%,-28%) scale(.72)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-92%) scale(1)}}
 @keyframes reward-loss-in{0%{opacity:0;transform:translate(-50%,-72%) scale(.72)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}24%{transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-12%) scale(1)}}
