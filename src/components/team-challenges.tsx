@@ -156,7 +156,7 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
   return (
     <article className={`challenge-card ${headToHead ? "head-to-head" : "within-team"}`}>
       <span className="challenge-kind">
-        {headToHead ? "TESTA A TESTA · 200 PUNTI" : "DENTRO LA SQUADRA · 200 PUNTI"}
+        {headToHead ? "TESTA A TESTA · 200 PUNTI" : "ALL'INTERNO DELLA SQUADRA · 200 PUNTI"}
       </span>
       <div className="challenge-symbol" aria-hidden="true">
         {headToHead ? "↗" : "✓"}
@@ -291,7 +291,7 @@ export function TeamProposal() {
               setKind(event.target.value as "head_to_head" | "within_team")
             }
           >
-            <option value="within_team">Dentro la squadra</option>
+            <option value="within_team">All&apos;interno della squadra</option>
             <option value="head_to_head">Testa a testa</option>
           </select>
         </label>

@@ -16,7 +16,7 @@ const KIND_LABELS: Record<string, string> = {
   photo: "Foto del giorno",
   custom: "Sfida del giorno",
   head_to_head: "Testa a testa",
-  within_team: "Dentro la squadra",
+  within_team: "All'interno della squadra",
 };
 
 function StateMessage({ state }: { state: DailyActionState }) {

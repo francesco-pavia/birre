@@ -23,7 +23,7 @@ function ReviewItem({ review }: { review: PendingTeamReview }) {
           {review.displayName} · {TEAM_LABELS[review.team]}
         </strong>
         <small>
-          {review.kind === "head_to_head" ? "Testa a testa" : "Dentro la squadra"} ·{" "}
+          {review.kind === "head_to_head" ? "Testa a testa" : "All'interno della squadra"} ·{" "}
           {review.objective}
         </small>
         {review.requireAllMembers ? (

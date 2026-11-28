@@ -57,7 +57,7 @@ export default async function PlayPage() {
       href: "/play/squadre",
       eyebrow: "SETTIMANA",
       title: "Sfide di squadra",
-      description: "Contributi teste a testa, sfida dentro la squadra e nuove proposte.",
+      description: "Contributi teste a testa, sfida all'interno della squadra e nuove proposte.",
       status: teamChallenges ? "Sfide della settimana aperte" : "Settimana non ancora pronta",
       motif: "flag",
       tone: teamChallenges ? "live" : "muted",
