@@ -81,6 +81,15 @@ as $$
   select id from public.team_challenge_entries where kind::text = p_kind limit 1;
 $$;
 
+create or replace function public.test_team_pool_status(p_kind text)
+returns text
+language sql
+security definer
+set search_path = ''
+as $$
+  select status::text from public.team_challenge_entries where kind::text = p_kind limit 1;
+$$;
+
 insert into public.profiles (id, display_name)
 values
   ('11111111-1111-1111-1111-111111111111', 'Alice'),
@@ -258,7 +267,7 @@ select lives_ok(
 );
 
 select is(
-  (select status::text from public.team_challenge_entries where kind = 'within_team'),
+  public.test_team_pool_status('within_team'),
   'withdrawn',
   'administrator removal withdraws the last team entry'
 );
