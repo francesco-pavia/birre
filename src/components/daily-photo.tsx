@@ -12,6 +12,7 @@ import {
   proposePhoto,
   type DailyActionState,
 } from "@/lib/daily/actions";
+import { FormatMotif } from "@/components/format-motif";
 import type { DailyActivityView } from "@/lib/daily/data";
 import { MONTH_NAMES, formatPhotoDate, photoYears } from "@/lib/daily/format";
 import { resizeForUpload } from "@/lib/daily/resize";
@@ -97,7 +98,10 @@ export function DailyPhoto({ activity }: { activity: DailyActivityView }) {
       </div>
 
       <div className="photo-copy">
-        <span className="eyebrow">FOTO DEL GIORNO · 50 BIRRE</span>
+        <div className="motif-heading">
+          <FormatMotif kind="frame" variant="game" />
+          <span className="eyebrow">FOTO DEL GIORNO · 50 BIRRE</span>
+        </div>
         <h2>{activity.title}</h2>
         <p>
           Indovina mese e anno: 50 🍺 se ci prendi, zero se sbagli.{" "}

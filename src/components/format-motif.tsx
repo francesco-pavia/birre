@@ -8,7 +8,11 @@ export type FormatMotifKind =
   | "flag"
   | "games"
   | "plus"
-  | "stack";
+  | "stack"
+  | "bet"
+  | "wheel"
+  | "impostor"
+  | "secret_santa";
 
 const GLYPHS: Record<FormatMotifKind, ReactNode> = {
   frame: (
@@ -78,11 +82,55 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
       <rect x="5" y="15" width="14" height="4.5" rx="1.2" />
     </>
   ),
+  bet: (
+    <>
+      <ellipse cx="12" cy="6" rx="6" ry="2.5" />
+      <path d="M6 6v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6" />
+      <path d="M6 9v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V9" />
+      <path d="M6 12v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-3" />
+    </>
+  ),
+  wheel: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18" />
+      <path
+        d="M12 5L9.5 1.5h5z"
+        style={{ fill: "var(--coral)", stroke: "var(--coral-deep)" }}
+      />
+    </>
+  ),
+  impostor: (
+    <>
+      <path d="M4 6.5c2.5-1.5 5-1.5 8 0 3-1.5 5.5-1.5 8 0v5c0 4-3.5 6.5-8 8-4.5-1.5-8-4-8-8z" />
+      <ellipse cx="8.8" cy="11" rx="1.4" ry="0.9" style={{ fill: "currentColor", stroke: "none" }} />
+      <ellipse cx="15.2" cy="11" rx="1.4" ry="0.9" style={{ fill: "currentColor", stroke: "none" }} />
+      <path d="M10 16c1.3.8 2.7.8 4 0" />
+    </>
+  ),
+  secret_santa: (
+    <>
+      <path d="M12 3l7 7v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19v-9z" />
+      <circle cx="12" cy="7.5" r="1.2" />
+      <path d="M12 11v8.5" style={{ stroke: "var(--coral-deep)" }} />
+      <path
+        d="M12 11c-2-2.5-4.5-2-4.5 0s3 1.5 4.5 0zM12 11c2-2.5 4.5-2 4.5 0s-3 1.5-4.5 0z"
+        style={{ stroke: "var(--coral-deep)" }}
+      />
+    </>
+  ),
 };
 
-export function FormatMotif({ kind }: { kind: FormatMotifKind }) {
+export function FormatMotif({
+  kind,
+  variant = "play",
+}: {
+  kind: FormatMotifKind;
+  variant?: "play" | "game";
+}) {
+  const base = variant === "game" ? "game-motif" : "play-motif";
   return (
-    <span className={`play-motif motif-${kind}`} aria-hidden="true">
+    <span className={`${base} motif-${kind}`} aria-hidden="true">
       <svg
         viewBox="0 0 24 24"
         fill="none"

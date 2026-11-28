@@ -7,6 +7,7 @@ import {
   voteDailyPoll,
   type DailyActionState,
 } from "@/lib/daily/actions";
+import { FormatMotif } from "@/components/format-motif";
 import type { DailyActivityView } from "@/lib/daily/data";
 import { formatBirre } from "@/lib/scoring/format";
 import { useBirreReward } from "@/lib/ui/birre-reward";
@@ -30,7 +31,7 @@ export function DailyPoll({ activity }: { activity: DailyActivityView }) {
   if (activity.kind !== "poll") {
     return (
       <div className="custom-daily">
-        <div className="custom-icon">✦</div>
+        <FormatMotif kind="ballot" variant="game" />
         <div>
           <span className="eyebrow">ATTIVITÀ DEL GIORNO</span>
           <h2>{activity.title}</h2>
@@ -43,7 +44,10 @@ export function DailyPoll({ activity }: { activity: DailyActivityView }) {
   return (
     <div className="poll-card">
       <div>
-        <span className="eyebrow">SONDAGGIO · 25 BIRRE + BONUS</span>
+        <div className="motif-heading">
+          <FormatMotif kind="ballot" variant="game" />
+          <span className="eyebrow">SONDAGGIO · 25 BIRRE + BONUS</span>
+        </div>
         <h2>{activity.title}</h2>
         <p>
           25 🍺 per votare, altre 25 🍺 se scegli l’opzione più votata.{" "}

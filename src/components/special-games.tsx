@@ -5,6 +5,7 @@ import { useActionState, type ReactNode } from "react";
 import type { DailyActionState } from "@/lib/daily/actions";
 import { ConfirmAction } from "@/components/confirm-action";
 import { BetCreateForm } from "@/components/bet-create-form";
+import { FormatMotif } from "@/components/format-motif";
 import { WheelStage } from "@/components/wheel-stage";
 import {
   cancelGame,
@@ -130,7 +131,7 @@ export function CreatePanel({
       <div className="create-game-grid">
         <details className="create-game-card">
           <summary>Bet · Scommessa</summary>
-          <span className={`game-motif motif-bet`} aria-hidden="true" />
+          <FormatMotif kind="bet" variant="game" />
           <span className="eyebrow">BET</span>
           <h3>Scommessa</h3>
           <p>Imposta le opzioni, la chiusura e lascia che il gruppo punti le Birre.</p>
@@ -141,7 +142,7 @@ export function CreatePanel({
 
         <details className="create-game-card">
           <summary>Ruota · Estrazione</summary>
-          <span className="game-motif motif-wheel" aria-hidden="true" />
+          <FormatMotif kind="wheel" variant="game" />
           <span className="eyebrow">RUOTA</span>
           <h3>Estrazione</h3>
           <p>Il premio è in nuove Birre e va a chi esce estratto.</p>
@@ -154,7 +155,7 @@ export function CreatePanel({
 
         <details className="create-game-card">
           <summary>Impostore · Ruolo segreto</summary>
-          <span className="game-motif motif-impostor" aria-hidden="true" />
+          <FormatMotif kind="impostor" variant="game" />
           <span className="eyebrow">IMPOSTORE</span>
           <h3>Ruolo segreto</h3>
           <p>Almeno quattro giocatori. La discussione avviene fuori dall’app.</p>
@@ -167,7 +168,7 @@ export function CreatePanel({
 
         <details className="create-game-card">
           <summary>Babbo Natale segreto · Regalo segreto</summary>
-          <span className="game-motif motif-secret-santa" aria-hidden="true" />
+          <FormatMotif kind="secret_santa" variant="game" />
           <span className="eyebrow">BABBO NATALE SEGRETO</span>
           <h3>Regalo segreto</h3>
           <p>Il sorteggio è già fatto: ognuno registra il proprio destinatario. Chi indovina chi lo ha regalato riceve 50 nuove Birre.</p>
@@ -226,7 +227,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
   return (
     <article className="game-card">
       <div className="game-card-head">
-        <span className={`game-motif motif-${game.kind}`} aria-hidden="true" />
+        <FormatMotif kind={game.kind} variant="game" />
         <span className="eyebrow">
           {game.kind === "bet"
             ? "BET"

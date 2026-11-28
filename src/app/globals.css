@@ -173,7 +173,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .activity-tabs{display:flex;gap:7px;overflow-x:auto;padding:0 1px 11px}.activity-tabs button{white-space:nowrap;background:transparent;border:1px solid var(--line);border-radius:20px;padding:8px 12px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer}.activity-tabs button.selected{background:var(--button);border-color:var(--button);color:var(--surface)}
 .daily-card{display:grid;grid-template-columns:.85fr 1fr;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.large-photo{min-height:320px}.daily-card-copy{padding:24px;align-self:center}.daily-card-copy .eyebrow{color:var(--muted)}.guess-form{display:flex;gap:8px;align-items:end;margin:17px 0 9px}.guess-form label{flex:1;display:grid;gap:5px;font-size:10px;font-weight:700;color:var(--muted)}.guess-form select,.field input,.field select,.field textarea,.rsvp-control select{min-width:0;width:100%;height:43px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 11px;color:var(--ink);font-size:12px}.guess-form .button{white-space:nowrap}
 .poll-card{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.poll-card>div:first-child{align-self:center}.poll-options{display:grid;gap:7px}.poll-option{display:flex;align-items:center;justify-content:space-between;text-align:left;background:var(--surface-sunk);border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:12px;cursor:pointer}.poll-option.selected{border-color:var(--green);background:var(--green-pale)}.poll-count{font-size:10px;color:var(--muted)}.poll-card>.button{justify-self:start}
-.custom-daily{display:flex;gap:18px;align-items:flex-start;padding:24px;background:#f8eed7;border-radius:18px;border:1px solid #eee1c3}.custom-icon{width:43px;height:43px;border-radius:14px;background:#edcd84;display:grid;place-items:center;font-size:21px;flex:none}.custom-daily h2{font-size:23px}
+.custom-daily{display:flex;gap:18px;align-items:flex-start;padding:24px;background:#f8eed7;border-radius:18px;border:1px solid #eee1c3}.custom-daily>.game-motif{width:43px;height:43px;border-radius:14px}.custom-daily h2{font-size:23px}
 .challenge-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.challenge-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow);overflow:hidden}.challenge-card.head-to-head{border-top:3px solid var(--gold)}.challenge-card.within-team{border-top:3px solid var(--green)}.challenge-kind{font-size:9px;font-weight:800;letter-spacing:.9px;color:var(--muted)}.challenge-symbol{position:absolute;right:18px;top:18px;width:35px;height:35px;border-radius:12px;background:#f8edda;display:grid;place-items:center;color:var(--gold-deep);font-size:19px}.within-team .challenge-symbol{background:#e7f0e7;color:var(--link)}.challenge-card h3{font:800 17px var(--display);margin:14px 42px 5px 0}.challenge-card>p{font-size:11px;color:var(--muted);margin:0 0 14px}.challenge-metric{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:10px;background:var(--surface-sunk);border-radius:11px}.challenge-metric span{display:grid}.challenge-metric b{font:800 14px var(--display)}.challenge-metric small{font-size:9px;color:var(--muted)}.challenge-metric>i{font-size:9px;color:var(--muted);font-style:normal}.challenge-card>.button{margin-top:14px;width:100%;min-height:40px}.team-proof{display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f6f8f4;border-radius:11px;font-size:10px}.team-proof strong{font-size:10px;color:var(--link)}.mini-avatars{color:var(--muted);font-size:12px;font-weight:700}
 .special-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.special-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:17px;min-height:175px;display:flex;flex-direction:column;align-items:flex-start}.special-icon{width:37px;height:37px;border-radius:12px;background:#f3e7cb;color:var(--gold-deep);display:grid;place-items:center;font-size:20px}.special-card h3{font:800 15px var(--display);margin:12px 0 4px}.special-card p{font-size:10px;color:var(--muted);margin:0 0 8px}.special-card .text-link{margin-top:auto}
 .empty-pool{border:1px dashed var(--line);border-radius:15px;padding:20px;display:flex;align-items:center;gap:13px;flex-wrap:wrap}.empty-pool>span{color:var(--gold-deep);font-size:20px}.empty-pool p{font-size:11px;color:var(--muted);margin:0;flex:1;min-width:190px}.custom-list{margin:0;padding:0;list-style:none}.custom-list li{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:12px 0;font-size:12px}.pool-type{color:var(--muted);font-size:10px;min-width:125px}.pool-status{margin-left:auto;color:var(--link);font-size:10px;font-weight:700}
@@ -473,16 +473,10 @@ body{color:var(--ink)}
 .sun-disc{background:#f0c46f;box-shadow:0 0 0 13px rgba(255,238,190,.22)}
 .hill-one{background:#8a6b3c}.hill-two{background:#6e5030}
 .photo-caption{background:rgba(255,250,240,.78);color:var(--gold-deep)}
-.custom-icon,.challenge-symbol,.special-icon{border:1px solid var(--line);box-shadow:var(--shadow-press)}
-.custom-icon{background:var(--gold-pale);color:var(--gold-deep)}
+.challenge-symbol,.special-icon{border:1px solid var(--line);box-shadow:var(--shadow-press)}
 .challenge-symbol{background:var(--gold-pale);color:var(--gold-deep)}
 .within-team .challenge-symbol{background:var(--green-pale);color:var(--green)}
 .special-icon{background:var(--surface-sunk);color:var(--gold-deep)}
-.motif-bet{background-image:repeating-linear-gradient(0deg,transparent 0 9px,var(--gold) 9px 12px)}
-.motif-wheel{background-image:conic-gradient(from 0deg,var(--gold-pale) 0 25%,var(--coral-pale) 25% 50%,var(--gold-pale) 50% 75%,var(--coral-pale) 75% 100%)}
-.motif-impostor{background-image:radial-gradient(circle at 32% 45%,var(--ink) 0 2px,transparent 3px),radial-gradient(circle at 68% 45%,var(--ink) 0 2px,transparent 3px)}
-.motif-secret-santa{background-image:linear-gradient(90deg,transparent 0 43%,var(--coral) 43% 57%,transparent 57%),linear-gradient(0deg,transparent 0 43%,var(--coral) 43% 57%,transparent 57%);background-color:var(--gold-pale)}
-.motif-bet,.motif-wheel,.motif-impostor,.motif-secret-santa{color:transparent;text-shadow:none}
 .privacy-copy{display:grid;gap:14px;margin:6px 0 22px}
 .privacy-copy section{border-top:1px solid var(--line);padding-top:11px}
 .privacy-copy h2{font:700 14px var(--display);margin:0 0 5px}
@@ -542,16 +536,18 @@ body{color:var(--ink)}
 @keyframes beer-overflow{0%{transform:translateY(8px) scale(.7);opacity:0}55%{transform:translateY(-7px) scale(1);opacity:1}100%{transform:translateY(-2px) scale(1);opacity:1}}
 @keyframes beer-bubble{0%{transform:translateY(0);opacity:0}15%{opacity:.85}80%{opacity:.55}100%{transform:translateY(-145px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.beer-overlay,.beer-overlay.is-leaving,.beer-scene::before,.beer-glass,.beer-liquid,.beer-foam,.beer-foam-overflow,.beer-bubble{animation:none!important}.beer-overlay.is-leaving{opacity:0}.beer-scene::before{opacity:.24;transform:none}.beer-glass,.beer-liquid,.beer-foam{transform:none}.beer-foam{opacity:1}.beer-foam-overflow,.beer-bubble{opacity:0}}
-.game-motif{display:block;width:32px;height:32px;flex:none;border-radius:8px;border:1px solid var(--line);background-color:var(--surface-sunk);box-shadow:var(--shadow-press)}
+.game-motif{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:8px;border:1px solid var(--line);background-color:var(--surface-sunk);box-shadow:var(--shadow-press);color:var(--gold-deep);overflow:hidden}
 .play-motif{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:11px;border:1px solid var(--line);background-color:var(--surface-sunk);box-shadow:var(--shadow-press);color:var(--gold-deep);overflow:hidden}
 .play-panel-hero .play-motif{width:46px;height:46px;border-radius:13px}
-.play-motif svg{display:block;width:74%;height:74%}
-.play-motif.motif-frame,.play-motif.motif-meme,.play-motif.motif-games{background:var(--gold-pale);color:var(--gold-deep)}
-.play-motif.motif-ballot{background:var(--green-pale);color:var(--link)}
-.play-motif.motif-target{background:var(--coral-pale);color:var(--coral-deep)}
-.play-motif.motif-flag{background:linear-gradient(90deg,var(--gold-pale) 0 50%,var(--coral-pale) 50%);color:var(--gold-deep)}
-.play-motif.motif-plus{background:var(--surface-sunk);color:var(--gold-deep)}
-.play-motif.motif-stack{background:var(--surface-alt);color:var(--muted)}
+.play-motif svg,.game-motif svg{display:block;width:74%;height:74%}
+.motif-heading{display:flex;align-items:center;gap:10px}
+.motif-frame,.motif-meme,.motif-games,.motif-bet{background:var(--gold-pale);color:var(--gold-deep)}
+.motif-ballot{background:var(--green-pale);color:var(--link)}
+.motif-target,.motif-secret_santa{background:var(--coral-pale);color:var(--coral-deep)}
+.motif-wheel{background:linear-gradient(135deg,var(--gold-pale),var(--coral-pale));color:var(--gold-deep)}
+.motif-flag{background:linear-gradient(90deg,var(--gold-pale) 0 50%,var(--coral-pale) 50%);color:var(--gold-deep)}
+.motif-plus{background:var(--surface-sunk);color:var(--gold-deep)}
+.motif-stack,.motif-impostor{background:var(--surface-alt);color:var(--muted)}
 .game-card-head{display:flex;align-items:center;gap:10px}
 .create-game-card>.game-motif{margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){.button:hover,.button:active:not(:disabled),.nav-item:active,.bottom-nav-item:active,.poll-option:active,.rsvp-option:active,.play-panel:hover,.play-panel:active,.season-emblem:hover,.season-emblem:active{transform:none}}

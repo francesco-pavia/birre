@@ -4,6 +4,7 @@ import { useActionState, useState, type FormEvent } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
 import { proposeMemeTemplate, submitDailyMeme, voteDailyMeme } from "@/lib/daily/actions";
+import { FormatMotif } from "@/components/format-motif";
 import type { DailyActivityView } from "@/lib/daily/data";
 import { resizeForUpload } from "@/lib/daily/resize";
 import { useBirreReward } from "@/lib/ui/birre-reward";
@@ -91,7 +92,10 @@ export function DailyMeme({ activity }: { activity: DailyActivityView }) {
     <section className="play-section">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">{closed ? "RISULTATI" : "OGGI"}</span>
+          <div className="motif-heading">
+            <FormatMotif kind="meme" variant="game" />
+            <span className="eyebrow">{closed ? "RISULTATI" : "OGGI"}</span>
+          </div>
           <h2>{activity.title}</h2>
         </div>
         <span className="season-chip">{activity.memeTotalVotes} voti</span>

@@ -12,6 +12,7 @@ import {
   submitChallengeCompletion,
   type DailyActionState,
 } from "@/lib/daily/actions";
+import { FormatMotif } from "@/components/format-motif";
 import type { DailyActivityView, DailyChallengeSpec } from "@/lib/daily/data";
 import { resizeForUpload } from "@/lib/daily/resize";
 import { formatBirre } from "@/lib/scoring/format";
@@ -113,7 +114,7 @@ export function DailyChallenge({ activity }: { activity: DailyActivityView }) {
   if (!spec) {
     return (
       <div className="custom-daily">
-        <div className="custom-icon">✦</div>
+        <FormatMotif kind="target" variant="game" />
         <div>
           <span className="eyebrow">ATTIVITÀ DEL GIORNO</span>
           <h2>{activity.title}</h2>
@@ -131,7 +132,10 @@ export function DailyChallenge({ activity }: { activity: DailyActivityView }) {
 
   return (
     <div className="challenge-daily">
-      <span className="eyebrow">SFIDA DEL GIORNO · {spec.reward} BIRRE</span>
+      <div className="motif-heading">
+        <FormatMotif kind="target" variant="game" />
+        <span className="eyebrow">SFIDA DEL GIORNO · {spec.reward} BIRRE</span>
+      </div>
       <h2>{spec.objective}</h2>
       <p>{evidenceHint(spec)}</p>
       {target ? <p className="daily-footnote">{target}</p> : null}
