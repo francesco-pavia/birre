@@ -60,11 +60,41 @@ export type SantaReveal = {
   winners: string[];
 };
 
+export type IntesaState = {
+  status: GameStatus;
+  phase: "playing" | "waiting";
+  currentRound: number;
+  totalRounds: number;
+  roundEndsAt: string | null;
+  word: string | null;
+  guesserId: string | null;
+  amIGuesser: boolean;
+  myScore: number;
+  scores: Record<string, number>;
+};
+
+export type IntesaReveal = {
+  revealed: boolean;
+  prize: number;
+  rounds: {
+    round: number;
+    word: string;
+    guesser: string;
+    outcome: string;
+    points: number;
+  }[];
+  scores: Record<string, number>;
+  winners: string[];
+  payouts: Record<string, number>;
+};
+
 export type GamesView = {
   games: GameView[];
   odds: Record<string, BetOdd[]>;
   reveals: Record<string, ImpostorReveal>;
   santaReveals: Record<string, SantaReveal>;
+  intesaStates: Record<string, IntesaState>;
+  intesaReveals: Record<string, IntesaReveal>;
   members: { id: string; displayName: string }[];
   balance: number;
   viewerId: string;
@@ -124,7 +154,11 @@ function parseGame(value: Json): GameView | null {
   if (
     !id ||
     !title ||
-    (kind !== "bet" && kind !== "wheel" && kind !== "impostor" && kind !== "secret_santa") ||
+    (kind !== "bet" &&
+      kind !== "wheel" &&
+      kind !== "impostor" &&
+      kind !== "secret_santa" &&
+      kind !== "intesa_vincente") ||
     !status ||
     !["inviting", "active", "closed", "finished", "cancelled", "voided"].includes(status)
   ) {
@@ -234,6 +268,72 @@ function parseSantaReveal(value: Json | null): SantaReveal {
   };
 }
 
+function scoreMap(value: Json | undefined): Record<string, number> {
+  const row = record(value);
+  if (!row) return {};
+  return Object.fromEntries(
+    Object.entries(row).flatMap(([key, score]) => {
+      const amount = num(score);
+      return amount === null ? [] : [[key, amount] as const];
+    }),
+  );
+}
+
+function parseIntesaState(value: Json | null): IntesaState {
+  const row = record(value ?? undefined);
+  const status = text(row?.status);
+  return {
+    status:
+      status === "active" ||
+      status === "inviting" ||
+      status === "closed" ||
+      status === "finished" ||
+      status === "cancelled" ||
+      status === "voided"
+        ? status
+        : "inviting",
+    phase: row?.phase === "playing" ? "playing" : "waiting",
+    currentRound: num(row?.currentRound) ?? 0,
+    totalRounds: num(row?.totalRounds) ?? 0,
+    roundEndsAt: text(row?.roundEndsAt),
+    word: text(row?.word),
+    guesserId: text(row?.guesserId),
+    amIGuesser: bool(row?.amIGuesser),
+    myScore: num(row?.myScore) ?? 0,
+    scores: scoreMap(row?.scores),
+  };
+}
+
+function parseIntesaReveal(value: Json | null): IntesaReveal {
+  const row = record(value ?? undefined);
+  return {
+    revealed: bool(row?.revealed),
+    prize: num(row?.prize) ?? 0,
+    rounds: Array.isArray(row?.rounds)
+      ? row.rounds.flatMap((entry) => {
+          const item = record(entry);
+          const word = item && text(item.word);
+          const guesser = item && text(item.guesser);
+          if (!item || !word || !guesser) return [];
+          return [
+            {
+              round: num(item.round) ?? 0,
+              word,
+              guesser,
+              outcome: text(item.outcome) ?? "pass",
+              points: num(item.points) ?? 0,
+            },
+          ];
+        })
+      : [],
+    scores: scoreMap(row?.scores),
+    winners: Array.isArray(row?.winners)
+      ? row.winners.filter((id): id is string => typeof id === "string")
+      : [],
+    payouts: scoreMap(row?.payouts),
+  };
+}
+
 /** All games involving the viewer, plus the data needed to play them. */
 async function loadGamesOverview(): Promise<GamesView> {
   const supabase = await createClient();
@@ -280,6 +380,8 @@ async function loadGamesOverview(): Promise<GamesView> {
   const odds: Record<string, BetOdd[]> = {};
   const reveals: Record<string, ImpostorReveal> = {};
   const santaReveals: Record<string, SantaReveal> = {};
+  const intesaStates: Record<string, IntesaState> = {};
+  const intesaReveals: Record<string, IntesaReveal> = {};
 
   await Promise.all(
     games.map(async (game) => {
@@ -312,12 +414,38 @@ async function loadGamesOverview(): Promise<GamesView> {
         if (error) throw new Error(error.message);
         santaReveals[game.id] = parseSantaReveal(data);
       }
+
+      if (game.kind === "intesa_vincente" && game.status === "active") {
+        const { data, error } = await supabase.rpc("get_my_intesa_state", {
+          p_game_id: game.id,
+        });
+        if (error) throw new Error(error.message);
+        intesaStates[game.id] = parseIntesaState(data);
+      }
+
+      if (game.kind === "intesa_vincente" && game.status === "finished") {
+        const { data, error } = await supabase.rpc("get_intesa_reveal", {
+          p_game_id: game.id,
+        });
+        if (error) throw new Error(error.message);
+        intesaReveals[game.id] = parseIntesaReveal(data);
+      }
     }),
   );
 
   const balance = ledgerResult.data.reduce((sum, row) => sum + row.amount, 0);
 
-  return { games, odds, reveals, santaReveals, members, balance, viewerId: user.id };
+  return {
+    games,
+    odds,
+    reveals,
+    santaReveals,
+    intesaStates,
+    intesaReveals,
+    members,
+    balance,
+    viewerId: user.id,
+  };
 }
 
 export const getGamesOverview = cache(loadGamesOverview);

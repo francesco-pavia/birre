@@ -13,7 +13,7 @@ export type ChallengeForm = "numeric" | "task";
 export type ChallengeEvidence = "numeric_result" | "proof";
 export type ChallengeReviewStatus = "pending" | "approved" | "rejected";
 export type TeamChallengeType = "head_to_head" | "within_team";
-export type GameKind = "bet" | "wheel" | "impostor" | "secret_santa";
+export type GameKind = "bet" | "wheel" | "impostor" | "secret_santa" | "intesa_vincente";
 export type GameStatus =
   | "inviting"
   | "active"
@@ -41,6 +41,7 @@ export type PointReason =
   | "impostor_reserve"
   | "impostor_refund"
   | "secret_santa_prize"
+  | "intesa_vincente_prize"
   | "event_checkin"
   | "event_checkin_organizer"
   | "admin_adjustment"
@@ -902,6 +903,67 @@ export type Database = {
         Update: { target_id?: string; updated_at?: string };
         Relationships: [];
       };
+      intesa_words: {
+        Row: { id: number; word: string };
+        Insert: { id?: number; word: string };
+        Update: { word?: string };
+        Relationships: [];
+      };
+      game_intesa_state: {
+        Row: {
+          game_id: string;
+          current_round: number;
+          state_version: number;
+          finished: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          game_id: string;
+          current_round?: number;
+          state_version?: number;
+          finished?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          current_round?: number;
+          state_version?: number;
+          finished?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      game_intesa_rounds: {
+        Row: {
+          game_id: string;
+          round_no: number;
+          guesser_id: string;
+          word: string;
+          started_at: string | null;
+          ends_at: string | null;
+          outcome: "correct" | "wrong" | "pass" | "timeout" | null;
+          points: number;
+          resolved_at: string | null;
+        };
+        Insert: {
+          game_id: string;
+          round_no: number;
+          guesser_id: string;
+          word: string;
+          started_at?: string | null;
+          ends_at?: string | null;
+          outcome?: "correct" | "wrong" | "pass" | "timeout" | null;
+          points?: number;
+          resolved_at?: string | null;
+        };
+        Update: {
+          started_at?: string | null;
+          ends_at?: string | null;
+          outcome?: "correct" | "wrong" | "pass" | "timeout" | null;
+          points?: number;
+          resolved_at?: string | null;
+        };
+        Relationships: [];
+      };
       game_ledger_events: {
         Row: {
           id: string;
@@ -1424,6 +1486,21 @@ export type Database = {
         };
         Returns: string;
       };
+      create_intesa_vincente: {
+        Args: {
+          p_title: string;
+          p_prize: number;
+          p_invitees?: string[];
+          p_creator_plays?: boolean;
+        };
+        Returns: string;
+      };
+      submit_intesa_result: {
+        Args: { p_game_id: string; p_outcome: string };
+        Returns: undefined;
+      };
+      get_my_intesa_state: { Args: { p_game_id: string }; Returns: Json };
+      get_intesa_reveal: { Args: { p_game_id: string }; Returns: Json };
       register_santa_assignment: {
         Args: { p_game_id: string; p_recipient: string };
         Returns: undefined;
@@ -1474,6 +1551,7 @@ export type Database = {
       get_my_games: { Args: Record<PropertyKey, never>; Returns: Json };
       get_impostor_reveal: { Args: { p_game_id: string }; Returns: Json };
       sweep_games: { Args: Record<PropertyKey, never>; Returns: undefined };
+      run_due_maintenance: { Args: Record<PropertyKey, never>; Returns: undefined };
       list_started_games: {
         Args: Record<PropertyKey, never>;
         Returns: {

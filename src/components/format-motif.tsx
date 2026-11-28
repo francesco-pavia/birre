@@ -12,7 +12,8 @@ export type FormatMotifKind =
   | "bet"
   | "wheel"
   | "impostor"
-  | "secret_santa";
+  | "secret_santa"
+  | "intesa_vincente";
 
 const GLYPHS: Record<FormatMotifKind, ReactNode> = {
   frame: (
@@ -117,6 +118,20 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
         d="M12 11c-2-2.5-4.5-2-4.5 0s3 1.5 4.5 0zM12 11c2-2.5 4.5-2 4.5 0s-3 1.5-4.5 0z"
         style={{ stroke: "var(--coral-deep)" }}
       />
+    </>
+  ),
+  intesa_vincente: (
+    <>
+      <path d="M3 5h11a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8l-4 3v-3H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
+      <path d="M7.2 8.8a2 2 0 1 1 3 1.8c-.8.5-1.2 1-1.2 1.8" />
+      <circle cx="9" cy="14" r="0.6" style={{ fill: "currentColor", stroke: "none" }} />
+      <path
+        d="M10.5 13h8a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1l-3 2v-2h-4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"
+        style={{ stroke: "var(--gold-deep)" }}
+      />
+      <circle cx="13" cy="17" r="0.55" style={{ fill: "currentColor", stroke: "none" }} />
+      <circle cx="15.5" cy="17" r="0.55" style={{ fill: "currentColor", stroke: "none" }} />
+      <circle cx="18" cy="17" r="0.55" style={{ fill: "currentColor", stroke: "none" }} />
     </>
   ),
 };

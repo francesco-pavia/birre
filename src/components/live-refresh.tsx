@@ -18,6 +18,7 @@ const SHARED_TABLES = [
   "game_ledger_events",
   "game_santa_assignments",
   "game_santa_guesses",
+  "game_intesa_state",
   "point_transactions",
 ] as const;
 

@@ -50,6 +50,7 @@ The helpers are in `e2e/harness/time.ts` and `e2e/harness/fixtures.ts`; the raw 
 - **Wheel:** creator opt-out path in setup, prize of 1–100 newly credited Birre, single winner, cancellation moves nothing.
 - **Impostor:** four players, role visibility, majority group win and split, impostor wins, administrator void and creator refund.
 - **Secret Santa:** one-to-one registration with no self-gift, secret guesses, reveal RPC refuses before the creator ends the game, 50 Birre per correct guesser, cancellation moves nothing.
+- **Intesa vincente:** three-player minimum, distinct built-in words, hidden word for the current guesser, +1/−1/0 scored by that guesser, tie split with remainder, reveal only after the last turn, timeout advanced by `run_due_maintenance()`, and cancellation moving nothing.
 - **Events and membership:** shared-code check-in paying 25 Birre once per member and 10 to the organizer per participant, removal loses access on the next request.
 - **Ranking and notifications:** all-time and monthly dense ties, season badges, notification queue rows, and the `401` rejection on `/api/push/flush` without the cron secret. Real browser push delivery is not tested in CI; the queue is the testable boundary.
 
@@ -79,6 +80,7 @@ e2e/
     games-wheel.spec.ts          # @deep
     games-impostor.spec.ts       # @deep
     games-secret-santa.spec.ts   # @deep
+    games-intesa-vincente.spec.ts # @deep
     events-membership.spec.ts    # @deep
     ranking-notifications.spec.ts # @deep
 ```

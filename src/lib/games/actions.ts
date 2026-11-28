@@ -129,6 +129,30 @@ export async function createSecretSanta(
   return OK("Partita creata. Gli invitati devono accettare.");
 }
 
+export async function createIntesaVincente(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const title = String(formData.get("title") ?? "").trim();
+  const prize = Number(formData.get("prize"));
+
+  if (title.length < 3 || !Number.isInteger(prize) || prize < 1 || prize > 100) {
+    return FAIL("Il premio dell’Intesa vincente deve essere tra 1 e 100 Birre.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_intesa_vincente", {
+    p_title: title,
+    p_prize: prize,
+    ...inviteInput(formData),
+  });
+
+  if (error) return fail(error, "Non siamo riusciti a creare la partita.");
+
+  refresh();
+  return OK("Partita creata. Servono almeno tre giocatori.");
+}
+
 export async function inviteToGame(
   _previous: DailyActionState,
   formData: FormData,
@@ -473,4 +497,34 @@ export async function closeSecretSanta(
 
   refresh();
   return OK("Risultati rivelati: 50 Birre a chi ha indovinato.");
+}
+
+export async function submitIntesaResult(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const outcome = String(formData.get("outcome") ?? "");
+
+  if (!gameId || !["correct", "wrong", "pass"].includes(outcome)) {
+    return FAIL("Risposta non valida.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_intesa_result", {
+    p_game_id: gameId,
+    p_outcome: outcome,
+  });
+
+  if (error) {
+    return fail(
+      error,
+      error.message.includes("tempo")
+        ? "Il tempo è scaduto: il turno è passato."
+        : "Non siamo riusciti a registrare la risposta.",
+    );
+  }
+
+  refresh();
+  return OK("Risposta registrata.");
 }

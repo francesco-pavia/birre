@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useEffect, useActionState, useState, type ReactNode } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
 import { ConfirmAction } from "@/components/confirm-action";
@@ -14,6 +14,7 @@ import {
   closeImpostor,
   closeSecretSanta,
   createImpostor,
+  createIntesaVincente,
   createSecretSanta,
   createWheel,
   placeBet,
@@ -22,9 +23,16 @@ import {
   registerSantaAssignment,
   respondToInvite,
   startGame,
+  submitIntesaResult,
   voidGame,
 } from "@/lib/games/actions";
-import type { GameView, GamesView, StartedGame } from "@/lib/games/data";
+import type {
+  GameView,
+  GamesView,
+  IntesaReveal,
+  IntesaState,
+  StartedGame,
+} from "@/lib/games/data";
 import { formatBirre, formatSignedBirre } from "@/lib/scoring/format";
 import { useBirreReward } from "@/lib/ui/birre-reward";
 import { useActionSound } from "@/lib/ui/use-action-sound";
@@ -177,8 +185,145 @@ export function CreatePanel({
             <InviteePicker members={members} viewerId={viewerId} />
           </ActionForm>
         </details>
+
+        <details className="create-game-card">
+          <summary>Intesa vincente · Indovina la parola</summary>
+          <FormatMotif kind="intesa_vincente" variant="game" />
+          <span className="eyebrow">INTESA VINCENTE</span>
+          <h3>Indovina la parola</h3>
+          <p>Almeno tre giocatori: a turno uno indovina e gli altri descrivono. Chi fa più punti vince il premio in nuove Birre.</p>
+          <ActionForm action={createIntesaVincente} buttons={[{ label: "Crea la partita" }]}>
+            <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
+            <label className="field"><span>Premio in Birre (max 100, nuove Birre)</span><input name="prize" type="number" min="1" max="100" required /></label>
+            <InviteePicker members={members} viewerId={viewerId} />
+          </ActionForm>
+        </details>
       </div>
     </section>
+  );
+}
+
+const INTESA_OUTCOMES: Record<string, string> = {
+  correct: "Indovinato",
+  wrong: "Sbagliato",
+  pass: "Passo",
+  timeout: "Tempo scaduto",
+};
+
+function memberName(view: GamesView, id: string | null): string {
+  return id ? (view.members.find((person) => person.id === id)?.displayName ?? "Ex membro") : "—";
+}
+
+function IntesaStage({
+  game,
+  state,
+  view,
+}: {
+  game: GameView;
+  state: IntesaState;
+  view: GamesView;
+}) {
+  const endsAt = state.roundEndsAt;
+  const [clock, setClock] = useState<{ endsAt: string | null; remaining: number | null }>({
+    endsAt: null,
+    remaining: null,
+  });
+
+  useEffect(() => {
+    if (!endsAt) return;
+    const update = () =>
+      setClock({
+        endsAt,
+        remaining: Math.max(0, Math.ceil((new Date(endsAt).getTime() - Date.now()) / 1000)),
+      });
+    const interval = setInterval(update, 250);
+    return () => clearInterval(interval);
+  }, [endsAt]);
+
+  const remaining = clock.endsAt === endsAt ? clock.remaining : null;
+
+  const isPlayer = game.participantIds.includes(view.viewerId);
+  const scores = Object.entries(state.scores).sort((a, b) => b[1] - a[1]);
+
+  return (
+    <div className="game-invite intesa-stage">
+      <p className="muted">
+        Turno {state.currentRound} di {state.totalRounds} · indovina {memberName(view, state.guesserId)}
+      </p>
+      <div className="intesa-timer" role="timer" aria-label="Secondi rimasti">
+        {remaining === null ? "—" : `${remaining}s`}
+      </div>
+      {!isPlayer ? (
+        <p className="muted">Non partecipi a questa partita: puoi seguire il punteggio.</p>
+      ) : state.amIGuesser ? (
+        <>
+          <p>Indovina la parola che gli altri ti descrivono.</p>
+          <ActionForm
+            action={submitIntesaResult}
+            compact
+            fields={[{ name: "game_id", value: game.id }]}
+            buttons={[
+              { label: "Indovinato · +1", value: "correct", name: "outcome" },
+              { label: "Sbagliato · -1", value: "wrong", name: "outcome", outline: true },
+              { label: "Passo · 0", value: "pass", name: "outcome", outline: true },
+            ]}
+          />
+        </>
+      ) : (
+        <div className="intesa-word-block">
+          <p className="eyebrow">PAROLA DA DESCRIVERE</p>
+          <p className="intesa-word">{state.word ?? "—"}</p>
+          <p className="muted">
+            Non mostrarla a chi indovina. Usa frasi complete, una parola alla volta.
+          </p>
+        </div>
+      )}
+      <ol className="intesa-scores">
+        {scores.map(([id, score]) => (
+          <li key={id}>
+            <span>{memberName(view, id)}</span>
+            <strong>{score} pt</strong>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function IntesaResults({ reveal, view }: { reveal: IntesaReveal; view: GamesView }) {
+  const scores = Object.entries(reveal.scores).sort((a, b) => b[1] - a[1]);
+  const winners = reveal.winners.map((id) => memberName(view, id)).join(", ");
+
+  return (
+    <>
+      <p className="muted">
+        Premio {formatBirre(reveal.prize)} · vincitori: {winners || "—"}
+      </p>
+      <ol className="intesa-scores">
+        {scores.map(([id, score]) => (
+          <li key={id}>
+            <span>{memberName(view, id)}</span>
+            <strong>{score} pt</strong>
+          </li>
+        ))}
+      </ol>
+      <details>
+        <summary>Parole e risultati</summary>
+        <ul className="intesa-rounds">
+          {reveal.rounds.map((round) => (
+            <li key={round.round}>
+              <span>
+                {round.round}. {round.word}
+              </span>
+              <small>
+                {memberName(view, round.guesser)} · {INTESA_OUTCOMES[round.outcome] ?? round.outcome} ·{" "}
+                {round.points > 0 ? `+${round.points}` : round.points} pt
+              </small>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
   );
 }
 
@@ -186,6 +331,8 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
   const odds = view.odds[game.id] ?? [];
   const reveal = view.reveals[game.id];
   const santaReveal = view.santaReveals[game.id];
+  const intesaState = view.intesaStates[game.id];
+  const intesaReveal = view.intesaReveals[game.id];
   const finished = game.status === "finished";
   const cancelled = game.status === "cancelled" || game.status === "voided";
   const pendingInvite = game.myInvite === "pending";
@@ -201,6 +348,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
       : 0,
     "secret_santa_prize",
   );
+  useBirreReward(intesaReveal?.payouts[view.viewerId] ?? 0, "intesa_vincente_prize");
   // Escrowed stakes are negative balances: a larger stake is a loss, a smaller
   // one returns Birre. Negating the stake makes the shared hook handle both.
   useBirreReward(game.myBet ? -game.myBet.stake : 0, "bet_refund", "bet_stake");
@@ -235,7 +383,9 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
               ? "RUOTA"
               : game.kind === "impostor"
                 ? "IMPOSTORE"
-                : "BABBO NATALE"}{" · "}
+                : game.kind === "secret_santa"
+                  ? "BABBO NATALE"
+                  : "INTESA VINCENTE"}{" · "}
           {game.status.toUpperCase()}
         </span>
         <h3>{game.title}</h3>
@@ -244,7 +394,7 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
           {game.prize !== null
             ? game.kind === "secret_santa"
               ? ` · ${formatBirre(game.prize)} a chi indovina`
-              : ` · ${game.kind === "wheel" ? "premio" : "posta"} ${formatBirre(game.prize)}`
+              : ` · ${game.kind === "wheel" || game.kind === "intesa_vincente" ? "premio" : "posta"} ${formatBirre(game.prize)}`
             : ""}
           {game.kind === "impostor" && game.myRole
             ? ` · il tuo ruolo: ${game.myRole === "impostor" ? "impostore" : "membro"}`
@@ -288,7 +438,9 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
             label="Annulla"
             confirmLabel="Annulla la partita"
             description={
-              game.kind === "wheel" || game.kind === "secret_santa"
+              game.kind === "wheel" ||
+              game.kind === "secret_santa" ||
+              game.kind === "intesa_vincente"
                 ? "Annullare la partita? Nessuna Birra è stata messa in palio."
                 : "Annullare la partita? Tutte le puntate e la posta verranno restituite ai membri."
             }
@@ -471,6 +623,10 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
         </div>
       ) : null}
 
+      {game.kind === "intesa_vincente" && game.status === "active" && intesaState ? (
+        <IntesaStage game={game} state={intesaState} view={view} />
+      ) : null}
+
       {finished || cancelled ? (
         <div className="game-result">
           {game.kind === "bet" && !cancelled ? (
@@ -539,9 +695,12 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
               )}
             </div>
           ) : null}
+          {game.kind === "intesa_vincente" && intesaReveal?.revealed ? (
+            <IntesaResults reveal={intesaReveal} view={view} />
+          ) : null}
           {cancelled ? (
             <p>
-              {game.kind === "wheel" || game.kind === "secret_santa"
+              {game.kind === "wheel" || game.kind === "secret_santa" || game.kind === "intesa_vincente"
                 ? "Partita annullata: nessuna Birra era stata messa in palio."
                 : "Partita annullata: le Birre sono state restituite."}
             </p>
@@ -556,7 +715,9 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
           label="Annulla"
           confirmLabel="Annulla la partita"
           description={
-            game.kind === "wheel" || game.kind === "secret_santa"
+            game.kind === "wheel" ||
+            game.kind === "secret_santa" ||
+            game.kind === "intesa_vincente"
               ? "Annullare la partita? Nessuna Birra è stata messa in palio."
               : "Annullare la partita? Tutte le puntate e la posta verranno restituite ai membri."
           }

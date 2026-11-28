@@ -48,6 +48,9 @@ hidden Impostor roles, the vote tally and split, and administrator-only voiding.
 `tests/team_progress.test.sql` covers repeated head-to-head contributions,
 team assignment as the source of truth, administrator review, live totals from
 approved values only, and the winner calculation after the week closes.
+`tests/intesa_vincente.test.sql` covers the three-player minimum, hidden words,
+guesser-only scoring, the single payout for the top scorer, timeout advancement,
+and cancellation moving no Birre.
 `tests/scheduled_maintenance.test.sql` checks the maintenance function, the
 Realtime publication, and the three scheduled cron jobs.
 `tests/push_notifications.test.sql` checks preference and subscription privacy,
@@ -92,7 +95,10 @@ The live project is `fvalacbmhcisgvcsbtoa` in Zurich, Switzerland
 `20261123250000_creator_bet_and_odds_fix`,
 `20261123260000_team_contributions`,
 `20261123300000_prune_invitations`, `20261123310000_profile_editing`, and
-`20261124000000_fast_game_reads`.
+`20261124000000_fast_game_reads`. Later versions are listed by
+`supabase migration list`; the Intesa vincente pair is
+`20261128120000_intesa_kind` and `20261128130000_intesa_vincente`, applied after
+CI is green.
 
 1. Create the project in **Zurich, Switzerland (`eu-central-2`)**.
 2. Link the repository: `supabase link --project-ref <project-ref>`.

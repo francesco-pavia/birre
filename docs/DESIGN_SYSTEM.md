@@ -46,7 +46,7 @@ Use a **persistent bottom navigation bar on mobile** with five equally clear pri
 
 ## 4. Game visual language
 
-Give each game format its own recognizable illustration and visual theme so activities feel distinctive, memorable, and playful. The daily activity formats currently cover guessing the date of a group photo, group polls, and member-created custom challenges. Team challenges distinguish head-to-head competitions from within-team collaboration. Special games include Bet, Wheel, Impostor, and the Christmas Secret Santa, which uses a gift tag / ribbon motif. Keep all treatments within one coherent design system: shared typography, spacing, card structure, interaction patterns, and accessibility rules. Decision (23 November 2026): use lightweight inline CSS/SVG motifs per format — photo frame, ballot, target, team flag, wheel, mask and gift tag — rather than generated or licensed artwork. The motifs should be decorative (`aria-hidden`), use the existing palette, and be implemented after the group's first feedback; final detailed visual tokens remain open.
+Give each game format its own recognizable illustration and visual theme so activities feel distinctive, memorable, and playful. The daily activity formats currently cover guessing the date of a group photo, group polls, and member-created custom challenges. Team challenges distinguish head-to-head competitions from within-team collaboration. Special games include Bet, Wheel, Impostor, the Christmas Secret Santa, which uses a gift tag / ribbon motif, and Intesa vincente, which uses overlapping speech bubbles. Keep all treatments within one coherent design system: shared typography, spacing, card structure, interaction patterns, and accessibility rules. Decision (23 November 2026): use lightweight inline CSS/SVG motifs per format — photo frame, ballot, target, team flag, wheel, mask and gift tag — rather than generated or licensed artwork. The motifs should be decorative (`aria-hidden`), use the existing palette, and be implemented after the group's first feedback; final detailed visual tokens remain open.
 
 ## 4. Components to standardize
 
@@ -118,7 +118,7 @@ The single source of truth is the `:root` block in `src/app/globals.css`. Do not
 
 **Motifs**
 
-- Format motifs are CSS-drawn and decorative (`aria-hidden`): photo frame, ballot, target, team flag, wheel, mask. They use the palette above and never carry meaning on their own.
+- Format motifs are CSS-drawn and decorative (`aria-hidden`): photo frame, ballot, target, team flag, wheel, mask, gift tag, speech bubbles. They use the palette above and never carry meaning on their own.
 
 ## 8. Season badges and recap screens
 
