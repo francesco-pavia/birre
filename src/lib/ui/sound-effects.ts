@@ -211,6 +211,20 @@ export function resumeSoundContext(): void {
   if (audio && audio.state === "suspended") void audio.resume().catch(() => {});
 }
 
+/**
+ * Plays an effect right at the call site. If the asset is still decoding, the
+ * sound is replayed as soon as preloading finishes, so the first reward is not
+ * silent while later ones (at arrival) are audible.
+ */
+export function playSoundWhenReady(effect: SoundEffect): void {
+  playSound(effect);
+  if (buffers.has(effect)) return;
+  preloadSounds();
+  void preloadPromise?.then(() => {
+    if (buffers.has(effect)) playSound(effect);
+  });
+}
+
 /** Plays an effect. Never throws and never blocks the underlying interaction. */
 export function playSound(effect: SoundEffect = "click"): void {
   if (!getSoundEnabledSnapshot()) return;

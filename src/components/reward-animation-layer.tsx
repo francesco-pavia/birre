@@ -114,7 +114,7 @@ function RewardBurst({
           },
         );
 
-    playSound(isLoss ? "loss" : "coin");
+    // The appear sound is played by celebrateBirre() at the trigger moment.
 
     // Reduced motion, no visible nav for a gain, or no Web Animations support:
     // still show the signed amount and reason, but never move anything around.

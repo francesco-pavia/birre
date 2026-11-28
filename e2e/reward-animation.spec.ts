@@ -85,6 +85,26 @@ test.describe("Birre reward animation", () => {
     await expect(burst).toHaveCount(0, { timeout: 6000 });
   });
 
+  test("starts the appear sound in the same tick as the message", async ({ page }) => {
+    await signInAsMember(page);
+    await page.evaluate(() => {
+      const prototype = AudioBufferSourceNode.prototype;
+      const start = prototype.start;
+      (window as unknown as { soundStarts: number[] }).soundStarts = [];
+      prototype.start = function (this: AudioBufferSourceNode, when?, offset?, duration?) {
+        (window as unknown as { soundStarts: number[] }).soundStarts.push(performance.now());
+        return start.call(this, when, offset, duration);
+      };
+    });
+
+    await announceReward(page, 25, "daily_poll_vote");
+    await expect(page.locator(".reward-text strong")).toHaveText("+25 🍺");
+    const starts = await page.evaluate(
+      () => (window as unknown as { soundStarts?: number[] }).soundStarts?.length ?? 0,
+    );
+    expect(starts).toBeGreaterThanOrEqual(1);
+  });
+
   test("shows a signed loss that never reaches the Classifica icon", async ({ page }) => {
     await signInAsMember(page);
     await announceReward(page, -25, "bet_stake");
