@@ -200,6 +200,20 @@ function GameCard({ game, view }: { game: GameView; view: GamesView }) {
       : 0,
     "secret_santa_prize",
   );
+  // Escrowed stakes are negative balances: a larger stake is a loss, a smaller
+  // one returns Birre. Negating the stake makes the shared hook handle both.
+  useBirreReward(game.myBet ? -game.myBet.stake : 0, "bet_refund", "bet_stake");
+  useBirreReward(
+    game.kind === "impostor" &&
+      game.isCreator &&
+      game.status !== "inviting" &&
+      game.status !== "cancelled" &&
+      game.status !== "voided"
+      ? -(game.prize ?? 0)
+      : 0,
+    "impostor_refund",
+    "impostor_reserve",
+  );
   const displayName = (id: string | null) =>
     id ? (view.members.find((person) => person.id === id)?.displayName ?? "Ex membro") : "—";
   const wheelParticipants = game.kind === "wheel"

@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useRef, useState, type FormEvent } from "react";
+import { useEffect, useActionState, useRef, useState, type FormEvent } from "react";
+
+import { celebrateBirre } from "@/lib/ui/birre-reward";
 
 import { adjustMemberBirre, type MutationState } from "./actions";
 
@@ -19,6 +21,18 @@ export function AdminBirreAdjustment({ members }: { members: AdjustableMember[] 
   const [note, setNote] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const appliedAdjustment = useRef<{ userId: string; amount: number } | null>(null);
+  const celebratedState = useRef<MutationState | null>(null);
+
+  useEffect(() => {
+    if (celebratedState.current === state) return;
+    celebratedState.current = state;
+    if (state.status !== "success") return;
+    const applied = appliedAdjustment.current;
+    if (applied && members.find((member) => member.userId === applied.userId)?.isSelf) {
+      celebrateBirre({ amount: applied.amount, reason: "admin_adjustment" });
+    }
+  }, [state, members]);
 
   const parsed = Number(amount);
   const valid =
@@ -46,6 +60,7 @@ export function AdminBirreAdjustment({ members }: { members: AdjustableMember[] 
     data.set("userId", userId);
     data.set("amount", amount.trim());
     data.set("note", note);
+    appliedAdjustment.current = { userId, amount: parsed };
     void action(data);
   }
 

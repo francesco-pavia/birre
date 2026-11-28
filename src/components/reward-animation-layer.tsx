@@ -25,24 +25,11 @@ type ActiveReward = { id: number; amount: number; reason: PointReason };
 const LAST_SEEN_KEY = "birre-reward-last-seen";
 const CATCH_UP_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_CATCH_UP_GROUPS = 3;
-const CATCH_UP_GAP_MS = 320;
-const CLEANUP_MS = 2400;
-
-/** Positive awards the group can earn; refunds and manual changes are excluded. */
-const CELEBRATED_REASONS = new Set<PointReason>([
-  "daily_photo_correct",
-  "daily_poll_vote",
-  "daily_poll_bonus",
-  "daily_custom_reward",
-  "daily_meme_vote",
-  "team_week_reward",
-  "bet_payout",
-  "wheel_prize",
-  "impostor_prize",
-  "secret_santa_prize",
-  "event_checkin",
-  "event_checkin_organizer",
-]);
+const CATCH_UP_GAP_MS = 450;
+const FLIGHT_MS = 2400;
+const ARRIVAL_MS = 2050;
+const GLOW_MS = 600;
+const CLEANUP_MS = 3400;
 
 const PARTICLE_PATTERN = [
   { x: -54, y: -20 },
@@ -54,12 +41,12 @@ const PARTICLE_PATTERN = [
 ];
 
 const SPARKLE_PATTERN = [
-  { x: -78, y: -34, delay: "80ms" },
-  { x: -42, y: -70, delay: "140ms" },
-  { x: 14, y: -82, delay: "40ms" },
-  { x: 70, y: -58, delay: "180ms" },
-  { x: 82, y: -6, delay: "110ms" },
-  { x: -10, y: -30, delay: "220ms" },
+  { x: -78, y: -34, delay: "100ms" },
+  { x: -42, y: -70, delay: "180ms" },
+  { x: 14, y: -82, delay: "60ms" },
+  { x: 70, y: -58, delay: "240ms" },
+  { x: 82, y: -6, delay: "140ms" },
+  { x: -10, y: -30, delay: "300ms" },
 ];
 
 function patternFor(id: number) {
@@ -107,26 +94,32 @@ function RewardBurst({
   const textRef = useRef<HTMLDivElement>(null);
   const particleRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const particles = useMemo(() => patternFor(reward.id), [reward.id]);
+  const isLoss = reward.amount < 0;
 
   useEffect(() => {
     let cancelled = false;
     const timers: number[] = [];
-    const target = Array.from(document.querySelectorAll<HTMLElement>('[data-nav="ranking"]')).find(
-      (element) => {
-        const rect = element.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0;
-      },
-    );
+    const target = isLoss
+      ? null
+      : Array.from(document.querySelectorAll<HTMLElement>('[data-nav="ranking"]')).find(
+          (element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          },
+        );
 
-    playSound("coin");
+    playSound(isLoss ? "loss" : "coin");
 
-    // Reduced motion, no visible nav, or no Web Animations support: still show
-    // the amount and reason briefly, but never move anything around.
-    if (reduced || !target || typeof Element.prototype.animate !== "function") {
+    // Reduced motion, no visible nav for a gain, or no Web Animations support:
+    // still show the signed amount and reason, but never move anything around.
+    if (reduced || (!isLoss && !target) || typeof Element.prototype.animate !== "function") {
       timers.push(
-        window.setTimeout(() => {
-          if (!cancelled) onDone(reward.id);
-        }, 1200),
+        window.setTimeout(
+          () => {
+            if (!cancelled) onDone(reward.id);
+          },
+          reduced ? 2000 : 1400,
+        ),
       );
       return () => {
         cancelled = true;
@@ -137,44 +130,48 @@ function RewardBurst({
     const textRect = textRef.current?.getBoundingClientRect();
     const originX = textRect ? textRect.left + textRect.width / 2 : window.innerWidth / 2;
     const originY = textRect ? textRect.top + textRect.height / 2 : window.innerHeight * 0.46;
-    const navRect = target.getBoundingClientRect();
-    const flyX = navRect.left + navRect.width / 2 - originX;
-    const flyY = navRect.top + navRect.height / 2 - originY;
+    const navRect = target?.getBoundingClientRect();
+    const flyX = navRect ? navRect.left + navRect.width / 2 - originX : 0;
+    const flyY = navRect ? navRect.top + navRect.height / 2 - originY : 0;
 
     const animations: Animation[] = [];
     particleRefs.current.forEach((element, index) => {
       if (!element) return;
       const burst = particles[index];
-      const controlX = (burst.x + flyX) / 2 + (index % 2 === 0 ? -22 : 22);
-      const controlY = Math.min(burst.y, flyY) - 52;
+      const controlX = isLoss
+        ? burst.x + (index % 2 === 0 ? -26 : 26)
+        : (burst.x + flyX) / 2 + (index % 2 === 0 ? -22 : 22);
+      const controlY = isLoss ? burst.y + 40 : Math.min(burst.y, flyY) - 52;
+      const endX = isLoss ? burst.x * 0.6 : flyX;
+      const endY = isLoss ? burst.y + 240 : flyY;
       const keyframes: Keyframe[] = [
         { transform: "translate(-50%, -50%) scale(.45)", opacity: 0, offset: 0 },
         {
           transform: `translate(calc(-50% + ${burst.x}px), calc(-50% + ${burst.y}px)) scale(1.08)`,
           opacity: 1,
-          offset: 0.18,
+          offset: 0.12,
         },
         {
           transform: `translate(calc(-50% + ${burst.x * 0.82}px), calc(-50% + ${burst.y * 0.82 + 10}px)) scale(1)`,
           opacity: 1,
-          offset: 0.3,
+          offset: 0.22,
         },
       ];
       for (let step = 1; step <= 7; step += 1) {
         const t = step / 7;
-        const x = quadratic(burst.x, controlX, flyX, t);
-        const y = quadratic(burst.y, controlY, flyY, t);
+        const x = quadratic(burst.x, controlX, endX, t);
+        const y = quadratic(burst.y, controlY, endY, t);
         keyframes.push({
           transform: `translate(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px)) scale(${(
             1 - t * 0.55
           ).toFixed(3)})`,
-          opacity: 1 - t * 0.35,
-          offset: 0.3 + 0.7 * t,
+          opacity: isLoss ? 1 - t : 1 - t * 0.35,
+          offset: 0.22 + 0.78 * t,
         });
       }
       animations.push(
         element.animate(keyframes, {
-          duration: 1300,
+          duration: FLIGHT_MS,
           easing: "linear",
           fill: "forwards",
         }),
@@ -185,19 +182,21 @@ function RewardBurst({
     const finish = () => {
       if (done || cancelled) return;
       done = true;
-      target.removeAttribute("data-reward-hit");
+      if (target) target.removeAttribute("data-reward-hit");
       onDone(reward.id);
     };
 
-    timers.push(
-      window.setTimeout(() => {
-        playSound("coin");
-        if (target.isConnected) target.setAttribute("data-reward-hit", "");
-        timers.push(
-          window.setTimeout(() => target.removeAttribute("data-reward-hit"), 480),
-        );
-      }, 1120),
-    );
+    if (!isLoss && target) {
+      timers.push(
+        window.setTimeout(() => {
+          playSound("coin");
+          if (target.isConnected) target.setAttribute("data-reward-hit", "");
+          timers.push(
+            window.setTimeout(() => target.removeAttribute("data-reward-hit"), GLOW_MS),
+          );
+        }, ARRIVAL_MS),
+      );
+    }
     void Promise.all(animations.map((animation) => animation.finished.catch(() => undefined))).then(
       finish,
     );
@@ -213,12 +212,16 @@ function RewardBurst({
           // Already finished.
         }
       });
-      target.removeAttribute("data-reward-hit");
+      if (target) target.removeAttribute("data-reward-hit");
     };
-  }, [onDone, particles, reduced, reward.id]);
+  }, [isLoss, onDone, particles, reduced, reward.id]);
 
   return (
-    <div className="reward-burst" data-reward-amount={reward.amount} data-reward-reason={reward.reason}>
+    <div
+      className={`reward-burst${isLoss ? " is-loss" : ""}`}
+      data-reward-amount={reward.amount}
+      data-reward-reason={reward.reason}
+    >
       <div className="reward-text" ref={textRef}>
         <strong>{formatSignedBirre(reward.amount)}</strong>
         <span>{POINT_REASON_LABELS[reward.reason]}</span>
@@ -260,9 +263,9 @@ function RewardBurst({
 }
 
 /**
- * Global, non-blocking celebration layer. Rewards are announced by the UI with
- * `celebrateBirre()`; unrelated bonuses earned while the app was closed are
- * replayed once on the first cold start after reconnect.
+ * Global, non-blocking celebration layer. Rewards and losses are announced by
+ * the UI with `celebrateBirre()`; movements that happened while the app was
+ * closed are replayed once on the first cold start after reconnect.
  */
 export function RewardAnimationLayer({ recentAwards }: { recentAwards: RecentAward[] }) {
   const [active, setActive] = useState<ActiveReward[]>([]);
@@ -279,7 +282,7 @@ export function RewardAnimationLayer({ recentAwards }: { recentAwards: RecentAwa
     const timers = catchUpTimers.current;
     const onReward = (event: Event) => {
       const detail = (event as CustomEvent<BirreReward>).detail;
-      if (!detail || !Number.isFinite(detail.amount) || detail.amount <= 0) return;
+      if (!detail || !Number.isFinite(detail.amount) || detail.amount === 0) return;
       nextId.current += 1;
       const reward: ActiveReward = {
         id: nextId.current,
@@ -307,25 +310,25 @@ export function RewardAnimationLayer({ recentAwards }: { recentAwards: RecentAwa
       const unseen: RecentAward[] = [];
       for (const award of awards) {
         if (award.id === lastSeen) break;
-        if (
-          Date.now() - new Date(award.createdAt).getTime() > CATCH_UP_WINDOW_MS ||
-          !CELEBRATED_REASONS.has(award.reason)
-        ) {
-          continue;
-        }
+        if (Date.now() - new Date(award.createdAt).getTime() > CATCH_UP_WINDOW_MS) continue;
         unseen.push(award);
       }
       writeLastSeen(awards[0].id);
       if (unseen.length === 0) return;
 
-      const grouped = new Map<PointReason, number>();
+      // Keep gains and losses separate: a stake and its refund must not cancel.
+      const grouped = new Map<string, { reason: PointReason; amount: number }>();
       for (const award of unseen) {
-        grouped.set(award.reason, (grouped.get(award.reason) ?? 0) + award.amount);
+        const key = `${award.reason}|${award.amount > 0 ? "gain" : "loss"}`;
+        const entry = grouped.get(key) ?? { reason: award.reason, amount: 0 };
+        entry.amount += award.amount;
+        grouped.set(key, entry);
       }
       let delay = 250;
-      for (const [reason, amount] of Array.from(grouped).slice(0, MAX_CATCH_UP_GROUPS)) {
+      for (const entry of Array.from(grouped.values()).slice(0, MAX_CATCH_UP_GROUPS)) {
+        if (entry.amount === 0) continue;
         catchUpTimers.current.push(
-          window.setTimeout(() => celebrateBirre({ amount, reason }), delay),
+          window.setTimeout(() => celebrateBirre(entry), delay),
         );
         delay += CATCH_UP_GAP_MS;
       }

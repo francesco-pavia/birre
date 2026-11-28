@@ -1,6 +1,7 @@
 /**
- * Generates the three UI sound effects: a soft neutral tick, a cheerful bell
- * and a short coin chime for Birre rewards. No dependencies and no external
+ * Generates the four UI sound effects: a soft neutral tick, a cheerful bell,
+ * a coin chime for Birre gains and a soft descending chime for losses. No
+ * dependencies and no external
  * audio sources: the output is deterministic, dependency-free PCM WAV that can
  * be committed with the app.
  *
@@ -104,6 +105,27 @@ function coin() {
   });
 }
 
+/** Softer falling chime for Birre losses: two low, gently decaying notes. */
+function loss() {
+  const notes = [
+    { at: 0, frequency: 659 },
+    { at: 0.1, frequency: 494 },
+  ];
+  return generate(0.36, (time) => {
+    let sample = 0;
+    for (const note of notes) {
+      const local = time - note.at;
+      if (local < 0) continue;
+      sample +=
+        Math.sin(2 * Math.PI * note.frequency * local) *
+        Math.exp(-local / 0.14) *
+        0.55 +
+        Math.sin(2 * Math.PI * note.frequency * 2.01 * local) * Math.exp(-local / 0.08) * 0.12;
+    }
+    return sample * Math.min(1, time / 0.002);
+  });
+}
+
 function writeWav(name, samples) {
   const bytes = Buffer.alloc(44 + samples.length * 2);
   bytes.write("RIFF", 0);
@@ -131,3 +153,4 @@ mkdirSync(OUT_DIR, { recursive: true });
 writeWav("click", click());
 writeWav("achievement", achievement());
 writeWav("coin", coin());
+writeWav("loss", loss());

@@ -12,30 +12,38 @@ export const BIRRE_REWARD_EVENT = "birre:reward";
 export const APP_READY_EVENT = "birre:app-ready";
 
 /**
- * Announces a reward to the global animation layer. This never awards points:
- * callers pass an amount that the server already credited and surfaced to the UI.
+ * Announces a Birre movement to the global animation layer. Negative amounts
+ * are losses and animate differently; this never awards points itself.
  */
 export function celebrateBirre(reward: BirreReward): void {
   if (typeof window === "undefined") return;
-  if (!Number.isFinite(reward.amount) || reward.amount <= 0) return;
+  if (!Number.isFinite(reward.amount) || reward.amount === 0) return;
   resumeSoundContext();
   window.dispatchEvent(new CustomEvent<BirreReward>(BIRRE_REWARD_EVENT, { detail: reward }));
 }
 
 /**
- * Watches a value that is already rendered by a game component and celebrates
- * increases only. The first value is ignored, so hydration and unchanged
- * refreshes never replay an old reward.
+ * Watches a value that is already rendered by a component and celebrates any
+ * change. `reason` is used for gains, `lossReason` for decreases; use a negated
+ * value (for example `-stake`) when a higher number means a smaller balance.
+ * The first value is ignored, so hydration and unchanged refreshes stay silent.
  */
-export function useBirreReward(value: number | null | undefined, reason: PointReason): void {
+export function useBirreReward(
+  value: number | null | undefined,
+  reason: PointReason,
+  lossReason: PointReason = reason,
+): void {
   const previous = useRef<number | null>(null);
 
   useEffect(() => {
     const current = typeof value === "number" && Number.isFinite(value) ? value : null;
     const last = previous.current;
     previous.current = current;
-    if (last !== null && current !== null && current > last) {
-      celebrateBirre({ amount: current - last, reason });
-    }
-  }, [value, reason]);
+    if (last === null || current === null || current === last) return;
+    const difference = current - last;
+    celebrateBirre({
+      amount: difference,
+      reason: difference > 0 ? reason : lossReason,
+    });
+  }, [value, reason, lossReason]);
 }

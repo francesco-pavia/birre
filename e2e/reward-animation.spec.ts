@@ -85,6 +85,21 @@ test.describe("Birre reward animation", () => {
     await expect(burst).toHaveCount(0, { timeout: 3500 });
   });
 
+  test("shows a signed loss that never reaches the Classifica icon", async ({ page }) => {
+    await signInAsMember(page);
+    await announceReward(page, -25, "bet_stake");
+
+    const burst = page.locator(".reward-burst.is-loss");
+    await expect(burst).toHaveCount(1);
+    await expect(burst.locator(".reward-text strong")).toHaveText("-25 🍺");
+    await expect(burst.locator(".reward-text span")).toHaveText("Puntata Bet");
+    await expect(burst.locator(".reward-beer")).toHaveCount(6);
+    await expect(page.locator('.bottom-nav-item[data-nav="ranking"][data-reward-hit]')).toHaveCount(
+      0,
+    );
+    await expect(burst).toHaveCount(0, { timeout: 4500 });
+  });
+
   test("supports overlapping rewards without dropping either amount", async ({ page }) => {
     await signInAsMember(page);
     await announceReward(page, 25, "daily_poll_vote");
@@ -108,7 +123,7 @@ test.describe("Birre reward animation", () => {
     await expect(page.locator(".reward-burst")).toHaveCount(0, { timeout: 2500 });
   });
 
-  test("replays unseen offline awards once on a cold start", async ({ page }) => {
+  test("replays offline awards, adjustments and losses once on a cold start", async ({ page }) => {
     const userId = await signInAsMember(page);
     const db = adminClient();
     const now = new Date();
@@ -133,6 +148,18 @@ test.describe("Birre reward animation", () => {
       .select("id")
       .single();
     if (inserted.error || !inserted.data) throw inserted.error;
+    const negative = await db
+      .from("point_transactions")
+      .insert({
+        user_id: userId,
+        amount: -10,
+        reason: "admin_adjustment",
+        season_month: monthStart,
+        note: "E2E adjustment loss",
+      })
+      .select("id")
+      .single();
+    if (negative.error || !negative.data) throw negative.error;
 
     await page.evaluate(() =>
       window.localStorage.setItem("birre-reward-last-seen", "00000000-0000-0000-0000-000000000000"),
@@ -140,12 +167,16 @@ test.describe("Birre reward animation", () => {
     await page.reload();
     await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
 
-    await expect(page.locator(".reward-text strong")).toHaveText("+25 🍺", { timeout: 3000 });
-    await expect(page.locator(".reward-text span")).toHaveText("Voto al sondaggio");
+    const gain = page.locator('.reward-burst[data-reward-amount="25"]');
+    const loss = page.locator('.reward-burst[data-reward-amount="-10"]');
+    await expect(gain.locator(".reward-text strong")).toHaveText("+25 🍺", { timeout: 3000 });
+    await expect(gain.locator(".reward-text span")).toHaveText("Voto al sondaggio");
+    await expect(loss.locator(".reward-text strong")).toHaveText("-10 🍺", { timeout: 3000 });
+    await expect(loss.locator(".reward-text span")).toHaveText("Modifica Birre");
     await expect
       .poll(() => page.evaluate(() => window.localStorage.getItem("birre-reward-last-seen")))
-      .toBe(inserted.data.id);
-    await expect(page.locator(".reward-burst")).toHaveCount(0, { timeout: 4000 });
+      .toBe(negative.data.id);
+    await expect(page.locator(".reward-burst")).toHaveCount(0, { timeout: 5000 });
 
     // Ordinary in-app navigation must not replay the same award.
     await page.locator('.bottom-nav-item[data-nav="ranking"]').click();
