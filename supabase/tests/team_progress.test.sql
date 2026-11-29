@@ -298,7 +298,7 @@ reset role;
 
 select private.finalize_team_week(
   current_setting('test.week_id')::uuid,
-  (select ends_at from public.team_weeks) + interval '1 second',
+  (select ends_at from public.team_weeks where id = current_setting('test.week_id')::uuid) + interval '1 second',
   null
 );
 
