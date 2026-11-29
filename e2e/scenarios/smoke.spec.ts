@@ -255,6 +255,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     await expect(head.locator(".team-progress")).toContainText("Salsicce");
     await expect(within.locator(".challenge-metric")).toContainText("Birre");
     await expect(within.locator(".challenge-metric")).toContainText("Salsicce");
-    await expect(within.locator(".challenge-metric")).not.toContainText("🍺");
+    await expect(within.locator(".challenge-metric")).toContainText("🍺");
+    await expect(within.locator(".challenge-metric .team-name")).toHaveCount(2);
   });
 });

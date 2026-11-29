@@ -6,7 +6,7 @@ import { TeamProgress } from "@/components/team-progress";
 import type { DailyActionState } from "@/lib/daily/actions";
 import { resizeForUpload } from "@/lib/daily/resize";
 import { useActionSound } from "@/lib/ui/use-action-sound";
-import { TEAM_LABELS, formatPoints, formatWeekRange } from "@/lib/scoring/format";
+import { TEAM_LABELS, formatBirre, formatWeekRange } from "@/lib/scoring/format";
 import {
   proposeTeamChallenge,
   submitTeamContribution,
@@ -184,13 +184,21 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
       ) : (
         <div className="challenge-metric">
           <span>
-            <b>{formatPoints(view.scores.birre)}</b>
-            <small className="birre-text">{TEAM_LABELS.birre}</small>
+            <b>{formatBirre(view.scores.birre)}</b>
+            <span className="team-name birre-text">
+              <i className="team-dot birre-dot" />
+              {TEAM_LABELS.birre}
+              {view.myTeam === "birre" ? <b className="you-tag">TU</b> : null}
+            </span>
           </span>
           <i>VS</i>
           <span>
-            <b>{formatPoints(view.scores.salsicce)}</b>
-            <small className="salsicce-text">{TEAM_LABELS.salsicce}</small>
+            <b>{formatBirre(view.scores.salsicce)}</b>
+            <span className="team-name salsicce-text">
+              <i className="team-dot salsicce-dot" />
+              {TEAM_LABELS.salsicce}
+              {view.myTeam === "salsicce" ? <b className="you-tag">TU</b> : null}
+            </span>
           </span>
         </div>
       )}
