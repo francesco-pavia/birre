@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The meme renderer loads its bundled font with fs at runtime; make sure the
+  // serverless trace includes it.
+  outputFileTracingIncludes: {
+    "/*": ["./src/lib/daily/fonts/*"],
+  },
   experimental: {
     serverActions: {
       // Photo uploads are resized in the browser before sending; Vercel caps
