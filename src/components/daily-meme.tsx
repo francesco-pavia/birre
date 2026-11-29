@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
@@ -234,12 +235,31 @@ function MemeEditor({ templateUrl, captions, setCaptions }: {
     });
   }
 
+  function onKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, index: number) {
+    const step = event.shiftKey ? 5 : 1;
+    const offsets: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
+    const offset = offsets[event.key];
+    if (!offset) return;
+    event.preventDefault();
+    const caption = captions[index];
+    update(index, {
+      x: Math.min(100, Math.max(0, caption.x + offset[0])),
+      y: Math.min(100, Math.max(0, caption.y + offset[1])),
+    });
+  }
+
   const caption = captions[selected] ?? captions[0];
 
   return (
     <div className="meme-editor">
       <p className="daily-footnote">
-        Trascina i numeri sul template per posizionare le didascalie, oppure usa i controlli qui sotto.
+        Trascina i numeri sul template per posizionare le didascalie. Con la tastiera, usa le frecce
+        sulla maniglia selezionata (Shift per passi più grandi).
       </p>
       <div className="meme-editor-stage" ref={stageRef}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -258,8 +278,9 @@ function MemeEditor({ templateUrl, captions, setCaptions }: {
             onPointerMove={onPointerMove}
             onPointerUp={() => { dragRef.current = null; }}
             onPointerCancel={() => { dragRef.current = null; }}
+            onKeyDown={(event) => onKeyDown(event, index)}
             onClick={() => setSelected(index)}
-            aria-label={`Didascalia ${index + 1}: trascina per spostare, clicca per modificare`}
+            aria-label={`Didascalia ${index + 1}: trascina o usa le frecce per spostare, clicca per modificare`}
           >
             {index + 1}
           </button>
@@ -325,12 +346,6 @@ function MemeEditor({ templateUrl, captions, setCaptions }: {
                 onChange={(outlineColor) => update(selected, { outlineColor })}
               />
 
-              <Slider label="Posizione X" value={caption.x} min={LIMITS.x[0]} max={LIMITS.x[1]} step={1}
-                display={`${Math.round(caption.x)}%`}
-                onChange={(x) => update(selected, { x })} />
-              <Slider label="Posizione Y" value={caption.y} min={LIMITS.y[0]} max={LIMITS.y[1]} step={1}
-                display={`${Math.round(caption.y)}%`}
-                onChange={(y) => update(selected, { y })} />
               <Slider label="Dimensione" value={caption.scale} min={LIMITS.scale[0]} max={LIMITS.scale[1]} step={0.05}
                 display={`${caption.scale.toFixed(2)}×`}
                 onChange={(scale) => update(selected, { scale })} />
