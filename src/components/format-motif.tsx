@@ -142,17 +142,19 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
       <path d="M5 5.5h5.5l-2 3.5 2 3.5H5z" style={{ fill: "var(--gold)", stroke: "var(--gold-deep)" }} />
       <path d="M20.5 4.5v15" />
       <path d="M19 5.5h-5.5l2 3.5-2 3.5H19z" style={{ fill: "var(--coral)", stroke: "var(--coral-deep)" }} />
-      <path d="M11 12h2" />
     </>
   ),
   within_team: (
     <>
-      <circle cx="4.5" cy="6.5" r="1.8" />
-      <path d="M1.5 17c0-2.4 1.3-3.8 3-3.8s3 1.4 3 3.8" />
-      <circle cx="12" cy="6.5" r="1.8" />
-      <path d="M9 17c0-2.4 1.3-3.8 3-3.8s3 1.4 3 3.8" />
-      <circle cx="19.5" cy="6.5" r="1.8" />
-      <path d="M16.5 17c0-2.4 1.3-3.8 3-3.8s3 1.4 3 3.8" />
+      <circle cx="6.5" cy="7" r="1.6" />
+      <path d="M3.5 15c0-2.2 1.3-3.5 3-3.5s3 1.3 3 3.5" />
+      <circle cx="17.5" cy="7" r="1.6" />
+      <path d="M14.5 15c0-2.2 1.3-3.5 3-3.5s3 1.3 3 3.5" />
+      <circle cx="12" cy="9.5" r="2.5" style={{ fill: "var(--green)", stroke: "none" }} />
+      <path
+        d="M7.5 19c0-3 2-4.8 4.5-4.8s4.5 1.8 4.5 4.8z"
+        style={{ fill: "var(--green)", stroke: "none" }}
+      />
     </>
   ),
 };
