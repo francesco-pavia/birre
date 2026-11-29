@@ -253,6 +253,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     const within = page.locator(".challenge-card").filter({ hasText: "QA dentro squadra" });
     await expect(head.locator(".team-progress")).toContainText("Birre");
     await expect(head.locator(".team-progress")).toContainText("Salsicce");
+    await expect(head).not.toContainText("La tua squadra");
     await expect(within.locator(".challenge-metric")).toContainText("Birre");
     await expect(within.locator(".challenge-metric")).toContainText("Salsicce");
     await expect(within.locator(".challenge-metric")).toContainText("🍺");

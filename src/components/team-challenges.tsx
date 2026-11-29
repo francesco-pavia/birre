@@ -183,22 +183,22 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
         />
       ) : (
         <div className="challenge-metric">
-          <span>
-            <b>{formatBirre(view.scores.birre)}</b>
+          <span className="challenge-team">
             <span className="team-name birre-text">
               <i className="team-dot birre-dot" />
               {TEAM_LABELS.birre}
               {view.myTeam === "birre" ? <b className="you-tag">TU</b> : null}
             </span>
+            <strong className="challenge-value">{formatBirre(view.scores.birre)}</strong>
           </span>
           <i>VS</i>
-          <span>
-            <b>{formatBirre(view.scores.salsicce)}</b>
+          <span className="challenge-team challenge-team-right">
             <span className="team-name salsicce-text">
               <i className="team-dot salsicce-dot" />
               {TEAM_LABELS.salsicce}
               {view.myTeam === "salsicce" ? <b className="you-tag">TU</b> : null}
             </span>
+            <strong className="challenge-value">{formatBirre(view.scores.salsicce)}</strong>
           </span>
         </div>
       )}
@@ -207,12 +207,6 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
         <p className="muted">
           Prova: {detail.evidence === "numeric_result" ? "risultato numerico" : "testo o foto"}
           {" · "}controllata da un Salsicciaro Maggiore.
-        </p>
-      ) : null}
-
-      {headToHead && view.myTeam ? (
-        <p className="muted">
-          La tua squadra: <strong>{TEAM_LABELS[view.myTeam]}</strong>
         </p>
       ) : null}
 
@@ -263,11 +257,6 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
               src={submission.proofUrl}
               alt="Prova fotografica della squadra"
             />
-          ) : null}
-          {view.myTeam ? (
-            <p className="muted">
-              La tua squadra: <strong>{TEAM_LABELS[view.myTeam]}</strong>
-            </p>
           ) : null}
           {!closed && (!submission || submission.status === "rejected") ? (
             <ResultForm view={view} detail={detail} />
