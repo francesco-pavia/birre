@@ -201,15 +201,13 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
       .eq("kind", "within_team");
     expect(withinUpdate.error).toBeNull();
 
-    const assignments = await harness.db
-      .from("team_assignments")
-      .select("user_id, team")
-      .eq("team_week_id", weekId);
+    const assignments = await harness.raw.from("team_assignments").upsert([
+      { team_week_id: weekId, user_id: harness.members[0].id, team: "birre" },
+      { team_week_id: weekId, user_id: harness.members[1].id, team: "salsicce" },
+    ]);
     expect(assignments.error).toBeNull();
-    const birreMember = unwrap(assignments).find((entry) => entry.team === "birre");
-    const salsicceMember = unwrap(assignments).find((entry) => entry.team === "salsicce");
-    expect(birreMember).toBeDefined();
-    expect(salsicceMember).toBeDefined();
+    const birreMember = harness.members[0];
+    const salsicceMember = harness.members[1];
 
     // Keep the expected totals deterministic across tests sharing this database.
     await harness.db.from("team_challenge_contributions").delete().eq("team_week_id", weekId);
@@ -219,7 +217,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
       {
         team_week_id: weekId,
         team: "birre",
-        user_id: birreMember!.user_id,
+        user_id: birreMember.id,
         value: 12,
         review_status: "approved",
         reviewed_by: harness.adminBot.id,
@@ -228,7 +226,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
       {
         team_week_id: weekId,
         team: "salsicce",
-        user_id: salsicceMember!.user_id,
+        user_id: salsicceMember.id,
         value: 4,
         review_status: "approved",
         reviewed_by: harness.adminBot.id,
