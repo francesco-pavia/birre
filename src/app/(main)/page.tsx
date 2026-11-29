@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { FormatMotif } from "@/components/format-motif";
 import { MemberAvatar } from "@/components/member-avatar";
 import { SeasonEmblem } from "@/components/season-emblem";
 import { PageHeading, SectionHeading } from "@/components/ui";
@@ -174,18 +175,26 @@ export default async function HomePage() {
           />
         ) : (
           <div className="daily-poll-art" aria-hidden="true">
-            <strong>
-              {daily?.status === "closed"
-                ? "✓"
-                : isPhoto
-                  ? "50"
-                  : isChallenge
-                    ? String(daily?.challenge?.reward ?? "✦")
-                    : "25+25"}
-              <span className="daily-poll-glyph" aria-hidden="true">🍺</span>
-            </strong>
+            {isMeme && daily?.status !== "closed" ? (
+              <FormatMotif kind="meme" variant="play" />
+            ) : (
+              <strong>
+                {daily?.status === "closed"
+                  ? "✓"
+                  : isPhoto
+                    ? "50"
+                    : isChallenge
+                      ? String(daily?.challenge?.reward ?? "✦")
+                      : "25+25"}
+                <span className="daily-poll-glyph" aria-hidden="true">🍺</span>
+              </strong>
+            )}
             <small>
-              {daily?.status === "closed" ? "RISULTATO PRONTO" : "BIRRE IN PALIO"}
+              {daily?.status === "closed"
+                ? "RISULTATO PRONTO"
+                : isMeme
+                  ? "10 🍺 PER VOTO"
+                  : "BIRRE IN PALIO"}
             </small>
           </div>
         )}

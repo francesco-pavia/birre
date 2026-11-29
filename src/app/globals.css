@@ -314,6 +314,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .daily-poll-art strong{font:800 46px/1 var(--display);letter-spacing:-2px;color:var(--green)}
 .daily-poll-art .daily-poll-glyph{font-size:24px;line-height:1;letter-spacing:0;vertical-align:middle;margin-left:4px}
 .daily-poll-art small{font-size:10px;font-weight:800;letter-spacing:1.6px;color:var(--muted)}
+.daily-poll-art .play-motif{width:104px;height:104px;border-radius:26px;border-width:2px}
+@media(max-width:760px){.daily-poll-art .play-motif{width:84px;height:84px;border-radius:22px}}
 .poll-proposal{margin-top:12px;border:1px dashed var(--line);border-radius:15px;padding:14px 16px;background:var(--surface-sunk)}
 .poll-proposal summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--link)}
 .poll-proposal .poll-proposal{margin-top:10px;background:var(--surface)}

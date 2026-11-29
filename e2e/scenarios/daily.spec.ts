@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
+import { signInBotPage } from "../harness/bots";
 import { unwrap } from "../harness/env";
 import { forceDailyActivity, ledger, sumReason, uploadJpeg } from "../harness/fixtures";
 import { createHarness, type Harness } from "../harness/scenario";
@@ -250,5 +251,27 @@ test.describe("daily activities", { tag: "@deep" }, () => {
     const closed = await harness.members[0].client.rpc("get_daily_activity");
     const closedMemes = (closed.data as Record<string, unknown>).memes as Record<string, unknown>[];
     expect(closedMemes.some((meme) => typeof meme.authorName === "string")).toBe(true);
+  });
+
+  test("Home hero shows the meme motif instead of the poll reward", async ({
+    page,
+  }: {
+    page: Page;
+  }) => {
+    const templatePath = `${randomUUID()}.jpg`;
+    await uploadJpeg(harness.db, "meme-templates", templatePath);
+    await forceDailyActivity(harness.db, harness.adminBot, "meme", {
+      created_by: harness.members[0].id,
+      title: "QA meme hero",
+      meme_path: templatePath,
+    });
+
+    await signInBotPage(page, harness.members[0], harness.db);
+
+    const hero = page.locator(".daily-hero");
+    await expect(hero.getByRole("heading", { name: "QA meme hero" })).toBeVisible();
+    await expect(hero.locator(".daily-poll-art .motif-meme")).toBeVisible();
+    await expect(hero.locator(".daily-poll-art")).toContainText("10 🍺 PER VOTO");
+    await expect(hero.locator(".daily-poll-art")).not.toContainText("25+25");
   });
 });
