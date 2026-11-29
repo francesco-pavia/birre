@@ -20,6 +20,7 @@ const SHARED_TABLES = [
   "game_santa_guesses",
   "game_intesa_state",
   "point_transactions",
+  "group_activity_tick",
 ] as const;
 
 /**
