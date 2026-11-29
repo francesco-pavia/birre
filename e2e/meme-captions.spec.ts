@@ -37,7 +37,6 @@ test("caption styles change the rendered overlay", () => {
       outlineWidth: 0.25,
       rotation: 30,
       background: true,
-      letterSpacing: 0.1,
       lineHeight: 1.4,
       align: "left",
       uppercase: false,

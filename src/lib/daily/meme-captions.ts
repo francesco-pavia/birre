@@ -1,4 +1,4 @@
-import { Path, type Font } from "opentype.js";
+import type { Font } from "opentype.js";
 
 import {
   MEME_CAPTION_COLORS,
@@ -32,32 +32,12 @@ function round(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-function lineWidth(font: Font, line: string, fontSize: number, spacing: number): number {
-  if (spacing === 0) return font.getAdvanceWidth(line, fontSize);
-  const glyphs = font.stringToGlyphs(line);
-  const advance = glyphs.reduce((sum, glyph) => sum + (glyph.advanceWidth ?? 0), 0);
-  return (advance / font.unitsPerEm) * fontSize + spacing * fontSize * Math.max(0, glyphs.length - 1);
+function lineWidth(font: Font, line: string, fontSize: number): number {
+  return font.getAdvanceWidth(line, fontSize);
 }
 
-function linePath(
-  font: Font,
-  line: string,
-  x: number,
-  baseline: number,
-  fontSize: number,
-  spacing: number,
-): string {
-  if (spacing === 0) return font.getPath(line, x, baseline, fontSize).toPathData(1);
-
-  // opentype.js has no letter-spacing option, so place each glyph by hand.
-  // Kerning is intentionally disabled in this mode.
-  const path = new Path();
-  let cursor = x;
-  for (const glyph of font.stringToGlyphs(line)) {
-    path.extend(glyph.getPath(cursor, baseline, fontSize, { kerning: false }, font));
-    cursor += ((glyph.advanceWidth ?? 0) / font.unitsPerEm) * fontSize + spacing * fontSize;
-  }
-  return path.toPathData(1);
+function linePath(font: Font, line: string, x: number, baseline: number, fontSize: number): string {
+  return font.getPath(line, x, baseline, fontSize).toPathData(1);
 }
 
 function captionGroup(font: Font, caption: MemeCaption, layout: MemeCaptionLayout): string {
@@ -70,7 +50,7 @@ function captionGroup(font: Font, caption: MemeCaption, layout: MemeCaptionLayou
   const lines = wrap(text, maxChars);
   if (lines.length === 0) return "";
 
-  const widths = lines.map((line) => lineWidth(font, line, fontSize, caption.letterSpacing));
+  const widths = lines.map((line) => lineWidth(font, line, fontSize));
   const blockWidth = Math.max(...widths);
   const lineStep = fontSize * caption.lineHeight;
   const blockHeight = lines.length * lineStep;
@@ -103,7 +83,7 @@ function captionGroup(font: Font, caption: MemeCaption, layout: MemeCaptionLayou
           ? cx + blockWidth / 2 - width
           : cx - width / 2;
     const baseline = cy - blockHeight / 2 + lineStep * (index + 0.5) + fontSize * 0.32;
-    const path = linePath(font, line, x, baseline, fontSize, caption.letterSpacing);
+    const path = linePath(font, line, x, baseline, fontSize);
     if (strokeWidth > 0) {
       // Outline below the fill: librsvg does not reliably honour paint-order.
       pieces.push(

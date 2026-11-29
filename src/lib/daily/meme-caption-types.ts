@@ -30,7 +30,6 @@ export type MemeCaption = {
   outlineColor: MemeCaptionColor;
   outlineWidth: number;
   background: boolean;
-  letterSpacing: number;
   lineHeight: number;
 };
 
@@ -45,7 +44,6 @@ export const DEFAULT_CAPTION_STYLE = {
   outlineColor: "ink",
   outlineWidth: 0.17,
   background: false,
-  letterSpacing: 0,
   lineHeight: 1.05,
 } satisfies Omit<MemeCaption, "text">;
 
@@ -55,7 +53,6 @@ export const LIMITS = {
   scale: [0.6, 1.6],
   rotation: [-180, 180],
   outlineWidth: [0, 0.25],
-  letterSpacing: [-0.05, 0.2],
   lineHeight: [0.9, 1.6],
 } as const;
 
@@ -94,7 +91,6 @@ export function normalizeCaption(value: unknown, fallbackY = 50): MemeCaption | 
     outlineColor,
     outlineWidth: clamp(raw.outlineWidth, LIMITS.outlineWidth, DEFAULT_CAPTION_STYLE.outlineWidth),
     background: typeof raw.background === "boolean" ? raw.background : DEFAULT_CAPTION_STYLE.background,
-    letterSpacing: clamp(raw.letterSpacing, LIMITS.letterSpacing, DEFAULT_CAPTION_STYLE.letterSpacing),
     lineHeight: clamp(raw.lineHeight, LIMITS.lineHeight, DEFAULT_CAPTION_STYLE.lineHeight),
   };
 }

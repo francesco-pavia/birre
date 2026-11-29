@@ -355,9 +355,6 @@ function MemeEditor({ templateUrl, captions, setCaptions }: {
               <Slider label="Spessore contorno" value={caption.outlineWidth} min={LIMITS.outlineWidth[0]} max={LIMITS.outlineWidth[1]} step={0.01}
                 display={`${Math.round(caption.outlineWidth * 100)}%`}
                 onChange={(outlineWidth) => update(selected, { outlineWidth })} />
-              <Slider label="Spaziatura lettere" value={caption.letterSpacing} min={LIMITS.letterSpacing[0]} max={LIMITS.letterSpacing[1]} step={0.01}
-                display={`${caption.letterSpacing.toFixed(2)} em`}
-                onChange={(letterSpacing) => update(selected, { letterSpacing })} />
               <Slider label="Interlinea" value={caption.lineHeight} min={LIMITS.lineHeight[0]} max={LIMITS.lineHeight[1]} step={0.05}
                 display={`${caption.lineHeight.toFixed(2)}`}
                 onChange={(lineHeight) => update(selected, { lineHeight })} />
