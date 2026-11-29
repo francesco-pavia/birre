@@ -255,10 +255,6 @@ function MemeEditor({ templateUrl, captions, setCaptions }: {
 
   return (
     <div className="meme-editor">
-      <p className="daily-footnote">
-        Trascina i numeri sul template per posizionare le didascalie. Con la tastiera, usa le frecce
-        sulla maniglia selezionata (Shift per passi più grandi).
-      </p>
       <div className="meme-editor-stage" ref={stageRef}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="meme-stage-template" src={templateUrl} alt="Template del giorno" />
