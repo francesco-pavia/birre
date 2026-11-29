@@ -182,33 +182,44 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
 
   test("team panels show head-to-head progress with team names", async ({ page }: { page: Page }) => {
     const author = harness.members[0];
-    const weekId = await forceTeamWeek(
-      harness.db,
-      harness.bots,
-      {
-        created_by: author.id,
-        objective: "QA testa a testa",
-        form: "numeric",
-        evidence: "numeric_result",
-        unit: "km",
-      },
-      {
-        created_by: author.id,
-        objective: "QA dentro squadra",
-        form: "numeric",
-        evidence: "numeric_result",
-        unit: "passi",
-        target: 100,
-        require_all_members: false,
-      },
-    );
+    const currentWeek = await author.client.rpc("ensure_current_team_week");
+    expect(currentWeek.error).toBeNull();
+    const weekId = currentWeek.data as string;
+
+    // Use the real current week: Home reads it through ensure_current_team_week,
+    // which resolves the Zurich week start rather than an arbitrary timestamp.
+    const headUpdate = await harness.raw
+      .from("team_week_challenges")
+      .update({ objective: "QA testa a testa", unit: "km" })
+      .eq("team_week_id", weekId)
+      .eq("kind", "head_to_head");
+    expect(headUpdate.error).toBeNull();
+    const withinUpdate = await harness.db
+      .from("team_week_challenges")
+      .update({ objective: "QA dentro squadra" })
+      .eq("team_week_id", weekId)
+      .eq("kind", "within_team");
+    expect(withinUpdate.error).toBeNull();
+
+    const assignments = await harness.db
+      .from("team_assignments")
+      .select("user_id, team")
+      .eq("team_week_id", weekId);
+    expect(assignments.error).toBeNull();
+    const birreMember = unwrap(assignments).find((entry) => entry.team === "birre");
+    const salsicceMember = unwrap(assignments).find((entry) => entry.team === "salsicce");
+    expect(birreMember).toBeDefined();
+    expect(salsicceMember).toBeDefined();
+
+    // Keep the expected totals deterministic across tests sharing this database.
+    await harness.db.from("team_challenge_contributions").delete().eq("team_week_id", weekId);
 
     const approvedAt = new Date().toISOString();
     const contributions = await harness.db.from("team_challenge_contributions").insert([
       {
         team_week_id: weekId,
         team: "birre",
-        user_id: author.id,
+        user_id: birreMember!.user_id,
         value: 12,
         review_status: "approved",
         reviewed_by: harness.adminBot.id,
@@ -217,7 +228,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
       {
         team_week_id: weekId,
         team: "salsicce",
-        user_id: harness.members[1].id,
+        user_id: salsicceMember!.user_id,
         value: 4,
         review_status: "approved",
         reviewed_by: harness.adminBot.id,
