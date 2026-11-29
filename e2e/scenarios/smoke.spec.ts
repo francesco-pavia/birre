@@ -179,4 +179,73 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     expect(week.error).toBeNull();
     expect(unwrap(week).status).toBe("finalized");
   });
+
+  test("team panels show head-to-head progress with team names", async ({ page }: { page: Page }) => {
+    const author = harness.members[0];
+    const weekId = await forceTeamWeek(
+      harness.db,
+      harness.bots,
+      {
+        created_by: author.id,
+        objective: "QA testa a testa",
+        form: "numeric",
+        evidence: "numeric_result",
+        unit: "km",
+      },
+      {
+        created_by: author.id,
+        objective: "QA dentro squadra",
+        form: "numeric",
+        evidence: "numeric_result",
+        unit: "passi",
+        target: 100,
+        require_all_members: false,
+      },
+    );
+
+    const approvedAt = new Date().toISOString();
+    const contributions = await harness.db.from("team_challenge_contributions").insert([
+      {
+        team_week_id: weekId,
+        team: "birre",
+        user_id: author.id,
+        value: 12,
+        review_status: "approved",
+        reviewed_by: harness.adminBot.id,
+        reviewed_at: approvedAt,
+      },
+      {
+        team_week_id: weekId,
+        team: "salsicce",
+        user_id: harness.members[1].id,
+        value: 4,
+        review_status: "approved",
+        reviewed_by: harness.adminBot.id,
+        reviewed_at: approvedAt,
+      },
+    ]);
+    expect(contributions.error).toBeNull();
+
+    await signInBotPage(page, author, harness.db);
+    await page.goto("/");
+    const panel = page.locator(".team-panel");
+    await expect(panel).toContainText("La sfida testa a testa");
+    await expect(panel.locator(".team-progress")).toContainText("Birre");
+    await expect(panel.locator(".team-progress")).toContainText("Salsicce");
+    await expect(panel.locator(".team-progress")).toContainText("12 km");
+    await expect(panel.locator(".team-progress")).toContainText("4 km");
+    await expect(panel.locator(".team-progress-bar i").first()).toHaveAttribute(
+      "style",
+      /width: 75%/,
+    );
+
+    await page.goto("/play/squadre");
+    const head = page.locator(".challenge-card").filter({ hasText: "QA testa a testa" });
+    const within = page.locator(".challenge-card").filter({ hasText: "QA dentro squadra" });
+    await expect(head.locator(".team-progress")).toContainText("Birre");
+    await expect(head.locator(".team-progress")).toContainText("Salsicce");
+    await expect(within.locator(".challenge-metric")).toContainText("Birre");
+    await expect(within.locator(".challenge-metric")).toContainText("Salsicce");
+    await expect(within.locator(".challenge-metric")).not.toContainText("🍺");
+  });
 });

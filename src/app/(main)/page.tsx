@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FormatMotif } from "@/components/format-motif";
 import { MemberAvatar } from "@/components/member-avatar";
 import { SeasonEmblem } from "@/components/season-emblem";
+import { TeamProgress } from "@/components/team-progress";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
 import { getDailyActivity } from "@/lib/daily/data";
@@ -15,6 +16,7 @@ import {
   formatToday,
 } from "@/lib/events/format";
 import { getScoringOverview } from "@/lib/scoring/data";
+import { getTeamChallenges } from "@/lib/team/data";
 import {
   TEAM_LABELS,
   formatBirre,
@@ -31,11 +33,22 @@ export default async function HomePage() {
   const identity = await requireMember();
   const now = new Date();
 
-  const [eventOverview, scoring, daily] = await Promise.all([
+  const [eventOverview, scoring, daily, teamChallenges] = await Promise.all([
     getEventOverview(identity.userId),
     getScoringOverview(),
     getDailyActivity(),
+    getTeamChallenges(),
   ]);
+  const headToHead = teamChallenges?.headToHead ?? null;
+  const hasHeadToHeadProgress = Boolean(
+    headToHead?.progress &&
+      (headToHead.progress.birre > 0 || headToHead.progress.salsicce > 0),
+  );
+  const headToHeadNote = !headToHead
+    ? "Nessuna sfida testa a testa questa settimana."
+    : hasHeadToHeadProgress
+      ? null
+      : "Ancora nessun contributo approvato.";
   const { upcoming, past } = eventOverview;
   const nextEvent = upcoming[0] ?? null;
   const recentEvents = [...upcoming, ...past]
@@ -43,15 +56,6 @@ export default async function HomePage() {
     .slice(0, 3);
 
   const weekRange = formatWeekRange(scoring.teamWeek.startsAt, scoring.teamWeek.endsAt);
-  const totalTeamPoints = scoring.teamWeek.scores.birre + scoring.teamWeek.scores.salsicce;
-  const birreWidth =
-    totalTeamPoints > 0
-      ? Math.round((scoring.teamWeek.scores.birre / totalTeamPoints) * 100)
-      : 0;
-  const salsicceWidth =
-    totalTeamPoints > 0
-      ? Math.round((scoring.teamWeek.scores.salsicce / totalTeamPoints) * 100)
-      : 0;
 
   const isPhoto = daily?.kind === "photo";
   const isChallenge = daily?.kind === "custom";
@@ -225,38 +229,22 @@ export default async function HomePage() {
         <section className="panel team-panel">
           <SectionHeading
             eyebrow={`SETTIMANA · ${weekRange.toUpperCase()}`}
-            title="La sfida tra squadre"
-            link="/ranking"
-            linkLabel="Classifica"
+            title="La sfida testa a testa"
+            link="/play/squadre"
+            linkLabel="Sfide di squadra"
           />
           <p className="panel-subtitle">
-            Punti di squadra · a fine settimana vanno a tutti i membri
+            Contributi approvati · chi ha il totale più alto prende 200 🍺 a fine settimana
           </p>
-          <div className="versus-board">
-            <div className="team-score">
-              <span className="team-name birre-text">
-                <i className="team-dot birre-dot" />
-                Birre {scoring.team === "birre" ? <b className="you-tag">TU</b> : null}
-              </span>
-              <strong>{formatBirre(scoring.teamWeek.scores.birre)}</strong>
-              <span className="score-line">
-                <i style={{ width: `${birreWidth}%` }} />
-              </span>
-            </div>
-            <span className="versus">VS</span>
-            <div className="team-score">
-              <span className="team-name salsicce-text">
-                <i className="team-dot salsicce-dot" />
-                Salsicce {scoring.team === "salsicce" ? <b className="you-tag">TU</b> : null}
-              </span>
-              <strong>{formatBirre(scoring.teamWeek.scores.salsicce)}</strong>
-              <span className="score-line coral-line">
-                <i style={{ width: `${salsicceWidth}%` }} />
-              </span>
-            </div>
-          </div>
+          <TeamProgress
+            birre={headToHead?.progress?.birre ?? 0}
+            salsicce={headToHead?.progress?.salsicce ?? 0}
+            unit={headToHead?.unit}
+            myTeam={scoring.team}
+            note={headToHeadNote}
+          />
           <div className="panel-foot">
-            <span><i className="live-dot" /> Le sfide arrivano dal pool</span>
+            <span><i className="live-dot" /> Controllati da un Salsicciaro Maggiore</span>
             <span>Termina domenica alle 23:59</span>
           </div>
         </section>

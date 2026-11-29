@@ -50,6 +50,8 @@ Give each game format its own recognizable illustration and visual theme so acti
 
 The **Make it Meme** editor keeps the playful character inside a practical, mobile-first frame: the template sits in a square stage with a faithful live overlay, and numbered circular handles mark the draggable captions. Handles use `--button` with a `--gold` ring when selected. A collapsed **Stile del testo** panel groups caption selection, colour swatches, sliders and toggles on `--surface`; swatches and alignment buttons show selection with a `--gold` border and `--gold-pale` halo, and sliders reuse the existing accent colour. Pointer dragging works with touch and mouse, and each handle is focusable: arrow keys nudge the caption, with Shift for larger steps, so keyboard users can position it without sliders. No new colours or typefaces are introduced.
 
+The head-to-head progress uses one shared bar component on both Home and the team page: a gold Birre segment and a coral Salsicce segment on `--surface-sunk`, with the team names above their values and the **TU** tag where applicable. When both totals are zero the bar is neutral at 50/50. The bar is decorative (`role="img"` with a text label), and the within-team metric reuses the same team names instead of a beer emoji.
+
 ## 4. Components to standardize
 
 As the UI is implemented, create reusable components for:

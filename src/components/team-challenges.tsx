@@ -2,10 +2,11 @@
 
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 
+import { TeamProgress } from "@/components/team-progress";
 import type { DailyActionState } from "@/lib/daily/actions";
 import { resizeForUpload } from "@/lib/daily/resize";
 import { useActionSound } from "@/lib/ui/use-action-sound";
-import { TEAM_LABELS, formatBirre, formatWeekRange } from "@/lib/scoring/format";
+import { TEAM_LABELS, formatPoints, formatWeekRange } from "@/lib/scoring/format";
 import {
   proposeTeamChallenge,
   submitTeamContribution,
@@ -173,29 +174,26 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
         <p className="muted">Per questa sfida deve contribuire ogni membro della squadra.</p>
       ) : null}
 
-      <div className="challenge-metric">
-        <span>
-          <b>
-            {formatBirre(
-              headToHead && detail.progress
-                ? detail.progress.birre
-                : view.scores.birre,
-            )}
-          </b>
-          <small>{headToHead ? "progresso" : "🍺"}</small>
-        </span>
-        <i>VS</i>
-        <span>
-          <b>
-            {formatBirre(
-              headToHead && detail.progress
-                ? detail.progress.salsicce
-                : view.scores.salsicce,
-            )}
-          </b>
-          <small>{headToHead ? "progresso" : "🍺"}</small>
-        </span>
-      </div>
+      {headToHead ? (
+        <TeamProgress
+          birre={detail.progress?.birre ?? 0}
+          salsicce={detail.progress?.salsicce ?? 0}
+          unit={detail.unit}
+          myTeam={view.myTeam}
+        />
+      ) : (
+        <div className="challenge-metric">
+          <span>
+            <b>{formatPoints(view.scores.birre)}</b>
+            <small className="birre-text">{TEAM_LABELS.birre}</small>
+          </span>
+          <i>VS</i>
+          <span>
+            <b>{formatPoints(view.scores.salsicce)}</b>
+            <small className="salsicce-text">{TEAM_LABELS.salsicce}</small>
+          </span>
+        </div>
+      )}
 
       {!headToHead ? (
         <p className="muted">
