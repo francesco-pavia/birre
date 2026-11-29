@@ -146,10 +146,10 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
   ),
   within_team: (
     <>
-      <circle cx="6.5" cy="7" r="1.6" />
-      <path d="M3.5 15c0-2.2 1.3-3.5 3-3.5s3 1.3 3 3.5" />
-      <circle cx="17.5" cy="7" r="1.6" />
-      <path d="M14.5 15c0-2.2 1.3-3.5 3-3.5s3 1.3 3 3.5" />
+      <circle cx="6.5" cy="7" r="1.6" style={{ fill: "var(--green)", stroke: "none" }} />
+      <path d="M3.5 15c0-2.2 1.3-3.5 3-3.5s3 1.3 3 3.5z" style={{ fill: "var(--green)", stroke: "none" }} />
+      <circle cx="17.5" cy="7" r="1.6" style={{ fill: "var(--green)", stroke: "none" }} />
+      <path d="M14.5 15c0-2.2 1.3-3.5 3-3.5s3 1.3 3 3.5z" style={{ fill: "var(--green)", stroke: "none" }} />
       <circle cx="12" cy="9.5" r="2.5" style={{ fill: "var(--green)", stroke: "none" }} />
       <path
         d="M7.5 19c0-3 2-4.8 4.5-4.8s4.5 1.8 4.5 4.8z"
