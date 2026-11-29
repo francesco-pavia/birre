@@ -8,6 +8,8 @@ import { forceDailyActivity, ledger, sumReason, uploadJpeg } from "../harness/fi
 import { createHarness, type Harness } from "../harness/scenario";
 import { closeDueActivity } from "../harness/time";
 
+import { DEFAULT_CAPTION_STYLE } from "../../src/lib/daily/meme-caption-types";
+
 test.describe("daily activities", { tag: "@deep" }, () => {
   let harness: Harness;
 
@@ -198,8 +200,16 @@ test.describe("daily activities", { tag: "@deep" }, () => {
       const submitted = await bot.client.rpc("submit_daily_meme", {
         p_activity_id: activityId,
         p_object_path: path,
-        p_top_text: `Testa ${index}`,
-        p_bottom_text: "QA",
+        p_captions: [
+          {
+            ...DEFAULT_CAPTION_STYLE,
+            text: `Testa ${index}`,
+            x: 30 + index * 15,
+            y: 25,
+            rotation: index * 10,
+          },
+          { ...DEFAULT_CAPTION_STYLE, text: "QA", y: 85, color: "coral" },
+        ],
       });
       expect(submitted.error).toBeNull();
     }

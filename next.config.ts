@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   // The meme renderer loads its bundled font with fs at runtime; make sure the
   // serverless trace includes it.
   outputFileTracingIncludes: {
-    "/*": ["./src/lib/daily/fonts/*"],
+    "/*": ["./public/fonts/anton/*"],
   },
   experimental: {
     serverActions: {

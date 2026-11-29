@@ -7,6 +7,7 @@ import { revalidatePlay } from "@/lib/play/revalidation";
 import { getIdentity } from "@/lib/auth/identity";
 import { createClient } from "@/lib/supabase/server";
 
+import { normalizeCaptions } from "./meme-caption-types";
 import { renderMeme } from "./meme";
 import {
   MAX_PHOTO_BYTES,
@@ -502,11 +503,16 @@ export async function submitDailyMeme(
   formData: FormData,
 ): Promise<DailyActionState> {
   const activityId = String(formData.get("activity_id") ?? "");
-  const topText = String(formData.get("top_text") ?? "").trim();
-  const bottomText = String(formData.get("bottom_text") ?? "").trim();
+  let rawCaptions: unknown;
+  try {
+    rawCaptions = JSON.parse(String(formData.get("captions") ?? "[]"));
+  } catch {
+    return { status: "error", message: "Controlla le didascalie del meme." };
+  }
+  const captions = normalizeCaptions(rawCaptions);
 
-  if (!activityId || topText.length > 60 || bottomText.length > 60) {
-    return { status: "error", message: "Controlla il testo del meme." };
+  if (!activityId || captions.length === 0) {
+    return { status: "error", message: "Scrivi almeno una didascalia per il meme." };
   }
 
   const supabase = await createClient();
@@ -520,9 +526,7 @@ export async function submitDailyMeme(
 
   let path: string;
   try {
-    path = await uploadMemeSubmission(
-      await renderMeme(templatePath, topText || null, bottomText || null),
-    );
+    path = await uploadMemeSubmission(await renderMeme(templatePath, captions));
   } catch {
     return { status: "error", message: "Non siamo riusciti a creare il meme." };
   }
@@ -530,8 +534,7 @@ export async function submitDailyMeme(
   const { error } = await supabase.rpc("submit_daily_meme", {
     p_activity_id: activityId,
     p_object_path: path,
-    p_top_text: topText || null,
-    p_bottom_text: bottomText || null,
+    p_captions: captions,
   });
   if (error) {
     console.error("[daily] meme submission failed", {

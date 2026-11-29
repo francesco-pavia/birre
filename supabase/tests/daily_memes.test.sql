@@ -149,6 +149,65 @@ select lives_ok(
   'the other member can submit a meme'
 );
 
+-- ---------------------------------------------------------------------------
+-- Free captions: the server clamps untrusted values and caps the list at three.
+-- ---------------------------------------------------------------------------
+
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+
+select lives_ok(
+  $$select public.submit_daily_meme(
+      (select id from public.daily_activities where kind = 'meme'),
+      'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee.jpg',
+      p_captions => '[{"text":"LIBERO","x":150,"y":-20,"scale":9,"rotation":400,"color":"violet","outlineColor":"gold","uppercase":false,"background":true,"letterSpacing":9,"lineHeight":9}]'::jsonb)$$,
+  'a member can submit styled free captions'
+);
+
+select is(
+  (select captions #>> '{0,x}' from public.daily_memes
+   where user_id = '11111111-1111-1111-1111-111111111111'),
+  '100',
+  'caption x is clamped to the image'
+);
+
+select is(
+  (select captions #>> '{0,color}' from public.daily_memes
+   where user_id = '11111111-1111-1111-1111-111111111111'),
+  'white',
+  'a colour outside the palette falls back to white'
+);
+
+select is(
+  (select captions #>> '{0,uppercase}' from public.daily_memes
+   where user_id = '11111111-1111-1111-1111-111111111111'),
+  'false',
+  'the uppercase choice is stored'
+);
+
+select is(
+  public.get_daily_activity(null) #>> '{memes,2,captions,0,text}',
+  'LIBERO',
+  'the read model exposes captions'
+);
+
+select throws_ok(
+  $$select public.submit_daily_meme(
+      (select id from public.daily_activities where kind = 'meme'),
+      'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg',
+      p_captions => '[{"text":"a"},{"text":"b"},{"text":"c"},{"text":"d"}]'::jsonb)$$,
+  '22023', null,
+  'a fourth caption is rejected'
+);
+
+select throws_ok(
+  $$select public.submit_daily_meme(
+      (select id from public.daily_activities where kind = 'meme'),
+      'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg',
+      p_captions => '[]'::jsonb)$$,
+  '22023', null,
+  'an empty caption list is rejected'
+);
+
 reset role;
 select set_config('test.meme3_id', (
   select id from public.daily_memes where user_id = '33333333-3333-3333-3333-333333333333'

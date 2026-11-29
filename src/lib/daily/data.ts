@@ -2,6 +2,11 @@ import "server-only";
 
 import { cache } from "react";
 
+import {
+  legacyCaptions,
+  normalizeCaptions,
+  type MemeCaption,
+} from "./meme-caption-types";
 import type {
   ChallengeEvidence,
   ChallengeForm,
@@ -52,6 +57,7 @@ export type DailyMemeView = {
   url: string | null;
   topText: string | null;
   bottomText: string | null;
+  captions: MemeCaption[];
   votes: number;
   authorName: string | null;
 };
@@ -177,6 +183,12 @@ function parseMemes(value: Json | undefined): DailyMemeView[] {
       url: null,
       topText: asString(record.topText),
       bottomText: asString(record.bottomText),
+      captions: (() => {
+        const parsed = normalizeCaptions(record.captions);
+        return parsed.length > 0
+          ? parsed
+          : legacyCaptions(asString(record.topText), asString(record.bottomText));
+      })(),
       votes: asNumber(record.votes) ?? 0,
       authorName: asString(record.authorName),
     }];

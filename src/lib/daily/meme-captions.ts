@@ -1,23 +1,18 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { Path, type Font } from "opentype.js";
 
-import { parse } from "opentype.js";
-
-// Anton is bundled with the app: serverless runtimes have no system fonts, so
-// captions must be converted to vector paths instead of relying on SVG <text>.
-const font = parse(
-  readFileSync(join(process.cwd(), "src", "lib", "daily", "fonts", "Anton-Regular.ttf")),
-);
+import {
+  MEME_CAPTION_COLORS,
+  type MemeCaption,
+} from "./meme-caption-types";
 
 export type MemeCaptionLayout = {
   width: number;
   height: number;
   fontSize: number;
-  maxChars: number;
 };
 
 function wrap(value: string, maxChars: number): string[] {
-  const words = value.toUpperCase().split(/\s+/).filter(Boolean);
+  const words = value.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let current = "";
   for (const word of words) {
@@ -33,43 +28,106 @@ function wrap(value: string, maxChars: number): string[] {
   return lines.slice(0, 4);
 }
 
-function captionPath(text: string, x: number, y: number, fontSize: number): string {
-  // Characters outside the bundled font (for example emoji) become a question
-  // mark rather than a missing-glyph box.
-  const supported = [...text]
-    .map((character) => (font.charToGlyphIndex(character) > 0 ? character : "?"))
-    .join("");
-  const width = font.getAdvanceWidth(supported, fontSize);
-  return font.getPath(supported, x - width / 2, y, fontSize).toPathData(1);
+function round(value: number): number {
+  return Math.round(value * 10) / 10;
 }
 
-function captionBlock(lines: string[], x: number, startY: number, lineHeight: number) {
-  if (lines.length === 0) return "";
-  const fontSize = lineHeight * 0.92;
-  return lines
-    .map((line, index) => {
-      const path = captionPath(line, x, startY + index * lineHeight, fontSize);
-      // Black outline first, white fill on top: the classic meme caption look.
-      return `<path d="${path}" fill="black" stroke="black" stroke-width="9" stroke-linejoin="round"/><path d="${path}" fill="white"/>`;
-    })
+function lineWidth(font: Font, line: string, fontSize: number, spacing: number): number {
+  if (spacing === 0) return font.getAdvanceWidth(line, fontSize);
+  const glyphs = font.stringToGlyphs(line);
+  const advance = glyphs.reduce((sum, glyph) => sum + (glyph.advanceWidth ?? 0), 0);
+  return (advance / font.unitsPerEm) * fontSize + spacing * fontSize * Math.max(0, glyphs.length - 1);
+}
+
+function linePath(
+  font: Font,
+  line: string,
+  x: number,
+  baseline: number,
+  fontSize: number,
+  spacing: number,
+): string {
+  if (spacing === 0) return font.getPath(line, x, baseline, fontSize).toPathData(1);
+
+  // opentype.js has no letter-spacing option, so place each glyph by hand.
+  // Kerning is intentionally disabled in this mode.
+  const path = new Path();
+  let cursor = x;
+  for (const glyph of font.stringToGlyphs(line)) {
+    path.extend(glyph.getPath(cursor, baseline, fontSize, { kerning: false }, font));
+    cursor += ((glyph.advanceWidth ?? 0) / font.unitsPerEm) * fontSize + spacing * fontSize;
+  }
+  return path.toPathData(1);
+}
+
+function captionGroup(font: Font, caption: MemeCaption, layout: MemeCaptionLayout): string {
+  const supported = [...caption.text]
+    .map((character) => (font.charToGlyphIndex(character) > 0 ? character : "?"))
     .join("");
+  const text = caption.uppercase ? supported.toUpperCase() : supported;
+  const fontSize = layout.fontSize * caption.scale;
+  const maxChars = Math.max(8, Math.floor(layout.width / (fontSize * 0.62)));
+  const lines = wrap(text, maxChars);
+  if (lines.length === 0) return "";
+
+  const widths = lines.map((line) => lineWidth(font, line, fontSize, caption.letterSpacing));
+  const blockWidth = Math.max(...widths);
+  const lineStep = fontSize * caption.lineHeight;
+  const blockHeight = lines.length * lineStep;
+  const cx = (layout.width * caption.x) / 100;
+  const cy = (layout.height * caption.y) / 100;
+  const transform = caption.rotation
+    ? ` transform="rotate(${round(caption.rotation)} ${round(cx)} ${round(cy)})"`
+    : "";
+
+  const pieces: string[] = [];
+  if (caption.background) {
+    const padding = fontSize * 0.35;
+    pieces.push(
+      `<rect x="${round(cx - blockWidth / 2 - padding)}" y="${round(cy - blockHeight / 2 - padding * 0.6)}" ` +
+        `width="${round(blockWidth + padding * 2)}" height="${round(blockHeight + padding * 1.2)}" ` +
+        `rx="${round(padding * 0.8)}" fill="rgba(20,16,12,0.62)"/>`,
+    );
+  }
+
+  const fill = MEME_CAPTION_COLORS[caption.color];
+  const outline = MEME_CAPTION_COLORS[caption.outlineColor];
+  const strokeWidth = caption.outlineWidth * fontSize;
+
+  lines.forEach((line, index) => {
+    const width = widths[index];
+    const x =
+      caption.align === "left"
+        ? cx - blockWidth / 2
+        : caption.align === "right"
+          ? cx + blockWidth / 2 - width
+          : cx - width / 2;
+    const baseline = cy - blockHeight / 2 + lineStep * (index + 0.5) + fontSize * 0.32;
+    const path = linePath(font, line, x, baseline, fontSize, caption.letterSpacing);
+    if (strokeWidth > 0) {
+      // Outline below the fill: librsvg does not reliably honour paint-order.
+      pieces.push(
+        `<path d="${path}" fill="none" stroke="${outline}" stroke-width="${round(strokeWidth)}" stroke-linejoin="round"/>`,
+      );
+    }
+    pieces.push(`<path d="${path}" fill="${fill}"/>`);
+  });
+
+  return `<g${transform}>${pieces.join("")}</g>`;
 }
 
 /** Builds an overlay whose captions are vector paths, so rendering does not
- * depend on any font installed on the server. */
+ * depend on any font installed on the server or in the browser. */
 export function captionSvg(
-  topText: string | null,
-  bottomText: string | null,
-  { width, height, fontSize, maxChars }: MemeCaptionLayout,
+  font: Font,
+  captions: MemeCaption[],
+  { width, height, fontSize }: MemeCaptionLayout,
 ): string {
-  const top = wrap(topText ?? "", maxChars);
-  const bottom = wrap(bottomText ?? "", maxChars);
-  const x = width / 2;
-  const topY = 30 + fontSize;
-  const bottomY = height - 30 - Math.max(0, bottom.length - 1) * fontSize * 1.05;
+  const groups = captions
+    .filter((caption) => caption.text.trim().length > 0)
+    .slice(0, 3)
+    .map((caption) => captionGroup(font, caption, { width, height, fontSize }))
+    .join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-    ${captionBlock(top, x, topY, fontSize * 1.05)}
-    ${captionBlock(bottom, x, bottomY, fontSize * 1.05)}
-  </svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${groups}</svg>`;
 }

@@ -609,6 +609,7 @@ export type Database = {
           object_path: string | null;
           top_text: string | null;
           bottom_text: string | null;
+          captions: Json | null;
           created_at: string;
           updated_at: string;
         };
@@ -619,6 +620,7 @@ export type Database = {
           object_path?: string | null;
           top_text?: string | null;
           bottom_text?: string | null;
+          captions?: Json | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -626,6 +628,7 @@ export type Database = {
           object_path?: string | null;
           top_text?: string | null;
           bottom_text?: string | null;
+          captions?: Json | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -1296,6 +1299,7 @@ export type Database = {
           p_object_path: string;
           p_top_text?: string | null;
           p_bottom_text?: string | null;
+          p_captions?: Json | null;
         };
         Returns: undefined;
       };
