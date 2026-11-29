@@ -255,6 +255,9 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     await expect(head.locator(".team-progress")).toContainText("Salsicce");
     await expect(head.locator(".challenge-kind")).toContainText("200 BIRRE");
     await expect(within.locator(".challenge-kind")).toContainText("200 BIRRE");
+    await expect(head.locator(".game-motif.motif-head_to_head")).toHaveCount(1);
+    await expect(within.locator(".game-motif.motif-within_team")).toHaveCount(1);
+    await expect(within.locator(".challenge-symbol")).not.toContainText("✓");
     await expect(head).not.toContainText("La tua squadra");
     await expect(within.locator(".challenge-metric")).toContainText("Birre");
     await expect(within.locator(".challenge-metric")).toContainText("Salsicce");

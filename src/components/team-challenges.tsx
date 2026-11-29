@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 
+import { FormatMotif } from "@/components/format-motif";
 import { TeamProgress } from "@/components/team-progress";
 import type { DailyActionState } from "@/lib/daily/actions";
 import { resizeForUpload } from "@/lib/daily/resize";
@@ -159,9 +160,11 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
       <span className="challenge-kind">
         {headToHead ? "TESTA A TESTA · 200 BIRRE" : "ALL'INTERNO DELLA SQUADRA · 200 BIRRE"}
       </span>
-      <div className="challenge-symbol" aria-hidden="true">
-        {headToHead ? "↗" : "✓"}
-      </div>
+      <FormatMotif
+        kind={headToHead ? "head_to_head" : "within_team"}
+        variant="game"
+        className="challenge-symbol"
+      />
       <h3>{detail.objective}</h3>
       <p>{rule}</p>
       {detail.form === "numeric" && detail.unit ? (

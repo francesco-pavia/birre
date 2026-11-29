@@ -13,7 +13,9 @@ export type FormatMotifKind =
   | "wheel"
   | "impostor"
   | "secret_santa"
-  | "intesa_vincente";
+  | "intesa_vincente"
+  | "head_to_head"
+  | "within_team";
 
 const GLYPHS: Record<FormatMotifKind, ReactNode> = {
   frame: (
@@ -134,18 +136,37 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
       <circle cx="18" cy="17" r="0.55" style={{ fill: "currentColor", stroke: "none" }} />
     </>
   ),
+  head_to_head: (
+    <>
+      <path d="M4.5 5v14" />
+      <path d="M6 5.5h6l-2 3.5 2 3.5H6z" style={{ fill: "var(--gold)", stroke: "var(--gold-deep)" }} />
+      <path d="M19.5 5v14" />
+      <path d="M18 5.5h-6l2 3.5-2 3.5h6z" style={{ fill: "var(--coral)", stroke: "var(--coral-deep)" }} />
+      <path d="M10.5 12h3" />
+    </>
+  ),
+  within_team: (
+    <>
+      <circle cx="6.5" cy="8" r="2.2" />
+      <circle cx="17.5" cy="8" r="2.2" />
+      <circle cx="12" cy="15" r="4.5" style={{ fill: "var(--green-pale)", stroke: "var(--green)" }} />
+      <path d="M9.8 15l1.6 1.6 3-3.2" style={{ stroke: "var(--green)" }} />
+    </>
+  ),
 };
 
 export function FormatMotif({
   kind,
   variant = "play",
+  className,
 }: {
   kind: FormatMotifKind;
   variant?: "play" | "game";
+  className?: string;
 }) {
   const base = variant === "game" ? "game-motif" : "play-motif";
   return (
-    <span className={`${base} motif-${kind}`} aria-hidden="true">
+    <span className={`${base} motif-${kind}${className ? ` ${className}` : ""}`} aria-hidden="true">
       <svg
         viewBox="0 0 24 24"
         fill="none"
