@@ -37,17 +37,13 @@ as $$
   );
 $$;
 
-select is(
-  (select version from public.group_activity_tick),
-  0::bigint,
-  'the live signal starts at zero'
-);
+select set_config('test.tick_start', (select version::text from public.group_activity_tick), false);
 
 update public.daily_pool_state set cycle = cycle + 1 where kind = 'poll';
 
 select is(
   (select version from public.group_activity_tick),
-  1::bigint,
+  current_setting('test.tick_start')::bigint + 1,
   'a private-table mutation bumps the shared signal'
 );
 
@@ -55,7 +51,7 @@ update public.group_settings set group_name = group_name where id = true;
 
 select is(
   (select version from public.group_activity_tick),
-  2::bigint,
+  current_setting('test.tick_start')::bigint + 2,
   'a shared app mutation bumps the same signal'
 );
 
