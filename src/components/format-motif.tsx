@@ -138,19 +138,21 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
   ),
   head_to_head: (
     <>
-      <path d="M4.5 5v14" />
-      <path d="M6 5.5h6l-2 3.5 2 3.5H6z" style={{ fill: "var(--gold)", stroke: "var(--gold-deep)" }} />
-      <path d="M19.5 5v14" />
-      <path d="M18 5.5h-6l2 3.5-2 3.5h6z" style={{ fill: "var(--coral)", stroke: "var(--coral-deep)" }} />
-      <path d="M10.5 12h3" />
+      <path d="M3.5 4.5v15" />
+      <path d="M5 5.5h5.5l-2 3.5 2 3.5H5z" style={{ fill: "var(--gold)", stroke: "var(--gold-deep)" }} />
+      <path d="M20.5 4.5v15" />
+      <path d="M19 5.5h-5.5l2 3.5-2 3.5H19z" style={{ fill: "var(--coral)", stroke: "var(--coral-deep)" }} />
+      <path d="M11 12h2" />
     </>
   ),
   within_team: (
     <>
-      <circle cx="6.5" cy="8" r="2.2" />
-      <circle cx="17.5" cy="8" r="2.2" />
-      <circle cx="12" cy="15" r="4.5" style={{ fill: "var(--green-pale)", stroke: "var(--green)" }} />
-      <path d="M9.8 15l1.6 1.6 3-3.2" style={{ stroke: "var(--green)" }} />
+      <circle cx="4.5" cy="6.5" r="1.8" />
+      <path d="M1.5 17c0-2.4 1.3-3.8 3-3.8s3 1.4 3 3.8" />
+      <circle cx="12" cy="6.5" r="1.8" />
+      <path d="M9 17c0-2.4 1.3-3.8 3-3.8s3 1.4 3 3.8" />
+      <circle cx="19.5" cy="6.5" r="1.8" />
+      <path d="M16.5 17c0-2.4 1.3-3.8 3-3.8s3 1.4 3 3.8" />
     </>
   ),
 };
