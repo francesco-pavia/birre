@@ -19,14 +19,12 @@ import { captionSvg } from "@/lib/daily/meme-captions";
 import {
   DEFAULT_CAPTION_STYLE,
   LIMITS,
-  MEME_CAPTION_ALIGNS,
   MEME_CAPTION_COLOR_NAMES,
   MEME_CAPTION_COLORS,
   MEME_CAPTION_MAX,
   MEME_TEXT_MAX,
   normalizeCaptions,
   type MemeCaption,
-  type MemeCaptionAlign,
   type MemeCaptionColor,
 } from "@/lib/daily/meme-caption-types";
 import { loadMemeFont } from "@/lib/daily/meme-font-client";
@@ -355,10 +353,6 @@ function MemeEditor({ templateUrl, captions, setCaptions }: {
               <Slider label="Spessore contorno" value={caption.outlineWidth} min={LIMITS.outlineWidth[0]} max={LIMITS.outlineWidth[1]} step={0.01}
                 display={`${Math.round(caption.outlineWidth * 100)}%`}
                 onChange={(outlineWidth) => update(selected, { outlineWidth })} />
-              <Slider label="Interlinea" value={caption.lineHeight} min={LIMITS.lineHeight[0]} max={LIMITS.lineHeight[1]} step={0.05}
-                display={`${caption.lineHeight.toFixed(2)}`}
-                onChange={(lineHeight) => update(selected, { lineHeight })} />
-
               <div className="meme-controls-row">
                 <label className="meme-check">
                   <input type="checkbox" checked={caption.uppercase}
@@ -370,23 +364,6 @@ function MemeEditor({ templateUrl, captions, setCaptions }: {
                     onChange={(event) => update(selected, { background: event.target.checked })} />
                   Sfondo scuro
                 </label>
-              </div>
-
-              <div className="meme-swatches" role="group" aria-label="Allineamento">
-                <span className="meme-control-label">Allineamento</span>
-                <div className="meme-swatches-row">
-                  {MEME_CAPTION_ALIGNS.map((align: MemeCaptionAlign) => (
-                    <button
-                      type="button"
-                      key={align}
-                      className={`meme-align${caption.align === align ? " selected" : ""}`}
-                      aria-pressed={caption.align === align}
-                      onClick={() => update(selected, { align })}
-                    >
-                      {align === "left" ? "Sinistra" : align === "right" ? "Destra" : "Centro"}
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
           ) : null}

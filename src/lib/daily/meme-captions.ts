@@ -52,7 +52,7 @@ function captionGroup(font: Font, caption: MemeCaption, layout: MemeCaptionLayou
 
   const widths = lines.map((line) => lineWidth(font, line, fontSize));
   const blockWidth = Math.max(...widths);
-  const lineStep = fontSize * caption.lineHeight;
+  const lineStep = fontSize * 1.05;
   const blockHeight = lines.length * lineStep;
   const cx = (layout.width * caption.x) / 100;
   const cy = (layout.height * caption.y) / 100;
@@ -76,12 +76,7 @@ function captionGroup(font: Font, caption: MemeCaption, layout: MemeCaptionLayou
 
   lines.forEach((line, index) => {
     const width = widths[index];
-    const x =
-      caption.align === "left"
-        ? cx - blockWidth / 2
-        : caption.align === "right"
-          ? cx + blockWidth / 2 - width
-          : cx - width / 2;
+    const x = cx - width / 2;
     const baseline = cy - blockHeight / 2 + lineStep * (index + 0.5) + fontSize * 0.32;
     const path = linePath(font, line, x, baseline, fontSize);
     if (strokeWidth > 0) {

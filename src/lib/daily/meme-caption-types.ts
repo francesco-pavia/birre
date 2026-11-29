@@ -15,22 +15,17 @@ export const MEME_CAPTION_COLORS = {
 export type MemeCaptionColor = keyof typeof MEME_CAPTION_COLORS;
 export const MEME_CAPTION_COLOR_NAMES = Object.keys(MEME_CAPTION_COLORS) as MemeCaptionColor[];
 
-export const MEME_CAPTION_ALIGNS = ["left", "center", "right"] as const;
-export type MemeCaptionAlign = (typeof MEME_CAPTION_ALIGNS)[number];
-
 export type MemeCaption = {
   text: string;
   x: number;
   y: number;
   scale: number;
   rotation: number;
-  align: MemeCaptionAlign;
   uppercase: boolean;
   color: MemeCaptionColor;
   outlineColor: MemeCaptionColor;
   outlineWidth: number;
   background: boolean;
-  lineHeight: number;
 };
 
 export const DEFAULT_CAPTION_STYLE = {
@@ -38,13 +33,11 @@ export const DEFAULT_CAPTION_STYLE = {
   y: 50,
   scale: 1,
   rotation: 0,
-  align: "center",
   uppercase: true,
   color: "white",
   outlineColor: "ink",
   outlineWidth: 0.17,
   background: false,
-  lineHeight: 1.05,
 } satisfies Omit<MemeCaption, "text">;
 
 export const LIMITS = {
@@ -53,7 +46,6 @@ export const LIMITS = {
   scale: [0.6, 1.6],
   rotation: [-180, 180],
   outlineWidth: [0, 0.25],
-  lineHeight: [0.9, 1.6],
 } as const;
 
 function clamp(value: unknown, [min, max]: readonly [number, number], fallback: number): number {
@@ -75,23 +67,17 @@ export function normalizeCaption(value: unknown, fallbackY = 50): MemeCaption | 
   const outlineColor = MEME_CAPTION_COLOR_NAMES.includes(raw.outlineColor as MemeCaptionColor)
     ? (raw.outlineColor as MemeCaptionColor)
     : DEFAULT_CAPTION_STYLE.outlineColor;
-  const align = MEME_CAPTION_ALIGNS.includes(raw.align as MemeCaptionAlign)
-    ? (raw.align as MemeCaptionAlign)
-    : DEFAULT_CAPTION_STYLE.align;
-
   return {
     text,
     x: clamp(raw.x, LIMITS.x, DEFAULT_CAPTION_STYLE.x),
     y: clamp(raw.y, LIMITS.y, fallbackY),
     scale: clamp(raw.scale, LIMITS.scale, DEFAULT_CAPTION_STYLE.scale),
     rotation: clamp(raw.rotation, LIMITS.rotation, DEFAULT_CAPTION_STYLE.rotation),
-    align,
     uppercase: typeof raw.uppercase === "boolean" ? raw.uppercase : DEFAULT_CAPTION_STYLE.uppercase,
     color,
     outlineColor,
     outlineWidth: clamp(raw.outlineWidth, LIMITS.outlineWidth, DEFAULT_CAPTION_STYLE.outlineWidth),
     background: typeof raw.background === "boolean" ? raw.background : DEFAULT_CAPTION_STYLE.background,
-    lineHeight: clamp(raw.lineHeight, LIMITS.lineHeight, DEFAULT_CAPTION_STYLE.lineHeight),
   };
 }
 
