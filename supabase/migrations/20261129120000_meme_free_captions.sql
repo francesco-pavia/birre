@@ -58,6 +58,10 @@ as $$
   end;
 $$;
 
+-- Replace the old signature: keeping both overloads makes four-argument calls
+-- ambiguous. The new function has defaults, so old callers still work.
+drop function if exists public.submit_daily_meme(uuid, text, text, text);
+
 create or replace function public.submit_daily_meme(
   p_activity_id uuid,
   p_object_path text,
