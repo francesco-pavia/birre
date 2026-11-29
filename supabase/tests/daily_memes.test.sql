@@ -163,6 +163,11 @@ select lives_ok(
   'a member can submit styled free captions'
 );
 
+select set_config('test.meme_creator_id', (
+  select id from public.daily_memes
+  where user_id = '11111111-1111-1111-1111-111111111111'
+)::text, false);
+
 select is(
   (select captions #>> '{0,x}' from public.daily_memes
    where user_id = '11111111-1111-1111-1111-111111111111'),
@@ -185,7 +190,11 @@ select is(
 );
 
 select is(
-  public.get_daily_activity(null) #>> '{memes,2,captions,0,text}',
+  (
+    select value #>> '{captions,0,text}'
+    from jsonb_array_elements(public.get_daily_activity(null) -> 'memes') value
+    where value #>> '{id}' = current_setting('test.meme_creator_id')
+  ),
   'LIBERO',
   'the read model exposes captions'
 );
@@ -296,7 +305,11 @@ select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@examp
 set local role authenticated;
 
 select is(
-  public.get_daily_activity(null) #>> '{memes,0,authorName}',
+  (
+    select value #>> '{authorName}'
+    from jsonb_array_elements(public.get_daily_activity(null) -> 'memes') value
+    where value #>> '{id}' = current_setting('test.meme2_id')
+  ),
   'Membro Uno',
   'authors are revealed after the activity closes'
 );
