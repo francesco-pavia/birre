@@ -245,7 +245,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     await expect(panel.locator(".team-progress")).toContainText("4 km");
     await expect(panel.locator(".team-progress-bar i").first()).toHaveAttribute(
       "style",
-      /width: 75%/,
+      /width:75%/,
     );
 
     await page.goto("/play/squadre");
