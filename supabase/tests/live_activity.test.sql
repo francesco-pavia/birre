@@ -51,6 +51,14 @@ select is(
   'a private-table mutation bumps the shared signal'
 );
 
+update public.group_settings set group_name = group_name where id = true;
+
+select is(
+  (select version from public.group_activity_tick),
+  2::bigint,
+  'a shared app mutation bumps the same signal'
+);
+
 select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
 set local role authenticated;
 
