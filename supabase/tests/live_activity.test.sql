@@ -55,6 +55,22 @@ select is(
   'a shared app mutation bumps the same signal'
 );
 
+insert into public.team_weeks (starts_at, ends_at)
+values (now(), now() + interval '1 day')
+on conflict (starts_at) do nothing;
+
+select set_config('test.tick_before_noop', (select version::text from public.group_activity_tick), false);
+
+insert into public.team_weeks (starts_at, ends_at)
+values (now(), now() + interval '1 day')
+on conflict (starts_at) do nothing;
+
+select is(
+  (select version from public.group_activity_tick),
+  current_setting('test.tick_before_noop')::bigint,
+  'a no-op conflict does not bump the signal and cannot cause a refresh loop'
+);
+
 select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
 set local role authenticated;
 
