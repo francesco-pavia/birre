@@ -98,21 +98,25 @@ values (
   'Passi totali della squadra', 'numeric', 'numeric_result', 'passi'
 );
 
-insert into public.team_weeks (starts_at, ends_at, status)
-values (now() - interval '1 day', now() + interval '6 days', 'open');
+with inserted as (
+  insert into public.team_weeks (starts_at, ends_at, status)
+  values (now() - interval '1 day', now() + interval '6 days', 'open')
+  returning id
+)
+select set_config('test.week_id', (select id::text from inserted), false);
 
 insert into public.team_assignments (team_week_id, user_id, team)
 values
-  ((select id from public.team_weeks), '11111111-1111-1111-1111-111111111111', 'birre'),
-  ((select id from public.team_weeks), '22222222-2222-2222-2222-222222222222', 'birre'),
-  ((select id from public.team_weeks), '33333333-3333-3333-3333-333333333333', 'salsicce'),
-  ((select id from public.team_weeks), '44444444-4444-4444-4444-444444444444', 'salsicce');
+  (current_setting('test.week_id')::uuid, '11111111-1111-1111-1111-111111111111', 'birre'),
+  (current_setting('test.week_id')::uuid, '22222222-2222-2222-2222-222222222222', 'birre'),
+  (current_setting('test.week_id')::uuid, '33333333-3333-3333-3333-333333333333', 'salsicce'),
+  (current_setting('test.week_id')::uuid, '44444444-4444-4444-4444-444444444444', 'salsicce');
 
 insert into public.team_week_challenges (
   team_week_id, kind, pool_entry_id, objective, form, evidence, unit
 )
 values (
-  (select id from public.team_weeks), 'head_to_head',
+  current_setting('test.week_id')::uuid, 'head_to_head',
   (select id from public.team_challenge_entries),
   'Passi totali della squadra', 'numeric', 'numeric_result', 'passi'
 );
@@ -125,7 +129,7 @@ select public.test_claims('55555555-5555-5555-5555-555555555555', 'outsider@exam
 set local role authenticated;
 
 select throws_ok(
-  $$select public.submit_team_contribution((select id from public.team_weeks), 10, null)$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 10, null)$$,
   '42501', null, 'an outsider cannot log a contribution'
 );
 
@@ -140,17 +144,17 @@ select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@examp
 set local role authenticated;
 
 select lives_ok(
-  $$select public.submit_team_contribution((select id from public.team_weeks), 100, 'Primo giro')$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 100, 'Primo giro')$$,
   'a member can log a contribution'
 );
 
 select lives_ok(
-  $$select public.submit_team_contribution((select id from public.team_weeks), 250, 'Secondo giro')$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 250, 'Secondo giro')$$,
   'the same member can log another contribution'
 );
 
 select throws_ok(
-  $$select public.submit_team_contribution((select id from public.team_weeks), -5, null)$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, -5, null)$$,
   '22023', null, 'a contribution must be positive'
 );
 
@@ -163,7 +167,7 @@ select is(
 );
 
 select is(
-  (public.get_team_progress((select id from public.team_weeks)) ->> 'birre'),
+  (public.get_team_progress(current_setting('test.week_id')::uuid) ->> 'birre'),
   '0',
   'pending contributions do not affect the live total'
 );
@@ -184,7 +188,7 @@ select public.test_claims('33333333-3333-3333-3333-333333333333', 'member2@examp
 set local role authenticated;
 
 select lives_ok(
-  $$select public.submit_team_contribution((select id from public.team_weeks), 200, 'Contributo avversario')$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 200, 'Contributo avversario')$$,
   'the other team can log its own contributions'
 );
 
@@ -228,13 +232,13 @@ select throws_ok(
 );
 
 select is(
-  (public.get_team_progress((select id from public.team_weeks)) ->> 'birre'),
+  (public.get_team_progress(current_setting('test.week_id')::uuid) ->> 'birre'),
   '350',
   'approved contributions from one team are summed'
 );
 
 select is(
-  (public.get_team_progress((select id from public.team_weeks)) ->> 'salsicce'),
+  (public.get_team_progress(current_setting('test.week_id')::uuid) ->> 'salsicce'),
   '0',
   'a rejected contribution does not count'
 );
@@ -245,7 +249,7 @@ select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@exampl
 set local role authenticated;
 
 select lives_ok(
-  $$select public.submit_team_contribution((select id from public.team_weeks), 50, 'Terzo membro')$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 50, 'Terzo membro')$$,
   'another member of the same team can add progress'
 );
 
@@ -269,7 +273,7 @@ select lives_ok(
 reset role;
 
 select is(
-  (public.get_team_progress((select id from public.team_weeks)) ->> 'birre'),
+  (public.get_team_progress(current_setting('test.week_id')::uuid) ->> 'birre'),
   '400',
   'contributions from multiple members accumulate into one team total'
 );
@@ -280,20 +284,20 @@ select is(
 
 update public.team_weeks
 set ends_at = now() - interval '1 hour'
-where id = (select id from public.team_weeks);
+where id = current_setting('test.week_id')::uuid;
 
 select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
 set local role authenticated;
 
 select throws_ok(
-  $$select public.submit_team_contribution((select id from public.team_weeks), 10, null)$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 10, null)$$,
   '55000', null, 'contributions stop when the week closes'
 );
 
 reset role;
 
 select private.finalize_team_week(
-  (select id from public.team_weeks),
+  current_setting('test.week_id')::uuid,
   (select ends_at from public.team_weeks) + interval '1 second',
   null
 );
