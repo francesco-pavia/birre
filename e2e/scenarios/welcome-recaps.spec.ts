@@ -32,13 +32,16 @@ test.describe("welcome recaps", { tag: "@deep" }, () => {
     // winner, and the open week whose assignments the recap presents. Other
     // scenarios share the local database, so do not rely on today's real week.
     const now = Date.now();
+    // Keep this week later than any week left by earlier scenarios, so the
+    // recap always reads the score inserted below instead of a stale winner.
+    const lastEnd = new Date(now - 1000).toISOString();
     const lastWeek = await harness.db
       .from("team_weeks")
       .insert({
-        starts_at: new Date(now - 95 * 60 * 1000).toISOString(),
-        ends_at: new Date(now - 35 * 60 * 1000).toISOString(),
+        starts_at: new Date(now - 60 * 1000).toISOString(),
+        ends_at: lastEnd,
         status: "finalized",
-        finalized_at: new Date(now - 35 * 60 * 1000).toISOString(),
+        finalized_at: lastEnd,
       })
       .select("id")
       .single();
@@ -65,7 +68,7 @@ test.describe("welcome recaps", { tag: "@deep" }, () => {
     const currentWeek = await harness.db
       .from("team_weeks")
       .insert({
-        starts_at: new Date(now - 30 * 60 * 1000).toISOString(),
+        starts_at: new Date(now - 30 * 1000).toISOString(),
         ends_at: new Date(now + 6 * 24 * 60 * 60 * 1000).toISOString(),
         status: "open",
         finalized_at: null,
