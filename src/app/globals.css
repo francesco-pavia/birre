@@ -444,7 +444,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .checkbox-field{display:flex;align-items:flex-start;gap:9px;font-size:11px;font-weight:700;color:var(--muted);line-height:1.4}
 .checkbox-field input{margin:2px 0 0;accent-color:var(--link);width:16px;height:16px}
 .team-result-form{width:100%}
-.contribution-list{display:grid;gap:7px}
+.contribution-list{display:grid;gap:7px;margin-top:14px}
 .contribution-row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:11px;margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface-sunk)}
 .contribution-status{font-size:10px;font-weight:700;color:var(--muted);margin-left:auto}
 .contribution-status.status-approved{color:var(--link)}

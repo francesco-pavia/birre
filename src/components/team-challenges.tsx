@@ -157,7 +157,7 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
   return (
     <article className={`challenge-card ${headToHead ? "head-to-head" : "within-team"}`}>
       <span className="challenge-kind">
-        {headToHead ? "TESTA A TESTA · 200 PUNTI" : "ALL'INTERNO DELLA SQUADRA · 200 PUNTI"}
+        {headToHead ? "TESTA A TESTA · 200 BIRRE" : "ALL'INTERNO DELLA SQUADRA · 200 BIRRE"}
       </span>
       <div className="challenge-symbol" aria-hidden="true">
         {headToHead ? "↗" : "✓"}
