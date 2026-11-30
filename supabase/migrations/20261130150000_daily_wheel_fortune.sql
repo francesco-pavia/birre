@@ -128,7 +128,7 @@ as $$
     when 'minus10' then -10
     when 'minus25' then -25
     when 'minus50' then -50
-    when 'half' then p_balance - round(p_balance::numeric / 2)::bigint
+    when 'half' then round(p_balance::numeric / 2)::bigint - p_balance
     when 'bankrupt' then -p_balance
   end;
 $$;

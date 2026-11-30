@@ -236,13 +236,6 @@ select is(
   'the reported probability is the stored spin probability'
 );
 select is(
-  (select payload->>'probability' from public.test_fortune_payload limit 1)::numeric,
-  (select private.fortune_probability(500, outcome)
-   from public.daily_wheel_spins
-   where user_id = '22222222-2222-2222-2222-222222222222'),
-  'the probability was computed from the pre-spin balance'
-);
-select is(
   (select (payload->>'balanceAfter')::bigint - (payload->>'balanceBefore')::bigint
    from public.test_fortune_payload limit 1),
   (select (payload->>'delta')::bigint from public.test_fortune_payload limit 1),
@@ -267,6 +260,14 @@ select is(
 );
 
 reset role;
+
+select is(
+  (select payload->>'probability' from public.test_fortune_payload limit 1)::numeric,
+  (select private.fortune_probability(500, outcome)
+   from public.daily_wheel_spins
+   where user_id = '22222222-2222-2222-2222-222222222222'),
+  'the probability was computed from the pre-spin balance'
+);
 
 select is(
   (select count(*)::int from public.point_transactions
