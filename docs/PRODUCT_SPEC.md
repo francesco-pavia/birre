@@ -60,7 +60,7 @@ The app is organized around five primary sections:
 2. **Gioca** — the interactive area for daily activities, team challenges, and special games.
 3. **Eventi** — the social planning area for dinners, nights out, parties, outings, and trips, including invitations, RSVPs, and planning details.
 4. **Classifica** — individual monthly standings, an all-time individual ranking, weekly team results, permanent season badges, and previous season results.
-5. **Profilo** — a member's identity, personal statistics, full owner-only Birre transaction history (with the latest five movements visible on group profiles), season badges, and preferences.
+5. **Profilo** — a member's identity, personal statistics (including the current and best daily participation streak), full owner-only Birre transaction history (with the latest five movements visible on group profiles), season badges, and preferences.
 
 These are the agreed top-level product areas. Exact page layouts can evolve without changing the five-section structure. MVP scope is defined in Section 9.
 
@@ -139,6 +139,17 @@ For example, if a weekly competition spans the end of November and the beginning
   - **Babbo Natale segreto (Secret Santa):** the draw happens outside the app (the group uses drawnames.com). After the game starts, each participant privately registers the recipient assigned to them; the server verifies the registrations form a one-to-one assignment with no self-gifts and locks them once complete. Each participant casts one secret in-app guess of who was assigned to gift them. There is no automatic reveal: the creator explicitly ends the game, which reveals assignments and guesses and credits **50 newly created Birre** to each correct guesser. There is no product minimum beyond the database's two-participant floor for special games, no prize funding or reservation, and no gift-idea field; discussion and the gift exchange happen outside the app.
    - **Intesa vincente:** requires at least three players and has no teams. Each player gets exactly one guessing turn; the server shuffles the turn order and assigns a distinct word from a built-in Italian list. The other players describe the word outside the app. Each turn lasts **60 seconds**, enforced by the database; only the current guesser's button is authoritative (**+1** correct, **−1** wrong, **0** pass), and an expired turn is an automatic pass. Rule-violation penalties are not enforced in-app. The highest personal score wins; the creator sets a prize of **1–100 Birre**, newly credited and split evenly among tied top scorers with any indivisible remainder to the earliest winner. The prize is paid even when every score is zero or negative. Nothing is reserved, so cancellation before the end and administrator voiding move no Birre.
 - Special-game invitations, participation, outcomes, and Birre transactions must be scoped to active group members. Random role assignment and winner selection must use trusted server-side logic.
+
+### 7.7 Daily participation streak
+
+**Decision (30 November 2026):** the current streak and the best streak of all time are group-visible personal statistics.
+
+- A streak day is earned by any official participation in that day's daily activity: a poll vote (a changed vote still counts once), a photo-date guess (right or wrong), a daily challenge submission (including pending or rejected), or a meme submission/vote.
+- Streak days are counted on `Europe/Zurich` calendar dates. A day with no drawn daily activity is skipped and does not break the streak; a day with an activity but no participation ends the current run. The activity of the current local day is not counted as missed while it is still open.
+- The current streak is the latest completed run; the best streak is the longest run on record. Both are derived from participation history and are shown on the group-inspectable profile and on the owner's Profilo card.
+- On every fifth consecutive day (5th, 10th, 15th…), the member receives **50 newly credited Birre** in addition to any other reward for that activity, recorded in the ledger as `streak_bonus` and credited to the season of that activity. The award is finalized when the activity closes and is idempotent per member and activity.
+- The statistics include historical participation, but no bonus is paid retroactively for activities already closed when this rule took effect. A member removed and later re-invited starts a new streak from their new membership start date.
+- Streaks are purely rewarding: there are no penalties, losses, or public shaming for a broken run.
 - A special game starts when every invitee accepts. If someone declines, the creator may revise the invite list before starting. Unanswered invitations expire after 24 hours and cannot be extended; the creator can revise the invite list or replace an expired invite.
 - Before a special game resolves, cancelling it refunds escrowed bets and returns any reserved creator prize. Only an administrator can void a game after it has started.
 - The daily activity should be prominent on Home and have a clear state (scheduled, open, closed/results available).
@@ -193,7 +204,7 @@ The MVP includes:
 - Basic event creation, listing, details, and RSVP only.
 - A Play experience with the four daily activity types, two weekly team challenge types, and the special games Bet, Wheel, Impostor, Babbo Natale segreto (Secret Santa), and Intesa vincente.
 - Monthly individual Birre and leaderboard.
-- Member-owned full Birre transaction history, with the latest five movements visible on the group profile, and permanent season-ranking badges.
+- Member-owned full Birre transaction history, with the latest five movements visible on the group profile, permanent season-ranking badges, and group-visible current/best daily participation streaks.
 - Weekly random team assignment, team challenge scoring, and weekly reward distribution.
 - A transparent, auditable points ledger.
 - Installable, responsive PWA foundations.

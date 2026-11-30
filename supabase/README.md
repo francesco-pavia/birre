@@ -66,6 +66,9 @@ first draw, locked entries, administrator removal, and the last-entry guard.
 lose their email and live token while keeping the metadata.
 `tests/profile_view.test.sql` checks that the inspectable profile exposes only
 group-visible fields and denies outsiders and removed members.
+`tests/daily_streaks.test.sql` covers derived current/best streaks across all
+four daily formats, skipped days, a broken run, the 50 Birre bonus on every
+fifth day, idempotent close, no retroactive award, and group visibility.
 Each file runs in one transaction and rolls back, so it never leaves data
 behind.
 

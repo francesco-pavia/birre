@@ -18,7 +18,12 @@ export type MemberProfileView = {
   position: number;
   team: string | null;
   badges: { seasonMonth: string; position: number; score: number }[];
-  participation: { daily: number; teamContributions: number; games: number };
+  participation: {
+    daily: number;
+    teamContributions: number;
+    games: number;
+    streak: { current: number; best: number };
+  };
 };
 
 function record(value: Json | undefined): Record<string, Json | undefined> | null {
@@ -70,6 +75,7 @@ export async function getMemberProfile(userId: string): Promise<MemberProfileVie
     : [];
 
   const participationRow = record(row.participation);
+  const streakRow = record(participationRow?.streak);
 
   return {
     id,
@@ -86,6 +92,10 @@ export async function getMemberProfile(userId: string): Promise<MemberProfileVie
       daily: num(participationRow?.daily),
       teamContributions: num(participationRow?.teamContributions),
       games: num(participationRow?.games),
+      streak: {
+        current: num(streakRow?.current),
+        best: num(streakRow?.best),
+      },
     },
   };
 }

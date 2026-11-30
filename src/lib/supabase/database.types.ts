@@ -30,6 +30,7 @@ export type PointReason =
   | "daily_poll_bonus"
   | "daily_custom_reward"
   | "daily_meme_vote"
+  | "streak_bonus"
   | "team_week_reward"
   | "bet_stake"
   | "bet_refund"

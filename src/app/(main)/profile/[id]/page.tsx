@@ -7,6 +7,7 @@ import { PageHeading, SectionHeading } from "@/components/ui";
 import {
   POINT_REASON_LABELS,
   formatBirre,
+  formatDays,
   formatLedgerDate,
   formatRank,
   formatSignedBirre,
@@ -107,6 +108,14 @@ export default async function InspectProfilePage({
             <div>
               <dt>Partite speciali</dt>
               <dd>{profile.participation.games}</dd>
+            </div>
+            <div>
+              <dt>Serie attuale</dt>
+              <dd>{formatDays(profile.participation.streak.current)}</dd>
+            </div>
+            <div>
+              <dt>Serie record</dt>
+              <dd>{formatDays(profile.participation.streak.best)}</dd>
             </div>
           </dl>
           <p className="muted privacy-note">

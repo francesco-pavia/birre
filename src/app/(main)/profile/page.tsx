@@ -13,6 +13,7 @@ import {
 import {
   POINT_REASON_LABELS,
   TEAM_LABELS,
+  formatDays,
   formatLedgerDate,
   formatMonthLabel,
   formatBirre,
@@ -92,6 +93,15 @@ export default async function ProfilePage() {
               <strong>{scoring.team ? TEAM_LABELS[scoring.team] : "—"}</strong>
               <span>Squadra questa settimana</span>
             </div>
+            {ownProfile ? (
+              <div>
+                <strong>
+                  {formatDays(ownProfile.participation.streak.current)} /{" "}
+                  {formatDays(ownProfile.participation.streak.best)}
+                </strong>
+                <span>Serie attuale / record</span>
+              </div>
+            ) : null}
           </div>
           <form action={signOutAction}>
             <button className="button button-outline" type="submit">

@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { signInBotPage } from "../harness/bots";
 import { unwrap } from "../harness/env";
-import { forceDailyActivity, ledger, sumReason, uploadJpeg } from "../harness/fixtures";
+import { forceDailyActivity, ledger, sumReason, uploadJpeg, zurichDate } from "../harness/fixtures";
 import { createHarness, type Harness } from "../harness/scenario";
 import { closeDueActivity } from "../harness/time";
 
@@ -283,5 +283,92 @@ test.describe("daily activities", { tag: "@deep" }, () => {
     await expect(hero.locator(".daily-poll-art .motif-meme")).toBeVisible();
     await expect(hero.locator(".daily-poll-art")).toContainText("10 🍺 PER VOTO");
     await expect(hero.locator(".daily-poll-art")).not.toContainText("25+25");
+  });
+
+  test("five consecutive participations pay 50 Birre and show both streaks", async ({
+    page,
+  }: {
+    page: Page;
+  }) => {
+    const member = harness.members[0];
+
+    // Bots are created today; move this member's membership start back so the
+    // seeded participation days are eligible for the derived streak.
+    const membership = await harness.raw
+      .from("memberships")
+      .update({ joined_at: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString() })
+      .eq("user_id", member.id);
+    expect(membership.error).toBeNull();
+
+    const today = zurichDate();
+    const pastDay = (offset: number): string => {
+      const date = new Date(`${today}T12:00:00Z`);
+      date.setUTCDate(date.getUTCDate() - offset);
+      return date.toISOString().slice(0, 10);
+    };
+
+    // One pool entry is enough for the four historical activities.
+    const entry = await harness.db
+      .from("daily_pool_entries")
+      .insert({
+        kind: "poll",
+        created_by: harness.adminBot.id,
+        title: "QA serie storica",
+        options: ["A", "B"],
+      })
+      .select("id")
+      .single();
+    const entryId = unwrap(entry).id as string;
+
+    for (let offset = 4; offset >= 1; offset -= 1) {
+      const day = pastDay(offset);
+      const activity = await harness.raw
+        .from("daily_activities")
+        .insert({
+          activity_date: day,
+          kind: "poll",
+          pool_entry_id: entryId,
+          title: `QA serie ${day}`,
+          options: ["A", "B"],
+          status: "closed",
+          opens_at: `${day}T12:00:00Z`,
+          closes_at: `${day}T23:00:00Z`,
+          closed_at: `${day}T23:00:00Z`,
+        })
+        .select("id")
+        .single();
+      expect(activity.error).toBeNull();
+      const participation = await harness.raw.from("daily_participations").insert({
+        activity_id: unwrap(activity).id as string,
+        user_id: member.id,
+        option_index: 0,
+      });
+      expect(participation.error).toBeNull();
+    }
+
+    const activity = await forceDailyActivity(harness.db, harness.adminBot, "poll", {
+      created_by: harness.adminBot.id,
+      title: "QA serie quinto giorno",
+      options: ["A", "B"],
+    });
+    const vote = await member.client.rpc("vote_daily_poll", {
+      p_activity_id: activity.id as string,
+      p_option_index: 0,
+    });
+    expect(vote.error).toBeNull();
+
+    await closeDueActivity(harness.raw, harness.adminBot);
+
+    const rows = await ledger(harness.db, member.id);
+    expect(sumReason(rows, "streak_bonus")).toBe(50);
+
+    await signInBotPage(page, member, harness.db);
+    await page.goto("/profile");
+    await expect(page.locator(".profile-stats")).toContainText("5 giorni / 5 giorni");
+    await expect(page.getByText("Serie attuale / record")).toBeVisible();
+
+    await page.goto(`/profile/${member.id}`);
+    await expect(page.getByText("Serie attuale")).toBeVisible();
+    await expect(page.getByText("Serie record")).toBeVisible();
   });
 });

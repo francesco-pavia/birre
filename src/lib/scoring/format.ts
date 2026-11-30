@@ -40,6 +40,7 @@ export const POINT_REASON_LABELS: Record<PointReason, string> = {
   daily_poll_bonus: "Bonus risposta più votata",
   daily_custom_reward: "Sfida del giorno",
   daily_meme_vote: "Meme del giorno",
+  streak_bonus: "Bonus serie",
   team_week_reward: "Premio settimanale di squadra",
   bet_stake: "Puntata Bet",
   bet_refund: "Rimborso Bet",
@@ -88,6 +89,11 @@ export function formatWeekRange(startsAt: string, endsAt: string): string {
 
 export function formatRank(position: number): string {
   return `${position}°`;
+}
+
+/** Consecutive-day counters read naturally with a singular day at 1. */
+export function formatDays(value: number): string {
+  return `${value} ${value === 1 ? "giorno" : "giorni"}`;
 }
 
 export function formatPoints(value: number): string {

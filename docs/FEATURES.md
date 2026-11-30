@@ -138,11 +138,20 @@ The season that receives a weekly team reward is determined by the date on which
 - Keep team points and individual Birre conceptually distinct, even though the weekly team score is added to each member's Birre at distribution time.
 - Display the rules and point history to members.
 
+### Daily participation streak
+
+**Decision (30 November 2026):** current and best daily participation streaks are group-visible personal statistics on the inspectable profile and on the owner's Profilo card, labelled **Serie attuale** and **Serie record**.
+
+- Any official participation in the day's activity counts: a poll vote (changing it still counts once), a photo-date guess (correct or not), a daily challenge submission (pending or rejected included), and a meme submission or vote.
+- Streak days use `Europe/Zurich` dates. A day with no drawn activity is skipped and does not break the run. A day with an activity but no participation ends the current run, while today's still-open activity is not treated as missed.
+- The current streak is the latest run and the best streak is the longest recorded run. Both are derived from existing participation data, so historical activity is included without a backfill.
+- Every fifth consecutive day (5, 10, 15, …) pays **50 🍺** on top of the activity's own reward. The award is finalized when the activity closes, written to the ledger as `streak_bonus` for that activity, and cannot be duplicated by retries. No bonus is paid retroactively for activities already closed when this rule took effect.
+- A removed and re-invited member starts a new streak from the new membership start date.
+- Streaks are rewarding only: a broken run never deducts Birre, removes badges, or shames anybody.
+
 ### Deferred progression features
 
-Levels, titles, and additional badges for participation, consistency, or group moments are deferred beyond the MVP. Permanent monthly season badges and monthly season history are included.
-
-Avoid adding punitive streak mechanics or rewards that shame members for inactivity.
+Levels, titles, and additional badges for participation, consistency, or group moments remain deferred beyond the agreed streak statistics. Permanent monthly season badges and monthly season history are included.
 
 ## 5. Profile
 
@@ -157,7 +166,7 @@ Keep the profile's default view simple and uncluttered. It should show the membe
 
 On the member's own Profilo card, the role is a compact amber title badge rather than plain metadata. Toggling it expands a small panel below it with the motto for that role — **Mastro Birraio:** "Trasformo l’acqua in birra calda."; **Salsicciaro Maggiore:** "Da grandi salsicce derivano grandi responsabilità."; **Bevitore Semplice:** "Bevo, quindi sono." The badge is a disclosure only: it does not navigate or change any data.
 
-The detailed profile inspection view is visible to every member of the private group and shows the selected member's statistics and history, including current and historical monthly rankings, participation statistics, and permanent season badges. The membership role is clearly visible as the same interactive badge used on the owner's card, but it is informational and does not grant permissions by itself. The complete Birre transaction history is private to the profile owner; the latest five movements, with notes, are visible to every active group member on this inspect view. Do not expose private email addresses, account metadata, or other private settings to other members.
+The detailed profile inspection view is visible to every member of the private group and shows the selected member's statistics and history, including current and historical monthly rankings, participation statistics (daily activities, approved team contributions, special games, current and best streak), and permanent season badges. The owner's Profilo card also shows the current and best streak next to Birre, position and team. The membership role is clearly visible as the same interactive badge used on the owner's card, but it is informational and does not grant permissions by itself. The complete Birre transaction history is private to the profile owner; the latest five movements, with notes, are visible to every active group member on this inspect view. Do not expose private email addresses, account metadata, or other private settings to other members.
 
 The profile owner can also see their join date and Birre transaction history. A gear link labelled **Impostazioni** sits at the top right of the **Il mio profilo** card and opens the dedicated `/profile/impostazioni` page. Profile editing, account details, notification preferences, a global **Effetti sonori** toggle with a volume slider, and an optional looping background-music toggle with its own volume slider live there; the default Profilo view stays uncluttered. Effects are on by default at 60% volume; music is off by default at 35% volume. Both preferences are stored per device in the browser, and music starts only after the member switches it on and pauses when the tab is hidden. Both sliders remain adjustable while their toggle is off.
 
