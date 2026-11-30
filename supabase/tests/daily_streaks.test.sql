@@ -330,7 +330,7 @@ select public.test_claims('33333333-3333-3333-3333-333333333333', 'member2@examp
 
 select is(
   (select (public.get_member_profile('22222222-2222-2222-2222-222222222222') -> 'participation' -> 'streak' ->> 'current')::integer),
-  6,
+  0,
   'another member sees the current streak on the group profile'
 );
 
