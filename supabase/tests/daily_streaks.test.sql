@@ -246,6 +246,7 @@ select private.close_daily_activity(
 select private.close_daily_activity(
   public.test_streak_activity(public.test_streak_day(11), 'poll', '22222222-2222-2222-2222-222222222222', false)
 );
+select public.test_streak_activity(public.test_streak_day(12), 'poll', '22222222-2222-2222-2222-222222222222');
 
 select is(
   (select current_streak from private.member_streak('22222222-2222-2222-2222-222222222222')),
@@ -263,25 +264,28 @@ select is(
   (select count(*)::integer from public.point_transactions
    where user_id = '22222222-2222-2222-2222-222222222222' and reason = 'streak_bonus'),
   2,
-  'the tenth consecutive day pays a second bonus'
+  'a fifth consecutive day in the new run pays a second bonus'
 );
 
 -- ---------------------------------------------------------------------------
 -- Meme submission/vote and pending challenge submissions count
 -- ---------------------------------------------------------------------------
 
-select public.test_streak_activity(public.test_streak_day(12), 'poll', null);
+select public.test_streak_activity(public.test_streak_day(13), 'poll', null);
 
 do $$
+declare v_activity_id uuid;
 declare v_meme_id uuid;
 begin
-  select public.test_streak_activity(public.test_streak_day(13), 'meme', null, true) into v_meme_id;
+  select public.test_streak_activity(public.test_streak_day(14), 'meme', null, true)
+  into v_activity_id;
 
   insert into public.daily_memes (activity_id, user_id)
-  values (v_meme_id, '11111111-1111-1111-1111-111111111111');
+  values (v_activity_id, '11111111-1111-1111-1111-111111111111')
+  returning id into v_meme_id;
 
   insert into public.daily_meme_votes (activity_id, voter_id, meme_id)
-  values (v_meme_id, '33333333-3333-3333-3333-333333333333', v_meme_id);
+  values (v_activity_id, '33333333-3333-3333-3333-333333333333', v_meme_id);
 end;
 $$;
 
@@ -297,7 +301,7 @@ select is(
   'voting a meme counts as participation'
 );
 
-select public.test_streak_activity(public.test_streak_day(14), 'custom', '11111111-1111-1111-1111-111111111111');
+select public.test_streak_activity(public.test_streak_day(15), 'custom', '11111111-1111-1111-1111-111111111111');
 
 select is(
   (select current_streak from private.member_streak('11111111-1111-1111-1111-111111111111')),
