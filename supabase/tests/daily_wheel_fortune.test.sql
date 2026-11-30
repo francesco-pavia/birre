@@ -320,16 +320,28 @@ select is(
 
 reset role;
 
--- ---------------------------------------------------------------------------
--- Append-only history
--- ---------------------------------------------------------------------------
+-- Clients cannot write spin rows directly; the ledger remains append-only.
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
 
 select throws_ok(
   $$delete from public.daily_wheel_spins$$,
   '42501',
-  'Scoring records are append-only',
-  'spin history cannot be deleted'
+  null,
+  'a member cannot delete spin history'
 );
+select throws_ok(
+  $$insert into public.daily_wheel_spins (
+      user_id, outcome, probability, balance_before, balance_after, delta, roll, next_spin_at
+    ) values (
+      '22222222-2222-2222-2222-222222222222', 'jackpot', 0.02, 0, 200, 200, 0.1, now() + interval '25 hours'
+    )$$,
+  '42501',
+  null,
+  'a member cannot insert a spin'
+);
+
+reset role;
 
 select * from finish();
 rollback;

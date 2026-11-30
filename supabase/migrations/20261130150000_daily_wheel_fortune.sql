@@ -53,9 +53,9 @@ create table public.daily_wheel_spins (
 create index daily_wheel_spins_user_spun_idx
   on public.daily_wheel_spins (user_id, spun_at desc);
 
-create trigger daily_wheel_spins_append_only
-  before update or delete on public.daily_wheel_spins
-  for each row execute function private.reject_append_only_change();
+-- No client can write this table: RLS is SELECT-only and all inserts go through
+-- the trusted RPC. The audit trail itself lives in the append-only ledger, so
+-- cascade deletion of a removed member's auth user is not blocked here.
 
 -- ---------------------------------------------------------------------------
 -- Rules shared by the RPC and the tests
