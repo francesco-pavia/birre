@@ -24,6 +24,17 @@ export type GameStatus =
 export type GameInviteStatus = "pending" | "accepted" | "declined" | "expired";
 export type NotificationCategory = "games" | "events" | "season" | "week";
 export type RecapKind = "week" | "season";
+export type FortuneOutcome =
+  | "double"
+  | "jackpot"
+  | "plus50"
+  | "plus25"
+  | "plus10"
+  | "minus10"
+  | "minus25"
+  | "minus50"
+  | "half"
+  | "bankrupt";
 export type PointReason =
   | "daily_photo_correct"
   | "daily_poll_vote"
@@ -36,6 +47,7 @@ export type PointReason =
   | "bet_refund"
   | "bet_payout"
   | "wheel_prize"
+  | "wheel_fortune"
   | "impostor_prize"
   | "wheel_reserve"
   | "wheel_refund"
@@ -329,6 +341,43 @@ export type Database = {
           note?: string | null;
           created_by?: string | null;
           created_at?: string;
+        };
+        Relationships: [];
+      };
+      daily_wheel_spins: {
+        Row: {
+          id: string;
+          user_id: string;
+          spun_at: string;
+          outcome: FortuneOutcome;
+          probability: number;
+          balance_before: number;
+          balance_after: number;
+          delta: number;
+          roll: number;
+          next_spin_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          spun_at?: string;
+          outcome: FortuneOutcome;
+          probability: number;
+          balance_before: number;
+          balance_after: number;
+          delta: number;
+          roll: number;
+          next_spin_at: string;
+        };
+        Update: {
+          spun_at?: string;
+          outcome?: FortuneOutcome;
+          probability?: number;
+          balance_before?: number;
+          balance_after?: number;
+          delta?: number;
+          roll?: number;
+          next_spin_at?: string;
         };
         Relationships: [];
       };
@@ -1640,6 +1689,10 @@ export type Database = {
         Args: { p_user_id: string; p_limit?: number };
         Returns: Json;
       };
+      spin_daily_wheel: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
     };
     Enums: {
       member_role: MemberRole;
@@ -1661,6 +1714,7 @@ export type Database = {
       game_kind: GameKind;
       game_status: GameStatus;
       game_invite_status: GameInviteStatus;
+      fortune_outcome: FortuneOutcome;
       notification_category: NotificationCategory;
     };
     CompositeTypes: { [_ in never]: never };

@@ -154,6 +154,16 @@ For example, if a weekly competition spans the end of November and the beginning
 - Before a special game resolves, cancelling it refunds escrowed bets and returns any reserved creator prize. Only an administrator can void a game after it has started.
 - The daily activity should be prominent on Home and have a clear state (scheduled, open, closed/results available).
 
+### 7.8 Ruota della Fortuna giornaliera
+
+- Ogni membro può girare una ruota una volta ogni 24 ore. Il cooldown parte dall'istante del giro completato e non è legato al cambio di giorno o a mezzanotte.
+- Il saldo usato dalla ruota è quello **della stagione mensile attiva** (lo stesso valore della classifica mensile e della Home), non il saldo storico. Ogni movimento è scritto nel ledger con la stagione corretta; il saldo negativo è ammesso.
+- La ruota ha esattamente dieci esiti: x2, x0.5, Bancarotta, Jackpot +200, +50, +25, +10, −10, −25, −50. x0.5 arrotonda all'intero più vicino (51 → 26); Bancarotta azzera il saldo mensile, anche se negativo.
+- Le probabilità variano in modo continuo con il saldo `B`: `d(B) = 0,05 × max(0, 1 − B/1000)` limitato a 0,05 per saldi negativi, `P(+50) = 0,07 + d(B)`, `P(−50) = 0,15 − d(B)`, tutte le altre costanti. La somma è sempre 100% e il valore atteso è `EV(B) = 5 − 0,01 × B` (zero a 500, positivo sotto, negativo sopra; scarto di arrotondamento al massimo 0,015 🍺 per saldi dispari).
+- Il risultato, la probabilità e il saldo prima/dopo sono calcolati e registrati lato server con casualità crittografica; il client riceve solo l'esito e anima la ruota fino allo spicchio assegnato, senza poterlo modificare.
+- La ruota giornaliera è distinta dalla partita speciale **Wheel**: quest'ultima è un gioco multiplayer con premio a carico del gruppo, mentre la ruota giornaliera è un gioco solitario con premio o penalità sul saldo mensile.
+- I giri sono registrati come transazioni del ledger con motivo `wheel_fortune` e sono auditabili; richieste simultanee e retry non possono produrre premi duplicati.
+
 ## 8. Core user journeys
 
 ### Join the group

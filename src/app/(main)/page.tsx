@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { FormatMotif } from "@/components/format-motif";
+import { FortuneWidget } from "@/components/fortune-widget";
 import { MemberAvatar } from "@/components/member-avatar";
 import { SeasonEmblem } from "@/components/season-emblem";
 import { StreakWidget } from "@/components/streak-widget";
@@ -9,6 +10,7 @@ import { PageHeading, SectionHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
 import { getDailyActivity } from "@/lib/daily/data";
 import { getEventOverview, type EventListItem } from "@/lib/events/data";
+import { getFortuneOverview } from "@/lib/fortune/data";
 import { getMemberProfile } from "@/lib/profile/data";
 import {
   RSVP_LABELS,
@@ -35,12 +37,13 @@ export default async function HomePage() {
   const identity = await requireMember();
   const now = new Date();
 
-  const [eventOverview, scoring, daily, teamChallenges, ownProfile] = await Promise.all([
+  const [eventOverview, scoring, daily, teamChallenges, ownProfile, fortune] = await Promise.all([
     getEventOverview(identity.userId),
     getScoringOverview(),
     getDailyActivity(),
     getTeamChallenges(),
     getMemberProfile(identity.userId),
+    getFortuneOverview(),
   ]);
   const headToHead = teamChallenges?.headToHead ?? null;
   const hasHeadToHeadProgress = Boolean(
@@ -173,9 +176,7 @@ export default async function HomePage() {
 
       <div className="streak-widget-grid">
         <StreakWidget current={ownProfile?.participation.streak.current ?? 0} />
-        <section className="panel streak-placeholder" aria-label="Widget in arrivo">
-          <span className="eyebrow">IN ARRIVO</span>
-        </section>
+        <FortuneWidget nextSpinAt={fortune.lastSpin?.nextSpinAt ?? null} />
       </div>
 
       <section className="daily-hero" aria-labelledby="daily-heading">

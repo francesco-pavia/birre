@@ -264,4 +264,61 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     await expect(within.locator(".challenge-metric")).toContainText("🍺");
     await expect(within.locator(".challenge-metric .team-name")).toHaveCount(2);
   });
+
+  test("the Home widget opens the wheel and keeps its state after a refresh", async ({ page }: { page: Page }) => {
+    const member = harness.members[0];
+    const outcomes = [
+      "double", "jackpot", "plus50", "plus25", "plus10",
+      "minus10", "minus25", "minus50", "half", "bankrupt",
+    ];
+
+    await signInBotPage(page, member, harness.db);
+    await page.goto("/");
+    const widget = page.locator(".fortune-widget");
+    await expect(widget).toHaveClass(/is-available/);
+    await expect(widget).toContainText("Giro disponibile!");
+    await expect(page.locator(".streak-placeholder")).toHaveCount(0);
+
+    await widget.click();
+    await expect(page).toHaveURL(/\/ruota$/);
+    await expect(page.locator("h1")).toContainText("Ti senti fortunata");
+    await expect(page.locator("body")).toContainText("Audentes (S)Fortuna iuvat!");
+
+    const spinButton = page.getByRole("button", { name: "GIRA LA RUOTA" });
+    await spinButton.click();
+    await expect(page.locator(".fortune-result")).toBeVisible({ timeout: 12_000 });
+
+    const stored = await harness.db
+      .from("daily_wheel_spins")
+      .select("outcome, delta, next_spin_at")
+      .eq("user_id", member.id)
+      .order("spun_at", { ascending: false })
+      .limit(1);
+    expect(stored.error).toBeNull();
+    const outcome = stored.data?.[0].outcome as string;
+    expect(outcomes).toContain(outcome);
+    await expect(page.locator(".fortune-result")).toContainText(
+      String(stored.data?.[0].delta ?? 0) === "0" ? "Nessuna variazione" : "Saldo aggiornato",
+    );
+
+    // The wheel must stop exactly on the slice chosen by the backend.
+    const index = outcomes.indexOf(outcome);
+    const expected = (360 - (index * 36 + 18)) % 360;
+    const transform = await page.locator(".fortune-wheel").evaluate(
+      (element) => (element as HTMLElement).style.transform,
+    );
+    const angle = Number(transform.match(/rotate\(([-\d.]+)deg\)/)?.[1] ?? "NaN");
+    expect(((angle % 360) + 360) % 360).toBeCloseTo(expected, 3);
+
+    await expect(spinButton).toBeDisabled();
+    await expect(page.locator(".fortune-result-cooldown")).toContainText("Prossimo giro tra");
+
+    await page.reload();
+    await page.goto("/");
+    await expect(page.locator(".fortune-widget")).not.toHaveClass(/is-available/);
+    await expect(page.locator(".fortune-widget")).toContainText("Prossimo giro");
+    await page.goto("/ruota");
+    await expect(page.getByRole("button", { name: "GIRA LA RUOTA" })).toBeDisabled();
+    await expect(page.locator(".fortune-result")).toContainText("Prossimo giro tra");
+  });
 });

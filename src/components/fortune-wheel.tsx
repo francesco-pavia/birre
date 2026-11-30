@@ -1,0 +1,268 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
+
+import { spinFortuneWheel } from "@/lib/fortune/actions";
+import {
+  FORTUNE_SEGMENTS,
+  SEGMENT_COLORS,
+  formatCooldown,
+  fortuneMessage,
+} from "@/lib/fortune/format";
+import type { FortuneResult, FortuneSpin } from "@/lib/fortune/types";
+import { celebrateBirre } from "@/lib/ui/birre-reward";
+
+const SEGMENT_ANGLE = 360 / FORTUNE_SEGMENTS.length;
+const FULL_TURNS = 6;
+
+function targetAngle(segmentIndex: number): number {
+  return (360 - (segmentIndex * SEGMENT_ANGLE + SEGMENT_ANGLE / 2)) % 360;
+}
+
+function segmentIndexFor(outcome: FortuneSpin["outcome"]): number {
+  const index = FORTUNE_SEGMENTS.findIndex((segment) => segment.outcome === outcome);
+  return index < 0 ? 0 : index;
+}
+
+const CONFETTI = Array.from({ length: 16 }, (_, index) => ({
+  x: ((index * 47) % 160) - 80,
+  y: -30 - ((index * 31) % 90),
+  delay: `${(index % 6) * 90}ms`,
+}));
+
+/**
+ * The backend returns both the outcome and its slice; the animation is only a
+ * visual path to that predetermined slice and can never change the prize.
+ */
+export function FortuneWheel({
+  balance,
+  teamLabel,
+  lastSpin,
+  initiallyAvailable,
+}: {
+  balance: number;
+  teamLabel: string | null;
+  lastSpin: FortuneSpin | null;
+  initiallyAvailable: boolean;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [rotation, setRotation] = useState(() =>
+    lastSpin ? targetAngle(segmentIndexFor(lastSpin.outcome)) : 0,
+  );
+  const [result, setResult] = useState<FortuneSpin | null>(lastSpin);
+  const [available, setAvailable] = useState(initiallyAvailable);
+  const [animating, setAnimating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [celebrating, setCelebrating] = useState(false);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const pendingResult = useRef<FortuneResult | null>(null);
+
+  function settle(value: FortuneResult) {
+    if (!pendingResult.current) return;
+    pendingResult.current = null;
+    setResult(value);
+    setAnimating(false);
+    setAvailable(false);
+    setCelebrating(true);
+    if (value.delta !== 0) celebrateBirre({ amount: value.delta, reason: "wheel_fortune" });
+  }
+
+  useEffect(() => {
+    if (!celebrating) return;
+    const timer = window.setTimeout(() => setCelebrating(false), 2800);
+    return () => window.clearTimeout(timer);
+  }, [celebrating]);
+
+  useEffect(() => {
+    if (!animating) return;
+    const timer = window.setTimeout(() => {
+      if (pendingResult.current) settle(pendingResult.current);
+    }, 5400);
+    return () => window.clearTimeout(timer);
+  }, [animating]);
+
+  useEffect(() => {
+    const nextSpinAt = result?.nextSpinAt ?? null;
+    if (!nextSpinAt) return;
+    const end = new Date(nextSpinAt).getTime();
+    if (!Number.isFinite(end)) return;
+
+    let didRefresh = false;
+    const update = () => {
+      const left = Math.max(0, end - Date.now());
+      setRemaining(left);
+      setAvailable(left === 0);
+      if (left === 0 && !didRefresh) {
+        didRefresh = true;
+        router.refresh();
+      }
+      return left > 0;
+    };
+
+    if (!update()) return;
+    const timer = window.setInterval(() => {
+      if (!update()) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [result?.nextSpinAt, router]);
+
+  function spin() {
+    setError(null);
+    setAnimating(true);
+    startTransition(async () => {
+      const action = await spinFortuneWheel();
+      if (action.status === "error") {
+        setError(action.message);
+        setAnimating(false);
+        return;
+      }
+      if (action.status !== "saved") {
+        setAnimating(false);
+        return;
+      }
+
+      const value = action.result;
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      if (reduced) {
+        setRotation(targetAngle(value.segmentIndex));
+        pendingResult.current = value;
+        settle(value);
+        return;
+      }
+
+      const currentMod = ((rotation % 360) + 360) % 360;
+      const offset = (targetAngle(value.segmentIndex) - currentMod + 360) % 360;
+      pendingResult.current = value;
+      setRotation(rotation + 360 * FULL_TURNS + offset);
+    });
+  }
+
+  const gradient = `conic-gradient(${FORTUNE_SEGMENTS.map(
+    (segment, index) =>
+      `${SEGMENT_COLORS[segment.tone]} ${index * SEGMENT_ANGLE}deg ${
+        (index + 1) * SEGMENT_ANGLE
+      }deg`,
+  ).join(", ")})`;
+
+  const tone = result
+    ? (FORTUNE_SEGMENTS.find((segment) => segment.outcome === result.outcome)?.tone ?? "special")
+    : null;
+  const isDisabled = pending || animating || !available;
+  const celebratingTone =
+    celebrating && result
+      ? FORTUNE_SEGMENTS.find((segment) => segment.outcome === result.outcome)?.tone
+      : null;
+
+  return (
+    <div className="fortune-stage">
+      <div className="fortune-balance" aria-live="polite">
+        <span>IL TUO SALDO · QUESTO MESE</span>
+        <strong>{result && celebrating ? result.balanceAfter : balance} 🍺</strong>
+      </div>
+
+      <div className="fortune-wheel-wrap">
+        <span className="wheel-pointer" aria-hidden="true" />
+        <div
+          className="fortune-wheel"
+          style={{
+            background: gradient,
+            transform: `rotate(${rotation}deg)`,
+            transition: animating
+              ? "transform 4.6s cubic-bezier(.12,.68,.12,1)"
+              : "none",
+          }}
+          onTransitionEnd={(event) => {
+            if (event.target === event.currentTarget && pendingResult.current) {
+              settle(pendingResult.current);
+            }
+          }}
+          aria-hidden="true"
+        >
+          {FORTUNE_SEGMENTS.map((segment, index) => {
+            const angle = index * SEGMENT_ANGLE + SEGMENT_ANGLE / 2;
+            return (
+              <span
+                className="fortune-wheel-label"
+                key={segment.outcome}
+                style={
+                  {
+                    transform: `rotate(${angle}deg) translateY(calc(var(--fortune-wheel-size) * -0.36)) rotate(${-angle}deg)`,
+                  } as CSSProperties
+                }
+              >
+                {segment.label}
+              </span>
+            );
+          })}
+          <span className="fortune-wheel-hub" aria-hidden="true" />
+        </div>
+
+        {celebratingTone && (celebratingTone === "gold" || celebratingTone === "special") ? (
+          <div className={`fortune-celebration is-${celebratingTone}`} aria-hidden="true">
+            {CONFETTI.map((piece, index) => (
+              <span
+                key={index}
+                style={
+                  {
+                    "--fx": `${piece.x}px`,
+                    "--fy": `${piece.y}px`,
+                    animationDelay: piece.delay,
+                  } as CSSProperties
+                }
+              >
+                {celebratingTone === "special" && result?.outcome === "bankrupt" ? "💸" : "✦"}
+              </span>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      <button
+        className="button button-dark fortune-spin-button"
+        type="button"
+        onClick={spin}
+        disabled={isDisabled}
+      >
+        {pending || animating ? "GIRO…" : "GIRA LA RUOTA"}
+      </button>
+
+      {result ? (
+        <section className={`fortune-result panel${tone ? ` tone-${tone}` : ""}`} role="status">
+          <span className="eyebrow">
+            {result.delta > 0 ? "HAI VINTO" : result.delta < 0 ? "HAI PERSO" : "ESITO DEL GIRO"}
+          </span>
+          <strong>{fortuneMessage(result.outcome, result.delta)}</strong>
+          <span className="fortune-result-delta">
+            {result.delta === 0
+              ? "Nessuna variazione"
+              : `${result.delta > 0 ? "+" : ""}${result.delta} 🍺`}
+          </span>
+          <span className="fortune-result-balance">Saldo aggiornato: {result.balanceAfter} 🍺</span>
+          <span className="fortune-result-meta">
+            Probabilità del risultato: {(result.probability * 100).toFixed(1).replace(".", ",")}%
+          </span>
+          {!available ? (
+            <span className="fortune-result-cooldown">
+              Prossimo giro tra <strong className="fortune-countdown">{formatCooldown(remaining ?? 0)}</strong>
+            </span>
+          ) : (
+            <span className="fortune-result-cooldown">Il tuo giro di oggi è disponibile!</span>
+          )}
+        </section>
+      ) : (
+        <p className="fortune-hint">
+          {teamLabel ? `Squadra: ${teamLabel}. ` : ""}
+          Un giro ogni 24 ore. La fortuna decide, tu devi solo girare.
+        </p>
+      )}
+
+      {error ? (
+        <p className="auth-alert" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

@@ -18,7 +18,7 @@ The Home dashboard should bring together:
 - **Group activity:** recent events, challenge completions, and other meaningful updates.
 - **Upcoming events:** the next dinners, nights out, parties, outings, and trips.
 - **Useful shortcuts:** create/propose an event, open a challenge, or view the rankings.
-- **Streak widget:** placed above the daily activity, it shows the current streak as a progress ring towards the next 50 🍺 reward (for example `3/5` with the days still missing). The ring fills at 5/5, then starts again at 1/5, and updates as soon as the member takes part in today's activity. A second, equally sized tile is intentionally left as a labelled placeholder (`In arrivo`) for a future widget.
+- **Streak widget:** placed above the daily activity, it shows the current streak as a progress ring towards the next 50 🍺 reward (for example `3/5` with the days still missing). The ring fills at 5/5, then starts again at 1/5, and updates as soon as the member takes part in today's activity. The equally sized tile beside it is the **Ruota della Fortuna** widget: when the daily spin is available it shows a wheel motif with a soft glowing aura, a gentle pulse and `Giro disponibile!`; after a spin the aura and animation disappear and the tile shows a live 24-hour countdown while staying clickable so the member can revisit the result. State comes from the database and survives refresh, logout and login; the cooldown flips to available on the device when time expires.
 
 Home should prioritize actionable and time-sensitive information. It should not become a complex algorithmic feed. The exact visual hierarchy can be refined during design.
 
@@ -278,3 +278,12 @@ Permissions must be enforced on the backend/database, not merely hidden in the i
 - Update strategy that avoids leaving users on stale application versions.
 
 The PWA may cache the minimum static resources needed for installation and startup handling, but gameplay, events, profiles, rankings, and all other app features require an active connection. Do not cache private API responses or member data for offline use.
+
+## 11. Ruota della Fortuna giornaliera
+
+- Reachable only from the Home widget (no extra primary-navigation item) at `/ruota`. The page keeps the five-section navigation and the same Home-in-English convention; it does not introduce a sixth Play panel.
+- The page shows the title **Ti senti fortunata Birra/Salsiccia?** using the current weekly team, the line **Un giro ogni 24 ore. Audentes (S)Fortuna iuvat!**, the current monthly Birre balance, a ten-slice wheel with a fixed top pointer and distinct colours for gains, losses and special outcomes, and a prominent **GIRA LA RUOTA** button.
+- Pressing the button disables it immediately, calls the trusted server function, then spins through several full turns and slows down until it stops on the exact slice returned by the server. Jackpot uses a golden confetti animation, x2 a celebratory one, positive results reuse the flying Birre/coin animation towards the balance, penalties use the loss treatment, and bankruptcy is dramatic but ironic. Reduced motion shows the result statically.
+- After the wheel stops, the page shows the outcome message, the exact Birre variation, the updated balance, the outcome probability at spin time and the remaining cooldown. When cooling down the wheel stays visible with the previous result and a disabled button.
+- Probabilities use `d(B) = 0,05 × max(0, 1 − B/1000)`, capped at 0,05 for negative balances: +50 is 7% + d(B), −50 is 15% − d(B), everything else stays fixed. `B` is the active monthly balance, including negative values; x0.5 rounds to the nearest integer and bankruptcy zeroes the balance.
+- The 24-hour cooldown, result generation, probability snapshot, balance change and ledger row are all owned by the database. There is no midnight reset and no client-supplied amount, probability or outcome. The spin history is owner-visible and append-only.

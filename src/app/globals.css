@@ -364,6 +364,50 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .wheel-result strong{font:800 16px var(--display);color:var(--ink)}
 @keyframes wheel-pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.wheel-result{animation:none}}
+
+/* Ruota della Fortuna — Home widget */
+.fortune-widget{min-height:178px;padding:15px;display:grid;align-content:center;justify-items:center;text-align:center;gap:8px;text-decoration:none;color:inherit;border:1px dashed var(--line);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease}
+.fortune-widget:hover{transform:translateY(-2px)}
+.fortune-widget:active{transform:translateY(1px)}
+.fortune-widget.is-available{border-style:solid;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold-pale),0 0 18px rgba(185,122,18,.28),var(--shadow)}
+.fortune-widget-art{position:relative;width:min(86px,100%);aspect-ratio:1;display:grid;place-items:center}
+.fortune-widget-art .play-motif{width:100%;height:100%;border-radius:50%;color:var(--gold-deep)}
+.fortune-widget.is-available .fortune-widget-art{animation:fortune-sway 4s ease-in-out infinite}
+.fortune-aura{position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(circle,rgba(243,223,169,.9) 0%,rgba(185,122,18,.22) 55%,transparent 72%);filter:blur(2px);animation:fortune-pulse 2.6s ease-in-out infinite}
+@keyframes fortune-pulse{0%,100%{transform:scale(.9);opacity:.45}50%{transform:scale(1.1);opacity:.92}}
+@keyframes fortune-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.fortune-widget-status{font:800 13px var(--display);color:var(--gold-deep)}
+.fortune-widget-note{font-size:10px;color:var(--muted);max-width:24ch;line-height:1.4}
+.fortune-countdown{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+@media(max-width:760px){.fortune-widget{min-height:162px;padding:12px 10px}.fortune-widget-note{font-size:9px}}
+
+/* Ruota della Fortuna — dedicated page */
+.fortune-intro{font-size:13px;color:var(--muted);margin:-4px 0 18px}
+.fortune-stage{display:grid;justify-items:center;gap:18px;margin-top:6px}
+.fortune-balance{display:grid;justify-items:center;gap:2px}
+.fortune-balance span{font-size:9px;letter-spacing:.12em;color:var(--muted)}
+.fortune-balance strong{font:800 26px var(--display);color:var(--gold-deep)}
+.fortune-wheel-wrap{position:relative;--fortune-wheel-size:min(330px,78vw);width:var(--fortune-wheel-size);aspect-ratio:1}
+.fortune-wheel{position:relative;width:100%;height:100%;border-radius:50%;border:5px solid var(--surface);box-shadow:0 0 0 2px var(--line),var(--shadow);overflow:hidden}
+.fortune-wheel-label{position:absolute;left:50%;top:50%;transform-origin:0 0;color:#fff7e8;font-size:clamp(8px,2.7vw,11px);font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap}
+.fortune-wheel-hub{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;background:var(--surface);border:2px solid var(--gold);box-shadow:var(--shadow)}
+.fortune-spin-button{min-width:230px;letter-spacing:.06em;font-size:13px}
+.fortune-hint{font-size:12px;color:var(--muted);text-align:center;margin:0}
+.fortune-result{max-width:430px;width:100%;display:grid;justify-items:center;gap:6px;padding:18px;text-align:center}
+.fortune-result strong{font:800 18px/1.25 var(--display)}
+.fortune-result-delta{font:800 25px/1 var(--display);color:var(--gold-deep)}
+.fortune-result.tone-negative .fortune-result-delta{color:var(--coral-deep)}
+.fortune-result.tone-gold{background-color:var(--gold-pale)}
+.fortune-result.tone-negative{background-color:var(--coral-pale)}
+.fortune-result-meta{font-size:10px;color:var(--muted)}
+.fortune-result-cooldown{font-size:11px;color:var(--muted);margin-top:4px}
+.fortune-result-cooldown strong{font:700 13px var(--mono);color:var(--ink)}
+.fortune-celebration{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;border-radius:50%}
+.fortune-celebration span{position:absolute;left:50%;top:46%;font-size:16px;color:var(--gold-deep);animation:fortune-confetti 1.7s ease-out forwards}
+.fortune-celebration.is-special span{color:var(--coral-deep)}
+@keyframes fortune-confetti{0%{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy) - 190px)) scale(1.15) rotate(240deg)}}
+@media(prefers-reduced-motion:reduce){.fortune-widget.is-available .fortune-widget-art,.fortune-aura,.fortune-celebration span{animation:none}.fortune-aura{opacity:.6}}
+
 .meme-template-preview{display:block;max-width:260px;max-height:260px;border-radius:14px;border:1px solid var(--line);margin:12px 0}
 .meme-form{display:grid;gap:10px;max-width:480px}
 .meme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:16px}

@@ -46,6 +46,7 @@ export const POINT_REASON_LABELS: Record<PointReason, string> = {
   bet_refund: "Rimborso Bet",
   bet_payout: "Vincita Bet",
   wheel_prize: "Premio Ruota",
+  wheel_fortune: "Ruota della Fortuna",
   wheel_reserve: "Posta Ruota trattenuta",
   wheel_refund: "Posta Ruota restituita",
   impostor_prize: "Premio Impostore",

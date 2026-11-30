@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Phase 4 is complete and Phase 5 implementation is done apart from launch and deferred on-device checks. Scoring, the four daily formats, weekly team challenges, the Bet/Wheel/Impostor games, the Christmas Secret Santa game, Intesa vincente, the all-time individual ranking, event QR check-in, and daily participation streaks are implemented. All five draw pools are seeded.
+**Status:** Phase 4 is complete and Phase 5 implementation is done apart from launch and deferred on-device checks. Scoring, the four daily formats, weekly team challenges, the Bet/Wheel/Impostor games, the Christmas Secret Santa game, Intesa vincente, the all-time individual ranking, event QR check-in, daily participation streaks, and the daily Ruota della Fortuna are implemented. All five draw pools are seeded.
 
 ## Immediate next step (Phase 5 — polish and launch)
 
@@ -80,6 +80,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Add automated multi-user bot QA (approved and implemented 26 November 2026; see [docs/QA_BOTS.md](QA_BOTS.md)).
 - [X] Animated Birre collection: a visual-only signed burst with the ledger reason, gains flying to Classifica with a coin chime, losses drifting down with a softer chime, reduced-motion fallback and one-time cold-start catch-up for offline movements including admin adjustments. No scoring or ledger changes.
 - [X] Group-visible daily participation streaks: current and best derived from all four daily formats, +50 newly credited Birre at every fifth consecutive day, idempotent on participation.
+- [X] Daily Ruota della Fortuna: Home widget replaces the `In arrivo` tile, dedicated `/ruota` page, ten server-assigned outcomes with balance-dependent progressive probabilities, 24-hour cooldown, auditable `wheel_fortune` ledger rows and result-specific animations.
 - [ ] Invite initial group and collect feedback.
 
 ### Planned: multi-user bot QA (approved 26 November 2026)
@@ -147,6 +148,7 @@ Operational facts learned while going live:
 - A tie in the weekly team competition does not change rewards: both teams receive their full accumulated points.
 - Decision (27 November 2026): on a cold start, after the branded splash and before the main app, show a weekly recap (finalized week's winner plus the new team assignments) and, after a closed monthly season, a season finale (final individual ranking plus permanent badges recorded in `season_badges`). There is no season team ranking. When both are pending, show the weekly recap first and the season finale after **Continua**, then enter the app. Each screen is recorded as viewed per member and period in a database table, so it never reappears. The cold-start gate and the shared screen shell are modular for future recap types. See `docs/FEATURES.md` §9 and `docs/DESIGN_SYSTEM.md` §8.
 - Permanent season badges become one reusable collectible medallion component derived from `season_badges` (position, month, Birre): tiered gold/silver/bronze/wood treatments and the existing month motifs, never new stored achievements. See `docs/DESIGN_SYSTEM.md` §8.
+- Decision (30 November 2026): the daily **Ruota della Fortuna** uses the **monthly season score** as its balance (not the all-time ledger total), allows negative balances, rounds x0.5 to the nearest integer (51 → 26), and is reachable only from the Home widget. Its cooldown is exactly 24 hours from the spin, with no midnight reset; the wheel's ten outcomes, probabilities, result and ledger row are server-owned. It is distinct from the multiplayer Wheel special game. See `docs/PRODUCT_SPEC.md` §7.8 and `docs/FEATURES.md` §11.
 - Decision (30 November 2026): **daily participation streaks** are a group-visible statistic, labelled **Serie attuale** and **Serie record** on the inspectable profile and on the owner's Profilo card. Any official action in a daily activity counts (poll vote, photo guess, challenge submission including pending/rejected, meme submission or vote); days with no drawn activity are skipped, days with an activity and no participation break the run, and today's open activity is not counted as missed. Streaks are derived from existing participation history, so no backfill is needed, and a removed/re-invited member starts fresh. Every fifth consecutive day pays 50 new Birre as a `streak_bonus` ledger row keyed to the activity, credited on participation with the animation firing immediately and no retroactive payments. Streaks never penalize inactivity. See `docs/PRODUCT_SPEC.md` §7.7 and `docs/FEATURES.md` §4.
 
 ### Still to do in Phase 0
