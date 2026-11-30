@@ -18,6 +18,7 @@ The Home dashboard should bring together:
 - **Group activity:** recent events, challenge completions, and other meaningful updates.
 - **Upcoming events:** the next dinners, nights out, parties, outings, and trips.
 - **Useful shortcuts:** create/propose an event, open a challenge, or view the rankings.
+- **Streak widget:** placed above the daily activity, it shows the current streak as a progress ring towards the next 50 🍺 reward (for example `3/5` with the days still missing). The ring fills at 5/5, then starts again at 1/5, and updates as soon as the member takes part in today's activity. A second, equally sized tile is intentionally left as a labelled placeholder (`In arrivo`) for a future widget.
 
 Home should prioritize actionable and time-sensitive information. It should not become a complex algorithmic feed. The exact visual hierarchy can be refined during design.
 
@@ -162,7 +163,7 @@ Profile personalization:
 - Members can set and edit a short personal bio.
 - Members can set and edit their display name. A display name is required during onboarding; bio and profile photo are optional.
 
-Keep the profile's default view simple and uncluttered. It should show the member's photo, display name, short bio, membership role (**Mastro Birraio, Salsicciaro Maggiore, or Bevitore Semplice**, stored as `creator`, `admin`, or `member`), current team, and a concise summary of current monthly Birre and ranking. Include a clearly labelled **Inspect profile** action that opens a separate detailed view.
+Keep the profile's default view simple and uncluttered. It should show the member's photo, display name, short bio, membership role (**Mastro Birraio, Salsicciaro Maggiore, or Bevitore Semplice**, stored as `creator`, `admin`, or `member`), current team, a concise summary of current monthly Birre and ranking (including the current/best streak), and the same **Partecipazione** panel available on the group inspect view. Include a clearly labelled **Inspect profile** action that opens a separate detailed view.
 
 On the member's own Profilo card, the role is a compact amber title badge rather than plain metadata. Toggling it expands a small panel below it with the motto for that role — **Mastro Birraio:** "Trasformo l’acqua in birra calda."; **Salsicciaro Maggiore:** "Da grandi salsicce derivano grandi responsabilità."; **Bevitore Semplice:** "Bevo, quindi sono." The badge is a disclosure only: it does not navigate or change any data.
 

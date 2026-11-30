@@ -139,6 +139,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .summary-strip{display:grid;grid-template-columns:1fr 1fr 1.15fr;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-bottom:21px;overflow:hidden}
 .summary-strip>div{min-height:98px;padding:17px 21px;display:grid;align-content:center;gap:1px;border-right:1px solid var(--line)}
 .summary-strip>div:last-child{border:0}.metric-label{font-size:9px}.metric-value{font-family:var(--display);font-size:27px;line-height:1.05;letter-spacing:-1px}.ordinal{font-size:17px}.muted,.score-unit{color:var(--muted);font-size:12px}.team-label{font-family:var(--display);font-size:21px;font-weight:800}.birre-text{color:var(--gold-deep)}.salsicce-text{color:var(--coral)}
+.streak-widget-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:21px}
+.streak-widget,.streak-placeholder{min-height:178px;padding:15px;display:grid;align-content:center;justify-items:center;text-align:center;gap:8px}
+.streak-widget>.eyebrow,.streak-placeholder>.eyebrow{color:var(--muted)}
+.streak-ring{position:relative;width:min(96px,100%);aspect-ratio:1;display:grid;place-items:center}
+.streak-ring-svg{width:100%;height:100%;overflow:visible}
+.streak-ring-track,.streak-ring-fill{fill:none;stroke-width:9}
+.streak-ring-track{stroke:var(--surface-sunk)}
+.streak-ring-fill{stroke:var(--gold);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray .3s ease}
+.streak-ring-value{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:1px;font-family:var(--display)}
+.streak-ring-value strong{font-size:clamp(22px,6vw,30px);line-height:1}
+.streak-ring-value>span{font-size:12px;color:var(--muted);margin-top:7px}
+.streak-widget-note{font-size:10px;color:var(--muted);margin:0;max-width:24ch;line-height:1.4}
+.streak-placeholder{border-style:dashed}
+@media(prefers-reduced-motion:reduce){.streak-ring-fill{transition:none}}
+@media(max-width:760px){.streak-widget-grid{gap:10px;margin-bottom:14px}.streak-widget,.streak-placeholder{min-height:162px;padding:12px 10px}.streak-widget-note{font-size:9px}}
 .daily-hero{display:grid;grid-template-columns:minmax(250px,.88fr) 1fr;min-height:290px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
 .daily-photo-art{position:relative;min-height:255px;overflow:hidden;background:#c9d8d2;isolation:isolate}
 .daily-photo-art:before{content:"";position:absolute;inset:0;background:linear-gradient(150deg,#d7e6dd 0%,#a8c2b7 45%,#b1c2a1 100%);z-index:-3}

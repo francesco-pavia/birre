@@ -60,6 +60,9 @@ async function signInAsMember(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Entra in Birre Calde" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
+  await expect(page.locator(".streak-widget")).toContainText("/5");
+  await expect(page.getByRole("img", { name: /Serie attuale/ })).toBeVisible();
+  await expect(page.locator(".streak-placeholder")).toContainText("IN ARRIVO");
   expect(
     (await page.locator(".bottom-nav-item > span:last-child").allTextContents()).map((s) => s.trim()),
   ).toEqual([
@@ -220,10 +223,14 @@ test("a member can open the ranking and their profile", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Movimenti Birre" })).toBeVisible();
   await expect(page.getByText("Nessun movimento ancora.")).toBeVisible();
   await expect(page.getByText("Ultimi 5 movimenti, visibili a tutti i membri del gruppo.")).toHaveCount(0);
+  await expect(page.locator(".profile-stats")).toContainText("Serie attuale / record");
+  await expect(page.locator(".settings-facts")).toContainText("Serie record");
 
   const profile = await page.goto("/profile");
   expect(profile?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Profilo", level: 1 })).toBeVisible();
+  await expect(page.locator(".profile-stats")).toContainText("Serie attuale / record");
+  await expect(page.locator(".settings-facts")).toContainText("Serie record");
 });
 
 test.describe("beer-glass page transition", () => {
@@ -254,6 +261,18 @@ test.describe("beer-glass page transition", () => {
       await expect(page.getByRole("heading", { name: tab.heading, level: 1 })).toBeVisible();
       await expect(overlay).toHaveCount(0, { timeout: 6000 });
     }
+  });
+
+  test("keeps the streak widget and its placeholder side by side", async ({ page }) => {
+    await signInAsMember(page);
+
+    const widget = await page.locator(".streak-widget").boundingBox();
+    const placeholder = await page.locator(".streak-placeholder").boundingBox();
+    expect(widget).not.toBeNull();
+    expect(placeholder).not.toBeNull();
+    expect(Math.abs((widget?.y ?? 0) - (placeholder?.y ?? 0))).toBeLessThan(2);
+    expect(widget?.width ?? 0).toBeGreaterThan(140);
+    expect(placeholder?.width ?? 0).toBeCloseTo(widget?.width ?? 0, 0);
   });
 
   test("blocks a second tap while the glass is filling", async ({ page }) => {

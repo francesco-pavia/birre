@@ -1,4 +1,5 @@
 import { signOutAction } from "@/app/(auth)/actions";
+import { ParticipationPanel } from "@/components/participation-panel";
 import { RoleBadge } from "@/components/role-badge";
 import { SeasonBadge } from "@/components/season-badge";
 import { SettingsLink } from "@/components/settings-link";
@@ -136,6 +137,8 @@ export default async function ProfilePage() {
           )}
 
         </section>
+
+        {ownProfile ? <ParticipationPanel participation={ownProfile.participation} /> : null}
 
         <section className="panel badge-panel">
           <SectionHeading eyebrow="STAGIONI" title="I tuoi distintivi" />

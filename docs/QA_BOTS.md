@@ -45,7 +45,7 @@ The helpers are in `e2e/harness/time.ts` and `e2e/harness/fixtures.ts`; the raw 
 - **Photo:** one guess per member, hidden month/year revealed only after close, 50 Birre for a correct guess including the submitter.
 - **Custom daily challenge:** submit, admin reject, resubmit, approve; reward read from the activity snapshot; no double payout.
 - **Make it Meme:** captions, anonymity while voting, no self-vote, 10 Birre per received vote, authors revealed only after close.
-- **Streak:** derived current/best across poll, photo, custom and meme participation, skipped days without an activity, a missed day resetting the current run, +50 `streak_bonus` on the fifth consecutive day, no duplicate bonus on a second close, no retroactive bonus, and both counters on the group and owner profiles.
+- **Streak:** derived current/best across poll, photo, custom and meme participation, skipped days without an activity, a missed day resetting the current run, +50 `streak_bonus` on the fifth consecutive day, no duplicate bonus on a second close, no retroactive bonus, both counters on the group and owner profiles, and the Home progress widget with its side-by-side mobile placeholder.
 - **Team challenges:** balanced Monday assignment, contributions summed per team, tie pays both teams, no contributions pays neither, within-team 200 points immediate, full team score credited to every assigned member.
 - **Bet:** odds from the live pool, changeable wager, one bettor besides the creator is enough to resolve, proportional split with remainder, explicit refund, 24-hour no-outcome auto-refund.
 - **Wheel:** creator opt-out path in setup, prize of 1–100 newly credited Birre, single winner, cancellation moves nothing.

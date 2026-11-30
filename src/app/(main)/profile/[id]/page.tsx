@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ParticipationPanel } from "@/components/participation-panel";
 import { RoleBadge } from "@/components/role-badge";
 import { SeasonBadge } from "@/components/season-badge";
 import { PageHeading, SectionHeading } from "@/components/ui";
@@ -68,6 +69,13 @@ export default async function InspectProfilePage({
               <strong>{profile.team ?? "—"}</strong>
               <span>Squadra questa settimana</span>
             </div>
+            <div>
+              <strong>
+                {formatDays(profile.participation.streak.current)} /{" "}
+                {formatDays(profile.participation.streak.best)}
+              </strong>
+              <span>Serie attuale / record</span>
+            </div>
           </div>
         </section>
 
@@ -94,34 +102,7 @@ export default async function InspectProfilePage({
           )}
         </section>
 
-        <section className="panel">
-          <SectionHeading eyebrow="GRUPPO" title="Partecipazione" />
-          <dl className="settings-facts">
-            <div>
-              <dt>Attività giornaliere</dt>
-              <dd>{profile.participation.daily}</dd>
-            </div>
-            <div>
-              <dt>Contributi di squadra approvati</dt>
-              <dd>{profile.participation.teamContributions}</dd>
-            </div>
-            <div>
-              <dt>Partite speciali</dt>
-              <dd>{profile.participation.games}</dd>
-            </div>
-            <div>
-              <dt>Serie attuale</dt>
-              <dd>{formatDays(profile.participation.streak.current)}</dd>
-            </div>
-            <div>
-              <dt>Serie record</dt>
-              <dd>{formatDays(profile.participation.streak.best)}</dd>
-            </div>
-          </dl>
-          <p className="muted privacy-note">
-            La cronologia completa delle Birre e l’email restano private.
-          </p>
-        </section>
+        <ParticipationPanel participation={profile.participation} />
 
         <section className="panel badge-panel">
           <SectionHeading eyebrow="STAGIONI" title="Distintivi" />
