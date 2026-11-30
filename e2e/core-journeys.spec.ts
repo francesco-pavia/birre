@@ -62,7 +62,7 @@ async function signInAsMember(page: Page): Promise<string> {
   await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
   await expect(page.locator(".streak-widget")).toContainText("/5");
   await expect(page.getByRole("img", { name: /Serie attuale/ })).toBeVisible();
-  await expect(page.locator(".streak-placeholder")).toContainText("IN ARRIVO");
+  await expect(page.locator(".fortune-widget")).toContainText("RUOTA DELLA FORTUNA");
   expect(
     (await page.locator(".bottom-nav-item > span:last-child").allTextContents()).map((s) => s.trim()),
   ).toEqual([
@@ -263,16 +263,16 @@ test.describe("beer-glass page transition", () => {
     }
   });
 
-  test("keeps the streak widget and its placeholder side by side", async ({ page }) => {
+  test("keeps the streak widget and the wheel widget side by side", async ({ page }) => {
     await signInAsMember(page);
 
     const widget = await page.locator(".streak-widget").boundingBox();
-    const placeholder = await page.locator(".streak-placeholder").boundingBox();
+    const fortune = await page.locator(".fortune-widget").boundingBox();
     expect(widget).not.toBeNull();
-    expect(placeholder).not.toBeNull();
-    expect(Math.abs((widget?.y ?? 0) - (placeholder?.y ?? 0))).toBeLessThan(2);
+    expect(fortune).not.toBeNull();
+    expect(Math.abs((widget?.y ?? 0) - (fortune?.y ?? 0))).toBeLessThan(2);
     expect(widget?.width ?? 0).toBeGreaterThan(140);
-    expect(placeholder?.width ?? 0).toBeCloseTo(widget?.width ?? 0, 0);
+    expect(fortune?.width ?? 0).toBeCloseTo(widget?.width ?? 0, 0);
   });
 
   test("blocks a second tap while the glass is filling", async ({ page }) => {

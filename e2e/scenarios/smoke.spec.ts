@@ -277,8 +277,6 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     const widget = page.locator(".fortune-widget");
     await expect(widget).toHaveClass(/is-available/);
     await expect(widget).toContainText("Giro disponibile!");
-    await expect(page.locator(".streak-placeholder")).toHaveCount(0);
-
     await widget.click();
     await expect(page).toHaveURL(/\/ruota$/);
     await expect(page.locator("h1")).toContainText("Ti senti fortunata");
