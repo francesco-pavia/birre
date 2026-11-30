@@ -12,6 +12,7 @@ import {
 } from "@/lib/fortune/format";
 import type { FortuneResult, FortuneSpin } from "@/lib/fortune/types";
 import { celebrateBirre } from "@/lib/ui/birre-reward";
+import { playSound, resumeSoundContext } from "@/lib/ui/sound-effects";
 
 const SEGMENT_ANGLE = 360 / FORTUNE_SEGMENTS.length;
 const FULL_TURNS = 6;
@@ -37,12 +38,10 @@ const CONFETTI = Array.from({ length: 16 }, (_, index) => ({
  */
 export function FortuneWheel({
   balance,
-  teamLabel,
   lastSpin,
   initiallyAvailable,
 }: {
   balance: number;
-  teamLabel: string | null;
   lastSpin: FortuneSpin | null;
   initiallyAvailable: boolean;
 }) {
@@ -58,16 +57,38 @@ export function FortuneWheel({
   const [celebrating, setCelebrating] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
   const pendingResult = useRef<FortuneResult | null>(null);
+  const spinning = useRef(false);
+  const tickTimer = useRef<number | null>(null);
+
+  function stopSpinSound() {
+    spinning.current = false;
+    if (tickTimer.current !== null) window.clearTimeout(tickTimer.current);
+    tickTimer.current = null;
+  }
+
+  /** Soft ratchet ticks that slow down with the wheel, governed by the master toggle. */
+  function queueSpinTick(elapsed: number) {
+    if (!spinning.current) return;
+    const delay = 90 + Math.min(1, elapsed / 4600) * 210;
+    tickTimer.current = window.setTimeout(() => {
+      if (!spinning.current) return;
+      playSound("spin");
+      queueSpinTick(elapsed + delay);
+    }, delay);
+  }
 
   function settle(value: FortuneResult) {
     if (!pendingResult.current) return;
     pendingResult.current = null;
+    stopSpinSound();
     setResult(value);
     setAnimating(false);
     setAvailable(false);
     setCelebrating(true);
     if (value.delta !== 0) celebrateBirre({ amount: value.delta, reason: "wheel_fortune" });
   }
+
+  useEffect(() => stopSpinSound, []);
 
   useEffect(() => {
     if (!celebrating) return;
@@ -111,20 +132,27 @@ export function FortuneWheel({
   function spin() {
     setError(null);
     setAnimating(true);
+    resumeSoundContext();
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (!reduced) {
+      spinning.current = true;
+      queueSpinTick(0);
+    }
     startTransition(async () => {
       const action = await spinFortuneWheel();
       if (action.status === "error") {
+        stopSpinSound();
         setError(action.message);
         setAnimating(false);
         return;
       }
       if (action.status !== "saved") {
+        stopSpinSound();
         setAnimating(false);
         return;
       }
 
       const value = action.result;
-      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
       if (reduced) {
         setRotation(targetAngle(value.segmentIndex));
         pendingResult.current = value;
@@ -139,12 +167,15 @@ export function FortuneWheel({
     });
   }
 
-  const gradient = `conic-gradient(${FORTUNE_SEGMENTS.map(
-    (segment, index) =>
-      `${SEGMENT_COLORS[segment.tone]} ${index * SEGMENT_ANGLE}deg ${
-        (index + 1) * SEGMENT_ANGLE
-      }deg`,
-  ).join(", ")})`;
+  // A narrow cream stop after each slice makes every outcome a clearly
+  // separated wedge instead of a continuous colour band.
+  const gap = 1.6;
+  const gradient = `conic-gradient(${FORTUNE_SEGMENTS.map((segment, index) => {
+    const start = index * SEGMENT_ANGLE;
+    const end = (index + 1) * SEGMENT_ANGLE;
+    const boundary = (end - gap).toFixed(1);
+    return `${SEGMENT_COLORS[segment.tone]} ${start}deg ${boundary}deg, var(--surface) ${boundary}deg ${end}deg`;
+  }).join(", ")})`;
 
   const tone = result
     ? (FORTUNE_SEGMENTS.find((segment) => segment.outcome === result.outcome)?.tone ?? "special")
@@ -158,7 +189,7 @@ export function FortuneWheel({
   return (
     <div className="fortune-stage">
       <div className="fortune-balance" aria-live="polite">
-        <span>IL TUO SALDO · QUESTO MESE</span>
+        <span>IL TUO SALDO</span>
         <strong>{result && celebrating ? result.balanceAfter : balance} 🍺</strong>
       </div>
 
@@ -252,10 +283,7 @@ export function FortuneWheel({
           )}
         </section>
       ) : (
-        <p className="fortune-hint">
-          {teamLabel ? `Squadra: ${teamLabel}. ` : ""}
-          Un giro ogni 24 ore. La fortuna decide, tu devi solo girare.
-        </p>
+        <p className="fortune-hint">Il Fato decide, tu devi solo spinnare.</p>
       )}
 
       {error ? (

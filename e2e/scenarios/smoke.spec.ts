@@ -267,9 +267,10 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
 
   test("the Home widget opens the wheel and keeps its state after a refresh", async ({ page }: { page: Page }) => {
     const member = harness.members[0];
+    // Visual order: gains alternate with losses/special outcomes.
     const outcomes = [
-      "double", "jackpot", "plus50", "plus25", "plus10",
-      "minus10", "minus25", "minus50", "half", "bankrupt",
+      "double", "minus10", "plus50", "minus25", "jackpot",
+      "minus50", "plus25", "half", "plus10", "bankrupt",
     ];
 
     await signInBotPage(page, member, harness.db);

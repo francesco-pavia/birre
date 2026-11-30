@@ -8,17 +8,17 @@ export type FortuneSegment = {
   tone: FortuneTone;
 };
 
-/** Visual order must match private.fortune_segment() in the database. */
+/** Gains alternate with losses/special slices, matching the database order. */
 export const FORTUNE_SEGMENTS: FortuneSegment[] = [
   { outcome: "double", label: "x2", tone: "gold" },
-  { outcome: "jackpot", label: "+200 🍺", tone: "gold" },
-  { outcome: "plus50", label: "+50 🍺", tone: "positive" },
-  { outcome: "plus25", label: "+25 🍺", tone: "positive" },
-  { outcome: "plus10", label: "+10 🍺", tone: "positive" },
   { outcome: "minus10", label: "−10 🍺", tone: "negative" },
+  { outcome: "plus50", label: "+50 🍺", tone: "positive" },
   { outcome: "minus25", label: "−25 🍺", tone: "negative" },
+  { outcome: "jackpot", label: "+200 🍺", tone: "gold" },
   { outcome: "minus50", label: "−50 🍺", tone: "negative" },
+  { outcome: "plus25", label: "+25 🍺", tone: "positive" },
   { outcome: "half", label: "x0.5", tone: "special" },
+  { outcome: "plus10", label: "+10 🍺", tone: "positive" },
   { outcome: "bankrupt", label: "Bancarotta", tone: "special" },
 ];
 

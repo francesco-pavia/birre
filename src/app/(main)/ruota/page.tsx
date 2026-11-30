@@ -18,7 +18,6 @@ export default async function FortunePage() {
       <p className="fortune-intro">Un giro ogni 24 ore. Audentes (S)Fortuna iuvat!</p>
       <FortuneWheel
         balance={fortune.balance}
-        teamLabel={fortune.teamLabel}
         lastSpin={fortune.lastSpin}
         initiallyAvailable={!isFortuneCoolingDown(fortune.lastSpin?.nextSpinAt ?? null)}
       />

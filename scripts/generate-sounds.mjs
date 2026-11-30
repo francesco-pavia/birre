@@ -1,6 +1,7 @@
 /**
- * Generates the four UI sound effects: a soft neutral tick, a cheerful bell,
- * a coin chime for Birre gains and a soft descending chime for losses. No
+ * Generates the five UI sound effects: a soft neutral tick, a cheerful bell,
+ * a coin chime for Birre gains, a soft descending chime for losses and a
+ * ratchet tick while the wheel spins. No
  * dependencies and no external
  * audio sources: the output is deterministic, dependency-free PCM WAV that can
  * be committed with the app.
@@ -126,6 +127,20 @@ function loss() {
   });
 }
 
+/** Short wooden ratchet tick, repeated with a slowing rhythm during a spin. */
+function spin() {
+  let hpInput = 0;
+  let hpOutput = 0;
+  return generate(0.09, (time) => {
+    const raw = noise();
+    hpOutput = highPass(hpInput, hpOutput, raw, 2400);
+    hpInput = raw;
+    const scratch = hpOutput * Math.exp(-time / 0.014) * 0.28;
+    const body = Math.sin(2 * Math.PI * 520 * time) * Math.exp(-time / 0.02) * 0.18;
+    return (body + scratch) * Math.min(1, time / 0.001);
+  });
+}
+
 function writeWav(name, samples) {
   const bytes = Buffer.alloc(44 + samples.length * 2);
   bytes.write("RIFF", 0);
@@ -154,3 +169,4 @@ writeWav("click", click());
 writeWav("achievement", achievement());
 writeWav("coin", coin());
 writeWav("loss", loss());
+writeWav("spin", spin());

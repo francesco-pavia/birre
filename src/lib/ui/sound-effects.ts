@@ -1,17 +1,18 @@
 /**
  * Centralized UI sounds: a short soft tick for nearly everything, a cheerful
  * bell for recap continuation and the season insignia, a coin chime for Birre
- * gains and a softer descending chime for Birre losses. Assets are decoded once.
- * No background music lives here.
+ * gains, a softer descending chime for Birre losses and a ratchet tick while
+ * the wheel spins. Assets are decoded once. No background music lives here.
  */
 
-export type SoundEffect = "click" | "achievement" | "coin" | "loss";
+export type SoundEffect = "click" | "achievement" | "coin" | "loss" | "spin";
 
 const SOURCES: Record<SoundEffect, string> = {
   click: "/sounds/click.wav",
   achievement: "/sounds/achievement.wav",
   coin: "/sounds/coin.wav",
   loss: "/sounds/loss.wav",
+  spin: "/sounds/spin.wav",
 };
 
 const EFFECTS = Object.keys(SOURCES) as SoundEffect[];
@@ -22,6 +23,7 @@ const THROTTLE_MS: Record<SoundEffect, number> = {
   achievement: 600,
   coin: 60,
   loss: 60,
+  spin: 70,
 };
 
 const ENABLED_KEY = "birre-sound-effects";

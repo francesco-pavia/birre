@@ -192,6 +192,18 @@ select is(private.fortune_delta(0, 'bankrupt'), 0::bigint, 'bankruptcy at zero m
 select is(private.fortune_delta(0, 'jackpot'), 200::bigint, 'jackpot adds 200');
 select is(private.fortune_delta(500, 'minus50'), -50::bigint, 'fixed penalties are unchanged');
 
+-- Visual order alternates gains with losses/special slices.
+select is(private.fortune_segment('double'), 0, 'x2 is the first slice');
+select is(private.fortune_segment('minus10'), 1, 'a loss follows x2');
+select is(private.fortune_segment('plus50'), 2, 'a gain follows the loss');
+select is(private.fortune_segment('minus25'), 3, 'losses stay interleaved');
+select is(private.fortune_segment('jackpot'), 4, 'jackpot keeps a gain slot');
+select is(private.fortune_segment('minus50'), 5, 'the largest fixed loss is between gains');
+select is(private.fortune_segment('plus25'), 6, 'gains continue alternating');
+select is(private.fortune_segment('half'), 7, 'x0.5 occupies a special slot');
+select is(private.fortune_segment('plus10'), 8, 'the last gain comes before bankruptcy');
+select is(private.fortune_segment('bankrupt'), 9, 'bankruptcy closes the wheel');
+
 -- ---------------------------------------------------------------------------
 -- A real spin: server result, ledger row, and cooldown
 -- ---------------------------------------------------------------------------
