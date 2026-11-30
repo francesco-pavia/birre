@@ -19,15 +19,13 @@ export default async function MainLayout({ children }: Readonly<{ children: Reac
     getMyLedger(10),
   ]);
 
-  const streakBonusTotal = recentAwards
-    .filter((award) => award.reason === "streak_bonus")
-    .reduce((total, award) => total + award.amount, 0);
+  const latestStreakBonus = recentAwards.find((award) => award.reason === "streak_bonus");
 
   return (
     <>
       <LiveRefresh />
       <RecapGate recaps={recaps} />
-      <StreakRewardWatcher total={streakBonusTotal} />
+      <StreakRewardWatcher latestBonusId={latestStreakBonus?.id ?? null} />
       <RewardAnimationLayer recentAwards={recentAwards} />
       <AppShell
         member={{

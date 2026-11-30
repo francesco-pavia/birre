@@ -1,13 +1,24 @@
 "use client";
 
-import { useBirreReward } from "@/lib/ui/birre-reward";
+import { useEffect, useRef } from "react";
+
+import { celebrateBirre } from "@/lib/ui/birre-reward";
 
 /**
- * Watches the member's recent streak bonuses. The birth of a new 50 Birre row
- * announces the reward to the shared animation layer; the first render stays
- * silent so hydration and unchanged refreshes do not replay it.
+ * Watches the newest streak bonus. The first render stays silent; any later
+ * bonus announces a 50 Birre gain to the shared animation layer. Watching the
+ * id (not a sum) keeps the trigger correct when older rows leave the ledger
+ * window fetched by the layout.
  */
-export function StreakRewardWatcher({ total }: { total: number }) {
-  useBirreReward(total, "streak_bonus");
+export function StreakRewardWatcher({ latestBonusId }: { latestBonusId: string | null }) {
+  const previous = useRef(latestBonusId);
+
+  useEffect(() => {
+    const last = previous.current;
+    previous.current = latestBonusId;
+    if (last === null || latestBonusId === null || latestBonusId === last) return;
+    celebrateBirre({ amount: 50, reason: "streak_bonus" });
+  }, [latestBonusId]);
+
   return null;
 }
