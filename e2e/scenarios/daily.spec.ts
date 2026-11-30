@@ -366,10 +366,11 @@ test.describe("daily activities", { tag: "@deep" }, () => {
     });
     expect(vote.error).toBeNull();
 
-    await closeDueActivity(harness.raw, harness.adminBot);
-
+    // The fifth participation credits the bonus immediately, before close.
     const rows = await ledger(harness.db, member.id);
     expect(sumReason(rows, "streak_bonus")).toBe(50);
+
+    await closeDueActivity(harness.raw, harness.adminBot);
 
     await signInBotPage(page, member, harness.db);
     await page.goto("/profile");

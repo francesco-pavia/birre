@@ -146,7 +146,7 @@ The season that receives a weekly team reward is determined by the date on which
 - Any official participation in the day's activity counts: a poll vote (changing it still counts once), a photo-date guess (correct or not), a daily challenge submission (pending or rejected included), and a meme submission or vote.
 - Streak days use `Europe/Zurich` dates. A day with no drawn activity is skipped and does not break the run. A day with an activity but no participation ends the current run, while today's still-open activity is not treated as missed.
 - The current streak is the latest run and the best streak is the longest recorded run. Both are derived from existing participation data, so historical activity is included without a backfill.
-- Every fifth consecutive day (5, 10, 15, …) pays **50 🍺** on top of the activity's own reward. The award is finalized when the activity closes, written to the ledger as `streak_bonus` for that activity, and cannot be duplicated by retries. No bonus is paid retroactively for activities already closed when this rule took effect.
+- Every fifth consecutive day (5, 10, 15, …) pays **50 🍺** on top of the activity's own reward. The award is written to the ledger as `streak_bonus` as soon as that participation is recorded, appears immediately in the Birre movements and triggers the earned-Birre animation, and cannot be duplicated by retries or activity close. No bonus is paid retroactively for activities already completed when this rule took effect.
 - A removed and re-invited member starts a new streak from the new membership start date.
 - Streaks are rewarding only: a broken run never deducts Birre, removes badges, or shames anybody.
 

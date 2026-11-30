@@ -2,6 +2,7 @@ import { AppShell } from "@/components/app-shell";
 import { LiveRefresh } from "@/components/live-refresh";
 import { RecapGate } from "@/components/recap/recap-gate";
 import { RewardAnimationLayer } from "@/components/reward-animation-layer";
+import { StreakRewardWatcher } from "@/components/streak-reward-watcher";
 import { isAdminRole } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/identity";
 import { getNavNotificationCounts } from "@/lib/notifications/in-app";
@@ -18,10 +19,15 @@ export default async function MainLayout({ children }: Readonly<{ children: Reac
     getMyLedger(10),
   ]);
 
+  const streakBonusTotal = recentAwards
+    .filter((award) => award.reason === "streak_bonus")
+    .reduce((total, award) => total + award.amount, 0);
+
   return (
     <>
       <LiveRefresh />
       <RecapGate recaps={recaps} />
+      <StreakRewardWatcher total={streakBonusTotal} />
       <RewardAnimationLayer recentAwards={recentAwards} />
       <AppShell
         member={{

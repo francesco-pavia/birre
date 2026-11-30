@@ -163,8 +163,20 @@ select is(
   'already-closed days never pay a retroactive bonus'
 );
 
+-- The trigger pays the bonus on the fifth participation, before the close.
+select public.test_streak_activity(
+  public.test_streak_day(4), 'poll', '22222222-2222-2222-2222-222222222222', false
+);
+
+select is(
+  (select count(*)::integer from public.point_transactions
+   where user_id = '22222222-2222-2222-2222-222222222222' and reason = 'streak_bonus'),
+  1,
+  'the bonus is credited as soon as the streak reaches five'
+);
+
 select private.close_daily_activity(
-  public.test_streak_activity(public.test_streak_day(4), 'poll', '22222222-2222-2222-2222-222222222222', false)
+  (select id from public.daily_activities where activity_date = public.test_streak_day(4))
 );
 
 select is(
