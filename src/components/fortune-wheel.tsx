@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 
 import { spinFortuneWheel } from "@/lib/fortune/actions";
 import {
@@ -60,11 +60,11 @@ export function FortuneWheel({
   const spinning = useRef(false);
   const tickTimer = useRef<number | null>(null);
 
-  function stopSpinSound() {
+  const stopSpinSound = useCallback(() => {
     spinning.current = false;
     if (tickTimer.current !== null) window.clearTimeout(tickTimer.current);
     tickTimer.current = null;
-  }
+  }, []);
 
   /** Soft ratchet ticks that slow down with the wheel, governed by the master toggle. */
   function queueSpinTick(elapsed: number) {
@@ -77,18 +77,21 @@ export function FortuneWheel({
     }, delay);
   }
 
-  function settle(value: FortuneResult) {
-    if (!pendingResult.current) return;
-    pendingResult.current = null;
-    stopSpinSound();
-    setResult(value);
-    setAnimating(false);
-    setAvailable(false);
-    setCelebrating(true);
-    if (value.delta !== 0) celebrateBirre({ amount: value.delta, reason: "wheel_fortune" });
-  }
+  const settle = useCallback(
+    (value: FortuneResult) => {
+      if (!pendingResult.current) return;
+      pendingResult.current = null;
+      stopSpinSound();
+      setResult(value);
+      setAnimating(false);
+      setAvailable(false);
+      setCelebrating(true);
+      if (value.delta !== 0) celebrateBirre({ amount: value.delta, reason: "wheel_fortune" });
+    },
+    [stopSpinSound],
+  );
 
-  useEffect(() => stopSpinSound, []);
+  useEffect(() => stopSpinSound, [stopSpinSound]);
 
   useEffect(() => {
     if (!celebrating) return;
@@ -102,7 +105,7 @@ export function FortuneWheel({
       if (pendingResult.current) settle(pendingResult.current);
     }, 5400);
     return () => window.clearTimeout(timer);
-  }, [animating]);
+  }, [animating, settle]);
 
   useEffect(() => {
     const nextSpinAt = result?.nextSpinAt ?? null;
