@@ -307,6 +307,15 @@ test.describe("daily activities", { tag: "@deep" }, () => {
       return date.toISOString().slice(0, 10);
     };
 
+    // A retry reuses the same dates, so clear this scenario's past activities
+    // first. Cascading deletes remove their participations too.
+    const cleanup = await harness.raw
+      .from("daily_activities")
+      .delete()
+      .in("activity_date", [1, 2, 3, 4].map(pastDay))
+      .like("title", "QA serie %");
+    expect(cleanup.error).toBeNull();
+
     // One pool entry is enough for the four historical activities.
     const entry = await harness.db
       .from("daily_pool_entries")
@@ -368,7 +377,12 @@ test.describe("daily activities", { tag: "@deep" }, () => {
     await expect(page.getByText("Serie attuale / record")).toBeVisible();
 
     await page.goto(`/profile/${member.id}`);
-    await expect(page.getByText("Serie attuale")).toBeVisible();
-    await expect(page.getByText("Serie record")).toBeVisible();
+    await expect(page.locator(".profile-stats")).toContainText("Serie attuale / record");
+    await expect(
+      page.locator(".settings-facts").getByText("Serie attuale", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.locator(".settings-facts").getByText("Serie record", { exact: true }),
+    ).toBeVisible();
   });
 });
