@@ -222,7 +222,10 @@ export function FortuneWheel({
                 key={segment.outcome}
                 style={
                   {
-                    transform: `rotate(${angle}deg) translateY(calc(var(--fortune-wheel-size) * -0.36)) rotate(${-angle}deg)`,
+                    // Rotate the radial direction, move to the slice centre,
+                    // counter-rotate the text, then centre the label on that
+                    // point (its top-left corner starts at the wheel centre).
+                    transform: `rotate(${angle}deg) translateY(calc(var(--fortune-wheel-size) * -0.36)) rotate(${-angle}deg) translate(-50%, -50%)`,
                   } as CSSProperties
                 }
               >
