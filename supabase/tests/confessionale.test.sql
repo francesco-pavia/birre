@@ -111,6 +111,14 @@ select lives_ok(
   $$select public.create_confession('Confessione di prova')$$,
   'an active member publishes an anonymous confession'
 );
+
+-- Direct table assertions run as the test owner: clients have no SELECT grant.
+reset role;
+select set_config(
+  'test.conf_id',
+  (select id::text from public.confession_games where text = 'Confessione di prova'),
+  false
+);
 select is(
   (select count(*)::int from public.confession_games where text = 'Confessione di prova'),
   1,
@@ -127,6 +135,8 @@ select is(
   0,
   'publishing moves no Birre'
 );
+
+set local role authenticated;
 select throws_ok(
   $$select public.create_confession('ab')$$,
   '22023', null, 'a too short confession is rejected'
@@ -143,28 +153,27 @@ set local role authenticated;
 
 select is(
   (select public.submit_confession_guess(
-     (select id from public.confession_games where text = 'Confessione di prova'),
+     current_setting('test.conf_id')::uuid,
      '73000000-0000-0000-0000-000000000004'::uuid)),
   jsonb_build_object('correct', false, 'authorId', null),
   'a wrong guess gets an immediate answer without the author'
 );
 select throws_ok(
   $$select public.submit_confession_guess(
-     (select id from public.confession_games where text = 'Confessione di prova'),
+     current_setting('test.conf_id')::uuid,
      '73000000-0000-0000-0000-000000000001'::uuid)$$,
   '22023', null, 'a member has only one attempt'
 );
 select throws_ok(
   $$select public.submit_confession_guess(
-     (select id from public.confession_games where text = 'Confessione di prova'),
+     current_setting('test.conf_id')::uuid,
      '73000000-0000-0000-0000-000000000002'::uuid)$$,
   '22023', null, 'a member cannot guess themselves'
 );
 select ok(
   (select (game->>'confessionAuthorId') is null
      from jsonb_array_elements(public.get_my_games()) game
-    where game->>'id' = (select id::text from public.confession_games
-                          where text = 'Confessione di prova')),
+    where game->>'id' = current_setting('test.conf_id')),
   'the wrong guesser does not see the author in the read model'
 );
 select is(
@@ -186,22 +195,21 @@ set local role authenticated;
 
 select is(
   (select public.submit_confession_guess(
-     (select id from public.confession_games where text = 'Confessione di prova'),
+     current_setting('test.conf_id')::uuid,
      '73000000-0000-0000-0000-000000000001'::uuid)),
   jsonb_build_object('correct', true, 'authorId', '73000000-0000-0000-0000-000000000001'),
   'a correct guess reveals the author to that guesser only'
 );
 select throws_ok(
   $$select public.submit_confession_guess(
-     (select id from public.confession_games where text = 'Confessione di prova'),
+     current_setting('test.conf_id')::uuid,
      '73000000-0000-0000-0000-000000000001'::uuid)$$,
   '22023', null, 'a correct guesser cannot submit a second attempt'
 );
 select ok(
   (select game->>'confessionAuthorId' = '73000000-0000-0000-0000-000000000001'
      from jsonb_array_elements(public.get_my_games()) game
-    where game->>'id' = (select id::text from public.confession_games
-                          where text = 'Confessione di prova')),
+    where game->>'id' = current_setting('test.conf_id')),
   'the correct guesser keeps seeing the author after the answer'
 );
 select is(
@@ -229,15 +237,14 @@ select public.test_conf_claims('73000000-0000-0000-0000-000000000001', 'conf-cre
 set local role authenticated;
 select throws_ok(
   $$select public.submit_confession_guess(
-     (select id from public.confession_games where text = 'Confessione di prova'),
+     current_setting('test.conf_id')::uuid,
      '73000000-0000-0000-0000-000000000002'::uuid)$$,
   '22023', null, 'the author cannot guess their own confession'
 );
 select ok(
   (select game->>'confessionAuthorId' = '73000000-0000-0000-0000-000000000001'
      from jsonb_array_elements(public.get_my_games()) game
-    where game->>'id' = (select id::text from public.confession_games
-                          where text = 'Confessione di prova')),
+    where game->>'id' = current_setting('test.conf_id')),
   'the author always sees their own confession'
 );
 reset role;
@@ -246,7 +253,7 @@ select public.test_conf_claims('73000000-0000-0000-0000-000000000002', 'conf-wro
 set local role authenticated;
 select throws_ok(
   $$select public.close_confession(
-     (select id from public.confession_games where text = 'Confessione di prova'))$$,
+     current_setting('test.conf_id')::uuid)$$,
   '42501', null, 'only the author can close a confession'
 );
 reset role;
@@ -255,7 +262,7 @@ select public.test_conf_claims('73000000-0000-0000-0000-000000000001', 'conf-cre
 set local role authenticated;
 select lives_ok(
   $$select public.close_confession(
-     (select id from public.confession_games where text = 'Confessione di prova'))$$,
+     current_setting('test.conf_id')::uuid)$$,
   'the author closes the confession early'
 );
 reset role;
@@ -264,15 +271,14 @@ select public.test_conf_claims('73000000-0000-0000-0000-000000000004', 'conf-oth
 set local role authenticated;
 select throws_ok(
   $$select public.submit_confession_guess(
-     (select id from public.confession_games where text = 'Confessione di prova'),
+     current_setting('test.conf_id')::uuid,
      '73000000-0000-0000-0000-000000000001'::uuid)$$,
   '22023', null, 'no guesses are accepted after an early close'
 );
 select ok(
   (select (game->>'confessionAuthorId') is null
      from jsonb_array_elements(public.get_my_games()) game
-    where game->>'id' = (select id::text from public.confession_games
-                          where text = 'Confessione di prova')),
+    where game->>'id' = current_setting('test.conf_id')),
   'a member who did not guess never sees the author after close'
 );
 reset role;
