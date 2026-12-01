@@ -25,7 +25,6 @@ create table public.confession_games (
   closes_at timestamptz not null,
   closed_at timestamptz,
   constraint confession_games_text check (char_length(btrim(text)) between 3 and 500),
-  constraint confession_games_window check (closes_at > created_at),
   constraint confession_games_closed_at check (
     (status = 'open' and closed_at is null)
     or (status = 'closed' and closed_at is not null)
