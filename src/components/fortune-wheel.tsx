@@ -277,9 +277,6 @@ export function FortuneWheel({
               : `${result.delta > 0 ? "+" : ""}${result.delta} 🍺`}
           </span>
           <span className="fortune-result-balance">Saldo aggiornato: {result.balanceAfter} 🍺</span>
-          <span className="fortune-result-meta">
-            Probabilità del risultato: {(result.probability * 100).toFixed(1).replace(".", ",")}%
-          </span>
           {!available ? (
             <span className="fortune-result-cooldown">
               Prossimo giro tra <strong className="fortune-countdown">{formatCooldown(remaining ?? 0)}</strong>
