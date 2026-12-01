@@ -141,22 +141,17 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
     <>
       <circle
         cx="12"
-        cy="10"
-        r="7.1"
+        cy="10.2"
+        r="7.4"
         style={{ fill: "var(--surface)", stroke: "var(--gold-deep)" }}
       />
-      <path d="M8 7.5c.9-.9 2.1-1 3.1-.3M12.9 7.2c1-.7 2.2-.6 3.1.3" />
-      <ellipse cx="9.5" cy="9.4" rx="0.9" ry="1.2" style={{ fill: "var(--ink)", stroke: "none" }} />
-      <ellipse cx="14.5" cy="9.4" rx="0.9" ry="1.2" style={{ fill: "var(--ink)", stroke: "none" }} />
+      <path d="M8.3 7.6c.8-.8 1.9-.9 2.8-.2M12.9 7.4c.9-.7 2-.6 2.8.2" />
+      <ellipse cx="9.6" cy="9.4" rx="0.85" ry="1.1" style={{ fill: "var(--ink)", stroke: "none" }} />
+      <ellipse cx="14.4" cy="9.4" rx="0.85" ry="1.1" style={{ fill: "var(--ink)", stroke: "none" }} />
       <path
-        d="M5.9 19.2a6.1 6.1 0 0 1 12.2 0z"
-        style={{ fill: "var(--gold)", stroke: "var(--gold-deep)" }}
+        d="M11.1 13.5l1.8 1.8M12.9 13.5l-1.8 1.8"
+        style={{ stroke: "var(--gold-deep)", strokeWidth: 1.6 }}
       />
-      <path
-        d="M7.9 15.2v-2M10.1 14.7v-2.7M12.3 14.7v-2.9M14.5 15.2v-2"
-        style={{ stroke: "var(--gold-deep)" }}
-      />
-      <path d="M5.9 18.1c1-1.4 2.3-2.1 3.9-2.1" style={{ stroke: "var(--gold-deep)" }} />
     </>
   ),
   head_to_head: (
