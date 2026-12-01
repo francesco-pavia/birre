@@ -36,9 +36,6 @@ export function ParticipationPanel({ participation }: { participation: Participa
           <dd>{formatDays(participation.streak.best)}</dd>
         </div>
       </dl>
-      <p className="muted privacy-note">
-        La cronologia completa delle Birre e l’email restano private.
-      </p>
     </section>
   );
 }

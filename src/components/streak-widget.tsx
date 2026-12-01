@@ -39,6 +39,7 @@ export function StreakWidget({ current }: { current: number }) {
           <span>/{TARGET}</span>
         </span>
       </div>
+      <strong className="streak-widget-status">{formatDays(current)} di fila!</strong>
       <p className="streak-widget-note">{note}</p>
     </section>
   );
