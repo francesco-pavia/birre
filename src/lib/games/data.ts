@@ -35,6 +35,11 @@ export type GameView = {
   myGuess: string | null;
   santaRegistered: number;
   santaAssignmentsReady: boolean;
+  confessionText: string | null;
+  confessionAuthorId: string | null;
+  confessionGuessCorrect: boolean;
+  confessionWinners: string[];
+  confessionAttempts: number;
 };
 
 export type BetOdd = {
@@ -158,7 +163,8 @@ function parseGame(value: Json): GameView | null {
       kind !== "wheel" &&
       kind !== "impostor" &&
       kind !== "secret_santa" &&
-      kind !== "intesa_vincente") ||
+      kind !== "intesa_vincente" &&
+      kind !== "confessionale") ||
     !status ||
     !["inviting", "active", "closed", "finished", "cancelled", "voided"].includes(status)
   ) {
@@ -209,6 +215,13 @@ function parseGame(value: Json): GameView | null {
     myGuess: text(row.myGuess),
     santaRegistered: num(row.santaRegistered) ?? 0,
     santaAssignmentsReady: bool(row.santaAssignmentsReady),
+    confessionText: text(row.confessionText),
+    confessionAuthorId: text(row.confessionAuthorId),
+    confessionGuessCorrect: bool(row.confessionGuessCorrect),
+    confessionWinners: Array.isArray(row.confessionWinners)
+      ? row.confessionWinners.filter((id): id is string => typeof id === "string")
+      : [],
+    confessionAttempts: num(row.confessionAttempts) ?? 0,
   };
 }
 

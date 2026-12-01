@@ -528,3 +528,83 @@ export async function submitIntesaResult(
   refresh();
   return OK("Risposta registrata.");
 }
+
+export async function createConfession(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const text = String(formData.get("text") ?? "").trim();
+
+  if (text.length < 3 || text.length > 500) {
+    return FAIL("La confessione deve avere tra 3 e 500 caratteri.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_confession", { p_text: text });
+
+  if (error) return fail(error, "Non siamo riusciti a pubblicare la confessione.");
+
+  refresh();
+  return OK("Confessione pubblicata in anonimo. Si chiude tra sette giorni.");
+}
+
+export async function submitConfessionGuess(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  const target = String(formData.get("target") ?? "");
+
+  if (!gameId || !target) return FAIL("Indovinello non valido.");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("submit_confession_guess", {
+    p_game_id: gameId,
+    p_target: target,
+  });
+
+  if (error) {
+    if (error.message.includes("Already guessed")) {
+      return FAIL("Hai già fatto un tentativo: non puoi indovinare di nuovo.");
+    }
+    if (error.message.includes("Confession closed")) {
+      return FAIL("Questa confessione è chiusa.");
+    }
+    if (error.message.includes("The author cannot guess")) {
+      return FAIL("Non puoi indovinare la tua confessione.");
+    }
+    if (error.message.includes("Invalid target")) {
+      return FAIL("Scegli un altro membro del gruppo.");
+    }
+    return fail(error, "Non siamo riusciti a registrare il tuo indovinello.");
+  }
+
+  refresh();
+  const result = data as { correct?: boolean } | null;
+  return result?.correct
+    ? OK("Esatto! Hai guadagnato 25 🍺.")
+    : OK("Sbagliato. L’autore resta segreto.");
+}
+
+export async function closeConfession(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const gameId = String(formData.get("game_id") ?? "");
+  if (!gameId) return FAIL("Confessione non valida.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("close_confession", { p_game_id: gameId });
+
+  if (error) {
+    return fail(
+      error,
+      error.message.includes("Only the author")
+        ? "Solo chi ha pubblicato la confessione può chiuderla."
+        : "Non siamo riusciti a chiudere la confessione.",
+    );
+  }
+
+  refresh();
+  return OK("Confessione chiusa: nessun nuovo tentativo è possibile.");
+}

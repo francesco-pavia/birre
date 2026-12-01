@@ -13,7 +13,13 @@ export type ChallengeForm = "numeric" | "task";
 export type ChallengeEvidence = "numeric_result" | "proof";
 export type ChallengeReviewStatus = "pending" | "approved" | "rejected";
 export type TeamChallengeType = "head_to_head" | "within_team";
-export type GameKind = "bet" | "wheel" | "impostor" | "secret_santa" | "intesa_vincente";
+export type GameKind =
+  | "bet"
+  | "wheel"
+  | "impostor"
+  | "secret_santa"
+  | "intesa_vincente"
+  | "confessionale";
 export type GameStatus =
   | "inviting"
   | "active"
@@ -55,6 +61,7 @@ export type PointReason =
   | "impostor_refund"
   | "secret_santa_prize"
   | "intesa_vincente_prize"
+  | "confessionale_prize"
   | "event_checkin"
   | "event_checkin_organizer"
   | "admin_adjustment"
@@ -956,6 +963,48 @@ export type Database = {
         Update: { target_id?: string; updated_at?: string };
         Relationships: [];
       };
+      confession_games: {
+        Row: {
+          id: string;
+          author_id: string;
+          text: string;
+          status: string;
+          created_at: string;
+          closes_at: string;
+          closed_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          author_id: string;
+          text: string;
+          status?: string;
+          created_at?: string;
+          closes_at: string;
+          closed_at?: string | null;
+        };
+        Update: { text?: string; status?: string; closes_at?: string; closed_at?: string | null };
+        Relationships: [];
+      };
+      confession_guesses: {
+        Row: {
+          id: string;
+          game_id: string;
+          guesser_id: string;
+          target_id: string;
+          is_correct: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          game_id: string;
+          guesser_id: string;
+          target_id: string;
+          is_correct: boolean;
+          created_at?: string;
+        };
+        Update: { target_id?: string; is_correct?: boolean };
+        Relationships: [];
+      };
       intesa_words: {
         Row: { id: number; word: string };
         Insert: { id?: number; word: string };
@@ -1565,6 +1614,12 @@ export type Database = {
       };
       close_secret_santa: { Args: { p_game_id: string }; Returns: undefined };
       get_santa_reveal: { Args: { p_game_id: string }; Returns: Json };
+      create_confession: { Args: { p_text: string }; Returns: string };
+      submit_confession_guess: {
+        Args: { p_game_id: string; p_target: string };
+        Returns: Json;
+      };
+      close_confession: { Args: { p_game_id: string }; Returns: undefined };
       invite_to_game: { Args: { p_game_id: string; p_user: string }; Returns: undefined };
       respond_game_invite: {
         Args: { p_game_id: string; p_accept: boolean };

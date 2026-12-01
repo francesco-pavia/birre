@@ -54,6 +54,7 @@ export const POINT_REASON_LABELS: Record<PointReason, string> = {
   impostor_refund: "Posta Impostore restituita",
   secret_santa_prize: "Premio Babbo Natale segreto",
   intesa_vincente_prize: "Premio Intesa vincente",
+  confessionale_prize: "Confessione indovinata",
   event_checkin: "Check-in evento",
   event_checkin_organizer: "Check-in evento (organizzatore)",
   admin_adjustment: "Modifica Birre",

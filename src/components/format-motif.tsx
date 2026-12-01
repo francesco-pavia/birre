@@ -14,6 +14,7 @@ export type FormatMotifKind =
   | "impostor"
   | "secret_santa"
   | "intesa_vincente"
+  | "confessionale"
   | "head_to_head"
   | "within_team";
 
@@ -134,6 +135,14 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
       <circle cx="13" cy="17" r="0.55" style={{ fill: "currentColor", stroke: "none" }} />
       <circle cx="15.5" cy="17" r="0.55" style={{ fill: "currentColor", stroke: "none" }} />
       <circle cx="18" cy="17" r="0.55" style={{ fill: "currentColor", stroke: "none" }} />
+    </>
+  ),
+  confessionale: (
+    <>
+      <path d="M5 4h14v15H5z" />
+      <path d="M9 4v15M15 4v15" />
+      <path d="M6.5 7h1.8M6.5 10h1.8M6.5 13h1.8M15.7 7h1.8M15.7 10h1.8M15.7 13h1.8" />
+      <path d="M10.5 9.5h3v3.5h-3z" />
     </>
   ),
   head_to_head: (

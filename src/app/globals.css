@@ -643,6 +643,7 @@ body{color:var(--ink)}
 .motif-plus{background:var(--surface-sunk);color:var(--gold-deep)}
 .motif-stack,.motif-impostor{background:var(--surface-alt);color:var(--muted)}
 .motif-intesa_vincente{background:linear-gradient(135deg,var(--gold-pale),var(--green-pale));color:var(--gold-deep)}
+.motif-confessionale{background:var(--surface-alt);color:var(--muted)}
 .motif-head_to_head{background:linear-gradient(90deg,var(--gold-pale) 0 50%,var(--coral-pale) 50%);color:var(--gold-deep)}
 .motif-within_team{background:var(--green-pale);color:var(--green)}
 .game-card-head{display:flex;align-items:center;gap:10px}
@@ -664,6 +665,8 @@ body{color:var(--ink)}
 .game-card--live .intesa-stage .eyebrow{color:var(--gold-deep)}
 .game-card--live .intesa-stage .muted{color:var(--muted)}
 .game-card--live .game-invite{border-top-color:var(--line)}
+.confession-text{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--gold);border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--surface);color:var(--ink);font:italic 15px/1.45 var(--display);overflow-wrap:anywhere}
+.game-card--live .confession-text{background:var(--surface-alt)}
 .game-card--live input,.game-card--live select{color:var(--ink)}
 .game-card--live .intesa-stage{background:var(--surface);color:var(--ink)}
 .game-card--live .wheel-pointer{border-top-color:var(--button-ink)}

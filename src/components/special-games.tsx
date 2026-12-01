@@ -11,8 +11,10 @@ import {
   cancelGame,
   castVote,
   closeBet,
+  closeConfession,
   closeImpostor,
   closeSecretSanta,
+  createConfession,
   createImpostor,
   createIntesaVincente,
   createSecretSanta,
@@ -23,6 +25,7 @@ import {
   registerSantaAssignment,
   respondToInvite,
   startGame,
+  submitConfessionGuess,
   submitIntesaResult,
   voidGame,
 } from "@/lib/games/actions";
@@ -133,8 +136,9 @@ export function CreatePanel({
     <section className="proposal-panel">
       <h3>Crea una partita</h3>
       <p className="muted">
-        Scegli gli invitati mentre crei la partita: riceveranno l’invito subito e
-        dovranno accettarlo prima dell’inizio.
+        Per le partite con inviti, scegli gli invitati mentre crei la partita:
+        riceveranno l’invito subito e dovranno accettarlo prima dell’inizio. Il
+        Confessionale è pubblico fin da subito.
       </p>
       <div className="create-game-grid">
         <details className="create-game-card">
@@ -206,6 +210,25 @@ export function CreatePanel({
             <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} /></label>
             <label className="field"><span>Premio in Birre (max 100, nuove Birre)</span><input name="prize" type="number" min="1" max="100" required /></label>
             <InviteePicker members={members} viewerId={viewerId} />
+          </ActionForm>
+        </details>
+
+        <details className="create-game-card">
+          <summary>
+            <FormatMotif kind="confessionale" variant="game" />
+            <span className="create-game-label">
+              <strong>Confessionale degli Ubriachi</strong>
+              <small>Pubblichi in anonimo e gli altri hanno un solo tentativo per indovinare. Chi indovina prende 25 🍺.</small>
+            </span>
+          </summary>
+          <ActionForm action={createConfession} buttons={[{ label: "Pubblica la confessione" }]}>
+            <label className="field">
+              <span>La tua confessione</span>
+              <textarea name="text" rows={4} required minLength={3} maxLength={500} placeholder="Confessati pure, nessuno saprà chi sei…" />
+            </label>
+            <p className="daily-footnote">
+              Si pubblica subito ed è aperta a tutti i membri. Si chiude automaticamente dopo sette giorni; puoi chiuderla prima.
+            </p>
           </ActionForm>
         </details>
       </div>
@@ -375,6 +398,10 @@ function GameCard({
     "secret_santa_prize",
   );
   useBirreReward(intesaReveal?.payouts[view.viewerId] ?? 0, "intesa_vincente_prize");
+  useBirreReward(
+    game.kind === "confessionale" && game.confessionGuessCorrect ? 25 : 0,
+    "confessionale_prize",
+  );
   // Escrowed stakes are negative balances: a larger stake is a loss, a smaller
   // one returns Birre. Negating the stake makes the shared hook handle both.
   useBirreReward(game.myBet ? -game.myBet.stake : 0, "bet_refund", "bet_stake");
@@ -411,14 +438,16 @@ function GameCard({
                 ? "IMPOSTORE"
                 : game.kind === "secret_santa"
                   ? "BABBO NATALE"
-                  : "INTESA VINCENTE"}
+                  : game.kind === "intesa_vincente"
+                    ? "INTESA VINCENTE"
+                    : "CONFESSIONALE"}
           {game.status !== "finished"
             ? ` · ${STATUS_LABELS[game.status] ?? game.status.toUpperCase()}`
             : ""}
         </span>
         <h3>{game.title}</h3>
         <p className="muted">
-          {game.participants} partecipanti
+          {game.kind === "confessionale" ? "Una confessione anonima" : `${game.participants} partecipanti`}
           {game.prize !== null
             ? game.kind === "secret_santa"
               ? ` · ${formatBirre(game.prize)} a chi indovina`
@@ -655,6 +684,72 @@ function GameCard({
         <IntesaStage game={game} state={intesaState} view={view} />
       ) : null}
 
+      {game.kind === "confessionale" && game.status === "active" ? (
+        <div className="game-invite">
+          <blockquote className="confession-text">{game.confessionText}</blockquote>
+          {game.isCreator ? (
+            <>
+              <p className="muted">
+                La tua confessione è anonima. Chiude il{" "}
+                {game.closesAt
+                  ? new Intl.DateTimeFormat("it-IT", {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                      timeZone: "Europe/Zurich",
+                    }).format(new Date(game.closesAt))
+                  : "—"}{" "}
+                (ora di Zurigo). Puoi chiuderla prima.
+              </p>
+              {game.confessionAttempts > 0 ? (
+                <p className="daily-footnote">
+                  Tentativi: {game.confessionAttempts} · hanno indovinato:{" "}
+                  {game.confessionWinners.length > 0
+                    ? game.confessionWinners.map(displayName).join(", ")
+                    : "nessuno"}
+                </p>
+              ) : null}
+              <ConfirmAction
+                action={closeConfession}
+                initial={INITIAL}
+                label="Chiudi la confessione"
+                confirmLabel="Chiudi la confessione"
+                description="Chiudere la confessione? Nessun nuovo tentativo sarà possibile."
+                fields={{ game_id: game.id }}
+              />
+            </>
+          ) : game.confessionGuessCorrect ? (
+            <p>
+              <strong>Hai indovinato!</strong> L’autore era {displayName(game.confessionAuthorId)} · +25 🍺.
+            </p>
+          ) : game.myGuess ? (
+            <p className="muted">
+              Il tuo tentativo: {displayName(game.myGuess)}. Era sbagliato: l’autore resta segreto.
+            </p>
+          ) : (
+            <>
+              <p className="muted">
+                Hai un solo tentativo. Chi pensi abbia scritto questa confessione?
+              </p>
+              <ActionForm
+                action={submitConfessionGuess}
+                compact
+                fields={[{ name: "game_id", value: game.id }]}
+                buttons={[{ label: "Indovina" }]}
+              >
+                <select name="target" required aria-label="Scegli l’autore della confessione">
+                  <option value="" disabled>Scegli un membro</option>
+                  {view.members
+                    .filter((person) => person.id !== view.viewerId)
+                    .map((person) => (
+                      <option key={person.id} value={person.id}>{person.displayName}</option>
+                    ))}
+                </select>
+              </ActionForm>
+            </>
+          )}
+        </div>
+      ) : null}
+
       {finished || cancelled ? (
         <details className="game-result">
           <summary>Risultato</summary>
@@ -727,6 +822,31 @@ function GameCard({
           {game.kind === "intesa_vincente" && intesaReveal?.revealed ? (
             <IntesaResults reveal={intesaReveal} view={view} />
           ) : null}
+          {game.kind === "confessionale" ? (
+            <div>
+              <blockquote className="confession-text">{game.confessionText}</blockquote>
+              {game.confessionGuessCorrect ? (
+                <p>
+                  Hai indovinato: l’autore era {displayName(game.confessionAuthorId)} · +25 🍺.
+                </p>
+              ) : game.isCreator ? (
+                <p>
+                  Hanno indovinato:{" "}
+                  {game.confessionWinners.length > 0
+                    ? game.confessionWinners.map(displayName).join(", ")
+                    : "nessuno"}{" "}
+                  · {game.confessionAttempts} tentativi totali.
+                </p>
+              ) : (
+                <p>
+                  {game.myGuess
+                    ? `Il tuo tentativo è stato: ${displayName(game.myGuess)}. `
+                    : "Non hai fatto un tentativo. "}
+                  L’autore resta segreto.
+                </p>
+              )}
+            </div>
+          ) : null}
           {cancelled ? (
             <p>
               {game.kind === "wheel" || game.kind === "secret_santa" || game.kind === "intesa_vincente"
@@ -737,7 +857,7 @@ function GameCard({
         </details>
       ) : null}
 
-      {!finished && !cancelled && game.status !== "inviting" && game.isCreator ? (
+      {!finished && !cancelled && game.status !== "inviting" && game.isCreator && game.kind !== "confessionale" ? (
         <ConfirmAction
           action={cancelGame}
           initial={INITIAL}
