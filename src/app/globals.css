@@ -65,7 +65,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .confirm-dialog{border:1px solid var(--line);border-radius:18px;padding:22px;max-width:min(92vw,420px);box-shadow:0 20px 70px rgba(20,35,27,.22);color:var(--ink);background:var(--surface)}
 .confirm-dialog::backdrop{background:rgba(28,40,32,.45)}
 .confirm-dialog h2{font:800 18px var(--display);margin:0 0 8px}
-.confirm-dialog p{font-size:12px;color:var(--muted);margin:0 0 16px}
+.confirm-dialog p{font-size:12px;color:var(--muted);margin:0 0 22px}
+.confirm-dialog .review-buttons{margin-top:4px}
 .connection-banner{position:fixed;z-index:60;top:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:9px 14px;background:var(--gold-pale);color:var(--gold-deep);font-size:11px;font-weight:700;text-align:center}
 .connection-banner button{border:0;border-radius:8px;background:var(--gold-deep);color:var(--surface);padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
 .update-banner{background:var(--green-pale);color:var(--green)}
@@ -249,6 +250,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .auth-form .field span small{font-weight:500;color:var(--muted)}
 .auth-alert{background:var(--coral-pale);border:1px solid var(--line);color:var(--danger);border-radius:12px;padding:10px 12px;font-size:12px;margin:0 0 4px}
 .auth-note{font-size:11px;color:var(--muted);line-height:1.55;margin:4px 0 0;text-align:center}
+/* Keep action feedback clear of the buttons that produced it. */
+.form-stack .auth-note,.form-stack .auth-alert,.game-inline-form .auth-note,.game-inline-form .auth-alert{margin-top:12px}
 .auth-success{text-align:center;display:grid;gap:8px;padding:8px 0}
 .auth-success-mark{width:52px;height:52px;border-radius:50%;background:var(--gold-pale);color:var(--gold-deep);display:grid;place-items:center;font-size:24px;margin:0 auto 4px}
 .auth-success h2{font:800 21px var(--display);margin:0}
@@ -520,7 +523,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .game-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px;display:grid;gap:10px;align-content:start}
 .game-card-head h3{font:800 18px var(--display);margin:5px 0}
 .game-card-head p{font-size:11px;margin:0}
-.game-invite{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px;font-size:12px}
+.game-invite{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:13px;font-size:12px}
 .game-invite p{margin:0}
 .game-inline-form{display:grid;gap:8px}
 .game-inline-form select,.game-inline-form input{width:100%;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:12px;background:var(--surface)}
@@ -651,7 +654,6 @@ body{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.button:hover,.button:active:not(:disabled),.nav-item:active,.bottom-nav-item:active,.poll-option:active,.rsvp-option:active,.play-panel:hover,.play-panel:active,.season-emblem:hover,.season-emblem:active{transform:none}}
 
 /* Partite speciali: the state of a game decides how loud its card is. */
-.game-topline{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .game-counts{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 18px}
 .game-counts span{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:6px 11px;font-size:11px;color:var(--muted)}
 .game-counts strong{font:800 14px var(--display);color:var(--ink)}

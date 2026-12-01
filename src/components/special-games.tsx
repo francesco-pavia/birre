@@ -890,10 +890,6 @@ export function SpecialGames({ view }: { view: GamesView }) {
 
   return (
     <section className="play-section">
-      <div className="game-topline">
-        <span className="muted">Il tuo saldo</span>
-        <span className="season-chip">{formatBirre(view.balance)}</span>
-      </div>
       <p className="muted section-description">
         Crea una partita, invita chi vuoi e gioca con le Birre del gruppo.
       </p>

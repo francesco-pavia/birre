@@ -139,10 +139,14 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
   ),
   confessionale: (
     <>
-      <path d="M5 4h14v15H5z" />
-      <path d="M9 4v15M15 4v15" />
-      <path d="M6.5 7h1.8M6.5 10h1.8M6.5 13h1.8M15.7 7h1.8M15.7 10h1.8M15.7 13h1.8" />
-      <path d="M10.5 9.5h3v3.5h-3z" />
+      <circle cx="12" cy="9.5" r="6.5" />
+      <circle cx="9.4" cy="8.2" r="0.7" style={{ fill: "currentColor", stroke: "none" }} />
+      <circle cx="14.6" cy="8.2" r="0.7" style={{ fill: "currentColor", stroke: "none" }} />
+      <path
+        d="M6.6 16.4c1.2-2 2.9-3 5.4-3s4.2 1 5.4 3z"
+        style={{ fill: "var(--surface)", stroke: "none" }}
+      />
+      <path d="M6.6 16.4h10.8M8.2 14.6v3.6M10.3 13.8v4.2M12 13.5v4.5M13.7 13.8v4.2M15.8 14.6v3.6" />
     </>
   ),
   head_to_head: (

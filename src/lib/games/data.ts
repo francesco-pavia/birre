@@ -8,6 +8,7 @@ import type {
   GameStatus,
   Json,
 } from "@/lib/supabase/database.types";
+import { getScoringOverview } from "@/lib/scoring/data";
 import { createClient } from "@/lib/supabase/server";
 
 export type GameView = {
@@ -101,6 +102,7 @@ export type GamesView = {
   intesaStates: Record<string, IntesaState>;
   intesaReveals: Record<string, IntesaReveal>;
   members: { id: string; displayName: string }[];
+  /** Birre of the active season, shown as the monthly balance in creation forms. */
   balance: number;
   viewerId: string;
 };
@@ -358,18 +360,17 @@ async function loadGamesOverview(): Promise<GamesView> {
   if (userError) throw new Error(userError.message);
   if (!user) throw new Error("Authentication required");
 
-  const [gamesResult, membershipResult, ledgerResult] = await Promise.all([
+  const [gamesResult, membershipResult, scoring] = await Promise.all([
     supabase.rpc("get_my_games"),
     supabase
       .from("memberships")
       .select("user_id")
       .eq("status", "active"),
-    supabase.from("point_transactions").select("amount"),
+    getScoringOverview(),
   ]);
 
   if (gamesResult.error) throw new Error(gamesResult.error.message);
   if (membershipResult.error) throw new Error(membershipResult.error.message);
-  if (ledgerResult.error) throw new Error(ledgerResult.error.message);
 
   const games = Array.isArray(gamesResult.data)
     ? gamesResult.data.flatMap((entry) => {
@@ -446,7 +447,7 @@ async function loadGamesOverview(): Promise<GamesView> {
     }),
   );
 
-  const balance = ledgerResult.data.reduce((sum, row) => sum + row.amount, 0);
+  const balance = scoring.score;
 
   return {
     games,
