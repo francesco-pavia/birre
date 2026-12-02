@@ -54,6 +54,7 @@ The helpers are in `e2e/harness/time.ts` and `e2e/harness/fixtures.ts`; the raw 
 - **Intesa vincente:** three-player minimum, distinct built-in words, hidden word for the current guesser, +1/−1/0 scored by that guesser, tie split with remainder, reveal only after the last turn, timeout advanced by `run_due_maintenance()`, and cancellation moving nothing.
 - **Confessionale degli Ubriachi:** immediate anonymous publication, one attempt per member, no author id in a wrong answer or in a wrong guesser's read model, 25 newly credited Birre per correct guesser, author revealed only to correct guessers, author-only early close, and seven-day expiry swept by `run_due_maintenance()`.
 - **Events and membership:** shared-code check-in paying 25 Birre once per member and 10 to the organizer per participant, removal loses access on the next request.
+- **Cronache di Birre:** one demo draft per week from the Monday-noon guard, drafts hidden from members, admin publish flow, archive visibility and the demo label; no external AI call in CI.
 - **Ranking and notifications:** all-time and monthly dense ties, season badges, notification queue rows, and the `401` rejection on `/api/push/flush` without the cron secret. Real browser push delivery is not tested in CI; the queue is the testable boundary.
 
 Image-based prompts (photo-date, proof, meme templates) use small locally generated JPEG fixtures uploaded through the existing server-side storage path.

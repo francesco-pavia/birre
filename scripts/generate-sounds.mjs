@@ -1,8 +1,8 @@
 /**
- * Generates the five UI sound effects: a soft neutral tick, a cheerful bell,
- * a coin chime for Birre gains, a soft descending chime for losses and a
- * ratchet tick while the wheel spins. No
- * dependencies and no external
+ * Generates the six UI sound effects: a soft neutral tick, a cheerful bell,
+ * a coin chime for Birre gains, a soft descending chime for losses, a
+ * ratchet tick while the wheel spins and a paper rustle for the Cronache
+ * journal. No dependencies and no external
  * audio sources: the output is deterministic, dependency-free PCM WAV that can
  * be committed with the app.
  *
@@ -141,6 +141,23 @@ function spin() {
   });
 }
 
+/** Short paper rustle with a soft book-close thud for the Cronache journal. */
+function journal() {
+  let hpInput = 0;
+  let hpOutput = 0;
+  return generate(0.34, (time) => {
+    const raw = noise();
+    hpOutput = highPass(hpInput, hpOutput, raw, 1800);
+    hpInput = raw;
+    const rustle = hpOutput * Math.exp(-time / 0.11) * 0.26;
+    const thud =
+      Math.sin(2 * Math.PI * 190 * time) * Math.exp(-time / 0.045) * 0.3 +
+      Math.sin(2 * Math.PI * 130 * time) * Math.exp(-time / 0.07) * 0.16;
+    const flutter = Math.sin(2 * Math.PI * 13 * time) * 0.55 + 0.45;
+    return (rustle * flutter + thud) * Math.min(1, time / 0.002);
+  });
+}
+
 function writeWav(name, samples) {
   const bytes = Buffer.alloc(44 + samples.length * 2);
   bytes.write("RIFF", 0);
@@ -170,3 +187,4 @@ writeWav("achievement", achievement());
 writeWav("coin", coin());
 writeWav("loss", loss());
 writeWav("spin", spin());
+writeWav("journal", journal());

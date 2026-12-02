@@ -52,16 +52,27 @@ async function countUnseenAdminReviews(): Promise<number> {
   const afterRead = (timestamp: string) =>
     readAt === null || new Date(timestamp) > new Date(readAt);
 
-  const [challenge, team, contributions] = await Promise.all([
+  const [challenge, team, contributions, cronache] = await Promise.all([
     getPendingChallengeReviews(),
     getPendingTeamReviews(),
     getPendingTeamContributionReviews(),
+    (async () => {
+      const supabase = await createClient();
+      let query = supabase.from("cronache").select("generated_at").eq("status", "draft");
+      if (readAt) query = query.gt("generated_at", readAt);
+      return query;
+    })(),
   ]);
+
+  if (cronache.error) {
+    console.error("[notifications] cronache draft count failed", cronache.error.message);
+  }
 
   return (
     challenge.filter((review) => afterRead(review.submittedAt)).length +
     team.filter((review) => afterRead(review.submittedAt)).length +
-    contributions.filter((review) => afterRead(review.createdAt)).length
+    contributions.filter((review) => afterRead(review.createdAt)).length +
+    (cronache.error ? 0 : cronache.data?.length ?? 0)
   );
 }
 

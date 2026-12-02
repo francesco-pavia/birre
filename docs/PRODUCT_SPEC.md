@@ -45,7 +45,7 @@ The founding group consists of **8 members**, and the product is expected to ser
 - **Personal data stays private:** email addresses, account details, notification preferences and personal settings are not visible to other members. The full Birre transaction history stays owner-only; active members can see only the latest five movements, with notes, on a member's group profile. Profile information and shared group activity follow the visibility rules defined in the feature specification.
 - **Game first:** prioritize features that make the group experience more fun, competitive, or rewarding. Avoid duplicating general-purpose messaging and chat features that the group already handles elsewhere.
 - **Social, not noisy:** prioritize meaningful group activity over engagement gimmicks.
-- **Playful, not punitive:** rankings and challenges should create fun, not shame or pressure.
+- **Playful, not punitive:** rankings and challenges should create fun, not shame or pressure. **Decision (2 December 2026):** the weekly **Cronache di Birre** journal is a narrow exception: sharper banter and insults about game results are allowed there. It must never target protected or personal traits (appearance, gender, origin, religion, health, disability, finances), private account details or secret game information.
 - **Mobile-first:** core flows must be comfortable on a phone.
 - **Low-friction:** creating an event or responding to an invitation should take very few steps.
 - **Transparent:** users should understand how points, rankings, and permissions work.
@@ -164,6 +164,13 @@ For example, if a weekly competition spans the end of November and the beginning
 - Il risultato, la probabilità e il saldo prima/dopo sono calcolati e registrati lato server con casualità crittografica; il client riceve solo l'esito e anima la ruota fino allo spicchio assegnato, senza poterlo modificare.
 - La ruota giornaliera è distinta dalla partita speciale **Wheel**: quest'ultima è un gioco multiplayer con premio a carico del gruppo, mentre la ruota giornaliera è un gioco solitario con premio o penalità sul saldo mensile.
 - I giri sono registrati come transazioni del ledger con motivo `wheel_fortune` e sono auditabili; richieste simultanee e retry non possono produrre premi duplicati.
+
+### 7.9 Cronache di Birre
+
+- One weekly journal is generated for the Monday–Sunday week that just ended, at **Monday 12:00 Europe/Zurich**. The first journal covers 30 November – 6 December 2026 even if the feature is live for only part of that week; earlier weeks are not backfilled and there is no minimum-activity gate.
+- The journal recaps in-app activity for that week and may use member display names, bios and anonymous confession text. It must never include emails, auth ids, the full private ledger, individual poll votes, hidden photo dates, secret game roles or assignments, or confession author identities.
+- Generation is server-owned and idempotent by week. Until an AI provider is configured, the generated draft is a deterministic demo marked as such; with provider credentials set, a provider-agnostic OpenAI-compatible adapter generates the text. No key or private data is exposed to the browser.
+- The journal is informational: it changes no scores, teams, badges, roles or permissions. Creator and Administrators publish drafts; only published journals are visible to active members. Past demo journals are removed in a confirmed cleanup when a real provider is enabled.
 
 ## 8. Core user journeys
 

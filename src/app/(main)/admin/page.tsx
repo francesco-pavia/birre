@@ -1,6 +1,8 @@
 import { PageHeading } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/identity";
 import { ROLE_LABELS } from "@/lib/auth/roles";
+import { isAiConfigured } from "@/lib/cronache/ai";
+import { getAdminCronache } from "@/lib/cronache/data";
 import { getPendingChallengeReviews } from "@/lib/daily/review";
 import { getStartedGames } from "@/lib/games/data";
 import { getAdminPoolEntries } from "@/lib/pool/data";
@@ -13,6 +15,7 @@ import { MemberAvatar } from "@/components/member-avatar";
 import { AdminPoolPanel } from "@/components/pool-manager";
 import { AdminGameVoidList } from "@/components/special-games";
 import { AdminBirreAdjustment } from "./admin-birre-adjustment";
+import { CronacheManager } from "./cronache-manager";
 import { ChallengeReviewQueue } from "./challenge-review";
 import { TeamContributionReviewQueue, TeamReviewQueue } from "./team-review";
 import { InvitationManager, type InvitationRow } from "./invitation-manager";
@@ -60,6 +63,8 @@ export default async function AdminPage() {
       : { data: [], error: null };
 
   if (profileResult.error) throw new Error(profileResult.error.message);
+
+  const [cronache] = await Promise.all([getAdminCronache()]);
 
   const profiles = new Map(
     profileResult.data.map((profile) => [profile.id, profile.display_name]),
@@ -157,6 +162,14 @@ export default async function AdminPage() {
 
         <AdminCollapsible eyebrow="BIRRE" title="Modifica saldo">
           <AdminBirreAdjustment members={adjustableMembers} />
+        </AdminCollapsible>
+
+        <AdminCollapsible
+          eyebrow="CRONACHE"
+          title="Cronache di Birre"
+          count={cronache.filter((entry) => entry.status === "draft").length}
+        >
+          <CronacheManager entries={cronache} aiConfigured={isAiConfigured()} />
         </AdminCollapsible>
 
         <AdminCollapsible eyebrow="INVITI" title="Invita nel gruppo" count={invitations.length}>

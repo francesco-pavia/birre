@@ -63,6 +63,8 @@ async function signInAsMember(page: Page): Promise<string> {
   await expect(page.locator(".streak-widget")).toContainText("/5");
   await expect(page.getByRole("img", { name: /Serie attuale/ })).toBeVisible();
   await expect(page.locator(".fortune-widget")).toContainText("RUOTA DELLA FORTUNA");
+  await expect(page.locator(".cronache-icon")).toBeVisible();
+  await expect(page.locator(".cronache-icon")).toHaveAttribute("data-sfx", "journal");
   expect(
     (await page.locator(".bottom-nav-item > span:last-child").allTextContents()).map((s) => s.trim()),
   ).toEqual([
@@ -99,6 +101,17 @@ test("a member signs in and reaches Home", async ({ page }) => {
   await expect(page.locator(".season-emblem")).toBeVisible();
   await expect(page.locator(".season-emblem")).toHaveCSS("cursor", "pointer");
   await expect(page.locator(".season-emblem-month")).toHaveText(month);
+});
+
+test("a member opens the Cronache archive from the Home heading", async ({ page }) => {
+  await signInAsMember(page);
+  await page.locator(".cronache-icon").click();
+  await expect(page).toHaveURL(/\/cronache$/);
+  await expect(page.getByRole("heading", { name: "Cronache di Birre", level: 1 })).toBeVisible();
+  const entries = await page.locator(".cronache-entry").count();
+  if (entries === 0) {
+    await expect(page.getByText("La prima cronaca arriva presto")).toBeVisible();
+  }
 });
 
 test("a member opens a Gioca section from the overview", async ({ page }) => {

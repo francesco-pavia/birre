@@ -21,6 +21,7 @@ const SHARED_TABLES = [
   "game_intesa_state",
   "point_transactions",
   "group_activity_tick",
+  "cronache",
 ] as const;
 
 /**

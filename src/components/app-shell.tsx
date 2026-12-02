@@ -35,7 +35,7 @@ function initialOf(name: string): string {
 }
 
 function isActivePath(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
+  if (href === "/") return pathname === "/" || pathname === "/cronache";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

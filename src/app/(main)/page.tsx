@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CronacheIcon } from "@/components/cronache-icon";
 import { FormatMotif } from "@/components/format-motif";
 import { FortuneWidget } from "@/components/fortune-widget";
 import { MemberAvatar } from "@/components/member-avatar";
@@ -145,7 +146,12 @@ export default async function HomePage() {
       <PageHeading
         eyebrow={formatToday(now)}
         title="Home"
-        action={<SeasonEmblem now={now} />}
+        action={
+          <div className="heading-actions">
+            <CronacheIcon />
+            <SeasonEmblem now={now} />
+          </div>
+        }
       />
       <section className="summary-strip" aria-label="Il tuo riepilogo">
         <div>

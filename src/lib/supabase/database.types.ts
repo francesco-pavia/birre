@@ -30,6 +30,8 @@ export type GameStatus =
 export type GameInviteStatus = "pending" | "accepted" | "declined" | "expired";
 export type NotificationCategory = "games" | "events" | "season" | "week";
 export type RecapKind = "week" | "season";
+export type CronacheStatus = "draft" | "published";
+export type CronacheGenerator = "stub" | "ai";
 export type FortuneOutcome =
   | "double"
   | "jackpot"
@@ -1264,6 +1266,41 @@ export type Database = {
         };
         Relationships: [];
       };
+      cronache: {
+        Row: {
+          week_start: string;
+          status: CronacheStatus;
+          generator: CronacheGenerator;
+          content: string;
+          model: string | null;
+          prompt_version: string;
+          generated_at: string;
+          published_at: string | null;
+          published_by: string | null;
+        };
+        Insert: {
+          week_start: string;
+          status?: CronacheStatus;
+          generator?: CronacheGenerator;
+          content: string;
+          model?: string | null;
+          prompt_version?: string;
+          generated_at?: string;
+          published_at?: string | null;
+          published_by?: string | null;
+        };
+        Update: {
+          status?: CronacheStatus;
+          generator?: CronacheGenerator;
+          content?: string;
+          model?: string | null;
+          prompt_version?: string;
+          generated_at?: string;
+          published_at?: string | null;
+          published_by?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -1747,6 +1784,32 @@ export type Database = {
       spin_daily_wheel: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
+      };
+      generate_cronache_draft: {
+        Args: { p_week_start: string };
+        Returns: undefined;
+      };
+      save_cronache_draft: {
+        Args: {
+          p_week_start: string;
+          p_content: string;
+          p_generator: string;
+          p_model: string;
+          p_prompt_version: string;
+        };
+        Returns: undefined;
+      };
+      publish_cronache: {
+        Args: { p_week_start: string };
+        Returns: undefined;
+      };
+      discard_cronache: {
+        Args: { p_week_start: string };
+        Returns: undefined;
+      };
+      remove_demo_cronache: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
       };
     };
     Enums: {
