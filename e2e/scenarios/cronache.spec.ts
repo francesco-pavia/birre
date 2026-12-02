@@ -63,7 +63,7 @@ test.describe("Cronache di Birre", { tag: "@deep" }, () => {
     const row = panel.locator(".cronache-admin-row").filter({ hasText: draftText });
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Pubblica" }).click();
-    await expect(panel.getByText("Cronaca pubblicata per tutti i membri.")).toBeVisible();
+    await expect(row).toHaveCount(0);
 
     await page.reload();
     await expect(page.getByText(draftText)).toBeVisible();
