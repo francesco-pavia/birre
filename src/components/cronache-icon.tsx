@@ -1,12 +1,20 @@
 import Link from "next/link";
 
+import { getCronacheNotificationCount } from "@/lib/notifications/in-app";
+
 /** Compact journal button shown to the left of the Home season insignia. */
-export function CronacheIcon() {
+export async function CronacheIcon() {
+  const unseen = await getCronacheNotificationCount();
+
   return (
     <Link
       href="/cronache"
       className="cronache-icon"
-      aria-label="Apri le Cronache di Birre"
+      aria-label={
+        unseen > 0
+          ? `Cronache di Birre, ${unseen} ${unseen === 1 ? "nuova cronaca" : "nuove cronache"}`
+          : "Apri le Cronache di Birre"
+      }
       title="Cronache di Birre"
       data-sfx="journal"
     >
@@ -26,6 +34,11 @@ export function CronacheIcon() {
           opacity=".65"
         />
       </svg>
+      {unseen > 0 ? (
+        <span className="cronache-badge" aria-hidden="true">
+          {unseen}
+        </span>
+      ) : null}
     </Link>
   );
 }

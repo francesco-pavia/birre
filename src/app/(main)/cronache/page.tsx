@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CronacheReadMarker } from "@/components/cronache-read-marker";
 import { PageHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
 import { getCronacheArchive } from "@/lib/cronache/data";
@@ -24,6 +25,7 @@ export default async function CronachePage() {
 
   return (
     <>
+      <CronacheReadMarker />
       <PageHeading eyebrow="ARCHIVIO" title="Cronache di Birre" />
       <p className="panel-subtitle">
         Ogni lunedì alle 12:00 una nuova cronaca ripercorre la settimana del gruppo.

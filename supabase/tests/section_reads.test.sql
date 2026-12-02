@@ -55,6 +55,11 @@ select lives_ok(
   'a member can store their own read marker'
 );
 
+select lives_ok(
+  $$insert into public.section_reads (user_id, section) values ('11111111-1111-1111-1111-111111111111', 'cronache')$$,
+  'a member can track when they last opened the Cronache archive'
+);
+
 select throws_ok(
   $$insert into public.section_reads (user_id, section) values ('22222222-2222-2222-2222-222222222222', 'events')$$,
   '42501', null,

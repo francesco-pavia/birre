@@ -11,7 +11,9 @@ import {
 
 export type NavNotificationCounts = { games: number; events: number; admin: number };
 
-async function loadSectionReadAt(section: "events" | "admin"): Promise<string | null> {
+async function loadSectionReadAt(
+  section: "events" | "admin" | "cronache",
+): Promise<string | null> {
   try {
     const supabase = await createClient();
     const {
@@ -46,6 +48,48 @@ async function loadSectionReadAt(section: "events" | "admin"): Promise<string | 
 
 export const getEventsReadAt = cache(() => loadSectionReadAt("events"));
 export const getAdminReviewsReadAt = cache(() => loadSectionReadAt("admin"));
+export const getCronacheReadAt = cache(() => loadSectionReadAt("cronache"));
+
+/** Published journals newer than the member's last visit (or join date). */
+export const getCronacheNotificationCount = cache(async (): Promise<number> => {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return 0;
+
+    const [readAt, membership] = await Promise.all([
+      getCronacheReadAt(),
+      supabase
+        .from("memberships")
+        .select("joined_at")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+    ]);
+
+    const since = readAt ?? membership.data?.joined_at ?? new Date(0).toISOString();
+    const { count, error } = await supabase
+      .from("cronache")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "published")
+      .gt("published_at", since);
+
+    if (error) {
+      console.error("[notifications] cronache badge count failed", {
+        code: error.code,
+        message: error.message,
+      });
+      return 0;
+    }
+    return count ?? 0;
+  } catch (cause) {
+    console.error("[notifications] cronache badge unavailable", {
+      message: cause instanceof Error ? cause.message : "unknown",
+    });
+    return 0;
+  }
+});
 
 async function countUnseenAdminReviews(): Promise<number> {
   const readAt = await getAdminReviewsReadAt();

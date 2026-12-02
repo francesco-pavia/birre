@@ -45,6 +45,7 @@ test.describe("Cronache di Birre", { tag: "@deep" }, () => {
 
     await signInBotPage(page, harness.members[0]);
     await expect(page.locator(".cronache-icon")).toHaveAttribute("data-sfx", "journal");
+    await expect(page.locator(".cronache-badge")).toBeVisible();
     await page.locator(".cronache-icon").click();
     await expect(page).toHaveURL(/\/cronache$/);
     await expect(page.getByRole("heading", { name: "Cronache di Birre", level: 1 })).toBeVisible();
@@ -66,6 +67,9 @@ test.describe("Cronache di Birre", { tag: "@deep" }, () => {
 
     await page.reload();
     await expect(page.getByText(draftText)).toBeVisible();
+
+    await page.goto("/");
+    await expect(page.locator(".cronache-badge")).toHaveCount(0);
   });
 
   test("an admin can generate a demo draft on demand", async ({ page }) => {

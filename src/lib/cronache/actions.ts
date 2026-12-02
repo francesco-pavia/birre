@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { requireAdmin } from "@/lib/auth/identity";
+import { requireAdmin, requireMember } from "@/lib/auth/identity";
 import { createClient } from "@/lib/supabase/server";
 
 import { getJournalGenerator, isAiConfigured } from "./ai";
@@ -22,6 +22,25 @@ function failed(cause: unknown, fallback: string): CronacheActionState {
   console.error("[cronache] action failed", cause);
   const detail = cause instanceof Error ? cause.message : "errore sconosciuto";
   return { status: "error", message: `${fallback} (${detail})` };
+}
+
+/** Called when a member opens /cronache, to clear the journal icon badge. */
+export async function markCronacheSeen(): Promise<void> {
+  const identity = await requireMember();
+  const supabase = await createClient();
+  const { error } = await supabase.from("section_reads").upsert({
+    user_id: identity.userId,
+    section: "cronache",
+    read_at: new Date().toISOString(),
+  });
+  if (error) {
+    console.error("[cronache] read marker failed", {
+      code: error.code,
+      message: error.message,
+    });
+    return;
+  }
+  revalidatePath("/");
 }
 
 /** Generates a draft for the current week-to-date using the configured adapter. */

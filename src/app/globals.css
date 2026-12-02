@@ -130,8 +130,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .page-heading h1{font-family:var(--display);font-size:34px;line-height:1.1;letter-spacing:-1.5px;margin:5px 0 0}
 .season-chip{background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:10px 14px;font-size:12px;font-weight:600}
 .heading-actions{display:flex;align-items:center;gap:10px}
-.cronache-icon{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid rgba(130,83,0,.35);border-radius:11px;background:var(--surface);box-shadow:var(--shadow-press);color:var(--gold-deep);cursor:pointer;touch-action:manipulation;transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
+.cronache-icon{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid rgba(130,83,0,.35);border-radius:11px;background:var(--surface);box-shadow:var(--shadow-press);color:var(--gold-deep);cursor:pointer;touch-action:manipulation;transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
 .cronache-icon svg{width:22px;height:22px}
+.cronache-badge{position:absolute;top:-6px;right:-7px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border-radius:9px;background:var(--coral);color:#fff;font:800 9px/1 var(--mono);box-shadow:0 1px 4px rgba(20,35,27,.25);pointer-events:none}
 .cronache-icon:hover{transform:translateY(-2px);background:var(--gold-pale);box-shadow:var(--shadow)}
 .cronache-icon:active{transform:translateY(1px) scale(.92);box-shadow:none}
 .season-emblem{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border:1px solid var(--forest-deep);border-radius:6px;background-color:var(--surface-alt);background-image:repeating-linear-gradient(45deg,rgba(130,83,0,.045) 0 1px,transparent 1px 5px);box-shadow:inset 0 0 0 2px var(--surface),inset 0 0 0 3px var(--gold),0 2px 0 rgba(32,53,42,.18),0 6px 14px rgba(71,48,24,.1);color:var(--forest-deep);white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;transition:transform .14s ease,box-shadow .14s ease}
