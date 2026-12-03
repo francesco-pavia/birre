@@ -283,9 +283,48 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     await expect(page.locator("h1")).toContainText("Ti senti fortunata");
     await expect(page.locator("body")).toContainText("Audentes (S)Fortuna iuvat!");
 
+    // Delay the trusted result so an early ratchet tick would be visible even
+    // against a fast local stack, then compare sound and visual start times.
+    const wheelRoute = /\/ruota(?:\?|$)/;
+    await page.route(wheelRoute, async (route) => {
+      if (route.request().method() === "POST") {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+      }
+      await route.continue();
+    });
+    await page.evaluate(() => {
+      const timing = { sounds: [] as number[], motion: [] as number[] };
+      (window as unknown as { wheelTiming: typeof timing }).wheelTiming = timing;
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (
+        ...args: Parameters<AudioBufferSourceNode["start"]>
+      ) {
+        timing.sounds.push(performance.now());
+        return start.apply(this, args);
+      };
+      const wheel = document.querySelector<HTMLElement>(".fortune-wheel");
+      if (!wheel) return;
+      const initial = wheel.style.transform;
+      new MutationObserver(() => {
+        if (wheel.style.transform !== initial) timing.motion.push(performance.now());
+      }).observe(wheel, { attributes: true, attributeFilter: ["style"] });
+    });
+
     const spinButton = page.getByRole("button", { name: "GIRA LA RUOTA" });
     await spinButton.click();
     await expect(page.locator(".fortune-result")).toBeVisible({ timeout: 12_000 });
+    await page.unroute(wheelRoute);
+
+    const timing = await page.evaluate(
+      () =>
+        (window as unknown as { wheelTiming: { sounds: number[]; motion: number[] } })
+          .wheelTiming,
+    );
+    expect(timing.motion.length).toBeGreaterThan(0);
+    expect(timing.sounds.length).toBeGreaterThan(1);
+    // The first sound is the button click; the first ratchet tick must not
+    // precede the wheel's first visual movement.
+    expect(timing.sounds[1]).toBeGreaterThanOrEqual(timing.motion[0] - 50);
 
     const stored = await harness.db
       .from("daily_wheel_spins")

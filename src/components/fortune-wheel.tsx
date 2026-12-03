@@ -53,6 +53,7 @@ export function FortuneWheel({
   const [result, setResult] = useState<FortuneSpin | null>(lastSpin);
   const [available, setAvailable] = useState(initiallyAvailable);
   const [animating, setAnimating] = useState(false);
+  const [spinStartedAt, setSpinStartedAt] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [celebrating, setCelebrating] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -77,6 +78,13 @@ export function FortuneWheel({
     }, delay);
   }
 
+  /** Starts the ratchet when the wheel begins moving, not when the click lands. */
+  function startSpinSound() {
+    if (spinning.current) return;
+    spinning.current = true;
+    queueSpinTick(0);
+  }
+
   const settle = useCallback(
     (value: FortuneResult) => {
       if (!pendingResult.current) return;
@@ -84,6 +92,7 @@ export function FortuneWheel({
       stopSpinSound();
       setResult(value);
       setAnimating(false);
+      setSpinStartedAt(null);
       setAvailable(false);
       setCelebrating(true);
       if (value.delta !== 0) celebrateBirre({ amount: value.delta, reason: "wheel_fortune" });
@@ -99,13 +108,16 @@ export function FortuneWheel({
     return () => window.clearTimeout(timer);
   }, [celebrating]);
 
+  // Safety net if transitionend never arrives. It starts with the visual spin,
+  // not with the click, so a slow server answer cannot cut the animation short.
   useEffect(() => {
-    if (!animating) return;
+    if (spinStartedAt === null) return;
+    const remaining = Math.max(0, 5400 - (Date.now() - spinStartedAt));
     const timer = window.setTimeout(() => {
       if (pendingResult.current) settle(pendingResult.current);
-    }, 5400);
+    }, remaining);
     return () => window.clearTimeout(timer);
-  }, [animating, settle]);
+  }, [spinStartedAt, settle]);
 
   useEffect(() => {
     const nextSpinAt = result?.nextSpinAt ?? null;
@@ -134,24 +146,24 @@ export function FortuneWheel({
 
   function spin() {
     setError(null);
-    setAnimating(true);
+    // Keep unlocking inside the user gesture, but stay silent until the wheel
+    // actually starts turning after the trusted result has arrived.
     resumeSoundContext();
+    setAnimating(true);
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    if (!reduced) {
-      spinning.current = true;
-      queueSpinTick(0);
-    }
     startTransition(async () => {
       const action = await spinFortuneWheel();
       if (action.status === "error") {
         stopSpinSound();
         setError(action.message);
         setAnimating(false);
+        setSpinStartedAt(null);
         return;
       }
       if (action.status !== "saved") {
         stopSpinSound();
         setAnimating(false);
+        setSpinStartedAt(null);
         return;
       }
 
@@ -166,6 +178,8 @@ export function FortuneWheel({
       const currentMod = ((rotation % 360) + 360) % 360;
       const offset = (targetAngle(value.segmentIndex) - currentMod + 360) % 360;
       pendingResult.current = value;
+      startSpinSound();
+      setSpinStartedAt(Date.now());
       setRotation(rotation + 360 * FULL_TURNS + offset);
     });
   }
