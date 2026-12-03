@@ -38,10 +38,11 @@ select is(
   (select count(*)::int
    from cron.job
    where jobname in (
-     'birre-due-maintenance', 'birre-cron-history-cleanup', 'birre-push-flush'
+     'birre-due-maintenance', 'birre-cron-history-cleanup', 'birre-push-flush',
+     'birre-cronache-generate'
    )),
-  3,
-  'maintenance, history and push-flush cron jobs are scheduled'
+  4,
+  'maintenance, history, push-flush and cronache cron jobs are scheduled'
 );
 
 select ok(

@@ -6,7 +6,15 @@ import { updateSession } from "@/lib/supabase/proxy";
 
 // /api/push is authenticated by its own shared secret because pg_cron calls it
 // without a member session.
-const PUBLIC_PREFIXES = ["/login", "/auth", "/privacy", "/join", "/setup", "/api/push"];
+const PUBLIC_PREFIXES = [
+  "/login",
+  "/auth",
+  "/privacy",
+  "/join",
+  "/setup",
+  "/api/push",
+  "/api/cronache",
+];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PREFIXES.some(

@@ -72,6 +72,14 @@ select ok(
   'the scheduled draft generator exists'
 );
 
+select ok(
+  exists (
+    select 1 from pg_tables
+    where schemaname = 'public' and tablename = 'cronache_delivery_config'
+  ),
+  'the AI delivery config table exists'
+);
+
 -- Monday 12:00 CET. The guard must create the just-finished week only once.
 select lives_ok(
   $$select private.ensure_cronache_draft('2026-12-07 12:00:00+01'::timestamptz)$$,

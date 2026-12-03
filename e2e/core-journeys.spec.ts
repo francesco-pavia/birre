@@ -89,6 +89,11 @@ test("the push flush endpoint rejects calls without the cron secret", async ({ p
   expect(response.status()).toBe(401);
 });
 
+test("the Cronache generator endpoint rejects calls without the cron secret", async ({ page }) => {
+  const response = await page.request.post("/api/cronache/generate");
+  expect(response.status()).toBe(401);
+});
+
 test("a member signs in and reaches Home", async ({ page }) => {
   await signInAsMember(page);
   await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();

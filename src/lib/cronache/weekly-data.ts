@@ -18,6 +18,14 @@ function zurichOffsetMinutes(at: Date): number {
   return sign * (Number(match[2]) * 60 + Number(match[3]));
 }
 
+/** Monday 00:00 Zurich of the week that just ended, as YYYY-MM-DD. */
+export function previousZurichWeekStart(now = new Date()): string {
+  const current = currentZurichWeekStart(now);
+  const date = new Date(`${current}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 7);
+  return date.toISOString().slice(0, 10);
+}
+
 /** Midnight at the start of a Zurich calendar date, as a UTC instant. */
 export function zurichDayStartIso(date: string): string {
   const [year, month, day] = date.split("-").map(Number);

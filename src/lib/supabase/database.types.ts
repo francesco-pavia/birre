@@ -1301,6 +1301,29 @@ export type Database = {
         };
         Relationships: [];
       };
+      cronache_delivery_config: {
+        Row: {
+          id: boolean;
+          origin: string;
+          secret: string;
+          enabled: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          id?: boolean;
+          origin: string;
+          secret: string;
+          enabled?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          origin?: string;
+          secret?: string;
+          enabled?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {

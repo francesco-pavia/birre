@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireAdmin, requireMember } from "@/lib/auth/identity";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 import { getJournalGenerator, isAiConfigured } from "./ai";
@@ -43,18 +44,16 @@ export async function markCronacheSeen(): Promise<void> {
   revalidatePath("/");
 }
 
-/** Generates a draft for the current week-to-date using the configured adapter. */
-export async function generateCronacheDraft(
-  _previous: CronacheActionState = INITIAL,
+/** Generate a draft for one specific week using the configured adapter. */
+export async function generateCronacheForWeek(
+  weekStart: string,
 ): Promise<CronacheActionState> {
   try {
-    void _previous;
-    await requireAdmin();
-    const weekStart = currentZurichWeekStart();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) throw new Error("Settimana non valida");
     const input = await loadJournalInput(weekStart);
     const generated = await getJournalGenerator().generate(input);
-    const supabase = await createClient();
-    const { error } = await supabase.rpc("save_cronache_draft", {
+    const admin = createAdminClient();
+    const { error } = await admin.rpc("save_cronache_draft", {
       p_week_start: weekStart,
       p_content: generated.content,
       p_generator: generated.generator,
@@ -70,6 +69,57 @@ export async function generateCronacheDraft(
   } catch (cause) {
     return failed(cause, "Non siamo riusciti a generare la bozza.");
   }
+}
+
+/** Generates a draft for the current week-to-date using the configured adapter. */
+export async function generateCronacheDraft(
+  _previous: CronacheActionState = INITIAL,
+): Promise<CronacheActionState> {
+  try {
+    void _previous;
+    await requireAdmin();
+    return await generateCronacheForWeek(currentZurichWeekStart());
+  } catch (cause) {
+    return failed(cause, "Non siamo riusciti a generare la bozza.");
+  }
+}
+
+let deliveryConfigSynced = false;
+
+/** Publish the app origin and cron secret for pg_cron when AI is configured. */
+export async function syncCronacheDeliveryConfig(): Promise<void> {
+  if (deliveryConfigSynced) return;
+  deliveryConfigSynced = true;
+
+  const baseUrl = process.env.CRONACHE_AI_BASE_URL;
+  const apiKey = process.env.CRONACHE_AI_API_KEY;
+  const model = process.env.CRONACHE_AI_MODEL;
+  const secret = process.env.CRONACHE_CRON_SECRET;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
+  const admin = createAdminClient();
+  if (!baseUrl || !apiKey || !model || !secret || secret.length < 16 || !siteUrl) {
+    const { error } = await admin.from("cronache_delivery_config").delete().eq("id", true);
+    if (error) console.error("[cronache] delivery config cleanup failed", error.message);
+    return;
+  }
+
+  let origin: string;
+  try {
+    origin = new URL(siteUrl).origin;
+  } catch {
+    console.error("[cronache] invalid NEXT_PUBLIC_SITE_URL for delivery config");
+    return;
+  }
+
+  const { error } = await admin.from("cronache_delivery_config").upsert({
+    id: true,
+    origin,
+    secret,
+    enabled: true,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) console.error("[cronache] delivery config sync failed", error.message);
 }
 
 export async function publishCronache(

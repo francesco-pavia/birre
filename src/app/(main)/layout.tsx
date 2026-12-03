@@ -5,6 +5,7 @@ import { RewardAnimationLayer } from "@/components/reward-animation-layer";
 import { StreakRewardWatcher } from "@/components/streak-reward-watcher";
 import { isAdminRole } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/identity";
+import { syncCronacheDeliveryConfig } from "@/lib/cronache/actions";
 import { getNavNotificationCounts } from "@/lib/notifications/in-app";
 import { getAvatarUrl } from "@/lib/profile/data";
 import { getPendingRecaps } from "@/lib/recap/data";
@@ -12,6 +13,7 @@ import { getMyLedger } from "@/lib/scoring/data";
 
 export default async function MainLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const identity = await requireMember();
+  await syncCronacheDeliveryConfig();
   const [avatarUrl, counts, recaps, recentAwards] = await Promise.all([
     getAvatarUrl(identity.userId),
     getNavNotificationCounts(isAdminRole(identity.membership.role)),
