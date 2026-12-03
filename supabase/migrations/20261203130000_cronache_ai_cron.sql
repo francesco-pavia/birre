@@ -63,9 +63,9 @@ $$;
 revoke all on function private.ensure_cronache_draft(timestamptz) from public, anon, authenticated;
 grant execute on function private.ensure_cronache_draft(timestamptz) to service_role;
 
--- The trusted HTTP generator calls this through service_role, which has no
--- auth.uid(). Allow that role explicitly while keeping member writes blocked.
-create or replace function public.save_cronache_draft(
+-- The trusted HTTP generator uses a service-role-only RPC. The admin-facing
+-- save_cronache_draft keeps its admin check and is never called by pg_cron.
+create or replace function public.save_cronache_draft_trusted(
   p_week_start date,
   p_content text,
   p_generator text,
@@ -79,14 +79,7 @@ set search_path = ''
 as $$
 declare
   v_current date := private.zurich_week_start(now());
-  v_is_service_role boolean := coalesce(
-    current_setting('request.jwt.claim.role', true),
-    ''
-  ) = 'service_role';
 begin
-  if not v_is_service_role and not private.is_admin() then
-    raise exception 'Solo Mastro Birraio e Salsicciari Maggiori possono salvare le Cronache';
-  end if;
   if p_week_start not in (v_current, v_current - 7) then
     raise exception 'Settimana non valida per la generazione';
   end if;
@@ -119,8 +112,8 @@ begin
 end;
 $$;
 
-revoke all on function public.save_cronache_draft(date, text, text, text, text) from public, anon;
-grant execute on function public.save_cronache_draft(date, text, text, text, text) to authenticated, service_role;
+revoke all on function public.save_cronache_draft_trusted(date, text, text, text, text) from public, anon, authenticated;
+grant execute on function public.save_cronache_draft_trusted(date, text, text, text, text) to service_role;
 
 -- Monday 12:00 Zurich is 11:00 UTC in winter and 10:00 UTC in summer. The
 -- endpoint repeats the local-noon guard, so only one of the two runs acts.

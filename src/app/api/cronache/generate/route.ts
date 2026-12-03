@@ -40,6 +40,6 @@ export async function POST(request: Request) {
   }
 
   const weekStart = previousZurichWeekStart();
-  const result = await generateCronacheForWeek(weekStart);
+  const result = await generateCronacheForWeek(weekStart, true);
   return Response.json({ weekStart, status: result.status, message: result.message });
 }

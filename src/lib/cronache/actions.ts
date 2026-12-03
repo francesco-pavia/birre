@@ -47,19 +47,27 @@ export async function markCronacheSeen(): Promise<void> {
 /** Generate a draft for one specific week using the configured adapter. */
 export async function generateCronacheForWeek(
   weekStart: string,
+  trusted = false,
 ): Promise<CronacheActionState> {
   try {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) throw new Error("Settimana non valida");
     const input = await loadJournalInput(weekStart);
     const generated = await getJournalGenerator().generate(input);
-    const admin = createAdminClient();
-    const { error } = await admin.rpc("save_cronache_draft", {
-      p_week_start: weekStart,
-      p_content: generated.content,
-      p_generator: generated.generator,
-      p_model: generated.model ?? "",
-      p_prompt_version: generated.promptVersion,
-    });
+    const { error } = trusted
+      ? await createAdminClient().rpc("save_cronache_draft_trusted", {
+          p_week_start: weekStart,
+          p_content: generated.content,
+          p_generator: generated.generator,
+          p_model: generated.model ?? "",
+          p_prompt_version: generated.promptVersion,
+        })
+      : await (await createClient()).rpc("save_cronache_draft", {
+          p_week_start: weekStart,
+          p_content: generated.content,
+          p_generator: generated.generator,
+          p_model: generated.model ?? "",
+          p_prompt_version: generated.promptVersion,
+        });
     if (error) throw error;
     return done(
       isAiConfigured()
