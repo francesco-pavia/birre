@@ -19,3 +19,32 @@ export function formatCronacheWeek(weekStart: string): string {
 
   return `${dayMonth.format(start)} – ${monthYear.format(end)}`;
 }
+
+/** Newspaper-style issue number derived from the ISO week of the journal week. */
+export function formatIssueNumber(weekStart: string): string {
+  const [year, month, day] = weekStart.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const dayNumber = (date.getUTCDay() + 6) % 7;
+  date.setUTCDate(date.getUTCDate() - dayNumber + 3);
+
+  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+  const firstDayNumber = (firstThursday.getUTCDay() + 6) % 7;
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNumber + 3);
+
+  const week =
+    1 + Math.round((date.getTime() - firstThursday.getTime()) / (7 * 24 * 60 * 60 * 1000));
+  return `Anno ${date.getUTCFullYear()} · N. ${week}`;
+}
+
+/** Timestamp line for the newspaper imprint. */
+export function formatCronacheTimestamp(value: string | null): string {
+  if (!value) return "—";
+  return new Intl.DateTimeFormat("it-IT", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: GROUP_TIME_ZONE,
+  }).format(new Date(value));
+}

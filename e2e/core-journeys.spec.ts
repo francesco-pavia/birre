@@ -108,9 +108,15 @@ test("a member opens the Cronache archive from the Home heading", async ({ page 
   await page.locator(".cronache-icon").click();
   await expect(page).toHaveURL(/\/cronache$/);
   await expect(page.getByRole("heading", { name: "Cronache di Birre", level: 1 })).toBeVisible();
+  await expect(page.locator(".cronache-masthead")).toBeVisible();
+  await expect(
+    page.getByText("Ogni lunedì alle 12:00 una nuova cronaca ripercorre la settimana del gruppo."),
+  ).toBeVisible();
   const entries = await page.locator(".cronache-entry").count();
   if (entries === 0) {
+    await expect(page.locator(".cronache-empty-notice")).toBeVisible();
     await expect(page.getByText("La prima cronaca arriva presto")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Torna alla Home" })).toBeVisible();
   }
 });
 
