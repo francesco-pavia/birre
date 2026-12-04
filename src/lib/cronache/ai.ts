@@ -120,7 +120,6 @@ export class OpenAICompatGenerator implements JournalGenerator {
               "4. REGOLE DI SICUREZZA E PRIVACY (intoccabili)",
               "Non inventare risultati, eventi, citazioni o comportamenti non presenti nei dati.",
               "Usa solo i nomi effettivamente presenti nei dati.",
-              "Non attaccare mai caratteristiche personali o protette: aspetto, genere, origine, religione, salute, disabilità o soldi. Il roast colpisce solo numeri, risultati, partecipazione e comportamenti nel gruppo.",
               "",
               "5. QUALITÀ EDITORIALE",
               "Non fare un elenco di statistiche mascherato da articolo.",
