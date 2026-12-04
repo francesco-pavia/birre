@@ -85,11 +85,14 @@ test.describe("Cronache di Birre", { tag: "@deep" }, () => {
     ).toBeVisible();
     await expect(panel.locator(".cronache-admin-row")).not.toHaveCount(0);
 
-    const editor = panel.getByRole("textbox", { name: "Testo della cronaca" });
+    const generatedRow = panel
+      .locator(".cronache-admin-row")
+      .filter({ hasText: "CRONACA DIMOSTRATIVA" });
+    const editor = generatedRow.getByRole("textbox", { name: "Testo della cronaca" });
     const editedText = "Cronaca riscritta a mano dall'amministratore";
     await editor.fill(editedText);
-    await panel.getByRole("button", { name: "Salva modifiche" }).click();
-    await expect(panel.getByText("Bozza aggiornata.")).toBeVisible();
+    await generatedRow.getByRole("button", { name: "Salva modifiche" }).click();
+    await expect(generatedRow.getByText("Bozza aggiornata.")).toBeVisible();
     await expect(editor).toHaveValue(editedText);
   });
 });
