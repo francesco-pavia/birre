@@ -335,6 +335,9 @@ body:has(.cronache-page) .main-column,body:has(.cronache-page) .main-content{bac
 .admin-collapsible-body>.panel .panel-subtitle{margin-top:0}
 .admin-member-list,.admin-invitation-list{list-style:none;margin:0;padding:0}
 .admin-member-list li{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--line-soft);flex-wrap:wrap}
+.admin-role-request-copy{display:grid;gap:2px;flex:1;min-width:0}
+.admin-role-request-copy small{font-size:10px;color:var(--muted)}
+.admin-role-request-copy p{margin:4px 0 0;font-size:11px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
 .admin-member-copy{flex:1;min-width:120px;display:grid}
 .admin-member-copy strong{font-size:12px}
 .admin-member-copy small{font-size:10px;color:var(--muted)}
@@ -632,6 +635,16 @@ body{color:var(--ink)}
 .privacy-copy section{border-top:1px solid var(--line);padding-top:11px}
 .privacy-copy h2{font:700 14px var(--display);margin:0 0 5px}
 .privacy-copy p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.privacy-secret{display:grid;justify-items:center;margin:-8px 0 18px}
+.privacy-secret-trigger{width:30px;height:30px;border:1px solid var(--line-soft);border-radius:50%;background:transparent;color:var(--muted);font-size:14px;line-height:1;cursor:pointer;opacity:.45;transition:opacity .15s ease,transform .15s ease}
+.privacy-secret-trigger:hover,.privacy-secret-trigger:focus-visible{opacity:1;transform:scale(1.08)}
+.privacy-secret-trigger[aria-expanded=true]{opacity:1;background:var(--gold-pale);border-color:var(--gold)}
+.privacy-secret-panel{width:100%;margin-top:12px;padding:14px;border:1px dashed var(--gold);border-radius:var(--radius);background:var(--surface);display:grid;gap:10px}
+.privacy-secret-panel p{margin:0;font-size:11px;line-height:1.6;color:var(--muted)}
+.privacy-secret-panel form{display:grid;gap:8px}
+.privacy-secret-panel label{font-size:11px;font-weight:700;color:var(--ink)}
+.privacy-secret-panel textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface-sunk);padding:9px 10px;font:inherit;font-size:12px;color:var(--ink);resize:vertical}
+.privacy-secret-panel .button{justify-self:start}
 .avatar{object-fit:cover;overflow:hidden}
 .avatar-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .event-organizer-line{display:flex;align-items:center;gap:8px}

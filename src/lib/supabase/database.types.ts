@@ -1324,6 +1324,28 @@ export type Database = {
         };
         Relationships: [];
       };
+      admin_role_requests: {
+        Row: {
+          requester_id: string;
+          note: string | null;
+          status: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          requester_id: string;
+          note?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          note?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -1349,6 +1371,14 @@ export type Database = {
       };
       set_member_role: {
         Args: { p_user_id: string; p_role: MemberRole };
+        Returns: undefined;
+      };
+      submit_admin_role_request: {
+        Args: { p_note?: string | null };
+        Returns: undefined;
+      };
+      dismiss_admin_role_request: {
+        Args: { p_requester_id: string };
         Returns: undefined;
       };
       remove_member: {

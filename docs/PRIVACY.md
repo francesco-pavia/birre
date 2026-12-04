@@ -10,6 +10,7 @@ This document records what Birre Calde actually stores, who can see it, and how 
 | Display name, bio, `avatar_path` | `profiles` | Active members see name/bio; email is never exposed to other members | While the account exists; no automated deletion |
 | Membership role, status, joined/removed dates | `memberships` | Active members; admins manage it | Kept as group history |
 | Invitation kind, email, token hash, redemption | `invitations`, `invitation_redemptions` | Administrators only | Indefinite; no expiry or cleanup |
+| Optional promotion requests from `/privacy` (requester id, note, status) | `admin_role_requests` | Creator and Administrators only; not visible to other members | Kept as group history; dismissed requests stop appearing in the queue |
 | Events, descriptions, places, RSVPs | `events`, `event_responses` | Active members; cancelled events hidden from all reads | Ended events readable for 30 days; cancelled hidden immediately |
 | Daily photos, challenge/proof images | Private Storage buckets `daily-photos`, `challenge-proof` | Server-generated one-hour signed URLs; owner sees own proof | Image deleted 30 days after close; result and hidden answer kept |
 | Questions, guesses, votes, contributions, game state | Daily and game tables | Shared results to active members; individual votes/roles owner-scoped | Kept as game history |
@@ -52,6 +53,11 @@ The group and all content are private by default: no public profiles, no multi-g
 3. **A short in-app privacy notice** is published at `/privacy` and linked from login and onboarding. The full inventory stays in this document.
 4. **No self-service export or deletion.** Admin removal blocks access; scoring and participation history are retained for fair rankings. Redeemed and revoked invitations lose their email address and live token hash, while keeping non-identifying redemption metadata.
 5. **Apple iCloud Mail is accepted for the MVP.** The owner accepts the personal-sender and no-DPA trade-off for a small private group; revisit if the group grows or a formal DPA becomes necessary.
+
+## Decision (4 December 2026)
+
+- The member-facing notice at `/privacy` now discloses the Cronache AI provider generically ("an AI provider configured by the group owner") and explains which member-facing data are shared, which stay private and when secret votes/roles are revealed. It does not name the provider or make retention claims about it.
+- A hidden section at the bottom of `/privacy` lets an active member **ask** to become a Salsicciaro Maggiore, with an optional note. The request is stored in `admin_role_requests`, visible only to Creator and Administrators in Gestione, and contributes to the admin notification badge. Ordinary visits to `/privacy` are **not** logged: only submitted requests identify who read that far. Asking never changes a role — only the Creator can promote, as before.
 
 ## Retention now in force
 

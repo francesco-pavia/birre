@@ -134,6 +134,31 @@ export async function setMemberRole(
   return { status: "success", message: "Ruolo aggiornato." };
 }
 
+/** Marks a promotion request as handled without deleting its history. */
+export async function dismissAdminRoleRequest(
+  _previous: MutationState,
+  formData: FormData,
+): Promise<MutationState> {
+  await requireAdmin();
+
+  const requesterId = String(formData.get("requesterId") ?? "");
+  if (!UUID_PATTERN.test(requesterId)) {
+    return { status: "error", message: "Richiesta non valida." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("dismiss_admin_role_request", {
+    p_requester_id: requesterId,
+  });
+
+  if (error) {
+    return { status: "error", message: messageForDataError(error) };
+  }
+
+  revalidatePath("/admin");
+  return { status: "success", message: "Richiesta segnata come letta." };
+}
+
 export async function removeMember(
   _previous: MutationState,
   formData: FormData,

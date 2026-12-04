@@ -1,4 +1,5 @@
 import { PageHeading } from "@/components/ui";
+import { getPendingAdminRoleRequests } from "@/lib/admin/role-requests";
 import { requireAdmin } from "@/lib/auth/identity";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { isAiConfigured } from "@/lib/cronache/ai";
@@ -20,6 +21,7 @@ import { ChallengeReviewQueue } from "./challenge-review";
 import { TeamContributionReviewQueue, TeamReviewQueue } from "./team-review";
 import { InvitationManager, type InvitationRow } from "./invitation-manager";
 import { MemberControls } from "./member-controls";
+import { RoleRequestManager } from "./role-request-manager";
 
 function formatDate(value: string): string {
   return new Intl.DateTimeFormat("it-IT", {
@@ -33,7 +35,7 @@ export default async function AdminPage() {
   const identity = await requireAdmin();
   const supabase = await createClient();
 
-  const [membershipResult, invitationResult, challengeReviews, teamReviews, contributionReviews, startedGames, poolEntries] =
+  const [membershipResult, invitationResult, challengeReviews, teamReviews, contributionReviews, startedGames, poolEntries, roleRequests] =
     await Promise.all([
       supabase
         .from("memberships")
@@ -49,6 +51,7 @@ export default async function AdminPage() {
       getPendingTeamContributionReviews(),
       getStartedGames(),
       getAdminPoolEntries(),
+      getPendingAdminRoleRequests(),
     ]);
 
   if (membershipResult.error) throw new Error(membershipResult.error.message);
@@ -158,6 +161,10 @@ export default async function AdminPage() {
               );
             })}
           </ul>
+        </AdminCollapsible>
+
+        <AdminCollapsible eyebrow="RUOLI" title="Richieste di promozione" count={roleRequests.length}>
+          <RoleRequestManager requests={roleRequests} />
         </AdminCollapsible>
 
         <AdminCollapsible eyebrow="BIRRE" title="Modifica saldo">

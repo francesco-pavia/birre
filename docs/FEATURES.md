@@ -182,6 +182,8 @@ The profile owner can also see their join date and Birre transaction history. A 
 - The complete Birre transaction history is private to the profile owner; only the latest five movements, with notes, are group-visible.
 - Notification preferences and other personal settings are private to the profile owner.
 - Access to all group content is restricted to authorized members; this visibility policy does not make the group or its content public.
+- The short notice at `/privacy` is linked from login, onboarding and Profilo → Impostazioni. Signed-in members return to Impostazioni from it; signed-out visitors return to login. It discloses the AI provider used for Cronache di Birre only generically and explains that secret votes and roles are hidden while a game is open and revealed only when the game rules say so.
+- A hidden control at the bottom of `/privacy` lets an active member request promotion to **Salsicciaro Maggiore** with an optional note (200 characters). The request is stored server-side under the member's account, shown to Creator/Administrators in a **Richieste di promozione** panel in Gestione, and counted in the admin navigation badge. One open request per member is kept; asking again updates it, and an administrator can mark it as handled. The request is an ask only: only the Creator can actually change roles. Ordinary visits to the privacy page are not tracked.
 
 ## 6. Notifications
 
