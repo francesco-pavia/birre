@@ -95,9 +95,9 @@ select throws_ok(
 );
 
 select is(
-  (select status from public.memberships
+  (select role from public.memberships
     where user_id = '81111111-1111-1111-1111-111111111111'),
-  'member',
+  'member'::member_role,
   'asking does not change the requester''s role'
 );
 
