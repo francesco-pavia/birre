@@ -85,9 +85,7 @@ test.describe("Cronache di Birre", { tag: "@deep" }, () => {
     ).toBeVisible();
     await expect(panel.locator(".cronache-admin-row")).not.toHaveCount(0);
 
-    const generatedRow = panel
-      .locator(".cronache-admin-row")
-      .filter({ hasText: "CRONACA DIMOSTRATIVA" });
+    const generatedRow = panel.locator(".cronache-admin-row").first();
     const editor = generatedRow.getByRole("textbox", { name: "Testo della cronaca" });
     const editedText = "Cronaca riscritta a mano dall'amministratore";
     await editor.fill(editedText);
