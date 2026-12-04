@@ -84,5 +84,12 @@ test.describe("Cronache di Birre", { tag: "@deep" }, () => {
       panel.getByText("Bozza dimostrativa generata: il generatore AI non è ancora configurato."),
     ).toBeVisible();
     await expect(panel.locator(".cronache-admin-row")).not.toHaveCount(0);
+
+    const editor = panel.getByRole("textbox", { name: "Testo della cronaca" });
+    const editedText = "Cronaca riscritta a mano dall'amministratore";
+    await editor.fill(editedText);
+    await panel.getByRole("button", { name: "Salva modifiche" }).click();
+    await expect(panel.getByText("Bozza aggiornata.")).toBeVisible();
+    await expect(editor).toHaveValue(editedText);
   });
 });

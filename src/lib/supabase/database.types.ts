@@ -1832,6 +1832,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      update_cronache_draft_content: {
+        Args: { p_week_start: string; p_content: string };
+        Returns: undefined;
+      };
       publish_cronache: {
         Args: { p_week_start: string };
         Returns: undefined;

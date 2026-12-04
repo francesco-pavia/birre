@@ -115,7 +115,7 @@ test("a member opens the Cronache archive from the Home heading", async ({ page 
   await expect(page.getByRole("heading", { name: "Cronache di Birre", level: 1 })).toBeVisible();
   await expect(page.locator(".cronache-masthead")).toBeVisible();
   await expect(
-    page.getByText("Ogni lunedì alle 12:00 una nuova cronaca ripercorre la settimana del gruppo."),
+    page.getByText("Ogni lunedì una nuova cronaca ripercorre la settimana del gruppo."),
   ).toBeVisible();
   const entries = await page.locator(".cronache-entry").count();
   if (entries === 0) {

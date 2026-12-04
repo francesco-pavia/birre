@@ -8,7 +8,7 @@ export function CronacheMasthead() {
 
       <h1 className="cronache-title">Cronache di Birre</h1>
       <p className="cronache-subtitle">
-        Ogni lunedì alle 12:00 una nuova cronaca ripercorre la settimana del gruppo.
+        Ogni lunedì una nuova cronaca ripercorre la settimana del gruppo.
       </p>
 
       <SmallRule className="cronache-small-rule" />

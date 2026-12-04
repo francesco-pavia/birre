@@ -2,13 +2,18 @@ import localFont from "next/font/local";
 
 /** Self-hosted, OFL-licensed typefaces scoped to the Cronache newspaper. */
 
+// `display: "block"` hides text until the preloaded font is ready. The custom
+// newspaper faces are visually very different from Georgia; "swap" made the
+// page briefly render in the fallback before settling into the real layout.
 export const cronacheMasthead = localFont({
   src: "./fonts/UnifrakturCook-Bold.woff2",
   variable: "--font-cronache-masthead",
   weight: "700",
   style: "normal",
-  display: "swap",
+  display: "block",
+  preload: true,
   fallback: ["Georgia", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
 export const cronacheEditorial = localFont({
@@ -25,8 +30,10 @@ export const cronacheEditorial = localFont({
     },
   ],
   variable: "--font-cronache-editorial",
-  display: "swap",
+  display: "block",
+  preload: true,
   fallback: ["Georgia", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
 export const cronacheBody = localFont({
@@ -43,8 +50,10 @@ export const cronacheBody = localFont({
     },
   ],
   variable: "--font-cronache-body",
-  display: "swap",
+  display: "block",
+  preload: true,
   fallback: ["Georgia", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
 export const cronacheFontVariables = [

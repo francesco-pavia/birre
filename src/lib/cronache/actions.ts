@@ -130,6 +130,32 @@ export async function syncCronacheDeliveryConfig(): Promise<void> {
   if (error) console.error("[cronache] delivery config sync failed", error.message);
 }
 
+/** Save an admin's edits to an unpublished journal draft. */
+export async function saveCronacheContent(
+  _previous: CronacheActionState = INITIAL,
+  formData: FormData,
+): Promise<CronacheActionState> {
+  try {
+    void _previous;
+    await requireAdmin();
+    const weekStart = String(formData.get("week_start") ?? "");
+    const content = String(formData.get("content") ?? "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) throw new Error("Settimana non valida");
+    if (content.trim().length < 1 || content.length > 12000) {
+      throw new Error("Testo non valido");
+    }
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("update_cronache_draft_content", {
+      p_week_start: weekStart,
+      p_content: content,
+    });
+    if (error) throw error;
+    return done("Bozza aggiornata.");
+  } catch (cause) {
+    return failed(cause, "Non siamo riusciti a salvare la bozza.");
+  }
+}
+
 export async function publishCronache(
   _previous: CronacheActionState = INITIAL,
   formData: FormData,

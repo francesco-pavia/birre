@@ -22,8 +22,8 @@ export function CronacheEmptyNotice() {
         <SmallRule className="cronache-notice-rule" />
 
         <p>
-          Non è ancora stata pubblicata nessuna Cronaca. Torna lunedì alle 12:00 oppure
-          controlla più tardi.
+          Non è ancora stata pubblicata nessuna Cronaca. Torna lunedì oppure controlla più
+          tardi.
         </p>
 
         <Link className="cronache-editorial-link" href="/" aria-label="Torna alla Home">

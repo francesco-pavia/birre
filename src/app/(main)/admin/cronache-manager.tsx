@@ -7,6 +7,7 @@ import {
   generateCronacheDraft,
   publishCronache,
   removeDemoCronache,
+  saveCronacheContent,
 } from "@/lib/cronache/actions";
 import { formatCronacheWeek } from "@/lib/cronache/format";
 import type { CronacheActionState, CronacheEntry } from "@/lib/cronache/types";
@@ -43,6 +44,7 @@ function GenerateForm({ aiConfigured }: { aiConfigured: boolean }) {
 function DraftControls({ entry }: { entry: CronacheEntry }) {
   const [publishState, publishAction, publishing] = useActionState(publishCronache, INITIAL);
   const [discardState, discardAction, discarding] = useActionState(discardCronache, INITIAL);
+  const [saveState, saveAction, saving] = useActionState(saveCronacheContent, INITIAL);
 
   function publish() {
     const data = new FormData();
@@ -73,7 +75,17 @@ function DraftControls({ entry }: { entry: CronacheEntry }) {
             timeZone: "Europe/Zurich",
           }).format(new Date(entry.generatedAt))}
         </small>
-        <p className="cronache-admin-preview">{entry.content.slice(0, 240)}</p>
+        <form action={saveAction} className="cronache-edit-form">
+          <input type="hidden" name="week_start" value={entry.weekStart} />
+          <label className="field">
+            <span>Testo della cronaca</span>
+            <textarea name="content" defaultValue={entry.content} rows={10} />
+          </label>
+          <button className="button button-outline" type="submit" disabled={saving}>
+            {saving ? "Salvataggio…" : "Salva modifiche"}
+          </button>
+          <Feedback state={saveState} />
+        </form>
       </div>
       <div className="cronache-admin-actions">
         <button className="button button-dark" type="button" onClick={publish} disabled={publishing}>
@@ -134,8 +146,8 @@ export function CronacheManager({
         </div>
       </div>
       <p className="panel-subtitle">
-        La cronaca settimanale viene creata il lunedì alle 12:00. Pubblica una bozza per renderla
-        visibile a tutto il gruppo.
+        La cronaca settimanale viene creata il lunedì. Pubblica una bozza per renderla visibile a
+        tutto il gruppo.
       </p>
 
       <GenerateForm aiConfigured={aiConfigured} />
