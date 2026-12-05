@@ -5,7 +5,7 @@ import { getIdentity } from "@/lib/auth/identity";
 import { AdminRoleRequest } from "./admin-role-request";
 
 export const metadata = {
-  title: "Privacy · Birre Calde",
+  title: "La privacy del gruppo · Birre Calde",
 };
 
 export default async function PrivacyPage() {
@@ -17,82 +17,207 @@ export default async function PrivacyPage() {
     <>
       <div className="auth-heading">
         <span className="eyebrow">GRUPPO PRIVATO</span>
-        <h1>Privacy del gruppo</h1>
-        <p>
-          Birre Calde serve un solo gruppo di amici. Non ci sono profili pubblici,
-          social pubblici, pubblicità né tracciamento commerciale.
+        <h1>La privacy del gruppo</h1>
+        <p className="privacy-tagline">
+          <em>Quello che succede a Birre Calde resta a Birre Calde. Più o meno.</em>
+        </p>
+        <p className="privacy-intro">
+          Birre Calde è un&apos;applicazione privata, riservata a un solo gruppo di
+          amici. Non è un social network, non cerca nuovi utenti, non vende
+          pubblicità e non ha alcun interesse a sapere quante volte apri l&apos;app
+          per controllare la classifica.
+        </p>
+        <p className="privacy-intro">
+          Il nostro obiettivo è semplice: organizzare giochi, eventi, sfide e
+          competizioni tra amici. Non costruire un dossier sulla tua vita (ma
+          attenzione alle Cronache di Birre).
         </p>
       </div>
 
       <div className="privacy-copy">
         <section>
-          <h2>Cosa salviamo</h2>
+          <h2>🍺 Cosa finisce nel boccale?</h2>
+          <p>Per far funzionare l&apos;app dobbiamo conservare alcune informazioni:</p>
+          <ul>
+            <li>
+              <strong>Email:</strong> serve esclusivamente per accedere all&apos;app e
+              ricevere gli inviti.
+            </li>
+            <li>
+              <strong>Profilo:</strong> nome, eventuale biografia e informazioni
+              necessarie a identificarti nel gruppo.
+            </li>
+            <li>
+              <strong>Attività:</strong> eventi, RSVP, voti, contributi, partite e
+              movimenti delle Birre. Senza questi dati sarebbe difficile stabilire
+              chi sta vincendo e chi deve offrire da bere.
+            </li>
+            <li>
+              <strong>Fotografie:</strong> le immagini caricate vengono conservate
+              senza dati di posizione (geolocalizzazione).
+            </li>
+          </ul>
+
+          <h3>Le Cronache di Birre e l&apos;intelligenza artificiale</h3>
           <p>
-            L’indirizzo email serve solo per accedere e per gli inviti. Profilo,
-            ruolo, eventi, RSVP, voti, contributi, partite e Birre servono a far
-            funzionare il gruppo e i giochi. Le foto caricate vengono salvate
-            senza dati di posizione.
+            Ogni settimana le Cronache di Birre vengono redatte con l&apos;aiuto di un
+            provider di intelligenza artificiale, configurato da chi gestisce il
+            gruppo.
           </p>
           <p>
-            Ogni settimana le Cronache di Birre vengono scritte da un provider di
-            intelligenza artificiale configurato da chi gestisce il gruppo. Il
-            testo inviato può contenere nomi, biografie, statistiche, movimenti
-            delle Birre con note, voti individuali, confessioni con il loro autore
-            e ruoli segreti di gioco. Email, identificativi dell’account e
-            impostazioni personali non vengono inviati.
+            Per scrivere un resoconto sufficientemente imbarazzante, il provider
+            può ricevere:
+          </p>
+          <ul>
+            <li>Nomi e biografie dei membri.</li>
+            <li>Statistiche e risultati delle attività.</li>
+            <li>Movimenti delle Birre, comprese le relative note.</li>
+            <li>Voti individuali.</li>
+            <li>Confessioni, compreso il nome del loro autore.</li>
+            <li>Ruoli segreti assegnati durante i giochi.</li>
+          </ul>
+          <p>
+            Non vengono invece inviati indirizzi email, identificativi degli
+            account o impostazioni personali.
+          </p>
+          <p>
+            In altre parole, l&apos;IA può sapere che hai perso una sfida, ma non ha
+            bisogno di conoscere la tua email per prenderti in giro.
           </p>
         </section>
 
         <section>
-          <h2>Chi può vedere cosa</h2>
+          <h2>👀 Chi può vedere cosa?</h2>
           <p>
-            Gli altri membri vedono nome, eventuale biografia, risultati,
-            partecipazioni condivise, le ultime cinque movimenti delle Birre con
-            le relative note e le serie di partecipazione. La tua email, la
-            cronologia completa delle Birre, le preferenze e le impostazioni
-            dell’account restano private.
+            La trasparenza è importante. Anche quando si parla di chi ha
+            accumulato più Birre.
           </p>
           <p>
-            Voti e ruoli segreti non sono visibili agli altri membri finché la
-            partita è aperta: vengono rivelati solo quando lo prevedono le regole
-            del gioco. L’autore di una confessione resta nascosto a chi ha
-            risposto male, anche dopo la chiusura. Gli inviti sono visibili solo a
-            chi gestisce il gruppo.
+            <strong>Gli altri membri possono vedere:</strong>
+          </p>
+          <ul>
+            <li>Il tuo nome e l&apos;eventuale biografia.</li>
+            <li>I risultati e le partecipazioni condivise.</li>
+            <li>Gli ultimi cinque movimenti delle Birre, incluse le relative note.</li>
+            <li>Le tue serie di partecipazione.</li>
+          </ul>
+          <p>
+            <strong>Restano invece privati:</strong>
+          </p>
+          <ul>
+            <li>Il tuo indirizzo email.</li>
+            <li>La cronologia completa dei movimenti delle Birre.</li>
+            <li>Le tue preferenze e le impostazioni dell&apos;account.</li>
+          </ul>
+
+          <h3>I segreti sono segreti (almeno per un po&apos;)</h3>
+          <p>
+            Voti e ruoli segreti non sono visibili agli altri membri mentre una
+            partita è in corso. Verranno rivelati soltanto quando previsto dalle
+            regole del gioco.
+          </p>
+          <p>
+            Le confessioni hanno una protezione aggiuntiva: chi risponde male non
+            può conoscere l&apos;identità dell&apos;autore, nemmeno dopo la chiusura della
+            partita.
+          </p>
+          <p>
+            Gli inviti al gruppo sono visibili esclusivamente a chi gestisce il
+            gruppo. Non tutti possono invitare il cugino, l&apos;ex coinquilino o
+            quello conosciuto al pub.
           </p>
         </section>
 
         <section>
-          <h2>Quanto teniamo i dati</h2>
+          <h2>⏳ Quanto durano le nostre sbornie digitali?</h2>
           <p>
-            Le foto e le prove dei giochi vengono eliminate 30 giorni dopo la
-            chiusura; il risultato resta nella storia. Gli eventi chiusi restano
-            leggibili per 30 giorni. I punti e i distintivi restano per tutta la
-            vita del gruppo, così la classifica resta corretta. Le Cronache
-            pubblicate restano nella storia del gruppo. Gli inviti usati o
-            revocati perdono email e token.
+            Non conserviamo tutto per sempre. Alcune cose hanno una scadenza,
+            altre entrano nella storia del gruppo.
+          </p>
+          <ul>
+            <li>
+              <strong>Foto e prove dei giochi:</strong> vengono eliminate 30 giorni
+              dopo la chiusura della relativa attività. Il risultato della partita
+              rimane nella storia.
+            </li>
+            <li>
+              <strong>Eventi chiusi:</strong> restano consultabili per 30 giorni.
+            </li>
+            <li>
+              <strong>Punti e distintivi:</strong> vengono conservati per tutta la
+              vita del gruppo, così nessuno può riscrivere la classifica a proprio
+              piacimento.
+            </li>
+            <li>
+              <strong>Cronache di Birre:</strong> quelle pubblicate rimangono nella
+              storia del gruppo.
+            </li>
+            <li>
+              <strong>Inviti:</strong> quelli utilizzati o revocati perdono il proprio
+              indirizzo email e token.
+            </li>
+          </ul>
+          <p>La gloria è temporanea. La classifica, invece, è permanente.</p>
+        </section>
+
+        <section>
+          <h2>🌍 Dove vivono i nostri dati?</h2>
+          <p>
+            I dati non sono conservati in un misterioso pub sotterraneo.
+            Utilizziamo servizi tecnologici esterni:
+          </p>
+          <ul>
+            <li>
+              <strong>Supabase:</strong> ospita database e file, nella regione di
+              Zurigo, in Svizzera.
+            </li>
+            <li>
+              <strong>Vercel:</strong> ospita l&apos;applicazione.
+            </li>
+            <li>
+              <strong>Provider SMTP:</strong> gestisce le email di accesso, tramite
+              un servizio configurato per il gruppo.
+            </li>
+            <li>
+              <strong>Provider di intelligenza artificiale:</strong> elabora i
+              contenuti necessari a generare le Cronache di Birre.
+            </li>
+          </ul>
+          <p>
+            Il provider di intelligenza artificiale viene scelto da chi gestisce
+            il gruppo e potrebbe trovarsi al di fuori dell&apos;Unione europea. Di
+            conseguenza, i dati trasmessi per generare le Cronache potrebbero
+            essere elaborati anche al di fuori dell&apos;UE.
           </p>
         </section>
 
         <section>
-          <h2>Dove sono i dati</h2>
+          <h2>🫵 E se volessi andarmene dal gruppo?</h2>
+          <p>Anche i bevitori più fedeli hanno diritto a cambiare pub.</p>
+          <p>Puoi chiedere a chi gestisce il gruppo:</p>
+          <ul>
+            <li>Una copia dei tuoi dati personali.</li>
+            <li>La rimozione del tuo account.</li>
+          </ul>
           <p>
-            Database e file stanno in Supabase, regione Zurigo (Svizzera). L’app
-            è ospitata su Vercel, le email di accesso passano tramite un provider
-            SMTP configurato per il gruppo e il testo delle Cronache viene
-            elaborato da un provider di intelligenza artificiale scelto da chi
-            gestisce il gruppo, che può trovarsi fuori dall’Unione europea.
+            La rimozione dell&apos;account blocca il tuo accesso a Birre Calde.
+            Tuttavia, le voci storiche della classifica vengono conservate, per
+            non alterare i risultati e le statistiche degli altri membri.
+          </p>
+          <p>
+            Insomma, puoi lasciare il gruppo, ma non puoi cancellare
+            retroattivamente tutte le sconfitte che hai collezionato.
           </p>
         </section>
 
-        <section>
-          <h2>I tuoi dati</h2>
-          <p>
-            Per una copia dei tuoi dati o per chiedere la rimozione del tuo
-            account, scrivi a chi gestisce il gruppo. La rimozione blocca
-            l’accesso, ma le voci della classifica restano per non alterare i
-            risultati degli altri.
-          </p>
-        </section>
+        <p className="privacy-signoff">
+          <em>
+            Birre Calde è un&apos;app privata tra amici. Trattiamo i dati per far
+            funzionare il gruppo, non per trasformare i suoi membri in prodotti.
+            Bevi responsabilmente, gioca onestamente e ricorda: la privacy è
+            sacra, la classifica è spietata.
+          </em>
+        </p>
       </div>
 
       {canRequest ? <AdminRoleRequest /> : null}
