@@ -108,6 +108,15 @@ function ContributionItem({ review }: { review: PendingTeamContributionReview })
         </strong>
         <span className="review-value">Contributo: {review.value}</span>
         {review.note ? <span className="review-note">{review.note}</span> : null}
+        {review.proofUrl ? (
+          // Private, short-lived signed URL: keep it out of the image optimizer.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="challenge-proof-thumb"
+            src={review.proofUrl}
+            alt={`Prova del contributo di ${review.displayName}`}
+          />
+        ) : null}
         <small>
           Entro il{" "}
           {new Intl.DateTimeFormat("it-IT", {

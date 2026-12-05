@@ -82,6 +82,9 @@ values
   ('33333333-3333-3333-3333-333333333333', 'member', 'active'),
   ('44444444-4444-4444-4444-444444444444', 'admin', 'active');
 
+insert into storage.objects (bucket_id, name)
+values ('challenge-proof', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg');
+
 insert into public.seasons (month_start, month_end, status)
 values (
   date_trunc('month', now())::date,
@@ -129,7 +132,7 @@ select public.test_claims('55555555-5555-5555-5555-555555555555', 'outsider@exam
 set local role authenticated;
 
 select throws_ok(
-  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 10, null)$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 10, null, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg')$$,
   '42501', null, 'an outsider cannot log a contribution'
 );
 
@@ -144,18 +147,28 @@ select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@examp
 set local role authenticated;
 
 select lives_ok(
-  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 100, 'Primo giro')$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 100, 'Primo giro', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg')$$,
   'a member can log a contribution'
 );
 
 select lives_ok(
-  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 250, 'Secondo giro')$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 250, 'Secondo giro', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg')$$,
   'the same member can log another contribution'
 );
 
 select throws_ok(
-  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, -5, null)$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, -5, null, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg')$$,
   '22023', null, 'a contribution must be positive'
+);
+
+select throws_ok(
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 10, null, null)$$,
+  '22023', null, 'a contribution without a photo is rejected'
+);
+
+select throws_ok(
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 10, null, 'missing.jpg')$$,
+  '22023', null, 'a contribution with an unknown photo is rejected'
 );
 
 select is(
@@ -164,6 +177,13 @@ select is(
       and team = 'birre'),
   2,
   'the team is derived from the assignment, not the client'
+);
+
+select is(
+  (public.get_team_progress(current_setting('test.week_id')::uuid)
+    -> 'myContributions' -> 0 ->> 'proofPath'),
+  'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg',
+  'a member can see the proof of their own contribution'
 );
 
 select is(
@@ -188,7 +208,7 @@ select public.test_claims('33333333-3333-3333-3333-333333333333', 'member2@examp
 set local role authenticated;
 
 select lives_ok(
-  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 200, 'Contributo avversario')$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 200, 'Contributo avversario', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg')$$,
   'the other team can log its own contributions'
 );
 
@@ -205,6 +225,12 @@ select is(
   (select count(*)::int from public.list_team_contribution_reviews()),
   3,
   'an Administrator sees all pending contributions'
+);
+
+select ok(
+  (select bool_and(proof_path = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg')
+    from public.list_team_contribution_reviews()),
+  'the review queue carries the photo proof of each contribution'
 );
 
 select lives_ok(
@@ -249,7 +275,7 @@ select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@exampl
 set local role authenticated;
 
 select lives_ok(
-  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 50, 'Terzo membro')$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 50, 'Terzo membro', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg')$$,
   'another member of the same team can add progress'
 );
 
@@ -278,6 +304,11 @@ select is(
   'contributions from multiple members accumulate into one team total'
 );
 
+select lives_ok(
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 10, null, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg')$$,
+  'a contribution can be submitted without a note'
+);
+
 -- ---------------------------------------------------------------------------
 -- Week close and finalization
 -- ---------------------------------------------------------------------------
@@ -290,7 +321,7 @@ select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@examp
 set local role authenticated;
 
 select throws_ok(
-  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 10, null)$$,
+  $$select public.submit_team_contribution(current_setting('test.week_id')::uuid, 10, null, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg')$$,
   '55000', null, 'contributions stop when the week closes'
 );
 

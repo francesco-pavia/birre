@@ -3,7 +3,13 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { signInBotPage } from "../harness/bots";
 import { unwrap } from "../harness/env";
 import { acceptInvitesAndStart, gameNet } from "../harness/games";
-import { forceDailyActivity, forceTeamWeek, ledger, sumReason } from "../harness/fixtures";
+import {
+  forceDailyActivity,
+  forceTeamWeek,
+  ledger,
+  sumReason,
+  uploadJpeg,
+} from "../harness/fixtures";
 import { createHarness, fundBots, type Harness } from "../harness/scenario";
 import { finishCurrentWeek } from "../harness/time";
 
@@ -212,6 +218,9 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     // Keep the expected totals deterministic across tests sharing this database.
     await harness.db.from("team_challenge_contributions").delete().eq("team_week_id", weekId);
 
+    const proofPath = "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee.jpg";
+    await uploadJpeg(harness.db, "challenge-proof", proofPath);
+
     const approvedAt = new Date().toISOString();
     const contributions = await harness.db.from("team_challenge_contributions").insert([
       {
@@ -219,6 +228,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
         team: "birre",
         user_id: birreMember.id,
         value: 12,
+        proof_path: proofPath,
         review_status: "approved",
         reviewed_by: harness.adminBot.id,
         reviewed_at: approvedAt,
@@ -259,6 +269,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     await expect(within.locator(".game-motif.motif-within_team")).toHaveCount(1);
     await expect(within.locator(".challenge-symbol")).not.toContainText("✓");
     await expect(head).not.toContainText("La tua squadra");
+    await expect(head.locator(".contribution-proof-thumb")).toHaveCount(1);
     await expect(within.locator(".challenge-metric")).toContainText("Birre");
     await expect(within.locator(".challenge-metric")).toContainText("Salsicce");
     await expect(within.locator(".challenge-metric")).toContainText("🍺");

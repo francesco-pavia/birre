@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { unwrap } from "../harness/env";
-import { forceTeamWeek, ledger, sumReason } from "../harness/fixtures";
+import { forceTeamWeek, ledger, sumReason, uploadJpeg } from "../harness/fixtures";
 import { createHarness, harnessMemberOfTeam, teamOf, type Harness } from "../harness/scenario";
 import { finishCurrentWeek } from "../harness/time";
 
@@ -25,6 +25,12 @@ async function seeds(harness: Harness) {
       require_all_members: false,
     },
   ] as const;
+}
+
+const PROOF_PATH = "dddddddd-dddd-dddd-dddd-dddddddddddd.jpg";
+
+async function seedProof(harness: Harness): Promise<void> {
+  await uploadJpeg(harness.db, "challenge-proof", PROOF_PATH);
 }
 
 async function approveAll(harness: Harness, weekId: string): Promise<void> {
@@ -81,6 +87,7 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
     expect(birreBot).toBeDefined();
     expect(salsicceBot).toBeDefined();
     if (!birreBot || !salsicceBot) return;
+    await seedProof(harness);
 
     for (const [bot, value] of [
       [birreBot, 60],
@@ -90,6 +97,7 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
         p_team_week_id: weekId,
         p_value: value,
         p_note: null,
+        p_proof_path: PROOF_PATH,
       });
       expect(contributed.error).toBeNull();
     }
@@ -100,7 +108,7 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
         p_kind: "within_team",
         p_result_value: 100,
         p_note: null,
-        p_proof_path: null,
+        p_proof_path: PROOF_PATH,
       });
       expect(submitted.error).toBeNull();
     }
@@ -136,12 +144,14 @@ test.describe("weekly team challenges", { tag: "@deep" }, () => {
     expect(birreBot).toBeDefined();
     expect(salsicceBot).toBeDefined();
     if (!birreBot || !salsicceBot) return;
+    await seedProof(harness);
 
     for (const bot of [birreBot, salsicceBot]) {
       const contributed = await bot.client.rpc("submit_team_contribution", {
         p_team_week_id: weekId,
         p_value: 50,
         p_note: null,
+        p_proof_path: PROOF_PATH,
       });
       expect(contributed.error).toBeNull();
     }

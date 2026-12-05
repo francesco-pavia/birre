@@ -19,6 +19,33 @@ import type {
   TeamName,
 } from "@/lib/supabase/database.types";
 
+/** A weekly team submission is only accepted with a real photo proof. */
+async function uploadRequiredProof(
+  file: FormDataEntryValue | null,
+): Promise<{ path: string | null; error?: string }> {
+  if (!(file instanceof File) || file.size === 0) {
+    return { path: null, error: "La foto è obbligatoria." };
+  }
+
+  if (file.size > MAX_PHOTO_BYTES) {
+    return { path: null, error: "La foto è troppo grande. Riprova." };
+  }
+
+  try {
+    const normalized = await normalizePhoto(Buffer.from(await file.arrayBuffer()));
+    return { path: await uploadChallengeProof(normalized) };
+  } catch (uploadError) {
+    console.error("[team] proof upload failed", {
+      message: uploadError instanceof Error ? uploadError.message : "unknown",
+    });
+
+    return {
+      path: null,
+      error: "Non siamo riusciti a elaborare la foto. Prova con un’immagine JPEG o PNG.",
+    };
+  }
+}
+
 export async function proposeTeamChallenge(
   _previous: DailyActionState,
   formData: FormData,
@@ -122,25 +149,12 @@ export async function submitTeamResult(
     }
   }
 
-  let proofPath: string | null = null;
-  if (file instanceof File && file.size > 0) {
-    if (file.size > MAX_PHOTO_BYTES) {
-      return { status: "error", message: "La foto è troppo grande. Riprova." };
-    }
-
-    try {
-      const normalized = await normalizePhoto(Buffer.from(await file.arrayBuffer()));
-      proofPath = await uploadChallengeProof(normalized);
-    } catch (uploadError) {
-      console.error("[team] proof upload failed", {
-        message: uploadError instanceof Error ? uploadError.message : "unknown",
-      });
-
-      return {
-        status: "error",
-        message: "Non siamo riusciti a elaborare la foto. Prova con un’immagine JPEG o PNG.",
-      };
-    }
+  const { path: proofPath, error: proofError } = await uploadRequiredProof(file);
+  if (!proofPath) {
+    return {
+      status: "error",
+      message: proofError ?? "La foto è obbligatoria.",
+    };
   }
 
   const supabase = await createClient();
@@ -174,9 +188,11 @@ export async function submitTeamResult(
         ? "Il risultato della squadra è già stato approvato."
         : error.message.includes("closed")
           ? "La settimana di squadra è chiusa."
-          : error.message.includes("required")
-            ? "Serve un risultato o una prova per la squadra."
-            : "Non siamo riusciti a inviare il risultato. Riprova.",
+          : error.message.includes("Photo proof")
+            ? "La foto è obbligatoria."
+            : error.message.includes("numeric result")
+              ? "Serve un risultato numerico per la squadra."
+              : "Non siamo riusciti a inviare il risultato. Riprova.",
     };
   }
 
@@ -261,14 +277,33 @@ export async function submitTeamContribution(
     return { status: "error", message: "La nota deve avere al massimo 500 caratteri." };
   }
 
+  const { path: proofPath, error: proofError } = await uploadRequiredProof(
+    formData.get("proof"),
+  );
+  if (!proofPath) {
+    return {
+      status: "error",
+      message: proofError ?? "La foto è obbligatoria.",
+    };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_team_contribution", {
     p_team_week_id: weekId,
     p_value: value,
     p_note: note.length > 0 ? note : null,
+    p_proof_path: proofPath,
   });
 
   if (error) {
+    try {
+      await deleteChallengeProof([proofPath]);
+    } catch (cleanupError) {
+      console.error("[team] orphan proof cleanup failed", {
+        message: cleanupError instanceof Error ? cleanupError.message : "unknown",
+      });
+    }
+
     console.error("[team] contribution failed", { code: error.code, message: error.message });
 
     return {
@@ -277,7 +312,9 @@ export async function submitTeamContribution(
         ? "La settimana di squadra è chiusa."
         : error.message.includes("assigned")
           ? "Non hai un’assegnazione per questa settimana."
-          : "Non siamo riusciti a registrare il contributo. Riprova.",
+          : error.message.includes("Photo proof")
+            ? "La foto è obbligatoria."
+            : "Non siamo riusciti a registrare il contributo. Riprova.",
     };
   }
 

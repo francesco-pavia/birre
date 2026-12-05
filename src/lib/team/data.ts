@@ -27,8 +27,13 @@ export type TeamContributionView = {
   id: string;
   value: number;
   note: string | null;
+  proofUrl: string | null;
   status: ChallengeReviewStatus;
   reviewNote: string | null;
+};
+
+type RawContribution = Omit<TeamContributionView, "proofUrl"> & {
+  proofPath: string | null;
 };
 
 export type TeamChallengeDetail = {
@@ -161,7 +166,7 @@ async function loadTeamChallenges(): Promise<TeamChallengesView | null> {
         salsicce: asNumber(progressRecord.salsicce),
       }
     : null;
-  const myContributions: TeamContributionView[] = Array.isArray(progressRecord?.myContributions)
+  const rawContributions: RawContribution[] = Array.isArray(progressRecord?.myContributions)
     ? progressRecord.myContributions.flatMap((entry) => {
         if (!entry || typeof entry !== "object" || Array.isArray(entry)) return [];
         const row = entry as Record<string, Json | undefined>;
@@ -175,12 +180,20 @@ async function loadTeamChallenges(): Promise<TeamChallengesView | null> {
             id,
             value,
             note: typeof row.note === "string" ? row.note : null,
+            proofPath: typeof row.proofPath === "string" ? row.proofPath : null,
             status,
             reviewNote: typeof row.reviewNote === "string" ? row.reviewNote : null,
           },
         ];
       })
     : [];
+
+  const myContributions: TeamContributionView[] = await Promise.all(
+    rawContributions.map(async ({ proofPath, ...entry }) => ({
+      ...entry,
+      proofUrl: proofPath ? await signChallengeProofUrl(proofPath) : null,
+    })),
+  );
 
   const myTeam =
     assignmentResult.data.find((assignment) => assignment.user_id === user.id)?.team ?? null;

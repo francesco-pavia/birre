@@ -16,6 +16,7 @@ export type PendingTeamContributionReview = {
   displayName: string;
   value: number;
   note: string | null;
+  proofUrl: string | null;
   createdAt: string;
   weekEndsAt: string;
 };
@@ -29,16 +30,19 @@ export async function getPendingTeamContributionReviews(): Promise<
 
   if (error) throw new Error(error.message);
 
-  return data.map((row) => ({
-    id: row.contribution_id,
-    weekId: row.team_week_id,
-    team: row.team,
-    displayName: row.display_name,
-    value: row.value,
-    note: row.note,
-    createdAt: row.created_at,
-    weekEndsAt: row.week_ends_at,
-  }));
+  return Promise.all(
+    data.map(async (row) => ({
+      id: row.contribution_id,
+      weekId: row.team_week_id,
+      team: row.team,
+      displayName: row.display_name,
+      value: row.value,
+      note: row.note,
+      proofUrl: row.proof_path ? await signChallengeProofUrl(row.proof_path) : null,
+      createdAt: row.created_at,
+      weekEndsAt: row.week_ends_at,
+    })),
+  );
 }
 export type PendingTeamReview = {
   weekId: string;

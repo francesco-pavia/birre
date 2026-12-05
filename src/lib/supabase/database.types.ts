@@ -1094,6 +1094,7 @@ export type Database = {
           user_id: string;
           value: number;
           note: string | null;
+          proof_path: string | null;
           review_status: ChallengeReviewStatus;
           reviewed_by: string | null;
           reviewed_at: string | null;
@@ -1108,6 +1109,7 @@ export type Database = {
           user_id: string;
           value: number;
           note?: string | null;
+          proof_path?: string | null;
           review_status?: ChallengeReviewStatus;
           reviewed_by?: string | null;
           reviewed_at?: string | null;
@@ -1763,7 +1765,12 @@ export type Database = {
         }[];
       };
       submit_team_contribution: {
-        Args: { p_team_week_id: string; p_value: number; p_note?: string | null };
+        Args: {
+          p_team_week_id: string;
+          p_value: number;
+          p_note?: string | null;
+          p_proof_path?: string | null;
+        };
         Returns: undefined;
       };
       list_team_contribution_reviews: {
@@ -1775,6 +1782,7 @@ export type Database = {
           display_name: string;
           value: number;
           note: string | null;
+          proof_path: string | null;
           created_at: string;
           week_ends_at: string;
         }[];

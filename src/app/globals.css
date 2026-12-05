@@ -564,6 +564,7 @@ body:has(.cronache-page) .main-column,body:has(.cronache-page) .main-content{bac
 .team-result-form{width:100%}
 .contribution-list{display:grid;gap:7px;margin-top:14px}
 .contribution-row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:11px;margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface-sunk)}
+.contribution-proof-thumb{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex:0 0 auto}
 .contribution-status{font-size:10px;font-weight:700;color:var(--muted);margin-left:auto}
 .contribution-status.status-approved{color:var(--link)}
 .contribution-status.status-rejected{color:var(--danger)}

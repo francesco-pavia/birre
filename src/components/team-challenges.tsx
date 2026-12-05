@@ -37,16 +37,18 @@ function ResultForm({
     const raw = new FormData(form);
 
     startTransition(async () => {
+      const file = raw.get("proof");
+      if (!(file instanceof File) || file.size === 0) {
+        setState({ status: "error", message: "La foto è obbligatoria." });
+        return;
+      }
+
       const prepared = new FormData();
       prepared.set("week_id", view.weekId);
       prepared.set("kind", detail.kind);
       prepared.set("value", String(raw.get("value") ?? ""));
       prepared.set("note", String(raw.get("note") ?? ""));
-
-      const file = raw.get("proof");
-      if (file instanceof File && file.size > 0) {
-        prepared.set("proof", await resizeForUpload(file), "proof.jpg");
-      }
+      prepared.set("proof", await resizeForUpload(file), "proof.jpg");
 
       const result = await submitTeamResult(INITIAL, prepared);
       setState(result);
@@ -65,16 +67,16 @@ function ResultForm({
         </label>
       ) : null}
       <label className="field">
-        <span>Prova della squadra</span>
+        <span>Nota (facoltativa)</span>
         <textarea
           name="note"
           maxLength={500}
-          placeholder="Descrivi come la squadra ha completato la sfida."
+          placeholder="Aggiungi una nota sulla sfida della squadra."
         />
       </label>
       <label className="field">
-        <span>Foto (facoltativa)</span>
-        <input name="proof" type="file" accept="image/jpeg,image/png,image/webp" />
+        <span>Foto della prova (obbligatoria)</span>
+        <input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required />
       </label>
       <button className="button button-outline" type="submit" disabled={pending}>
         {pending ? "Invio…" : "Invia il risultato"}
@@ -110,10 +112,17 @@ function ContributionForm({
     const data = new FormData(form);
 
     startTransition(async () => {
+      const file = data.get("proof");
+      if (!(file instanceof File) || file.size === 0) {
+        setState({ status: "error", message: "La foto è obbligatoria." });
+        return;
+      }
+
       const prepared = new FormData();
       prepared.set("week_id", view.weekId);
       prepared.set("value", String(data.get("value") ?? ""));
       prepared.set("note", String(data.get("note") ?? ""));
+      prepared.set("proof", await resizeForUpload(file), "proof.jpg");
 
       const result = await submitTeamContribution(INITIAL, prepared);
       setState(result);
@@ -132,6 +141,10 @@ function ContributionForm({
       <label className="field">
         <span>Nota (facoltativa)</span>
         <input name="note" maxLength={500} placeholder="Es. passeggiata di stasera" />
+      </label>
+      <label className="field">
+        <span>Foto del contributo (obbligatoria)</span>
+        <input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required />
       </label>
       <button className="button button-outline" type="submit" disabled={pending}>
         {pending ? "Invio…" : "Aggiungi al progresso"}
@@ -152,7 +165,7 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
   const closed = view.status === "finalized";
 
   const rule = headToHead
-    ? "Sfida di tutta la settimana: ogni membro può aggiungere più contributi quando ne ha. La squadra con il totale più alto prende 200 🍺 a fine settimana; in pareggio ne prendono 200 entrambe. Chi non registra contributi non prende birre. Ogni contributo è controllato da un Salsicciaro Maggiore."
+    ? "Sfida di tutta la settimana: ogni membro può aggiungere più contributi quando ne ha, con una foto a prova di ciascun contributo. La squadra con il totale più alto prende 200 🍺 a fine settimana; in pareggio ne prendono 200 entrambe. Chi non registra contributi non prende birre. Ogni contributo è controllato da un Salsicciaro Maggiore."
     : "Ogni squadra viene valutata da sola: quando completa la sfida ottiene subito 200 🍺.";
 
   return (
@@ -208,7 +221,7 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
 
       {!headToHead ? (
         <p className="muted">
-          Prova: {detail.evidence === "numeric_result" ? "risultato numerico" : "testo o foto"}
+          Prova: {detail.evidence === "numeric_result" ? "risultato numerico e foto" : "foto"}
           {" · "}controllata da un Salsicciaro Maggiore.
         </p>
       ) : null}
@@ -219,9 +232,19 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
             <p className="muted">Non hai ancora aggiunto contributi questa settimana.</p>
           ) : (
             detail.myContributions.map((entry) => (
-              <p className="contribution-row" key={entry.id}>
-                <strong>{entry.value}{detail.unit ? ` ${detail.unit}` : ""}</strong>
-                {entry.note ? ` · ${entry.note}` : ""}
+              <div className="contribution-row" key={entry.id}>
+                <span>
+                  <strong>{entry.value}{detail.unit ? ` ${detail.unit}` : ""}</strong>
+                  {entry.note ? ` · ${entry.note}` : ""}
+                </span>
+                {entry.proofUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    className="contribution-proof-thumb"
+                    src={entry.proofUrl}
+                    alt="Foto del contributo"
+                  />
+                ) : null}
                 <span className={`contribution-status status-${entry.status}`}>
                   {entry.status === "pending"
                     ? "in revisione"
@@ -229,7 +252,7 @@ function ChallengeCard({ view, detail }: { view: TeamChallengesView; detail: Tea
                       ? "approvato"
                       : `rifiutato${entry.reviewNote ? `: ${entry.reviewNote}` : ""}`}
                 </span>
-              </p>
+              </div>
             ))
           )}
           {!closed ? <ContributionForm view={view} spec={detail} /> : null}

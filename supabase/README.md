@@ -39,15 +39,16 @@ idempotent re-close, and the 30-day image retention rule.
 per member, resubmission after rejection, Administrator-only review, the
 idempotent reward, and proof retention.
 `tests/team_challenges.test.sql` covers the weekly pool draw, team-derived
-submissions, reviewer-only access, immediate within-team points, head-to-head
-scoring with a missing result and a tie, idempotent weekly distribution, and
-proof retention.
+submissions, reviewer-only access, mandatory photo proof with optional notes,
+immediate within-team points, head-to-head scoring with a missing result and a
+tie, idempotent weekly distribution, and proof retention.
 `tests/special_games.test.sql` covers invitation response and expiry gating,
 stake escrow and changes, proportional payouts, automatic refunds, wheel draws,
 hidden Impostor roles, the vote tally and split, and administrator-only voiding.
-`tests/team_progress.test.sql` covers repeated head-to-head contributions,
-team assignment as the source of truth, administrator review, live totals from
-approved values only, and the winner calculation after the week closes.
+`tests/team_progress.test.sql` covers repeated head-to-head contributions with
+mandatory photo proof and optional notes, team assignment as the source of
+truth, administrator review, live totals from approved values only, and the
+winner calculation after the week closes.
 `tests/intesa_vincente.test.sql` covers the three-player minimum, hidden words,
 guesser-only scoring, the single payout for the top scorer, timeout advancement,
 and cancellation moving no Birre.

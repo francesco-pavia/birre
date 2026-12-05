@@ -84,7 +84,9 @@ values
   ('33333333-3333-3333-3333-333333333333', 'admin', 'active');
 
 insert into storage.objects (bucket_id, name)
-values ('challenge-proof', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg');
+values
+  ('challenge-proof', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg'),
+  ('challenge-proof', 'cccccccc-cccc-cccc-cccc-cccccccccccc.jpg');
 
 -- ---------------------------------------------------------------------------
 -- Outsider
@@ -231,8 +233,15 @@ select throws_ok(
 
 select lives_ok(
   $$select public.submit_team_result(
-      (select id from public.team_weeks), 'within_team', null, 'Prova iniziale', null)$$,
+      (select id from public.team_weeks), 'within_team', null,
+      'Prova iniziale', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg')$$,
   'a member can submit proof for their team'
+);
+
+select throws_ok(
+  $$select public.submit_team_result(
+      (select id from public.team_weeks), 'within_team', null, 'Solo testo', null)$$,
+  '22023', null, 'a within-team result without a photo is rejected'
 );
 
 select is(
@@ -244,8 +253,15 @@ select is(
 
 select lives_ok(
   $$select public.submit_team_result(
-      (select id from public.team_weeks), 'head_to_head', 12, null, null)$$,
-  'a member can submit their team head-to-head result'
+      (select id from public.team_weeks), 'head_to_head', 12, null,
+      'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg')$$,
+  'a member can submit their team head-to-head result with a photo'
+);
+
+select ok(
+  (select note is null from public.team_challenge_submissions
+    where kind = 'head_to_head'),
+  'the note is optional when a photo is provided'
 );
 
 select throws_ok(
@@ -271,7 +287,8 @@ set local role authenticated;
 
 select throws_ok(
   $$select public.submit_team_result(
-      (select id from public.team_weeks), 'within_team', null, 'prova', null)$$,
+      (select id from public.team_weeks), 'within_team', null, 'prova',
+      'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg')$$,
   '42501', null, 'a member without an assignment for the week cannot submit'
 );
 
@@ -647,17 +664,33 @@ values (
   '2025-12-08T00:00:00+01:00'
 );
 
+insert into public.team_challenge_contributions (
+  team_week_id, team, user_id, value, proof_path, review_status, reviewed_at
+)
+values (
+  (select id from public.team_weeks where starts_at = '2025-12-01T00:00:00+01:00'),
+  'birre',
+  '22222222-2222-2222-2222-222222222222',
+  25,
+  'cccccccc-cccc-cccc-cccc-cccccccccccc.jpg',
+  'approved',
+  '2025-12-08T00:00:00+01:00'
+);
+
 select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
 set local role authenticated;
 
 select is(
   (select count(*)::int from public.list_expired_team_proof()),
-  1,
+  2,
   'only team proof past the retention window is listed'
 );
 
 select lives_ok(
-  $$select public.mark_team_proof_deleted(array['aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg'])$$,
+  $$select public.mark_team_proof_deleted(array[
+      'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg',
+      'cccccccc-cccc-cccc-cccc-cccccccccccc.jpg'
+  ])$$,
   'expired team proof can be marked deleted'
 );
 
@@ -668,6 +701,13 @@ select ok(
     where team_week_id = (select id from public.team_weeks
                           where starts_at = '2025-12-01T00:00:00+01:00')),
   'the expired proof path is cleared'
+);
+
+select ok(
+  (select proof_path is null from public.team_challenge_contributions
+    where team_week_id = (select id from public.team_weeks
+                          where starts_at = '2025-12-01T00:00:00+01:00')),
+  'the expired contribution proof path is cleared'
 );
 
 select is(
