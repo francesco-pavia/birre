@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Phase 4 is complete and Phase 5 implementation is done apart from launch and deferred on-device checks. Scoring, the four daily formats, weekly team challenges, the Bet/Wheel/Impostor games, the Christmas Secret Santa game, Intesa vincente, Confessionale degli Ubriachi, the all-time individual ranking, event QR check-in, daily participation streaks, the daily Ruota della Fortuna, and the weekly **Cronache di Birre** journal are implemented. All five draw pools are seeded. Cronache currently generates labelled demo drafts; live AI generation is enabled by the three `CRONACHE_AI_*` environment values.
+**Status:** Phase 4 is complete and Phase 5 implementation is done apart from launch and deferred on-device checks. Scoring, the four daily formats, weekly team challenges, the Bet/Wheel/Impostor games, the Christmas Secret Santa game, Intesa vincente, Confessionale degli Ubriachi, the all-time individual ranking, event QR check-in, daily participation streaks, the daily Ruota della Fortuna, the weekly **Cronache di Birre** journal, and the shared month calendar on Eventi are implemented. All five draw pools are seeded. Cronache currently generates labelled demo drafts; live AI generation is enabled by the three `CRONACHE_AI_*` environment values.
 
 ## Immediate next step (Phase 5 — polish and launch)
 
@@ -73,6 +73,7 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 - [X] Navigation responsiveness: loading skeleton, no per-render maintenance RPCs, hourly image sweeps and request-level data deduplication.
 - [X] All-time individual ranking on Classifica, summing the full Birre ledger for active members (decided 24 November 2026).
 - [X] Event QR check-in: one shared code for the organizer, camera scanning with manual fallback, 25 🍺 once per member during the event and 10 🍺 to the organizer per participant (decided 24 November 2026).
+- [X] Eventi shared group calendar: month grid of all visible events with multiple events per day, URL-based month/day navigation, full selected-day panel, and a list limited to ongoing plus up to five past events. No schema change; the single `＋ Crea evento` action remains the only way members add plans (6 December 2026).
 - [X] Admin Birre adjustments: Creator and Administrators can add or subtract any whole number of Birre for any active member, including themselves, with an audited ledger row (decided 24 November 2026).
 - [X] Profilo settings open from a gear icon on a dedicated `/profile/impostazioni` page; Gioca overview links to four dedicated section pages (decided 24 November 2026).
 - [X] Opt-in Web Push notifications for games, events, new season and new week (decided 24 November 2026).

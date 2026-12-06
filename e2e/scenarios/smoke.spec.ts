@@ -276,6 +276,87 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     await expect(within.locator(".challenge-metric .team-name")).toHaveCount(2);
   });
 
+  test("the shared calendar shows every event of a day while the list stays current and recent", async ({
+    page,
+  }: {
+    page: Page;
+  }) => {
+    const member = harness.members[0];
+    const now = new Date();
+    const target = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 2, 1));
+    const year = target.getUTCFullYear();
+    const month = target.getUTCMonth() + 1;
+    const monthKey = `${year}-${String(month).padStart(2, "0")}`;
+    const rawMonthLabel = new Intl.DateTimeFormat("it-IT", {
+      month: "long",
+      year: "numeric",
+    }).format(target);
+    const monthLabel = rawMonthLabel.charAt(0).toUpperCase() + rawMonthLabel.slice(1);
+    const at = (day: number) => new Date(Date.UTC(year, month - 1, day, 12)).toISOString();
+
+    const crowded = ["QA calendario A", "QA calendario B", "QA calendario C", "QA calendario D"];
+    const inserted = await harness.db.from("events").insert([
+      ...crowded.map((title) => ({
+        organizer_id: member.id,
+        title,
+        starts_at: at(5),
+      })),
+      {
+        organizer_id: member.id,
+        title: "QA calendario giorno dopo",
+        starts_at: at(6),
+        ends_at: at(7),
+      },
+      {
+        organizer_id: member.id,
+        title: "QA evento in corso",
+        starts_at: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+        ends_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      },
+      {
+        organizer_id: member.id,
+        title: "QA evento passato",
+        starts_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+        ends_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      },
+    ]);
+    expect(inserted.error).toBeNull();
+
+    await signInBotPage(page, member, harness.db);
+    await page.goto(`/events?month=${monthKey}`);
+
+    const calendar = page.locator(".event-calendar-panel");
+    await expect(calendar.locator("#event-calendar-title")).toHaveText(monthLabel);
+    // Three chips fit in the cell; the fourth is represented by the overflow link.
+    await expect(calendar.locator(".calendar-chip")).toHaveCount(4);
+    await expect(calendar.getByRole("link", { name: "+1 altri" })).toBeVisible();
+    const continued = calendar.locator(`td.calendar-cell:has(time[datetime="${monthKey}-07"])`);
+    await expect(continued.locator(".calendar-chip-continues")).toContainText(
+      "QA calendario giorno dopo",
+    );
+
+    const day = calendar.locator(`td.calendar-cell:has(time[datetime="${monthKey}-05"])`);
+    await day.locator("a.calendar-day-link").click();
+    const detail = calendar.locator(".calendar-day-detail");
+    await expect(detail).toContainText("4 eventi");
+    for (const title of crowded) await expect(detail).toContainText(title);
+
+    // Future events live only in the grid, never in the list below.
+    const list = page.locator(".events-list-panel");
+    await expect(list).not.toContainText("QA calendario");
+    await expect(list.locator(".events-list-section").first()).toContainText("QA evento in corso");
+    await expect(list.locator(".events-list-history")).toContainText("QA evento passato");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(calendar.locator(".calendar-chips").first()).toBeHidden();
+    await expect(calendar.locator(".calendar-ticks").first()).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    await calendar.getByRole("link", { name: "Mese successivo" }).click();
+    await expect(page).toHaveURL(/month=/);
+    await expect(calendar.locator("#event-calendar-title")).not.toHaveText(monthLabel);
+  });
+
   test("the Home widget opens the wheel and keeps its state after a refresh", async ({ page }: { page: Page }) => {
     const member = harness.members[0];
     // Visual order: gains alternate with losses/special outcomes.

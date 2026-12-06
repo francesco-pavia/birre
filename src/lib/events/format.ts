@@ -52,6 +52,11 @@ export function eventDateStamp(value: string): { day: string; month: string } {
   };
 }
 
+/** Short Zurich time for compact calendar chips. */
+export function formatEventTime(value: string): string {
+  return time(new Date(value));
+}
+
 /** Today in the group timezone, shaped like the existing heading. */
 export function formatToday(now: Date = new Date()): string {
   return longDate(now).toUpperCase();

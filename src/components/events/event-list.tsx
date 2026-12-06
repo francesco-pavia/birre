@@ -4,8 +4,6 @@ import { SectionHeading } from "@/components/ui";
 import type { EventListItem, RsvpCounts } from "@/lib/events/data";
 import { RSVP_LABELS, eventDateStamp, formatEventSchedule } from "@/lib/events/format";
 
-export type EventView = "upcoming" | "past";
-
 function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }
@@ -52,45 +50,26 @@ function EventCard({ event, isNew }: { event: EventListItem; isNew: boolean }) {
 }
 
 export function EventList({
-  events,
-  view,
+  current,
+  recentPast,
   readAt,
 }: {
-  events: EventListItem[];
-  view: EventView;
+  current: EventListItem[];
+  recentPast: EventListItem[];
   readAt: string | null;
 }) {
   return (
-    <div className="events-layout">
-      <section className="panel">
-        <SectionHeading
-          eyebrow="CALENDARIO"
-          title={view === "past" ? "Eventi passati" : "Prossimi eventi"}
-        />
-
-        <nav className="event-tabs" aria-label="Filtra gli eventi">
-          <Link href="/events" aria-current={view === "upcoming" ? "page" : undefined}>
-            In programma
-          </Link>
-          <Link
-            href="/events?view=past"
-            aria-current={view === "past" ? "page" : undefined}
-          >
-            Passati
-          </Link>
-        </nav>
-
-        {events.length === 0 ? (
+    <section className="panel events-list-panel">
+      <div className="events-list-section">
+        <SectionHeading eyebrow="IN CORSO" title="Eventi in corso" />
+        {current.length === 0 ? (
           <div className="event-empty">
-            <p>
-              {view === "past"
-                ? "Nessun evento passato. Gli eventi restano visibili per 30 giorni dopo la loro fine."
-                : "Nessun evento in programma. Quando qualcuno propone un piano, lo trovi qui."}
-            </p>
+            <span aria-hidden="true">🍺</span>
+            <p>Nessun evento in corso adesso. I prossimi piani sono nel calendario.</p>
           </div>
         ) : (
           <div className="event-list">
-            {events.map((event) => (
+            {current.map((event) => (
               <EventCard
                 event={event}
                 key={event.id}
@@ -99,8 +78,30 @@ export function EventList({
             ))}
           </div>
         )}
-      </section>
+      </div>
 
-    </div>
+      <div className="events-list-section events-list-history">
+        <SectionHeading eyebrow="STORIA" title="Ultimi eventi" />
+        <p className="event-history-note">
+          Gli eventi restano visibili per 30 giorni dopo la loro fine.
+        </p>
+        {recentPast.length === 0 ? (
+          <div className="event-empty">
+            <span aria-hidden="true">📖</span>
+            <p>Nessun evento passato di recente.</p>
+          </div>
+        ) : (
+          <div className="event-list">
+            {recentPast.map((event) => (
+              <EventCard
+                event={event}
+                key={event.id}
+                isNew={readAt !== null && event.createdAt > readAt}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
