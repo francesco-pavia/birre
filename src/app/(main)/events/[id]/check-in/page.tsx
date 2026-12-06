@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CheckInForm } from "@/components/events/check-in-form";
@@ -29,6 +30,9 @@ export default async function CheckInPage({
 
   return (
     <>
+      <Link className="back-link" href={`/events/${event.id}`}>
+        ← Torna all&apos;evento
+      </Link>
       <PageHeading eyebrow="CHECK-IN" title={event.title} />
       <section className="panel checkin-panel">
         <SectionHeading eyebrow="PRESENZE" title="Segna la tua presenza" />

@@ -365,6 +365,29 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     await expect(calendar.locator("#event-calendar-title")).not.toHaveText(monthLabel);
   });
 
+  test("the check-in page links back to its event", async ({ page }: { page: Page }) => {
+    const member = harness.members[0];
+    const created = await harness.db
+      .from("events")
+      .insert({
+        organizer_id: member.id,
+        title: "QA check-in back link",
+        starts_at: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+        ends_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      })
+      .select("id")
+      .single();
+    expect(created.error).toBeNull();
+    const eventId = unwrap(created).id;
+
+    await signInBotPage(page, member, harness.db);
+    await page.goto(`/events/${eventId}/check-in`);
+    await expect(page.getByRole("link", { name: /Torna all.evento/ })).toHaveAttribute(
+      "href",
+      `/events/${eventId}`,
+    );
+  });
+
   test("the Home widget opens the wheel and keeps its state after a refresh", async ({ page }: { page: Page }) => {
     const member = harness.members[0];
     // Visual order: gains alternate with losses/special outcomes.
