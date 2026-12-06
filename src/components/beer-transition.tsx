@@ -95,19 +95,33 @@ export function BeerTransition({ phase }: { phase: BeerPhase }) {
           </g>
 
           <g className="beer-foam">
+            {/* A cream shadow peeks below the taller head so the extra foam has depth. */}
             <path
-              d="M56 67 C55 54 67 49 76 56 C83 44 95 44 103 56 C112 42 125 43 132 56 C141 48 152 51 156 61 C163 56 164 62 164 67 Z"
+              d="M56 72 C54 58 64 54 72 58 C78 46 92 44 98 57 C105 43 119 42 125 56 C134 45 147 48 152 60 C159 56 164 60 164 72 Z"
+              fill="#e7d4af"
+              opacity=".75"
+            />
+            <path
+              d="M56 69 C54 54 62 49 70 53 C74 40 88 38 94 52 C100 36 114 34 120 51 C128 38 142 40 146 55 C155 50 164 56 164 69 Z"
               fill="url(#beer-foam-gradient)"
             />
-            <circle cx="73" cy="58" r="3.4" fill="#fffaf0" opacity=".7" />
-            <circle cx="98" cy="53" r="2.6" fill="#fffaf0" opacity=".65" />
-            <circle cx="121" cy="54" r="3.6" fill="#fffaf0" opacity=".6" />
-            <circle cx="146" cy="59" r="2.8" fill="#fffaf0" opacity=".7" />
+            <ellipse cx="110" cy="68" rx="54" ry="6" fill="#fffaf0" opacity=".55" />
+            <circle cx="70" cy="49" r="3.2" fill="#fffaf0" opacity=".75" />
+            <circle cx="94" cy="42" r="3" fill="#fffaf0" opacity=".7" />
+            <circle cx="120" cy="38" r="3.4" fill="#fffaf0" opacity=".65" />
+            <circle cx="146" cy="48" r="2.8" fill="#fffaf0" opacity=".7" />
+            <circle cx="82" cy="58" r="2.4" fill="#fffdf7" opacity=".8" />
+            <circle cx="134" cy="57" r="2.6" fill="#fffdf7" opacity=".7" />
           </g>
 
           <g className="beer-foam-overflow">
-            <ellipse cx="90" cy="36" rx="12" ry="8" fill="url(#beer-foam-gradient)" />
-            <ellipse cx="128" cy="35" rx="9" ry="6" fill="url(#beer-foam-gradient)" />
+            <ellipse cx="66" cy="42" rx="8" ry="6" fill="url(#beer-foam-gradient)" />
+            <ellipse cx="88" cy="33" rx="12" ry="8" fill="url(#beer-foam-gradient)" />
+            <ellipse cx="108" cy="27" rx="10" ry="7" fill="url(#beer-foam-gradient)" />
+            <ellipse cx="130" cy="32" rx="11" ry="7" fill="url(#beer-foam-gradient)" />
+            <ellipse cx="150" cy="41" rx="8" ry="6" fill="url(#beer-foam-gradient)" />
+            <circle cx="102" cy="24" r="2.4" fill="#fffdf7" opacity=".8" />
+            <circle cx="134" cy="28" r="2" fill="#fffdf7" opacity=".7" />
           </g>
 
           {/* Reinforced base, glass facets and a subtle Bavarian diamond etch. */}
