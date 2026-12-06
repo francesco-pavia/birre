@@ -5,6 +5,7 @@ import { EventCalendar } from "@/components/events/event-calendar";
 import { EventList } from "@/components/events/event-list";
 import { PageHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
+import { buildMemberAccents } from "@/lib/events/accents";
 import { resolveDay, resolveMonth, zurichDateKey } from "@/lib/events/calendar";
 import { getEventOverview } from "@/lib/events/data";
 import { eventPhase } from "@/lib/events/format";
@@ -37,6 +38,7 @@ export default async function EventsPage({
   const ongoing = upcoming.filter(
     (event) => eventPhase(event.startsAt, event.endsAt, now) === "ongoing",
   );
+  const accents = buildMemberAccents([...upcoming, ...past].map((event) => event.organizerId));
 
   return (
     <>
@@ -56,8 +58,14 @@ export default async function EventsPage({
         todayKey={todayKey}
         selectedDay={selectedDay}
         readAt={readAt}
+        accents={accents}
       />
-      <EventList current={ongoing} recentPast={past.slice(0, 5)} readAt={readAt} />
+      <EventList
+        current={ongoing}
+        recentPast={past.slice(0, 5)}
+        readAt={readAt}
+        accents={accents}
+      />
     </>
   );
 }

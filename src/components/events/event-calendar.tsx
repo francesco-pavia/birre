@@ -1,5 +1,7 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
+import type { MemberAccents } from "@/lib/events/accents";
 import type { EventListItem } from "@/lib/events/data";
 import {
   buildCalendarMonth,
@@ -18,6 +20,7 @@ type EventCalendarProps = {
   todayKey: string;
   selectedDay: string | null;
   readAt: string | null;
+  accents: MemberAccents;
 };
 
 const WEEKDAYS = [
@@ -37,7 +40,18 @@ function eventCountLabel(count: number): string {
   return `${count} ${count === 1 ? "evento" : "eventi"}`;
 }
 
-export function EventCalendar({ events, month, todayKey, selectedDay, readAt }: EventCalendarProps) {
+function accentStyle(accent: string | undefined): CSSProperties {
+  return { "--member-accent": accent ?? "var(--gold)" } as CSSProperties;
+}
+
+export function EventCalendar({
+  events,
+  month,
+  todayKey,
+  selectedDay,
+  readAt,
+  accents,
+}: EventCalendarProps) {
   const calendar = buildCalendarMonth(month, todayKey);
   const byDay = eventsByCalendarDay(events);
   const monthHref = (ref: MonthRef) => `/events?month=${monthKey(ref)}`;
@@ -99,6 +113,7 @@ export function EventCalendar({ events, month, todayKey, selectedDay, readAt }: 
                       <Link
                         className="calendar-day-link"
                         href={dayHref(day.key)}
+                        data-sfx="click"
                         aria-current={selectedDay === day.key ? "date" : undefined}
                         aria-label={`${formatDayLabel(day.key)}, ${eventCountLabel(dayEvents.length)}`}
                       >
@@ -128,7 +143,9 @@ export function EventCalendar({ events, month, todayKey, selectedDay, readAt }: 
                             href={`/events/${event.id}`}
                             key={event.id}
                             title={event.title}
+                            style={accentStyle(accents[event.organizerId])}
                           >
+                            <span className="sr-only">Organizzato da {event.organizerName}. </span>
                             <span className="calendar-chip-time">
                               {continues ? "↔" : formatEventTime(event.startsAt)}
                             </span>
@@ -142,6 +159,7 @@ export function EventCalendar({ events, month, todayKey, selectedDay, readAt }: 
                       {hidden > 0 ? (
                         <Link
                           className="calendar-more"
+                          data-sfx="click"
                           href={
                             day.inMonth
                               ? dayHref(day.key)
@@ -176,7 +194,11 @@ export function EventCalendar({ events, month, todayKey, selectedDay, readAt }: 
           ) : (
             <ul className="calendar-day-list">
               {selectedEvents.map((event) => (
-                <li className="calendar-day-row" key={event.id}>
+                <li
+                  className="calendar-day-row"
+                  key={event.id}
+                  style={accentStyle(accents[event.organizerId])}
+                >
                   <Link href={`/events/${event.id}`}>
                     <strong>{event.title}</strong>
                     <small>

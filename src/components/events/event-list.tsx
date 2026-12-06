@@ -1,6 +1,8 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { SectionHeading } from "@/components/ui";
+import type { MemberAccents } from "@/lib/events/accents";
 import type { EventListItem, RsvpCounts } from "@/lib/events/data";
 import { RSVP_LABELS, eventDateStamp, formatEventSchedule } from "@/lib/events/format";
 
@@ -15,7 +17,19 @@ function rsvpSummary(counts: RsvpCounts): string {
   return `${plural(counts.going, "partecipante", "partecipanti")} · ${plural(total, "risposta", "risposte")}`;
 }
 
-function EventCard({ event, isNew }: { event: EventListItem; isNew: boolean }) {
+function accentStyle(accent: string | undefined): CSSProperties {
+  return { "--member-accent": accent ?? "var(--gold)" } as CSSProperties;
+}
+
+function EventCard({
+  event,
+  isNew,
+  accent,
+}: {
+  event: EventListItem;
+  isNew: boolean;
+  accent: string | undefined;
+}) {
   const stamp = eventDateStamp(event.startsAt);
 
   return (
@@ -34,6 +48,7 @@ function EventCard({ event, isNew }: { event: EventListItem; isNew: boolean }) {
         </h3>
         <p>{event.location ?? "Luogo da decidere"}</p>
         <small>
+          <i className="member-dot" style={accentStyle(accent)} aria-hidden="true" />
           {event.organizerName} · {rsvpSummary(event.counts)}
         </small>
       </div>
@@ -53,10 +68,12 @@ export function EventList({
   current,
   recentPast,
   readAt,
+  accents,
 }: {
   current: EventListItem[];
   recentPast: EventListItem[];
   readAt: string | null;
+  accents: MemberAccents;
 }) {
   return (
     <section className="panel events-list-panel">
@@ -74,6 +91,7 @@ export function EventList({
                 event={event}
                 key={event.id}
                 isNew={readAt !== null && event.createdAt > readAt}
+                accent={accents[event.organizerId]}
               />
             ))}
           </div>
@@ -94,6 +112,7 @@ export function EventList({
                 event={event}
                 key={event.id}
                 isNew={readAt !== null && event.createdAt > readAt}
+                accent={accents[event.organizerId]}
               />
             ))}
           </div>

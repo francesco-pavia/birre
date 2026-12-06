@@ -302,7 +302,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
         starts_at: at(5),
       })),
       {
-        organizer_id: member.id,
+        organizer_id: harness.members[1].id,
         title: "QA calendario giorno dopo",
         starts_at: at(6),
         ends_at: at(7),
@@ -335,6 +335,13 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     await expect(continued.locator(".calendar-chip-continues")).toContainText(
       "QA calendario giorno dopo",
     );
+    await expect(day.locator("a.calendar-day-link")).toHaveAttribute("data-sfx", "click");
+
+    const ownAccent = await day.locator(".calendar-chip").first().getAttribute("style");
+    const otherAccent = await continued.locator(".calendar-chip").first().getAttribute("style");
+    expect(ownAccent).toContain("--member-accent:");
+    expect(otherAccent).toContain("--member-accent:");
+    expect(ownAccent).not.toEqual(otherAccent);
 
     await day.locator("a.calendar-day-link").click();
     const detail = calendar.locator(".calendar-day-detail");
