@@ -327,15 +327,15 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
 
     const calendar = page.locator(".event-calendar-panel");
     await expect(calendar.locator("#event-calendar-title")).toHaveText(monthLabel);
-    // Three chips fit in the cell; the fourth is represented by the overflow link.
-    await expect(calendar.locator(".calendar-chip")).toHaveCount(4);
-    await expect(calendar.getByRole("link", { name: "+1 altri" })).toBeVisible();
+    // Three chips fit in the crowded cell; the fourth is represented by the overflow link.
+    const day = calendar.locator(`td.calendar-cell:has(time[datetime="${monthKey}-05"])`);
+    await expect(day.locator(".calendar-chip")).toHaveCount(3);
+    await expect(day.getByRole("link", { name: "+1 altri" })).toBeVisible();
     const continued = calendar.locator(`td.calendar-cell:has(time[datetime="${monthKey}-07"])`);
     await expect(continued.locator(".calendar-chip-continues")).toContainText(
       "QA calendario giorno dopo",
     );
 
-    const day = calendar.locator(`td.calendar-cell:has(time[datetime="${monthKey}-05"])`);
     await day.locator("a.calendar-day-link").click();
     const detail = calendar.locator(".calendar-day-detail");
     await expect(detail).toContainText("4 eventi");
