@@ -347,6 +347,7 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
     const detail = calendar.locator(".calendar-day-detail");
     await expect(detail).toContainText("4 eventi");
     for (const title of crowded) await expect(detail).toContainText(title);
+    await expect(detail.locator(".calendar-day-row .calendar-avatar")).toHaveCount(4);
 
     // Future events live only in the grid, never in the list below.
     const list = page.locator(".events-list-panel");

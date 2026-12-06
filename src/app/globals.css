@@ -305,7 +305,8 @@ body:has(.cronache-page) .main-column,body:has(.cronache-page) .main-content{bac
 .calendar-day-detail .muted{font-size:11px;color:var(--muted)}
 .calendar-day-list{list-style:none;margin:11px 0 0;padding:0;display:grid;gap:8px}
 .calendar-day-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line-soft);border-left:3px solid var(--member-accent,var(--gold));border-radius:11px;background:var(--surface-sunk);padding:9px 11px}
-.calendar-day-row a{display:grid;gap:2px;min-width:0}
+.calendar-day-row .calendar-avatar{width:32px;height:32px;border-radius:10px;flex:none}
+.calendar-day-row a{display:grid;gap:2px;min-width:0;flex:1}
 .calendar-day-row a strong{font:800 12px var(--display);overflow-wrap:anywhere}
 .calendar-day-row a small{font-size:10px;color:var(--muted);line-height:1.4}
 .calendar-day-row .rsvp-badge{flex:none}

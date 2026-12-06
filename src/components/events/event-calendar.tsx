@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
+import { MemberAvatar } from "@/components/member-avatar";
 import type { MemberAccents } from "@/lib/events/accents";
 import type { EventListItem } from "@/lib/events/data";
 import {
@@ -199,6 +200,11 @@ export function EventCalendar({
                   key={event.id}
                   style={accentStyle(accents[event.organizerId])}
                 >
+                  <MemberAvatar
+                    userId={event.organizerId}
+                    displayName={event.organizerName}
+                    className="calendar-avatar"
+                  />
                   <Link href={`/events/${event.id}`}>
                     <strong>{event.title}</strong>
                     <small>
