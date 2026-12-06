@@ -44,7 +44,7 @@ export default async function EventsPage({
         eyebrow="PIANI DEL GRUPPO"
         title="Eventi"
         action={
-          <Link className="button button-dark" href="/events/new">
+          <Link className="button button-dark" href="/events/new" data-sfx="click">
             ＋ Crea evento
           </Link>
         }

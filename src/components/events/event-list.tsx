@@ -82,9 +82,6 @@ export function EventList({
 
       <div className="events-list-section events-list-history">
         <SectionHeading eyebrow="STORIA" title="Ultimi eventi" />
-        <p className="event-history-note">
-          Gli eventi restano visibili per 30 giorni dopo la loro fine.
-        </p>
         {recentPast.length === 0 ? (
           <div className="event-empty">
             <span aria-hidden="true">📖</span>

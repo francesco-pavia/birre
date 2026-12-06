@@ -299,7 +299,6 @@ body:has(.cronache-page) .main-column,body:has(.cronache-page) .main-content{bac
 .calendar-day-row .rsvp-badge{flex:none}
 .events-list-panel{margin-top:17px;display:grid;gap:20px}
 .events-list-history{border-top:1px solid var(--line);padding-top:18px}
-.event-history-note{margin:-3px 0 8px;font-size:10px;color:var(--muted)}
 @media(max-width:600px){.event-calendar-head h2{font-size:19px}.calendar-cell{height:58px;padding:4px}.calendar-chips{display:none}.calendar-ticks{display:flex}.calendar-day-number{font-size:11px}.calendar-today-label{font-size:7px}.calendar-day-detail h3{font-size:14px}.calendar-day-row{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.calendar-day-detail{animation:none}}
 .event-card h3 a:hover{text-decoration:underline;text-underline-offset:3px}.event-card-side{display:grid;justify-items:end;gap:6px}
