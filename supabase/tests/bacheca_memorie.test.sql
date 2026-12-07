@@ -307,10 +307,16 @@ select ok(
   'a board image path is never cleared'
 );
 
+reset role;
+
+-- Pool entries are owner-scoped, so this check runs as the function owner.
 select ok(
   (select status = 'active' from public.daily_pool_entries where title = 'Foto sulla neve'),
   'a pool entry for a board image stays active'
 );
+
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
 
 select lives_ok(
   $$select public.mark_daily_photos_deleted(array['bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg'])$$,
