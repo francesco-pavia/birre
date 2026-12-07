@@ -145,3 +145,10 @@ The single source of truth is the `:root` block in `src/app/globals.css`. Do not
 - **Tokens:** add `--silver`, `--silver-deep`, `--silver-pale`, `--bronze`, `--bronze-deep` and `--bronze-pale` to the `:root` block in `src/app/globals.css` and keep this list current. Avoid the team amber/coral on individual badges so season results are not confused with weekly team identity.
 - **Sizes:** a compact badge for profile lists and a large badge for the Season Finale hero shelf, with a restrained staggered entrance animation that disappears under reduced motion.
 - **Season Finale hierarchy:** the final rankings read as a “boccali del mese” shelf — the top three badges enlarged, the rest in a row beneath, with each ranking row showing the member's badge inline beside name, position and Birre. Celebratory visuals stay lightweight CSS/SVG motifs within the existing palette; no generated artwork or new dependency.
+
+## 9. Bacheca delle Memorie
+
+- The photo board is deliberately calm: month/year headings in `--display`, counts in `--mono`, and a single-column card grid on phones that becomes two columns on wider screens. It uses only existing `--surface`, `--line`, `--gold` and `--muted` tokens; no new typeface, colour or generated artwork.
+- Each card shows the image at its natural aspect ratio on `--surface-sunk`, with caption, uploader and format label beneath. A missing image becomes a quiet placeholder rather than a broken icon. The empty state reuses the existing photo-frame motif and explains both ways to add a photo.
+- The Home shortcut is a compact CSS/SVG photo stack beside the Cronache journal icon. It matches the journal icon's size, hover lift, press squash and reduced-motion behaviour, and carries a small `BACHECA` label so the control is not icon-only. Home stays highlighted on `/bacheca`.
+- **Scarica foto** is a normal outlined button in the card footer. Its spinner-free busy label, share-sheet fallback and error hint stay inside the card; the download never navigates away from the board. Delete uses the existing confirmed-danger control. All controls keep comfortable touch targets and visible focus.

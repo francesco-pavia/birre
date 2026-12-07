@@ -22,6 +22,7 @@ const SHARED_TABLES = [
   "point_transactions",
   "group_activity_tick",
   "cronache",
+  "memory_board_photos",
 ] as const;
 
 /**

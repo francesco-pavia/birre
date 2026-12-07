@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BachecaLink } from "@/components/bacheca-link";
 import { CronacheIcon } from "@/components/cronache-icon";
 import { FormatMotif } from "@/components/format-motif";
 import { FortuneWidget } from "@/components/fortune-widget";
@@ -148,6 +149,7 @@ export default async function HomePage() {
         title="Home"
         action={
           <div className="heading-actions">
+            <BachecaLink />
             <CronacheIcon />
             <SeasonEmblem now={now} />
           </div>

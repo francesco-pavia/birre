@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import sharp from "sharp";
 
 const supabaseUrl = process.env.E2E_SUPABASE_URL;
 const serviceKey = process.env.E2E_SUPABASE_SERVICE_KEY;
@@ -65,6 +66,7 @@ async function signInAsMember(page: Page): Promise<string> {
   await expect(page.locator(".fortune-widget")).toContainText("RUOTA DELLA FORTUNA");
   await expect(page.locator(".cronache-icon")).toBeVisible();
   await expect(page.locator(".cronache-icon")).toHaveAttribute("data-sfx", "journal");
+  await expect(page.locator(".bacheca-icon")).toBeVisible();
   expect(
     (await page.locator(".bottom-nav-item > span:last-child").allTextContents()).map((s) => s.trim()),
   ).toEqual([
@@ -325,4 +327,69 @@ test.describe("beer-glass page transition", () => {
     await expect(page).toHaveURL(/\/events$/);
     await expect(page.locator(".beer-overlay")).toHaveCount(0, { timeout: 6000 });
   });
+});
+
+test("a member adds a Bacheca photo and downloads it", async ({ page }) => {
+  // Keep the direct-download path deterministic in desktop Chromium.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", {
+      value: () => false,
+      configurable: true,
+    });
+  });
+
+  const userId = await signInAsMember(page);
+  await page.locator(".bacheca-icon").click();
+  await expect(page).toHaveURL(/\/bacheca$/);
+  await expect(
+    page.getByRole("heading", { name: "Bacheca delle Memorie", level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator(".bacheca-empty")).toBeVisible();
+
+  await page.locator(".bacheca-add summary").click();
+  const jpeg = await sharp({
+    create: {
+      width: 6,
+      height: 4,
+      channels: 3,
+      background: { r: 180, g: 130, b: 80 },
+    },
+  })
+    .jpeg()
+    .toBuffer();
+
+  await page.locator('input[name="photo"]').setInputFiles({
+    name: "gita.jpg",
+    mimeType: "image/jpeg",
+    buffer: jpeg,
+  });
+  await page.locator('input[name="caption"]').fill("Gita di prova");
+  await page.getByRole("button", { name: "Aggiungi alla Bacheca" }).click();
+
+  await expect(page.locator(".bacheca-card")).toHaveCount(1);
+  await expect(page.locator(".bacheca-caption")).toHaveText("Gita di prova");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Scarica bacheca-/ }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(
+    /^bacheca-\d{4}-\d{2}-[0-9a-f]{8}\.jpg$/,
+  );
+
+  const db = adminClient();
+  const rows = await db
+    .from("memory_board_photos")
+    .select("object_path")
+    .eq("uploader_id", userId);
+  expect(rows.error).toBeNull();
+  const removed = await db
+    .from("memory_board_photos")
+    .delete()
+    .eq("uploader_id", userId);
+  expect(removed.error).toBeNull();
+  if (rows.data?.length) {
+    await db.storage
+      .from("daily-photos")
+      .remove(rows.data.map((row) => row.object_path));
+  }
 });

@@ -54,7 +54,9 @@ export default async function PrivacyPage() {
             </li>
             <li>
               <strong>Fotografie:</strong> le immagini caricate vengono conservate
-              senza dati di posizione (geolocalizzazione).
+              senza dati di posizione (geolocalizzazione). Le foto della Bacheca
+              delle Memorie restano nella storia del gruppo e puoi salvare una
+              singola foto sul tuo dispositivo.
             </li>
           </ul>
 

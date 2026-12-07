@@ -147,6 +147,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .cronache-badge{position:absolute;top:-6px;right:-7px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border-radius:9px;background:var(--coral);color:#fff;font:800 9px/1 var(--mono);box-shadow:0 1px 4px rgba(20,35,27,.25);pointer-events:none}
 .cronache-icon:hover{transform:translateY(-2px);background:var(--gold-pale);filter:drop-shadow(0 4px 6px rgba(58,28,26,.22))}
 .cronache-icon:active{transform:translateY(1px) scale(.92);filter:none}
+.bacheca-icon{position:relative;display:inline-grid;place-items:center;width:64px;height:64px;flex:none;border:0;border-radius:14px;background:transparent;color:var(--gold-deep);text-decoration:none;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 3px 5px rgba(58,28,26,.2));transition:transform .14s ease,filter .14s ease,background .14s ease}
+.bacheca-icon-glyph{display:block;width:100%;height:100%}
+.bacheca-icon-label{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font:800 7px/1 var(--mono);letter-spacing:.07em;color:var(--ink)}
+.bacheca-icon:hover{transform:translateY(-2px);background:var(--gold-pale);filter:drop-shadow(0 4px 6px rgba(58,28,26,.22))}
+.bacheca-icon:active{transform:translateY(1px) scale(.92);filter:none}
 .season-emblem{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border:1px solid var(--forest-deep);border-radius:6px;background-color:var(--surface-alt);background-image:repeating-linear-gradient(45deg,rgba(130,83,0,.045) 0 1px,transparent 1px 5px);box-shadow:inset 0 0 0 2px var(--surface),inset 0 0 0 3px var(--gold),0 2px 0 rgba(32,53,42,.18),0 6px 14px rgba(71,48,24,.1);color:var(--forest-deep);white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;transition:transform .14s ease,box-shadow .14s ease}
 .season-emblem-motif{width:24px;height:24px;flex:none;color:var(--forest-deep)}
 .season-emblem-label{display:flex;flex-direction:column;line-height:1.05}
@@ -972,3 +977,43 @@ body{color:var(--ink)}
 .bottom-nav-item[data-reward-hit] .nav-icon,.nav-item[data-reward-hit] .nav-icon{animation:reward-nav-hit .48s cubic-bezier(.2,.9,.25,1.3)}
 @keyframes reward-nav-hit{0%{transform:none;filter:none}35%{transform:scale(1.28) rotate(-6deg);filter:drop-shadow(0 0 7px var(--gold)) drop-shadow(0 0 16px var(--gold-pale))}70%{transform:scale(.94) rotate(3deg)}100%{transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){.reward-text{animation:none;opacity:1;transform:translate(-50%,-50%)}.reward-sparkle,.reward-beer{display:none}.bottom-nav-item[data-reward-hit] .nav-icon,.nav-item[data-reward-hit] .nav-icon{animation:none}}
+
+/* Bacheca delle Memorie: a quiet photo board, ordered by the photo's own date. */
+.bacheca-add{margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.bacheca-add>summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 16px;cursor:pointer;list-style:none}
+.bacheca-add>summary::-webkit-details-marker{display:none}
+.bacheca-add>summary::after{content:"+";margin-left:auto;font:700 18px var(--display);color:var(--muted)}
+.bacheca-add[open]>summary::after{content:"−"}
+.bacheca-add[open]>summary{background:var(--surface-alt);border-bottom:1px solid var(--line)}
+.bacheca-add>summary>span{display:grid;gap:3px;min-width:0}
+.bacheca-add>summary strong{font:800 15px var(--display)}
+.bacheca-add>summary small{font-size:11px;color:var(--muted);line-height:1.35}
+.bacheca-add>form{padding:14px 16px 16px}
+.bacheca-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bacheca-groups{display:grid;gap:24px}
+.bacheca-month-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.bacheca-month-heading h2{margin:0;font:800 20px var(--display)}
+.bacheca-month-heading span{font:700 10px var(--mono);letter-spacing:.06em}
+.bacheca-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bacheca-card{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.bacheca-photo{background:var(--surface-sunk);min-height:170px;display:grid;place-items:center;overflow:hidden}
+.bacheca-image{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}
+.bacheca-card-copy{display:grid;gap:7px;padding:13px 14px 14px;border-top:1px solid var(--line-soft)}
+.bacheca-caption{margin:0;font:800 15px/1.3 var(--display);overflow-wrap:anywhere}
+.bacheca-meta{margin:0;font-size:10px;color:var(--muted)}
+.bacheca-card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:3px}
+.bacheca-download{display:grid;gap:5px;min-width:0}
+.bacheca-small-button{min-height:34px;padding:7px 11px;font-size:10px}
+.bacheca-download .auth-alert{margin:0;max-width:240px;font-size:10px}
+.bacheca-empty{display:grid;justify-items:center;gap:9px;padding:34px 22px;border:1px dashed var(--line);border-radius:var(--radius);background:var(--surface);text-align:center}
+.bacheca-empty .game-motif{width:46px;height:46px}
+.bacheca-empty h2{margin:4px 0 0;font:800 20px var(--display)}
+.bacheca-empty p{margin:0;max-width:38ch;font-size:12px;line-height:1.5;color:var(--muted)}
+@media(max-width:760px){
+  .bacheca-icon{width:56px;height:56px;border-radius:12px}
+  .bacheca-icon-label{font-size:6px}
+  .bacheca-grid{grid-template-columns:1fr}
+  .bacheca-photo{min-height:150px}
+  .bacheca-image{max-height:300px}
+}
+@media(prefers-reduced-motion:reduce){.bacheca-icon:hover,.bacheca-icon:active{transform:none}}

@@ -32,6 +32,7 @@ export type NotificationCategory = "games" | "events" | "season" | "week";
 export type RecapKind = "week" | "season";
 export type CronacheStatus = "draft" | "published";
 export type CronacheGenerator = "stub" | "ai";
+export type MemoryBoardPhotoSource = "upload" | "daily_photo";
 export type FortuneOutcome =
   | "double"
   | "jackpot"
@@ -1326,6 +1327,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      memory_board_photos: {
+        Row: {
+          id: string;
+          object_path: string;
+          source: MemoryBoardPhotoSource;
+          source_activity_id: string | null;
+          uploader_id: string | null;
+          caption: string;
+          taken_month: number;
+          taken_year: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          object_path: string;
+          source: MemoryBoardPhotoSource;
+          source_activity_id?: string | null;
+          uploader_id?: string | null;
+          caption?: string;
+          taken_month: number;
+          taken_year: number;
+          created_at?: string;
+        };
+        Update: {
+          object_path?: string;
+          source?: MemoryBoardPhotoSource;
+          source_activity_id?: string | null;
+          uploader_id?: string | null;
+          caption?: string;
+          taken_month?: number;
+          taken_year?: number;
+        };
+        Relationships: [];
+      };
       admin_role_requests: {
         Row: {
           requester_id: string;
@@ -1516,6 +1551,15 @@ export type Database = {
       };
       submit_photo: {
         Args: { p_path: string; p_month: number; p_year: number };
+        Returns: string;
+      };
+      add_memory_board_photo: {
+        Args: {
+          p_object_path: string;
+          p_caption: string;
+          p_taken_month: number;
+          p_taken_year: number;
+        };
         Returns: string;
       };
       guess_daily_photo: {
@@ -1899,6 +1943,7 @@ export type Database = {
       point_reason: PointReason;
       daily_activity_kind: DailyActivityKind;
       daily_activity_status: DailyActivityStatus;
+      memory_board_photo_source: MemoryBoardPhotoSource;
       pool_entry_status: PoolEntryStatus;
       challenge_form: ChallengeForm;
       challenge_evidence: ChallengeEvidence;

@@ -173,6 +173,18 @@ For example, if a weekly competition spans the end of November and the beginning
 - Generation is server-owned and idempotent by week. Until an AI provider is configured, the generated draft is a deterministic demo marked as such; with provider credentials set, a provider-agnostic OpenAI-compatible adapter receives the raw JSON payload described above and generates the text. No API key or provider secret is exposed to the browser.
 - The journal is informational: it changes no scores, teams, badges, roles or permissions. Creator and Administrators publish drafts; only published journals are visible to active members. Past demo journals are removed in a confirmed cleanup when a real provider is enabled.
 
+### 7.10 Bacheca delle Memorie
+
+**Decision (7 December 2026):** the group keeps a permanent, group-visible photo board, **Bacheca delle Memorie**, as part of its shared history. It is a simple chronological board, not a rich media album system.
+
+- Members can upload a group photo with an optional caption and the month/year it was taken. Every active member can see every photo; there is no per-photo visibility setting.
+- A `Foto del giorno` photo joins the Bacheca automatically when its activity closes and the hidden answer is revealed. Its title becomes the caption and its submitter is credited. The 30-day game-photo deletion no longer applies to images on the board; other game images keep that rule.
+- Photos are ordered by the month/year they were taken, newest first, then by the date they were added. Older photos whose images have already been deleted cannot be restored.
+- The uploader or an Administrator can remove a photo. A removed member's photos remain in group history with a neutral uploader label.
+- Images stay in the private `daily-photos` bucket and are served only through short-lived, server-signed URLs after EXIF/GPS removal. There are no new public URLs.
+- Any active member may save an individual Bacheca photo to their device's camera roll. This is an explicit exception to the "no self-service export" decision recorded in `docs/PRIVACY.md`; it is not a structured data export and does not expose hidden game data.
+- The board changes no Birre, scores, teams, badges or permissions and sends no push notifications. It is opened from a Home shortcut at `/bacheca` and does not add a sixth primary section.
+
 ## 8. Core user journeys
 
 ### Join the group
@@ -228,7 +240,7 @@ The MVP includes:
 - A transparent, auditable points ledger.
 - Installable, responsive PWA foundations.
 
-Defer event photos, event discussion, event budgets/expenses, and levels and achievements beyond the agreed permanent season badges. Event QR check-in with a 25 Birre attendance reward is now in scope and shown on the event detail page. Opt-in Web Push notifications are in scope as decided on 24 November 2026: games (invitations, game start/results, the daily activity and the weekly challenge draw), events (created, changed, cancelled, RSVP to the organizer), the start of a new season and the start of a new week. Every category is off until the member enables it. The all-time individual ranking is now in scope: it sums every member's Birre across all seasons and is shown on Classifica. Also defer sophisticated trip itineraries, rich media albums, multiple groups, public profiles, and integrations with external social platforms.
+Defer event photos, event discussion, event budgets/expenses, and levels and achievements beyond the agreed permanent season badges. Event QR check-in with a 25 Birre attendance reward is now in scope and shown on the event detail page. Opt-in Web Push notifications are in scope as decided on 24 November 2026: games (invitations, game start/results, the daily activity and the weekly challenge draw), events (created, changed, cancelled, RSVP to the organizer), the start of a new season and the start of a new week. Every category is off until the member enables it. The all-time individual ranking is now in scope: it sums every member's Birre across all seasons and is shown on Classifica. Also defer sophisticated trip itineraries, rich media albums beyond the simple **Bacheca delle Memorie** board, multiple groups, public profiles, and integrations with external social platforms.
 
 For the initial release, event details, RSVP, and QR check-in are the event interactions. Do not add event photos, comments, event polls, or expenses/budgets. Group polls are part of Play.
 
