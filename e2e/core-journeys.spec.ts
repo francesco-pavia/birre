@@ -67,6 +67,11 @@ async function signInAsMember(page: Page): Promise<string> {
   await expect(page.locator(".cronache-icon")).toBeVisible();
   await expect(page.locator(".cronache-icon")).toHaveAttribute("data-sfx", "journal");
   await expect(page.locator(".bacheca-icon")).toBeVisible();
+  await expect(page.locator(".bacheca-icon")).toHaveAttribute("data-sfx", "bacheca");
+  await expect(page.locator(".bacheca-icon img")).toHaveAttribute(
+    "src",
+    /bacheca-icon\.webp/,
+  );
   expect(
     (await page.locator(".bottom-nav-item > span:last-child").allTextContents()).map((s) => s.trim()),
   ).toEqual([

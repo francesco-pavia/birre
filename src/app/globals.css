@@ -148,7 +148,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .cronache-icon:hover{transform:translateY(-2px);background:var(--gold-pale);filter:drop-shadow(0 4px 6px rgba(58,28,26,.22))}
 .cronache-icon:active{transform:translateY(1px) scale(.92);filter:none}
 .bacheca-icon{position:relative;display:inline-grid;place-items:center;width:64px;height:64px;flex:none;border:0;border-radius:14px;background:transparent;color:var(--gold-deep);text-decoration:none;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 3px 5px rgba(58,28,26,.2));transition:transform .14s ease,filter .14s ease,background .14s ease}
-.bacheca-icon-glyph{display:block;width:100%;height:100%}
+.bacheca-icon-image{display:block;width:100%;height:100%;object-fit:contain}
 .bacheca-icon-label{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font:800 7px/1 var(--mono);letter-spacing:.07em;color:var(--ink)}
 .bacheca-icon:hover{transform:translateY(-2px);background:var(--gold-pale);filter:drop-shadow(0 4px 6px rgba(58,28,26,.22))}
 .bacheca-icon:active{transform:translateY(1px) scale(.92);filter:none}

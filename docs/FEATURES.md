@@ -309,7 +309,7 @@ The PWA may cache the minimum static resources needed for installation and start
 
 ## 13. Bacheca delle Memorie
 
-- **Bacheca delle Memorie** is a permanent, group-visible board of group photos. It opens from a compact Home shortcut beside the Cronache icon at `/bacheca`; Home remains the highlighted destination and there is no sixth primary section.
+- **Bacheca delle Memorie** is a permanent, group-visible board of group photos. It opens from a compact Home camera-icon shortcut beside the Cronache journal at `/bacheca`; the shortcut uses the supplied transparent camera artwork and plays a short recorded camera click through the shared sound manager, respecting the **Effetti sonori** toggle. Home remains the highlighted destination and there is no sixth primary section.
 - Any active member can add a photo from the collapsed **Aggiungi una foto** form with an optional caption and the month/year the photo was taken. The browser resizes it, the server re-encodes it without EXIF/GPS and stores it in the private `daily-photos` bucket under an unguessable name. Only server-signed, one-hour URLs are sent to the browser.
 - A `Foto del giorno` photo is added to the board automatically when its activity closes: the revealed month/year becomes its date, the prompt title its caption and the submitter its uploader. The image is no longer deleted 30 days after close; all other game images retain that rule.
 - The board groups photos by month/year heading in descending order, with newer additions first within a month. Each card shows the image, caption, uploader and format label. Photos whose signed URL could not be created show a quiet placeholder instead of breaking the list.
