@@ -179,7 +179,7 @@ For example, if a weekly competition spans the end of November and the beginning
 
 - Members can upload a group photo with an optional caption and the month/year it was taken. Every active member can see every photo; there is no per-photo visibility setting.
 - A `Foto del giorno` photo joins the Bacheca automatically when its activity closes and the hidden answer is revealed. Its title becomes the caption and its submitter is credited. The 30-day game-photo deletion no longer applies to images on the board; other game images keep that rule.
-- Photos are ordered by the month/year they were taken, newest first, then by the date they were added. Older photos whose images have already been deleted cannot be restored.
+- Photos are ordered by the month/year they were taken, newest first, then by the date they were added. A stored image appears only once even if its daily pool entry is drawn again on later dates: board identity is the image, not each draw. Older photos whose images have already been deleted cannot be restored.
 - The uploader or an Administrator can remove a photo. A removed member's photos remain in group history with a neutral uploader label.
 - Images stay in the private `daily-photos` bucket and are served only through short-lived, server-signed URLs after EXIF/GPS removal. There are no new public URLs.
 - Any active member may save an individual Bacheca photo to their device's camera roll. This is an explicit exception to the "no self-service export" decision recorded in `docs/PRIVACY.md`; it is not a structured data export and does not expose hidden game data.

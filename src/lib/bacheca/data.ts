@@ -49,13 +49,22 @@ export const getBachecaPhotos = cache(
 
     if (photos.error) throw new Error(photos.error.message);
 
+    // A Foto del giorno image can be drawn on several dates. Its board rows
+    // share one object path, so show the image once rather than six times.
+    const seenPaths = new Set<string>();
+    const uniquePhotos = photos.data.filter((photo) => {
+      if (seenPaths.has(photo.object_path)) return false;
+      seenPaths.add(photo.object_path);
+      return true;
+    });
+
     const names = new Map(directory.map((member) => [member.id, member.displayName]));
     const urls = await Promise.all(
-      photos.data.map((photo) => signDailyPhotoUrl(photo.object_path)),
+      uniquePhotos.map((photo) => signDailyPhotoUrl(photo.object_path)),
     );
 
     const groups = new Map<string, BachecaPhoto[]>();
-    photos.data.forEach((photo, index) => {
+    uniquePhotos.forEach((photo, index) => {
       const key = `${photo.taken_year}-${photo.taken_month}`;
       const group = groups.get(key) ?? [];
       group.push({

@@ -75,17 +75,20 @@ export function PhotoBoard({ groups }: { groups: BachecaMonthGroup[] }) {
   return (
     <div className="bacheca-groups">
       {groups.map((group) => (
-        <section className="bacheca-group" key={group.key}>
-          <header className="bacheca-month-heading">
+        <details className="bacheca-group" key={group.key}>
+          <summary className="bacheca-month-heading">
             <h2>{group.label}</h2>
-            <span className="muted">{group.photos.length} foto</span>
-          </header>
+            <span className="bacheca-month-count">{group.photos.length} foto</span>
+            <span className="bacheca-month-chevron" aria-hidden="true">
+              ⌄
+            </span>
+          </summary>
           <div className="bacheca-grid">
             {group.photos.map((photo) => (
               <PhotoCard key={photo.id} photo={photo} label={group.label} />
             ))}
           </div>
-        </section>
+        </details>
       ))}
     </div>
   );

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { FortuneWheel } from "@/components/fortune-wheel";
 import { PageHeading } from "@/components/ui";
 import { requireMember } from "@/lib/auth/identity";
@@ -15,6 +17,9 @@ export default async function FortunePage() {
   return (
     <>
       <PageHeading eyebrow={`GIOCO GIORNALIERO · ${formatToday()}`} title={title} />
+      <Link className="back-link" href="/">
+        ← Torna alla Home
+      </Link>
       <p className="fortune-intro">Un giro ogni 24 ore. Audentes (S)Fortuna iuvat!</p>
       <FortuneWheel
         balance={fortune.balance}

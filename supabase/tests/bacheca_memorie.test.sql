@@ -256,6 +256,29 @@ select is(
   'closing again does not duplicate the board entry'
 );
 
+-- The same pool entry can be drawn again on another day. It is still a valid
+-- game day but must not create a second copy of the same memory.
+insert into public.daily_activities (
+  activity_date, kind, pool_entry_id, title, photo_path, answer_month,
+  answer_year, opens_at, closes_at, eligible_member_count, status
+)
+values (
+  '2026-12-08', 'photo',
+  (select id from public.daily_pool_entries where title = 'Gita al lago'),
+  'Gita al lago', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg', 7, 2024,
+  now(), now() + interval '1 day', 4, 'open'
+);
+
+update public.daily_activities
+set status = 'closed', closed_at = now()
+where activity_date = '2026-12-08';
+
+select is(
+  (select count(*)::int from public.memory_board_photos where source = 'daily_photo'),
+  1,
+  'a repeated draw of the same image does not add another board row'
+);
+
 -- ---------------------------------------------------------------------------
 -- Board images are exempt from the 30-day sweep
 -- ---------------------------------------------------------------------------

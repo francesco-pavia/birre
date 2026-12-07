@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { PhotoBoard } from "@/components/bacheca/photo-board";
 import { PhotoUpload } from "@/components/bacheca/photo-upload";
 import { PageHeading } from "@/components/ui";
@@ -18,6 +20,9 @@ export default async function BachecaPage() {
         eyebrow="I ricordi del gruppo"
         title="Bacheca delle Memorie"
       />
+      <Link className="back-link" href="/">
+        ← Torna alla Home
+      </Link>
       <PhotoUpload />
       <PhotoBoard groups={groups} />
     </>

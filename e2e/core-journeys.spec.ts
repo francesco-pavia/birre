@@ -349,6 +349,7 @@ test("a member adds a Bacheca photo and downloads it", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Bacheca delle Memorie", level: 1 }),
   ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Torna alla Home" })).toBeVisible();
   await expect(page.locator(".bacheca-empty")).toBeVisible();
 
   await page.locator(".bacheca-add summary").click();
@@ -371,6 +372,9 @@ test("a member adds a Bacheca photo and downloads it", async ({ page }) => {
   await page.locator('input[name="caption"]').fill("Gita di prova");
   await page.getByRole("button", { name: "Aggiungi alla Bacheca" }).click();
 
+  const month = page.locator(".bacheca-group").first();
+  await expect(month).toBeVisible();
+  await month.locator("summary").click();
   await expect(page.locator(".bacheca-card")).toHaveCount(1);
   await expect(page.locator(".bacheca-caption")).toHaveText("Gita di prova");
 
@@ -397,4 +401,15 @@ test("a member adds a Bacheca photo and downloads it", async ({ page }) => {
       .from("daily-photos")
       .remove(rows.data.map((row) => row.object_path));
   }
+});
+
+test("a member can go back to Home from the Ruota page", async ({ page }) => {
+  await signInAsMember(page);
+  await page.goto("/ruota");
+
+  const back = page.getByRole("link", { name: "Torna alla Home" });
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
 });
