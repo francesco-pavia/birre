@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { getIdentity } from "@/lib/auth/identity";
+import { daysInMonth } from "@/lib/daily/format";
 import {
   MAX_PHOTO_BYTES,
   deleteDailyPhotos,
@@ -31,6 +32,8 @@ export async function addMemoryBoardPhoto(
   const caption = String(formData.get("caption") ?? "").trim();
   const month = Number(formData.get("month"));
   const year = Number(formData.get("year"));
+  const rawDay = String(formData.get("day") ?? "").trim();
+  const day = rawDay === "" ? null : Number(rawDay);
 
   if (!(file instanceof File) || file.size === 0) {
     return { status: "error", message: "Scegli una foto del gruppo." };
@@ -62,6 +65,13 @@ export async function addMemoryBoardPhoto(
     return { status: "error", message: "Indica mese e anno della foto." };
   }
 
+  if (
+    day !== null &&
+    (!Number.isInteger(day) || day < 1 || day > daysInMonth(month, year))
+  ) {
+    return { status: "error", message: "Il giorno non è valido per quel mese." };
+  }
+
   const identity = await getIdentity();
   if (!identity || identity.membership?.status !== "active") {
     return INITIAL;
@@ -87,6 +97,7 @@ export async function addMemoryBoardPhoto(
     p_caption: caption,
     p_taken_month: month,
     p_taken_year: year,
+    p_taken_day: day,
   });
 
   if (error) {

@@ -62,7 +62,9 @@ values
   ('daily-photos', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg'),
   ('daily-photos', 'cccccccc-cccc-cccc-cccc-cccccccccccc.jpg'),
   ('daily-photos', 'dddddddd-dddd-dddd-dddd-dddddddddddd.jpg'),
-  ('daily-photos', 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee.jpg');
+  ('daily-photos', 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee.jpg'),
+  ('daily-photos', 'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg'),
+  ('daily-photos', '12345678-1234-1234-1234-1234567890ab.jpg');
 
 insert into public.daily_pool_entries (kind, created_by, title, photo_path, answer_month, answer_year)
 values
@@ -355,6 +357,94 @@ select is(
   (select count(*)::int from public.memory_board_photos),
   2,
   'the board still holds exactly the two carried-over photos'
+);
+
+-- ---------------------------------------------------------------------------
+-- Optional exact day: private until close, precise on the board
+-- ---------------------------------------------------------------------------
+
+select throws_ok(
+  $$select public.submit_photo('ffffffff-ffff-ffff-ffff-ffffffffffff.jpg', 2, 2024, 30)$$,
+  '22023',
+  null,
+  'a day that does not exist in the month is rejected'
+);
+
+select lives_ok(
+  $$select public.submit_photo('ffffffff-ffff-ffff-ffff-ffffffffffff.jpg', 2, 2024, 29)$$,
+  'a real calendar day is accepted'
+);
+
+select is(
+  (select answer_day::int from public.daily_pool_entries
+    where photo_path = 'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg'),
+  29,
+  'the day is stored privately with the photo prompt'
+);
+
+reset role;
+
+insert into public.daily_activities (
+  activity_date, kind, pool_entry_id, title, photo_path,
+  answer_month, answer_year, answer_day,
+  opens_at, closes_at, eligible_member_count, status
+)
+values (
+  '2026-12-09', 'photo',
+  (select id from public.daily_pool_entries
+    where photo_path = 'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg'),
+  'Foto di prova con giorno', 'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg',
+  2, 2024, 29,
+  now(), now() + interval '1 day', 4, 'open'
+);
+
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+
+select ok(
+  (public.get_daily_activity('2026-12-09'::date) ->> 'answerDay') is null,
+  'the exact day stays hidden while the activity is open'
+);
+
+reset role;
+
+update public.daily_activities
+set status = 'closed', closed_at = now()
+where activity_date = '2026-12-09';
+
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+
+select is(
+  (public.get_daily_activity('2026-12-09'::date) ->> 'answerDay'),
+  '29',
+  'the exact day is revealed after close'
+);
+
+select is(
+  (select taken_date::text from public.memory_board_photos
+    where object_path = 'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg'),
+  '2024-02-29',
+  'the board stores the exact date for a carried-over photo'
+);
+
+select throws_ok(
+  $$select public.add_memory_board_photo('12345678-1234-1234-1234-1234567890ab.jpg', 'Foto con giorno', 6, 2026, 31)$$,
+  '22023',
+  null,
+  'an invalid day is rejected on manual uploads too'
+);
+
+select lives_ok(
+  $$select public.add_memory_board_photo('12345678-1234-1234-1234-1234567890ab.jpg', 'Foto con giorno', 6, 2026, 12)$$,
+  'a manual upload can include a day'
+);
+
+select is(
+  (select taken_date::text from public.memory_board_photos
+    where object_path = '12345678-1234-1234-1234-1234567890ab.jpg'),
+  '2026-06-12',
+  'the manual upload stores the exact date'
 );
 
 select * from finish();

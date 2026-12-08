@@ -7,7 +7,7 @@ import {
   addMemoryBoardPhoto,
   type BachecaActionState,
 } from "@/lib/bacheca/actions";
-import { MONTH_NAMES, photoYears } from "@/lib/daily/format";
+import { MONTH_NAMES, daysInMonth, photoYears } from "@/lib/daily/format";
 import { resizeForUpload } from "@/lib/daily/resize";
 import { useActionSound } from "@/lib/ui/use-action-sound";
 
@@ -16,8 +16,11 @@ const INITIAL: BachecaActionState = { status: "idle" };
 export function PhotoUpload() {
   const [state, setState] = useState<BachecaActionState>(INITIAL);
   const [pending, startTransition] = useTransition();
+  const [month, setMonth] = useState(() => new Date().getMonth() + 1);
+  const [year, setYear] = useState(() => new Date().getFullYear());
+  const [day, setDay] = useState("");
   useActionSound(state);
-  const now = new Date();
+  const maxDay = daysInMonth(month, year);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,6 +30,7 @@ export function PhotoUpload() {
     prepared.set("caption", String(raw.get("caption") ?? ""));
     prepared.set("month", String(raw.get("month") ?? ""));
     prepared.set("year", String(raw.get("year") ?? ""));
+    prepared.set("day", String(raw.get("day") ?? ""));
 
     const file = raw.get("photo");
     if (!(file instanceof File) || file.size === 0) {
@@ -38,7 +42,12 @@ export function PhotoUpload() {
       prepared.set("photo", await resizeForUpload(file), "photo.jpg");
       const result = await addMemoryBoardPhoto(INITIAL, prepared);
       setState(result);
-      if (result.status === "saved") form.reset();
+      if (result.status === "saved") {
+        form.reset();
+        setMonth(new Date().getMonth() + 1);
+        setYear(new Date().getFullYear());
+        setDay("");
+      }
     });
   }
 
@@ -48,7 +57,7 @@ export function PhotoUpload() {
         <FormatMotif kind="frame" variant="game" />
         <span>
           <strong>Aggiungi una foto</strong>
-          <small>Una foto del gruppo, con mese e anno e una breve didascalia.</small>
+          <small>Una foto del gruppo, con mese, anno, giorno facoltativo e didascalia.</small>
         </span>
       </summary>
       <form className="form-stack" onSubmit={handleSubmit}>
@@ -68,20 +77,51 @@ export function PhotoUpload() {
         <div className="bacheca-date-fields">
           <label className="field">
             <span>Mese</span>
-            <select name="month" required defaultValue={now.getMonth() + 1}>
-              {MONTH_NAMES.map((month, index) => (
-                <option key={month} value={index + 1}>
-                  {month}
+            <select
+              name="month"
+              required
+              value={month}
+              onChange={(event) => {
+                setMonth(Number(event.target.value));
+                setDay("");
+              }}
+            >
+              {MONTH_NAMES.map((name, index) => (
+                <option key={name} value={index + 1}>
+                  {name}
                 </option>
               ))}
             </select>
           </label>
           <label className="field">
             <span>Anno</span>
-            <select name="year" required defaultValue={now.getFullYear()}>
-              {photoYears(now).map((year) => (
-                <option key={year} value={year}>
-                  {year}
+            <select
+              name="year"
+              required
+              value={year}
+              onChange={(event) => {
+                setYear(Number(event.target.value));
+                setDay("");
+              }}
+            >
+              {photoYears().map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Giorno (facoltativo)</span>
+            <select
+              name="day"
+              value={day}
+              onChange={(event) => setDay(event.target.value)}
+            >
+              <option value="">Non ricordo</option>
+              {Array.from({ length: maxDay }, (_, index) => index + 1).map((option) => (
+                <option key={option} value={option}>
+                  {option}
                 </option>
               ))}
             </select>

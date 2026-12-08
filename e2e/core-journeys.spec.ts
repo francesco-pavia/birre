@@ -353,6 +353,11 @@ test("a member adds a Bacheca photo and downloads it", async ({ page }) => {
   await expect(page.locator(".bacheca-empty")).toBeVisible();
 
   await page.locator(".bacheca-add summary").click();
+  const years = await page
+    .locator('.bacheca-add select[name="year"] option')
+    .allTextContents();
+  expect(years[0]).toBe("2026");
+  expect(years).not.toContain("2025");
   const jpeg = await sharp({
     create: {
       width: 6,
@@ -370,6 +375,7 @@ test("a member adds a Bacheca photo and downloads it", async ({ page }) => {
     buffer: jpeg,
   });
   await page.locator('input[name="caption"]').fill("Gita di prova");
+  await page.locator('.bacheca-add select[name="day"]').selectOption("7");
   await page.getByRole("button", { name: "Aggiungi alla Bacheca" }).click();
 
   const month = page.locator(".bacheca-group").first();
@@ -377,6 +383,7 @@ test("a member adds a Bacheca photo and downloads it", async ({ page }) => {
   await month.locator("summary").click();
   await expect(page.locator(".bacheca-card")).toHaveCount(1);
   await expect(page.locator(".bacheca-caption")).toHaveText("Gita di prova");
+  await expect(page.locator(".bacheca-meta")).toContainText(/7 \w+ 2026/);
 
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: /Scarica bacheca-/ }).click();

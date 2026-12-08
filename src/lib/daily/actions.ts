@@ -7,6 +7,7 @@ import { revalidatePlay } from "@/lib/play/revalidation";
 import { getIdentity } from "@/lib/auth/identity";
 import { createClient } from "@/lib/supabase/server";
 
+import { daysInMonth } from "./format";
 import { normalizeCaptions } from "./meme-caption-types";
 import { renderMeme } from "./meme";
 import {
@@ -163,6 +164,8 @@ export async function proposePhoto(
   const file = formData.get("photo");
   const month = Number(formData.get("month"));
   const year = Number(formData.get("year"));
+  const rawDay = String(formData.get("day") ?? "").trim();
+  const day = rawDay === "" ? null : Number(rawDay);
 
   if (!(file instanceof File) || file.size === 0) {
     return { status: "error", message: "Scegli una foto del gruppo." };
@@ -188,6 +191,13 @@ export async function proposePhoto(
     year > 2100
   ) {
     return { status: "error", message: "Indica mese e anno della foto." };
+  }
+
+  if (
+    day !== null &&
+    (!Number.isInteger(day) || day < 1 || day > daysInMonth(month, year))
+  ) {
+    return { status: "error", message: "Il giorno non è valido per quel mese." };
   }
 
   const identity = await getIdentity();
@@ -219,6 +229,7 @@ export async function proposePhoto(
     p_path: path,
     p_month: month,
     p_year: year,
+    p_day: day,
   });
 
   if (error) {

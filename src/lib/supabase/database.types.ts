@@ -507,6 +507,7 @@ export type Database = {
           meme_path: string | null;
           answer_month: number | null;
           answer_year: number | null;
+          answer_day: number | null;
           challenge_form: ChallengeForm | null;
           challenge_evidence: ChallengeEvidence | null;
           challenge_objective: string | null;
@@ -527,6 +528,7 @@ export type Database = {
           meme_path?: string | null;
           answer_month?: number | null;
           answer_year?: number | null;
+          answer_day?: number | null;
           challenge_form?: ChallengeForm | null;
           challenge_evidence?: ChallengeEvidence | null;
           challenge_objective?: string | null;
@@ -572,6 +574,7 @@ export type Database = {
           photo_path: string | null;
           answer_month: number | null;
           answer_year: number | null;
+          answer_day: number | null;
           challenge_form: ChallengeForm | null;
           challenge_evidence: ChallengeEvidence | null;
           challenge_objective: string | null;
@@ -595,6 +598,7 @@ export type Database = {
           photo_path?: string | null;
           answer_month?: number | null;
           answer_year?: number | null;
+          answer_day?: number | null;
           challenge_form?: ChallengeForm | null;
           challenge_evidence?: ChallengeEvidence | null;
           challenge_objective?: string | null;
@@ -1337,6 +1341,7 @@ export type Database = {
           caption: string;
           taken_month: number;
           taken_year: number;
+          taken_date: string | null;
           created_at: string;
         };
         Insert: {
@@ -1348,6 +1353,7 @@ export type Database = {
           caption?: string;
           taken_month: number;
           taken_year: number;
+          taken_date?: string | null;
           created_at?: string;
         };
         Update: {
@@ -1550,7 +1556,12 @@ export type Database = {
         Returns: string;
       };
       submit_photo: {
-        Args: { p_path: string; p_month: number; p_year: number };
+        Args: {
+          p_path: string;
+          p_month: number;
+          p_year: number;
+          p_day?: number | null;
+        };
         Returns: string;
       };
       add_memory_board_photo: {
@@ -1559,6 +1570,7 @@ export type Database = {
           p_caption: string;
           p_taken_month: number;
           p_taken_year: number;
+          p_taken_day?: number | null;
         };
         Returns: string;
       };

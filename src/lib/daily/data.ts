@@ -82,6 +82,7 @@ export type DailyActivityView = {
   myGuessYear: number | null;
   answerMonth: number | null;
   answerYear: number | null;
+  answerDay: number | null;
   correctCount: number | null;
   challenge: DailyChallengeSpec | null;
   mySubmission: DailySubmission | null;
@@ -239,6 +240,7 @@ function toActivityView(value: Json | null): DailyActivityView | null {
     myGuessYear: asNumber(record.myGuessYear),
     answerMonth: asNumber(record.answerMonth),
     answerYear: asNumber(record.answerYear),
+    answerDay: asNumber(record.answerDay),
     correctCount: asNumber(record.correctCount),
     challenge: parseChallenge(record.challenge),
     mySubmission: parseSubmission(record.mySubmission),

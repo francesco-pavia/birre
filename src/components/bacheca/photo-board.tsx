@@ -37,7 +37,7 @@ function PhotoCard({ photo, label }: { photo: BachecaPhoto; label: string }) {
       <div className="bacheca-card-copy">
         {photo.caption ? <p className="bacheca-caption">{photo.caption}</p> : null}
         <p className="bacheca-meta">
-          {photo.uploaderName} · {label}
+          {photo.dateLabel} · {photo.uploaderName}
           {photo.source === "daily_photo" ? " · Foto del giorno" : ""}
         </p>
         <div className="bacheca-card-actions">
