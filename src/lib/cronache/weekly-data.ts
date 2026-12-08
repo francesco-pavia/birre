@@ -3,6 +3,7 @@ import "server-only";
 import { GROUP_TIME_ZONE } from "@/lib/events/time";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { formatCronacheWeek } from "./format";
 import type { JournalInput } from "./types";
 
 /** Zurich UTC offset at a given instant, e.g. 60 or 120 minutes. */
@@ -454,6 +455,8 @@ export async function loadJournalInput(weekStart: string): Promise<JournalInput>
   return {
     weekStart,
     weekEnd,
+    weekEndInclusive: addDays(weekStart, 6),
+    weekLabel: formatCronacheWeek(weekStart),
     previousJournal: previousResult.data
       ? { weekStart: previousResult.data.week_start, content: previousResult.data.content }
       : null,

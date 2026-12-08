@@ -226,9 +226,9 @@ body:has(.cronache-page) .main-column,body:has(.cronache-page) .main-content{bac
 .cronache-notice-inner{position:relative;z-index:1;padding:28px 22px 24px;text-align:center}
 .cronache-corner{position:absolute;z-index:2;width:28px;height:28px;color:var(--cronache-bronze);opacity:.85}
 .cronache-corner-tl{top:4px;left:4px}.cronache-corner-tr{top:4px;right:4px}.cronache-corner-bl{bottom:4px;left:4px}.cronache-corner-br{bottom:4px;right:4px}
-.cronache-notice-flourish{width:min(100%,220px);height:auto;margin:0 auto 14px;color:var(--cronache-bronze)}
+.cronache-notice-flourish{display:block;width:min(100%,220px);height:auto;margin:0 auto 14px;color:var(--cronache-bronze)}
 .cronache-empty-notice h2{margin:0 0 8px;font-family:var(--font-cronache-editorial,Georgia,serif);font-weight:400;font-size:clamp(1.55rem,6vw,2.4rem);line-height:1.2;color:var(--cronache-ink)}
-.cronache-notice-rule{width:min(100%,160px);height:auto;margin:0 auto 16px;color:var(--cronache-bronze)}
+.cronache-notice-rule{display:block;width:min(100%,160px);height:auto;margin:0 auto 16px;color:var(--cronache-bronze)}
 .cronache-empty-notice p{margin:0 auto;max-width:48ch;font-family:var(--font-cronache-body,Georgia,serif);font-size:clamp(1rem,4vw,1.15rem);line-height:1.65;color:var(--cronache-ink)}
 .cronache-editorial-link{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:3px 2px;border-bottom:1px solid var(--cronache-bronze);font-family:var(--font-cronache-editorial,Georgia,serif);font-style:italic;font-size:clamp(1.05rem,4.5vw,1.3rem);color:var(--cronache-forest)}
 .cronache-editorial-link span{font-style:normal}
@@ -248,7 +248,7 @@ body:has(.cronache-page) .main-column,body:has(.cronache-page) .main-content{bac
 .cronache-issue-list{margin:0 0 16px;padding-left:1.4em}
 .cronache-issue-list li{margin-bottom:7px}
 .cronache-body-rule{display:block;width:min(100%,140px);height:auto;margin:14px auto 18px;color:var(--cronache-bronze)}
-.cronache-issue-rule{width:min(100%,180px);height:auto;margin:12px auto 18px;color:var(--cronache-bronze)}
+.cronache-issue-rule{display:block;width:min(100%,180px);height:auto;margin:12px auto 18px;color:var(--cronache-bronze)}
 .cronache-issue-body{font-family:var(--font-cronache-body,Georgia,serif);font-size:clamp(1rem,4vw,1.12rem);line-height:1.7;color:var(--cronache-ink)}
 .cronache-issue-body p{margin:0 0 16px;hyphens:auto}
 .cronache-issue-body strong{font-weight:700;color:var(--cronache-ink)}

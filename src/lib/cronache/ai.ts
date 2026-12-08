@@ -2,7 +2,7 @@ import "server-only";
 
 import type { GeneratedJournal, JournalInput } from "./types";
 
-export const PROMPT_VERSION = "cronache-v2";
+export const PROMPT_VERSION = "cronache-v3";
 const MAX_CONTENT_LENGTH = 12000;
 
 export interface JournalGenerator {
@@ -24,7 +24,7 @@ export class StubGenerator implements JournalGenerator {
     const content = [
       "CRONACHE DI BIRRE — CRONACA DIMOSTRATIVA",
       "",
-      `Settimana dal ${input.weekStart} al ${input.weekEnd}.`,
+      `Settimana dal ${input.weekLabel}.`,
       "",
       "Modalità dimostrativa: il generatore AI non è ancora configurato. Queste righe sono scritte in casa, senza mandare nulla a nessuno.",
       "",
@@ -120,6 +120,8 @@ export class OpenAICompatGenerator implements JournalGenerator {
               "4. REGOLE DI SICUREZZA E PRIVACY (intoccabili)",
               "Non inventare risultati, eventi, citazioni o comportamenti non presenti nei dati.",
               "Usa solo i nomi effettivamente presenti nei dati.",
+              "Per le date della settimana usa esattamente `weekLabel`: `weekEnd` è il confine esclusivo delle 00:00 di lunedì, non l'ultimo giorno; l'ultimo giorno è `weekEndInclusive`.",
+              "Usa sempre 🍺 per le Birre. Non usare mai €, euro o altri simboli di valuta.",
               "",
               "5. QUALITÀ EDITORIALE",
               "Non fare un elenco di statistiche mascherato da articolo.",
@@ -162,7 +164,7 @@ export class OpenAICompatGenerator implements JournalGenerator {
     if (!raw || !raw.trim()) throw new Error("Journal generator returned no content");
 
     return {
-      content: sanitizeJournal(raw),
+      content: correctWeekEndDate(sanitizeJournal(raw), input),
       model: this.model,
       generator: "ai",
       promptVersion: PROMPT_VERSION,
@@ -175,8 +177,23 @@ export function sanitizeJournal(raw: string): string {
   return raw
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email rimosso]")
     .replace(/https?:\/\/\S+/g, "[link rimosso]")
+    .replace(/€/g, "🍺")
     .trim()
     .slice(0, MAX_CONTENT_LENGTH);
+}
+
+/** The exclusive Monday boundary is often mistaken for the last Sunday. */
+function correctWeekEndDate(content: string, input: JournalInput): string {
+  const exclusiveDay = Number(input.weekEnd.slice(8, 10));
+  const inclusiveDay = Number(input.weekEndInclusive.slice(8, 10));
+  if (exclusiveDay === inclusiveDay) return content;
+
+  const month = new Intl.DateTimeFormat("it-IT", { month: "short" })
+    .format(new Date(`${input.weekEndInclusive}T12:00:00Z`))
+    .replace(".", "")
+    .toLowerCase();
+  const wrongEnd = new RegExp(`(al)\\s*${exclusiveDay}\\s*${month}\\b`, "gi");
+  return content.replace(wrongEnd, `$1 ${inclusiveDay} ${month}`);
 }
 
 /** The provider is chosen only by server-only environment variables. */

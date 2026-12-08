@@ -17,6 +17,8 @@ export type CronacheEntry = {
 export type JournalInput = {
   weekStart: string;
   weekEnd: string;
+  weekEndInclusive: string;
+  weekLabel: string;
   previousJournal: { weekStart: string; content: string } | null;
   members: Array<{
     displayName: string;
