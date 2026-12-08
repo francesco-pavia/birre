@@ -64,14 +64,22 @@ async function signInAsMember(page: Page): Promise<string> {
   await expect(page.locator(".streak-widget")).toContainText("/5");
   await expect(page.getByRole("img", { name: /Serie attuale/ })).toBeVisible();
   await expect(page.locator(".fortune-widget")).toContainText("RUOTA DELLA FORTUNA");
-  await expect(page.locator(".cronache-icon")).toBeVisible();
-  await expect(page.locator(".cronache-icon")).toHaveAttribute("data-sfx", "journal");
-  await expect(page.locator(".bacheca-icon")).toBeVisible();
-  await expect(page.locator(".bacheca-icon")).toHaveAttribute("data-sfx", "bacheca");
-  await expect(page.locator(".bacheca-icon img")).toHaveAttribute(
+  await expect(page.locator(".home-shortcuts .cronache-icon")).toBeVisible();
+  await expect(page.locator(".home-shortcuts .cronache-icon")).toHaveAttribute(
+    "data-sfx",
+    "journal",
+  );
+  await expect(page.locator(".home-shortcuts .bacheca-icon")).toBeVisible();
+  await expect(page.locator(".home-shortcuts .bacheca-icon")).toHaveAttribute(
+    "data-sfx",
+    "bacheca",
+  );
+  await expect(page.locator(".home-shortcuts .bacheca-icon img")).toHaveAttribute(
     "src",
     /bacheca-icon\.webp/,
   );
+  await expect(page.locator(".heading-actions .cronache-icon")).toHaveCount(0);
+  await expect(page.locator(".heading-actions .bacheca-icon")).toHaveCount(0);
   expect(
     (await page.locator(".bottom-nav-item > span:last-child").allTextContents()).map((s) => s.trim()),
   ).toEqual([

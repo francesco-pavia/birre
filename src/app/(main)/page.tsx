@@ -1,8 +1,7 @@
 import Link from "next/link";
 
-import { BachecaLink } from "@/components/bacheca-link";
-import { CronacheIcon } from "@/components/cronache-icon";
 import { FormatMotif } from "@/components/format-motif";
+import { HomeShortcuts } from "@/components/home-shortcuts";
 import { FortuneWidget } from "@/components/fortune-widget";
 import { MemberAvatar } from "@/components/member-avatar";
 import { SeasonEmblem } from "@/components/season-emblem";
@@ -149,12 +148,11 @@ export default async function HomePage() {
         title="Home"
         action={
           <div className="heading-actions">
-            <BachecaLink />
-            <CronacheIcon />
             <SeasonEmblem now={now} />
           </div>
         }
       />
+      <HomeShortcuts />
       <section className="summary-strip" aria-label="Il tuo riepilogo">
         <div>
           <span className="metric-label">LE TUE BIRRE</span>
