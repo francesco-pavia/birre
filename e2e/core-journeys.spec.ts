@@ -136,7 +136,7 @@ test("a member opens the Cronache archive from the Home heading", async ({ page 
   if (entries === 0) {
     await expect(page.locator(".cronache-empty-notice")).toBeVisible();
     await expect(page.getByText("La prima cronaca arriva presto")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Torna alla Home" })).toBeVisible();
+    await expect(page.locator(".cronache-page > .back-link")).toBeVisible();
   }
 });
 
