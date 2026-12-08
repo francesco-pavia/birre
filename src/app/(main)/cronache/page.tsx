@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { CronacheEmptyNotice } from "@/components/cronache/cronache-empty-notice";
 import { CronacheIssue } from "@/components/cronache/cronache-issue";
 import { CronacheMasthead } from "@/components/cronache/cronache-masthead";
@@ -17,6 +19,9 @@ export default async function CronachePage() {
     <>
       <CronacheReadMarker />
       <div className={`cronache-page ${cronacheFontVariables}`}>
+        <Link className="back-link" href="/">
+          ← Torna alla Home
+        </Link>
         <CronacheMasthead />
 
         {entries.length === 0 ? (

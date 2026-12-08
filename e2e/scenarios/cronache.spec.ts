@@ -10,7 +10,7 @@ test.describe("Cronache di Birre", { tag: "@deep" }, () => {
 
   test.beforeEach(async () => {
     harness = await createHarness(1);
-    const publishedText = `Cronaca ${harness.runId} già pubblicata`;
+    const publishedText = `Cronaca ${harness.runId} già pubblicata\n\n**Grasso** e *corsivo*`;
     const draftText = `Cronaca ${harness.runId} in bozza`;
 
     const seeded = await harness.db.from("cronache").insert([
@@ -49,7 +49,13 @@ test.describe("Cronache di Birre", { tag: "@deep" }, () => {
     await page.locator(".cronache-icon").click();
     await expect(page).toHaveURL(/\/cronache$/);
     await expect(page.getByRole("heading", { name: "Cronache di Birre", level: 1 })).toBeVisible();
-    await expect(page.getByText(memberText)).toBeVisible();
+    await expect(page.locator(".cronache-page > .back-link")).toBeVisible();
+
+    const publishedIssue = page.locator(".cronache-issue").filter({ hasText: memberText });
+    await publishedIssue.locator("summary").click();
+    await expect(page.getByText(`Cronaca ${harness.runId} già pubblicata`)).toBeVisible();
+    await expect(page.locator(".cronache-issue-body strong")).toHaveText("Grasso");
+    await expect(page.locator(".cronache-issue-body em")).toHaveText("corsivo");
     await expect(page.getByText(draftText)).toHaveCount(0);
     await expect(page.getByText("Modalità dimostrativa · AI non configurata").first()).toBeVisible();
 
@@ -66,6 +72,8 @@ test.describe("Cronache di Birre", { tag: "@deep" }, () => {
     await expect(row).toHaveCount(0);
 
     await page.reload();
+    const draftIssue = page.locator(".cronache-issue").filter({ hasText: draftText });
+    await draftIssue.locator("summary").click();
     await expect(page.getByText(draftText)).toBeVisible();
 
     await page.goto("/");

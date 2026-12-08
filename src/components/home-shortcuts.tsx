@@ -26,7 +26,6 @@ export async function HomeShortcuts() {
         />
         <span className="home-shortcut-copy">
           <strong>Bacheca delle Memorie</strong>
-          <small>Le foto del gruppo</small>
         </span>
       </Link>
 
@@ -51,7 +50,6 @@ export async function HomeShortcuts() {
         />
         <span className="home-shortcut-copy">
           <strong>Cronache di Birre</strong>
-          <small>Il diario del gruppo</small>
         </span>
         {unseen > 0 ? (
           <span className="cronache-badge" aria-hidden="true">

@@ -156,7 +156,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .home-shortcut-art{width:40px;height:40px;flex:none;object-fit:contain}
 .home-shortcut-copy{display:grid;gap:2px;min-width:0}
 .home-shortcut-copy strong{font:800 12px/1.2 var(--display);overflow-wrap:anywhere}
-.home-shortcut-copy small{font-size:10px;line-height:1.2;color:var(--muted)}
 .home-shortcuts .cronache-icon,.home-shortcuts .bacheca-icon{width:auto;height:auto;border:1px solid var(--line);border-radius:var(--radius);filter:none}
 .home-shortcuts .cronache-icon:hover,.home-shortcuts .bacheca-icon:hover{transform:translateY(-2px);background-color:var(--gold-pale);filter:none}
 .home-shortcuts .cronache-icon:active,.home-shortcuts .bacheca-icon:active{transform:translateY(1px);box-shadow:var(--shadow-press);filter:none}
@@ -215,12 +214,13 @@ body:has(.cronache-page),.cronache-page{--cronache-parchment:#e8d5ae;--cronache-
 body:has(.cronache-page) .main-column,body:has(.cronache-page) .main-content{background-color:var(--cronache-parchment);background-image:var(--cronache-paper-image);background-blend-mode:multiply,normal,normal}
 .cronache-page{--cronache-paper:#f3e6c8;--cronache-ink:#302016;--cronache-faded:#72563b;--cronache-bronze:#927044;--cronache-forest:#435b36;position:relative;margin:-30px -42px 0;padding:30px 42px 34px;color:var(--cronache-ink);font-family:var(--font-cronache-body,Georgia,serif);background-color:var(--cronache-parchment);background-image:var(--cronache-paper-image);background-blend-mode:multiply,normal,normal;border:1px solid rgba(146,112,68,.45);box-shadow:inset 0 0 70px rgba(112,70,30,.16),0 6px 20px rgba(71,48,24,.08)}
 .cronache-page a:focus-visible{outline-color:var(--cronache-forest)}
+.cronache-page .back-link{display:inline-flex;margin:0 0 12px;font-family:var(--font-cronache-editorial,Georgia,serif);font-style:italic;font-size:12px;color:var(--cronache-forest)}
 .cronache-masthead{display:grid;justify-items:center;text-align:center;gap:9px;padding:12px 8px 4px}
-.cronache-divider{width:min(100%,270px);height:auto;color:var(--cronache-bronze)}
+.cronache-divider{display:block;width:min(100%,270px);height:auto;margin:0 auto;color:var(--cronache-bronze)}
 .cronache-masthead-opening{margin-bottom:2px}
 .cronache-title{margin:0;max-width:100%;font-family:var(--font-cronache-masthead,Georgia,serif);font-weight:700;font-size:clamp(2.8rem,13vw,5.5rem);line-height:.92;letter-spacing:.01em;color:var(--cronache-ink);overflow-wrap:anywhere}
 .cronache-subtitle{margin:2px auto 0;max-width:46ch;font-family:var(--font-cronache-editorial,Georgia,serif);font-style:italic;font-size:clamp(1rem,4.2vw,1.35rem);line-height:1.45;color:var(--cronache-faded)}
-.cronache-small-rule{width:min(100%,180px);height:auto;color:var(--cronache-bronze)}
+.cronache-small-rule{display:block;width:min(100%,180px);height:auto;margin:0 auto;color:var(--cronache-bronze)}
 .cronache-empty-notice{position:relative;margin:22px auto 0;max-width:720px;padding:7px;background:var(--cronache-paper);border:1px solid var(--cronache-bronze);box-shadow:inset 0 0 0 3px var(--cronache-paper),inset 0 0 0 4px rgba(146,112,68,.55),inset 0 0 44px rgba(112,70,30,.12)}
 .cronache-empty-notice::before,.cronache-issue::before{content:"";position:absolute;inset:10px;border:1px solid rgba(146,112,68,.42);pointer-events:none}
 .cronache-notice-inner{position:relative;z-index:1;padding:28px 22px 24px;text-align:center}
@@ -235,14 +235,24 @@ body:has(.cronache-page) .main-column,body:has(.cronache-page) .main-content{bac
 .cronache-list{display:grid;gap:22px;margin:26px auto 0;max-width:900px}
 .cronache-entry{position:relative;padding:7px;background:var(--cronache-paper);border:1px solid var(--cronache-bronze);box-shadow:inset 0 0 0 3px var(--cronache-paper),inset 0 0 0 4px rgba(146,112,68,.5),inset 0 0 50px rgba(112,70,30,.12)}
 .cronache-issue-inner{position:relative;z-index:1;padding:22px 20px}
-.cronache-issue-meta{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--font-cronache-editorial,Georgia,serif);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--cronache-faded)}
-.cronache-issue-diamond{width:12px;height:12px;color:var(--cronache-bronze)}
+.cronache-issue-summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:12px 20px;cursor:pointer;list-style:none;border-bottom:1px solid rgba(146,112,68,.35)}
+.cronache-issue-summary::-webkit-details-marker{display:none}
+.cronache-summary-number{font-family:var(--font-cronache-editorial,Georgia,serif);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--cronache-faded);white-space:nowrap}
+.cronache-summary-week{flex:1;min-width:0;font-family:var(--font-cronache-editorial,Georgia,serif);font-size:clamp(1rem,4vw,1.3rem);line-height:1.25;color:var(--cronache-ink)}
+.cronache-summary-chevron{font:700 18px var(--display);color:var(--cronache-bronze);transition:transform .15s ease}
+.cronache-entry[open] .cronache-summary-chevron{transform:rotate(180deg)}
+.cronache-issue-diamond{width:12px;height:12px;flex:none;color:var(--cronache-bronze)}
 .cronache-demo-chip{display:block;width:max-content;max-width:100%;margin:14px auto 0;padding:3px 9px;border:1px solid var(--cronache-bronze);background:rgba(146,112,68,.08);color:var(--cronache-faded);font-family:var(--font-cronache-editorial,Georgia,serif);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
 .cronache-issue-kicker{margin:14px 0 4px;text-align:center;font-family:var(--font-cronache-editorial,Georgia,serif);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cronache-faded)}
-.cronache-issue-heading{margin:0;text-align:center;font-family:var(--font-cronache-editorial,Georgia,serif);font-weight:400;font-size:clamp(1.4rem,5vw,2rem);line-height:1.25;color:var(--cronache-ink)}
+.cronache-issue-subheading{margin:18px 0 8px;font-family:var(--font-cronache-editorial,Georgia,serif);font-size:1.25em;line-height:1.3;color:var(--cronache-ink)}
+.cronache-issue-list{margin:0 0 16px;padding-left:1.4em}
+.cronache-issue-list li{margin-bottom:7px}
+.cronache-body-rule{display:block;width:min(100%,140px);height:auto;margin:14px auto 18px;color:var(--cronache-bronze)}
 .cronache-issue-rule{width:min(100%,180px);height:auto;margin:12px auto 18px;color:var(--cronache-bronze)}
 .cronache-issue-body{font-family:var(--font-cronache-body,Georgia,serif);font-size:clamp(1rem,4vw,1.12rem);line-height:1.7;color:var(--cronache-ink)}
 .cronache-issue-body p{margin:0 0 16px;hyphens:auto}
+.cronache-issue-body strong{font-weight:700;color:var(--cronache-ink)}
+.cronache-issue-body em{font-style:italic}
 .cronache-issue-dropcap::first-letter{float:left;padding:6px 8px 0 0;font-family:var(--font-cronache-masthead,Georgia,serif);font-size:3.2em;line-height:.8;color:var(--cronache-forest)}
 .cronache-pull-quote{margin:20px 0;padding:6px 0 6px 16px;border-left:2px solid var(--cronache-bronze);font-family:var(--font-cronache-editorial,Georgia,serif);font-style:italic;font-size:1.15em;line-height:1.55}
 .cronache-issue-footer-flourish{margin:22px auto 12px}
@@ -1032,6 +1042,5 @@ body{color:var(--ink)}
   .home-shortcuts .home-shortcut{min-height:58px;padding:7px 9px;gap:7px}
   .home-shortcut-art{width:32px;height:32px}
   .home-shortcut-copy strong{font-size:11px}
-  .home-shortcut-copy small{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.bacheca-icon:hover,.bacheca-icon:active{transform:none}.bacheca-month-chevron{transition:none}.home-shortcuts .home-shortcut:hover,.home-shortcuts .home-shortcut:active{transform:none}}

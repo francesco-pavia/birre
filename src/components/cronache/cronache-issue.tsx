@@ -4,72 +4,64 @@ import {
   IssueDiamond,
   SmallRule,
 } from "./cronache-ornaments";
+import { CronacheIssueBody } from "./cronache-issue-body";
+import {
+  cronachePlainText,
+  parseCronacheContent,
+} from "@/lib/cronache/content";
 import { formatCronacheTimestamp, formatCronacheWeek, formatIssueNumber } from "@/lib/cronache/format";
 import type { CronacheEntry } from "@/lib/cronache/types";
 
-function splitParagraphs(content: string): string[] {
-  return content
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.replace(/\s*\n\s*/g, " ").trim())
-    .filter(Boolean);
-}
-
-/** One printed issue of the weekly newspaper, built from existing journal text. */
+/** One printed issue of the weekly newspaper, collapsed until opened. */
 export function CronacheIssue({ entry }: { entry: CronacheEntry }) {
-  const paragraphs = splitParagraphs(entry.content);
-  const firstLine = paragraphs[0] ?? "";
-  const kicker = firstLine.toUpperCase().startsWith("CRONACHE DI BIRRE")
-    ? firstLine
-    : null;
-  const body = kicker ? paragraphs.slice(1) : paragraphs;
-  const firstBodyIndex = body.findIndex((paragraph) => !paragraph.startsWith("“"));
+  const blocks = parseCronacheContent(entry.content);
+  const first = blocks[0];
+  const kicker =
+    first && first.kind === "paragraph" &&
+    cronachePlainText(first.text).toUpperCase().startsWith("CRONACHE DI BIRRE")
+      ? first.text
+      : null;
+  const bodyBlocks = kicker ? blocks.slice(1) : blocks;
+  const firstParagraphIndex = bodyBlocks.findIndex(
+    (block) => block.kind === "paragraph",
+  );
 
   return (
-    <article className="cronache-entry cronache-issue" aria-labelledby={`issue-${entry.weekStart}`}>
+    <details className="cronache-entry cronache-issue">
+      <summary className="cronache-issue-summary">
+        <span className="cronache-summary-number">
+          {formatIssueNumber(entry.weekStart)}
+        </span>
+        <IssueDiamond className="cronache-issue-diamond" />
+        <span className="cronache-summary-week">
+          {formatCronacheWeek(entry.weekStart)}
+        </span>
+        <span className="cronache-summary-chevron" aria-hidden="true">
+          ⌄
+        </span>
+      </summary>
+
       <CornerRosette className="cronache-corner cronache-corner-tl" />
       <CornerRosette className="cronache-corner cronache-corner-tr" />
       <CornerRosette className="cronache-corner cronache-corner-bl" />
       <CornerRosette className="cronache-corner cronache-corner-br" />
 
       <div className="cronache-issue-inner">
-        <div className="cronache-issue-meta">
-          <span>{formatIssueNumber(entry.weekStart)}</span>
-          <IssueDiamond className="cronache-issue-diamond" />
-          <span>{formatCronacheWeek(entry.weekStart)}</span>
-        </div>
-
         {entry.generator === "stub" ? (
           <p className="cronache-demo-chip">Modalità dimostrativa · AI non configurata</p>
         ) : null}
 
         <FlourishDivider className="cronache-divider" />
 
-        {kicker ? <p className="cronache-issue-kicker">{kicker}</p> : null}
-        <h2 id={`issue-${entry.weekStart}`} className="cronache-issue-heading">
-          {formatCronacheWeek(entry.weekStart)}
-        </h2>
+        {kicker ? (
+          <p className="cronache-issue-kicker">{cronachePlainText(kicker)}</p>
+        ) : null}
         <SmallRule className="cronache-issue-rule" />
 
-        <div className="cronache-issue-body">
-          {body.map((paragraph, index) => {
-            if (paragraph.startsWith("“")) {
-              return (
-                <blockquote className="cronache-pull-quote" key={`${entry.weekStart}-${index}`}>
-                  {paragraph}
-                </blockquote>
-              );
-            }
-
-            return (
-              <p
-                className={index === firstBodyIndex ? "cronache-issue-dropcap" : undefined}
-                key={`${entry.weekStart}-${index}`}
-              >
-                {paragraph}
-              </p>
-            );
-          })}
-        </div>
+        <CronacheIssueBody
+          blocks={bodyBlocks}
+          firstParagraphIndex={firstParagraphIndex}
+        />
 
         <FlourishDivider className="cronache-divider cronache-issue-footer-flourish" />
 
@@ -78,6 +70,6 @@ export function CronacheIssue({ entry }: { entry: CronacheEntry }) {
           <span>Redatta il {formatCronacheTimestamp(entry.generatedAt)}</span>
         </footer>
       </div>
-    </article>
+    </details>
   );
 }
