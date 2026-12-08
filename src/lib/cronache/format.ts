@@ -11,29 +11,23 @@ export function formatCronacheWeek(weekStart: string): string {
     day: "numeric",
     month: "long",
   });
-  const monthYear = new Intl.DateTimeFormat("it-IT", {
+  const year = new Intl.DateTimeFormat("it-IT", {
     timeZone: GROUP_TIME_ZONE,
-    month: "long",
     year: "numeric",
   });
 
-  return `${dayMonth.format(start)} – ${monthYear.format(end)}`;
+  const startYear = year.format(start);
+  const endYear = year.format(end);
+  const startLabel = startYear === endYear
+    ? dayMonth.format(start)
+    : `${dayMonth.format(start)} ${startYear}`;
+
+  return `${startLabel} – ${dayMonth.format(end)} ${endYear}`;
 }
 
-/** Newspaper-style issue number derived from the ISO week of the journal week. */
-export function formatIssueNumber(weekStart: string): string {
-  const [year, month, day] = weekStart.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  const dayNumber = (date.getUTCDay() + 6) % 7;
-  date.setUTCDate(date.getUTCDate() - dayNumber + 3);
-
-  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
-  const firstDayNumber = (firstThursday.getUTCDay() + 6) % 7;
-  firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNumber + 3);
-
-  const week =
-    1 + Math.round((date.getTime() - firstThursday.getTime()) / (7 * 24 * 60 * 60 * 1000));
-  return `Anno ${date.getUTCFullYear()} · N. ${week}`;
+/** Sequential newspaper issue number: the first published journal is N. 1. */
+export function formatIssueNumber(issueNumber: number): string {
+  return `N. ${issueNumber}`;
 }
 
 /** Timestamp line for the newspaper imprint. */

@@ -50,6 +50,14 @@ test.describe("Cronache di Birre", { tag: "@deep" }, () => {
     await expect(page).toHaveURL(/\/cronache$/);
     await expect(page.getByRole("heading", { name: "Cronache di Birre", level: 1 })).toBeVisible();
     await expect(page.locator(".cronache-page > .back-link")).toBeVisible();
+    await expect(page.locator(".cronache-summary-number").last()).toHaveText("N. 1");
+    await expect(page.locator(".cronache-issue-summary").first()).toHaveAttribute(
+      "data-sfx",
+      "journal",
+    );
+    await expect(page.locator(".cronache-summary-week").first()).toContainText(
+      "12 gennaio",
+    );
 
     const publishedIssue = page.locator(".cronache-issue").filter({ hasText: memberText });
     await publishedIssue.locator("summary").click();

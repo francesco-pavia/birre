@@ -28,8 +28,12 @@ export default async function CronachePage() {
           <CronacheEmptyNotice />
         ) : (
           <div className="cronache-list">
-            {entries.map((entry) => (
-              <CronacheIssue entry={entry} key={entry.weekStart} />
+            {entries.map((entry, index) => (
+              <CronacheIssue
+                entry={entry}
+                issueNumber={entries.length - index}
+                key={entry.weekStart}
+              />
             ))}
           </div>
         )}

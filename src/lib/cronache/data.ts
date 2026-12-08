@@ -37,8 +37,7 @@ export const getCronacheArchive = cache(async (): Promise<CronacheEntry[]> => {
       "week_start, status, generator, content, model, prompt_version, generated_at, published_at",
     )
     .eq("status", "published")
-    .order("week_start", { ascending: false })
-    .limit(60);
+    .order("week_start", { ascending: false });
 
   if (error) throw new Error(error.message);
   return data.map(mapRow);

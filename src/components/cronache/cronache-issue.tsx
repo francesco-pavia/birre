@@ -13,7 +13,13 @@ import { formatCronacheTimestamp, formatCronacheWeek, formatIssueNumber } from "
 import type { CronacheEntry } from "@/lib/cronache/types";
 
 /** One printed issue of the weekly newspaper, collapsed until opened. */
-export function CronacheIssue({ entry }: { entry: CronacheEntry }) {
+export function CronacheIssue({
+  entry,
+  issueNumber,
+}: {
+  entry: CronacheEntry;
+  issueNumber: number;
+}) {
   const blocks = parseCronacheContent(entry.content);
   const first = blocks[0];
   const kicker =
@@ -28,9 +34,9 @@ export function CronacheIssue({ entry }: { entry: CronacheEntry }) {
 
   return (
     <details className="cronache-entry cronache-issue">
-      <summary className="cronache-issue-summary">
+      <summary className="cronache-issue-summary" data-sfx="journal">
         <span className="cronache-summary-number">
-          {formatIssueNumber(entry.weekStart)}
+          {formatIssueNumber(issueNumber)}
         </span>
         <IssueDiamond className="cronache-issue-diamond" />
         <span className="cronache-summary-week">
