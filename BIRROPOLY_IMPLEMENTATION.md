@@ -71,7 +71,8 @@ Local checks run on 2026-12-09:
 - `npm run lint` — clean.
 - `npm run typecheck` — clean.
 - `npm run build` — succeeded; both new routes emitted as dynamic server-rendered pages.
-- `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **5 passed**, covering creation/join/start, server-authoritative dice, duplicate and double-buy rejection, team capital and approval, bankruptcy and exactly-once conversion, and the private route guard.
+- `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **5 passed**, covering creation/join/start, server-authoritative dice, duplicate and double-buy rejection, team capital and approval, bankruptcy and exactly-once conversion, and the private route guard. The same five tests also passed in the hosted **Deep bot QA** run.
+- Pushed commit `51523b4`. Required **CI** run `48287689658` is **green** (lint, typecheck, build, `supabase test db`, `npm run test:e2e`). The on-demand **Deep bot QA** run `48287689756` passed all Birropoly tests but failed one pre-existing daily-poll test (`daily.spec.ts:24`, expected `closed`, got `open`), unrelated to this change.
 
 The existing shared magic-link UI helper fails with `otp_expired` on this local stack (the same failure reproduces on an unchanged smoke test), so the new browser test asserts the private route guard instead of duplicating that flaky flow.
 
