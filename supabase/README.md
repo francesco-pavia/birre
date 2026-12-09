@@ -52,7 +52,11 @@ winner calculation after the week closes.
 `tests/intesa_vincente.test.sql` covers the three-player minimum, hidden words,
 guesser-only scoring, the single payout for the top scorer, timeout advancement,
 and cancellation moving no Birre.
-`tests/scheduled_maintenance.test.sql` checks the maintenance function, the
+`tests/birropoly.test.sql` covers the 40-space board and card configuration,
+hidden deck order, outsider denial, lobby and start gating, server-generated
+dice, idempotency keys, purchase and rent calculation, bankruptcy, exactly-once
+Birre conversion, team capital and majority-approved building.
+`scheduled_maintenance.test.sql` checks the maintenance function, the
 Realtime publication, and the three scheduled cron jobs.
 `tests/push_notifications.test.sql` checks preference and subscription privacy,
 the owner-only RLS boundaries, idempotent event and time-based enqueueing, and

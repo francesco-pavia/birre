@@ -19,7 +19,38 @@ export type GameKind =
   | "impostor"
   | "secret_santa"
   | "intesa_vincente"
-  | "confessionale";
+  | "confessionale"
+  | "birropoly";
+export type BirropolyMode = "individual" | "teams";
+export type BirropolyPhase =
+  | "lobby"
+  | "active"
+  | "awaiting_purchase"
+  | "auction"
+  | "awaiting_team_vote"
+  | "resolving_card"
+  | "paused"
+  | "finished"
+  | "cancelled";
+export type BirropolySpaceKind =
+  | "start"
+  | "property"
+  | "birrificio"
+  | "servizio"
+  | "serata"
+  | "cassa"
+  | "tax"
+  | "jail"
+  | "free_parking"
+  | "go_to_jail";
+export type BirropolyAuctionStatus = "open" | "closed" | "cancelled";
+export type BirropolyTradeStatus =
+  | "pending"
+  | "accepted"
+  | "declined"
+  | "cancelled"
+  | "executed";
+export type BirropolyVoteKind = "buy" | "auction" | "build" | "mortgage" | "trade" | "card";
 export type GameStatus =
   | "inviting"
   | "active"
@@ -65,6 +96,7 @@ export type PointReason =
   | "secret_santa_prize"
   | "intesa_vincente_prize"
   | "confessionale_prize"
+  | "birropoly_conversion"
   | "event_checkin"
   | "event_checkin_organizer"
   | "admin_adjustment"
@@ -827,6 +859,307 @@ export type Database = {
           review_note?: string | null;
           updated_at?: string;
         };
+        Relationships: [];
+      };
+      birropoly_games: {
+        Row: {
+          game_id: string;
+          mode: BirropolyMode;
+          phase: BirropolyPhase;
+          host_id: string;
+          turn_user_id: string | null;
+          turn_index: number;
+          consecutive_doubles: number;
+          pending_space: number | null;
+          pending_card_id: string | null;
+          pending_vote_kind: BirropolyVoteKind | null;
+          pending_vote_round: number;
+          pending_vote_payload: Json | null;
+          pending_trade_id: string | null;
+          pending_keep_turn: boolean;
+          auction_seconds: number;
+          conversion_rate: number;
+          turn_seconds: number;
+          vote_seconds: number;
+          starting_capital: number;
+          rules: Json;
+          vote_started_at: string | null;
+          paused_at: string | null;
+          phase_started_at: string;
+          started_at: string | null;
+          finished_at: string | null;
+          winner_user_id: string | null;
+          winner_team: TeamName | null;
+          result: Json | null;
+          created_at: string;
+        };
+        Insert: {
+          game_id: string;
+          mode: BirropolyMode;
+          host_id: string;
+          phase?: BirropolyPhase;
+          conversion_rate?: number;
+          turn_seconds?: number;
+          vote_seconds?: number;
+          starting_capital?: number;
+          rules?: Json;
+        };
+        Update: {
+          phase?: BirropolyPhase;
+          turn_user_id?: string | null;
+          host_id?: string;
+          pending_space?: number | null;
+          pending_card_id?: string | null;
+          pending_vote_kind?: BirropolyVoteKind | null;
+          pending_vote_round?: number;
+          pending_vote_payload?: Json | null;
+          pending_keep_turn?: boolean;
+          vote_started_at?: string | null;
+          phase_started_at?: string;
+          result?: Json | null;
+          finished_at?: string | null;
+          winner_user_id?: string | null;
+          winner_team?: TeamName | null;
+        };
+        Relationships: [];
+      };
+      birropoly_players: {
+        Row: {
+          game_id: string;
+          user_id: string;
+          team: TeamName | null;
+          position: number;
+          balance: number;
+          turn_order: number;
+          jail_rolls: number;
+          jail_cards: number;
+          bankrupt: boolean;
+          rent_collected: number;
+          rent_paid: number;
+          last_seen_at: string | null;
+        };
+        Insert: {
+          game_id: string;
+          user_id: string;
+          turn_order: number;
+          team?: TeamName | null;
+          balance?: number;
+        };
+        Update: {
+          position?: number;
+          balance?: number;
+          bankrupt?: boolean;
+          jail_rolls?: number;
+          jail_cards?: number;
+        };
+        Relationships: [];
+      };
+      birropoly_teams: {
+        Row: { game_id: string; team: TeamName; balance: number };
+        Insert: { game_id: string; team: TeamName; balance?: number };
+        Update: { balance?: number };
+        Relationships: [];
+      };
+      birropoly_groups: {
+        Row: { id: string; label_it: string; color: string; building_cost: number };
+        Insert: { id: string; label_it: string; color: string; building_cost: number };
+        Update: { label_it?: string; color?: string; building_cost?: number };
+        Relationships: [];
+      };
+      birropoly_spaces: {
+        Row: {
+          space_index: number;
+          kind: BirropolySpaceKind;
+          name_it: string;
+          group_id: string | null;
+          price: number | null;
+          base_rent: number | null;
+          rents: Json | null;
+          mortgage_value: number | null;
+          tax_amount: number | null;
+          card_deck: string | null;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_properties: {
+        Row: {
+          game_id: string;
+          space_index: number;
+          owner_user_id: string | null;
+          owner_team: TeamName | null;
+          mortgaged: boolean;
+          tavoli: number;
+          birrificio: boolean;
+        };
+        Insert: {
+          game_id: string;
+          space_index: number;
+          owner_user_id?: string | null;
+          owner_team?: TeamName | null;
+        };
+        Update: {
+          owner_user_id?: string | null;
+          owner_team?: TeamName | null;
+          mortgaged?: boolean;
+          tavoli?: number;
+          birrificio?: boolean;
+        };
+        Relationships: [];
+      };
+      birropoly_cards: {
+        Row: { id: string; deck: string; text_it: string; effect: Json };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_game_cards: {
+        Row: {
+          game_id: string;
+          deck: string;
+          draw_order: number;
+          card_id: string;
+          drawn: boolean;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_dice_rolls: {
+        Row: {
+          id: string;
+          game_id: string;
+          user_id: string;
+          die1: number;
+          die2: number;
+          consecutive_doubles: number;
+          in_jail: boolean;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_auctions: {
+        Row: {
+          id: string;
+          game_id: string;
+          space_index: number;
+          status: BirropolyAuctionStatus;
+          current_bid: number;
+          leader_user_id: string | null;
+          leader_team: TeamName | null;
+          ends_at: string;
+          resolved_at: string | null;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_bids: {
+        Row: {
+          id: string;
+          auction_id: string;
+          bidder_user_id: string;
+          amount: number;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_trades: {
+        Row: {
+          id: string;
+          game_id: string;
+          from_user_id: string;
+          to_user_id: string;
+          offer: Json;
+          request: Json;
+          status: BirropolyTradeStatus;
+          created_at: string;
+          resolved_at: string | null;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_votes: {
+        Row: {
+          game_id: string;
+          user_id: string;
+          vote_round: number;
+          approve: boolean;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_actions: {
+        Row: {
+          idempotency_key: string;
+          game_id: string;
+          user_id: string;
+          action: string;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_events: {
+        Row: {
+          id: string;
+          game_id: string;
+          user_id: string | null;
+          kind: string;
+          payload: Json;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_rewards: {
+        Row: {
+          game_id: string;
+          user_id: string;
+          eligible_salsicce: number;
+          conversion_rate: number;
+          birre_awarded: number;
+          salsicce_remainder: number;
+          source_id: string;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_presence: {
+        Row: { game_id: string; user_id: string; last_seen_at: string };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_lobby_teams: {
+        Row: { game_id: string; user_id: string; team: TeamName };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birropoly_approvals: {
+        Row: {
+          game_id: string;
+          action_key: string;
+          user_id: string;
+          approve: boolean;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
         Relationships: [];
       };
       special_games: {
@@ -1701,6 +2034,147 @@ export type Database = {
         Args: { p_paths: string[] };
         Returns: undefined;
       };
+      birropoly_create: {
+        Args: {
+          p_title: string;
+          p_mode: BirropolyMode;
+          p_invitees: string[];
+          p_creator_plays?: boolean;
+          p_conversion_rate?: number;
+          p_turn_seconds?: number;
+          p_vote_seconds?: number;
+          p_starting_capital?: number;
+        };
+        Returns: string;
+      };
+      birropoly_set_team: {
+        Args: { p_game_id: string; p_user: string; p_team: TeamName };
+        Returns: undefined;
+      };
+      birropoly_start: { Args: { p_game_id: string }; Returns: undefined };
+      birropoly_list_my_games: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      birropoly_leaderboard: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      birropoly_get_state: { Args: { p_game_id: string }; Returns: Json };
+      birropoly_heartbeat: { Args: { p_game_id: string }; Returns: undefined };
+      birropoly_roll: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
+      birropoly_buy: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
+      birropoly_decline: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
+      birropoly_bid: {
+        Args: {
+          p_game_id: string;
+          p_auction_id: string;
+          p_amount: number;
+          p_idempotency_key: string;
+        };
+        Returns: Json;
+      };
+      birropoly_close_auction: {
+        Args: { p_game_id: string; p_idempotency_key: string };
+        Returns: Json;
+      };
+      birropoly_resolve_card: {
+        Args: { p_game_id: string; p_idempotency_key: string };
+        Returns: Json;
+      };
+      birropoly_declare_bankruptcy: {
+        Args: {
+          p_game_id: string;
+          p_idempotency_key: string;
+          p_creditor_user_id?: string | null;
+        };
+        Returns: Json;
+      };
+      birropoly_build: {
+        Args: {
+          p_game_id: string;
+          p_space_index: number;
+          p_approval_key?: string | null;
+          p_idempotency_key?: string | null;
+        };
+        Returns: Json;
+      };
+      birropoly_mortgage: {
+        Args: {
+          p_game_id: string;
+          p_space_index: number;
+          p_approval_key?: string | null;
+          p_idempotency_key?: string | null;
+        };
+        Returns: Json;
+      };
+      birropoly_unmortgage: {
+        Args: {
+          p_game_id: string;
+          p_space_index: number;
+          p_approval_key?: string | null;
+          p_idempotency_key?: string | null;
+        };
+        Returns: Json;
+      };
+      birropoly_sell_building: {
+        Args: {
+          p_game_id: string;
+          p_space_index: number;
+          p_approval_key?: string | null;
+          p_idempotency_key?: string | null;
+        };
+        Returns: Json;
+      };
+      birropoly_jail_decision: {
+        Args: { p_game_id: string; p_choice: string; p_idempotency_key: string };
+        Returns: Json;
+      };
+      birropoly_propose_trade: {
+        Args: {
+          p_game_id: string;
+          p_to_user_id: string;
+          p_offer: Json;
+          p_request: Json;
+          p_approval_key?: string | null;
+          p_idempotency_key?: string | null;
+        };
+        Returns: Json;
+      };
+      birropoly_respond_trade: {
+        Args: {
+          p_game_id: string;
+          p_trade_id: string;
+          p_approve: boolean;
+          p_approval_key?: string | null;
+          p_idempotency_key?: string | null;
+        };
+        Returns: Json;
+      };
+      birropoly_team_vote: {
+        Args: { p_game_id: string; p_approve: boolean; p_idempotency_key: string };
+        Returns: Json;
+      };
+      birropoly_team_decide: {
+        Args: { p_game_id: string; p_approve: boolean; p_idempotency_key: string };
+        Returns: Json;
+      };
+      birropoly_approve_action: {
+        Args: {
+          p_game_id: string;
+          p_action_key: string;
+          p_approve: boolean;
+          p_idempotency_key: string;
+        };
+        Returns: Json;
+      };
+      birropoly_transfer_host: {
+        Args: { p_game_id: string; p_user_id: string; p_idempotency_key: string };
+        Returns: Json;
+      };
+      birropoly_pause: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
+      birropoly_resume: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
+      birropoly_conclude: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
       create_bet: {
         Args: {
           p_title: string;
@@ -1964,6 +2438,12 @@ export type Database = {
       game_kind: GameKind;
       game_status: GameStatus;
       game_invite_status: GameInviteStatus;
+      birropoly_mode: BirropolyMode;
+      birropoly_phase: BirropolyPhase;
+      birropoly_space_kind: BirropolySpaceKind;
+      birropoly_auction_status: BirropolyAuctionStatus;
+      birropoly_trade_status: BirropolyTradeStatus;
+      birropoly_vote_kind: BirropolyVoteKind;
       fortune_outcome: FortuneOutcome;
       notification_category: NotificationCategory;
     };

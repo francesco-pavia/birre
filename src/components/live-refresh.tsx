@@ -23,6 +23,17 @@ const SHARED_TABLES = [
   "group_activity_tick",
   "cronache",
   "memory_board_photos",
+  "birropoly_games",
+  "birropoly_players",
+  "birropoly_teams",
+  "birropoly_properties",
+  "birropoly_dice_rolls",
+  "birropoly_auctions",
+  "birropoly_bids",
+  "birropoly_trades",
+  "birropoly_votes",
+  "birropoly_events",
+  "birropoly_presence",
 ] as const;
 
 /**

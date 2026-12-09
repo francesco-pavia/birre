@@ -15,6 +15,7 @@ export type FormatMotifKind =
   | "secret_santa"
   | "intesa_vincente"
   | "confessionale"
+  | "birropoly"
   | "head_to_head"
   | "within_team";
 
@@ -152,6 +153,16 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
         d="M11.1 14.3l1.8 1.8M12.9 14.3l-1.8 1.8"
         style={{ stroke: "var(--gold-deep)", strokeWidth: 1.6 }}
       />
+    </>
+  ),
+  birropoly: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2.5" style={{ fill: "var(--green-pale)" }} />
+      <rect x="8.5" y="8.5" width="7" height="7" rx="1" style={{ fill: "var(--gold)" }} />
+      <circle cx="6" cy="6" r="0.7" style={{ fill: "var(--coral)", stroke: "none" }} />
+      <circle cx="18" cy="6" r="0.7" style={{ fill: "var(--coral)", stroke: "none" }} />
+      <circle cx="6" cy="18" r="0.7" style={{ fill: "var(--coral)", stroke: "none" }} />
+      <circle cx="18" cy="18" r="0.7" style={{ fill: "var(--coral)", stroke: "none" }} />
     </>
   ),
   head_to_head: (

@@ -1,0 +1,92 @@
+# Birropoly — implementation record
+
+**Status:** implemented and validated locally (2026-12-09). Pending: deployment to the hosted Supabase project and on-device QA by the group.
+
+## 1. Architecture decisions
+
+- **No second backend.** Birropoly reuses the existing Next.js App Router, Supabase Auth, Postgres, RLS, Realtime and the append-only Birre ledger.
+- **Server-authoritative engine.** Every mutation is a `SECURITY DEFINER` Postgres function in `public`, wrapped by thin `"use server"` actions. The client never submits dice, balances, ownership, turn ownership, card order or winners.
+- **Per-game serialisation.** `private.birropoly_begin_action()` takes `pg_advisory_xact_lock(hashtext(game_id))` and records an idempotency key before validating the action. Duplicate keys are rejected by a primary key, and errors roll back the whole transaction.
+- **Realtime stays a signal.** The new tables join `supabase_realtime` with RLS; `src/components/live-refresh.tsx` listens and calls `router.refresh()` after the existing 400 ms debounce. Row data is never trusted from the socket. Animations play only after the server confirms an action.
+- **Configuration is data.** Board spaces, colour groups, prices, structured rent tables and card effects live in seeded tables (`birropoly_spaces`, `birropoly_groups`, `birropoly_cards`), never in React components. The conversion rate and turn/vote timers are snapshotted on `birropoly_games` at creation.
+- **Shared game foundation.** `special_games` (kind `birropoly`) plus `game_invitations` and `game_participants` provide lobby, invitations, acceptance and cancellation. New `birropoly_*` tables hold game-specific state. The existing `team_name` enum provides Birre/Salsicce identities.
+- **Existing sound and currency systems reused.** Dice uses the wheel ratchet effect, purchase/build uses the coin chime, card resolution uses the achievement bell. All Salsicce stay inside the game; only the final conversion writes to `point_transactions`.
+
+## 2. Database schema
+
+Migrations, in order:
+
+| Migration | Purpose |
+|---|---|
+| `20261209090000_birropoly_kinds.sql` | Adds `birropoly` to `game_kind` and `birropoly_conversion` to `point_reason`. Separate transaction because PostgreSQL cannot use a new enum value in the transaction that creates it. |
+| `20261209100000_birropoly_foundation.sql` | Enums, all tables, indexes, RLS policies and grants, board/card seed data, internal helpers, creation/team assignment/start/heartbeat/read models. |
+| `20261209110000_birropoly_core.sql` | Dice, movement, Partenza, landing resolution, property purchase, auctions and bids, card drawing/resolution, bankruptcy helpers. |
+| `20261209120000_birropoly_advanced.sql` | Tavoli/Birrifici, mortgages, jail decisions, trading, team votes/approvals, host transfer, pause/resume, shared card-effect resolver. |
+| `20261209130000_birropoly_rewards.sql` | Winner detection, conversion, sweep for timeouts/reconnection/reward retries, extension of `run_due_maintenance()`. |
+| `20261209140000_birropoly_leaderboard.sql` | Group-visible Birropoly leaderboard RPC. |
+
+Key tables: `birropoly_games`, `birropoly_players`, `birropoly_teams`, `birropoly_lobby_teams`, `birropoly_groups`, `birropoly_spaces`, `birropoly_properties`, `birropoly_cards`, `birropoly_game_cards`, `birropoly_dice_rolls`, `birropoly_auctions`, `birropoly_bids`, `birropoly_trades`, `birropoly_votes`, `birropoly_approvals`, `birropoly_actions`, `birropoly_events`, `birropoly_rewards`, `birropoly_presence`.
+
+Security:
+
+- `birropoly_game_cards` (hidden deck order) and `birropoly_actions` (idempotency keys) have **no** client grants.
+- `birropoly_rewards` has no client SELECT grant; the viewer's own conversion is returned by `birropoly_get_state()`.
+- All other tables are SELECT-only for `authenticated`, gated by `private.is_active_member()`.
+- `src/lib/supabase/database.types.ts` is hand-maintained and now mirrors the new tables, enums and RPCs.
+
+## 3. Game rules implemented
+
+- 40 spaces: 22 properties in 8 colour groups, 4 Birrifici, 2 Servizi, 3 Serata Imprevista, 3 Cassa Comune, 2 taxes, 4 corners.
+- 1,500 🌭 per player in individual mode; in team mode each team starts with 1,500 🌭 × its member count and shares one treasury.
+- Two six-sided server-generated dice; doubles grant another turn; three consecutive doubles send the player to the Centro di Disintossicazione; every roll is recorded.
+- 200 🌭 when passing or landing on Partenza; structured rent tables with complete-group bonus, Tavoli, Birrificio count and Servizio dice multiplier.
+- Unowned property: the active player buys or declines; declining starts a timed auction open to all solvent players.
+- Buildings require a complete group and even distribution; 4 Tavoli upgrade to one Birrificio; mortgaged properties cannot be developed; buildings can be sold.
+- Jail: pay 50 🌭, use an escape card (from two cards), or roll for doubles across three attempts; a timeout resolves automatically.
+- 16 cards per deck, shuffled without repeats until exhausted, with structured effects: `pay`, `receive`, `pay_each`, `collect_each`, `go_to_jail`, `go_to_start`, `jail_card`.
+- Team decisions: majority vote with active-player tiebreak and a configurable 30 s default timeout whose outcome is "no"; building/mortgage/trade actions additionally use shareable approval keys. Rent, taxes and card effects never require votes.
+- Bankruptcy transfers assets to the creditor, applies to the whole team in team mode, and ends the game when only one side remains solvent.
+- Conversion: `100 🌭 = 1 🍺` by default, snapshotted per game, whole Birre only, floor rounding. Individual balances convert independently; team balances are split equally with deterministic remainders by turn order. Cancelled, voided, abandoned and incomplete matches convert nothing.
+
+## 4. Code layout
+
+```text
+src/lib/birropoly/       types, config/formatting, JSON parsing, server data loaders, server actions
+src/components/birropoly/ home, lobby, game shell, board, dice, action panel, property card, results
+src/app/(main)/play/birropoly/        home route
+src/app/(main)/play/birropoly/[gameId]/ lobby/game/results route
+e2e/scenarios/birropoly.spec.ts       deep bot journeys + private-route check
+supabase/tests/birropoly.test.sql     53 pgTAP assertions
+BIRROPOLY_IMPLEMENTATION.md            this document
+```
+
+Integration points: a Birropoly banner on `/play/partite`, Birropoly tables in `LiveRefresh`, `/play/birropoly` in `revalidatePlay()`, a Birropoly motif in `FormatMotif`, Birre conversion label in `src/lib/scoring/format.ts`, and scoped CSS in `src/app/globals.css`.
+
+## 5. Testing results
+
+Local checks run on 2026-12-09:
+
+- `supabase db reset` — all 85 migrations applied cleanly.
+- `supabase test db` — **PASS**, 31 files, 874 assertions (including 53 new Birropoly assertions).
+- `npm run lint` — clean.
+- `npm run typecheck` — clean.
+- `npm run build` — succeeded; both new routes emitted as dynamic server-rendered pages.
+- `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **5 passed**, covering creation/join/start, server-authoritative dice, duplicate and double-buy rejection, team capital and approval, bankruptcy and exactly-once conversion, and the private route guard.
+
+The existing shared magic-link UI helper fails with `otp_expired` on this local stack (the same failure reproduces on an unchanged smoke test), so the new browser test asserts the private route guard instead of duplicating that flaky flow.
+
+Known limitations / follow-up:
+
+- The board is zoomable and pannable but uses a CSS grid rather than canvas; very old phones may need the zoom control.
+- Daily reward limits do not exist in this application; idempotency and the ±1,000,000 ledger constraint are the only guards. This is documented rather than invented.
+- Host transfer requires a heartbeat; a player who never sends one keeps the host role until another heartbeat is observed.
+- No new audio assets were added; existing effects are reused deliberately.
+- On-device phone QA and hosted deployment remain outstanding.
+
+## 6. Deployment instructions
+
+1. Keep Supabase GitHub auto-deploy **off**.
+2. Merge, wait for CI green (`npm run verify`, `supabase test db`, `npm run test:e2e`).
+3. Run `supabase migration list`, then `supabase db push`, then `supabase migration list` again to confirm all seven new versions are recorded remotely.
+4. Do not edit applied migrations. If a correction is needed, add a new timestamped migration and a pgTAP test.
+5. Vercel deploys from `main` automatically; no new environment variables are required.
