@@ -219,6 +219,12 @@ select throws_ok(
 -- ---------------------------------------------------------------------------
 
 reset role;
+-- The recorded dice roll may land on a tax or an opponent's property, so set a
+-- known balance before asserting the exact purchase debit and conversion.
+update public.birropoly_players
+set balance = 1500
+where game_id = (select id from test_games where kind = 'individual')
+  and user_id = '11111111-1111-1111-1111-111111111111';
 update public.birropoly_games
 set phase = 'awaiting_purchase', pending_space = 1, turn_user_id = '11111111-1111-1111-1111-111111111111'
 where game_id = (select id from test_games where kind = 'individual');
