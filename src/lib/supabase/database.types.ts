@@ -885,6 +885,7 @@ export type Database = {
           rules: Json;
           vote_started_at: string | null;
           paused_at: string | null;
+          pre_pause_phase: BirropolyPhase | null;
           phase_started_at: string;
           started_at: string | null;
           finished_at: string | null;
@@ -915,6 +916,8 @@ export type Database = {
           pending_vote_payload?: Json | null;
           pending_keep_turn?: boolean;
           vote_started_at?: string | null;
+          paused_at?: string | null;
+          pre_pause_phase?: BirropolyPhase | null;
           phase_started_at?: string;
           result?: Json | null;
           finished_at?: string | null;
@@ -2174,6 +2177,10 @@ export type Database = {
       };
       birropoly_pause: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
       birropoly_resume: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
+      birropoly_finish_game: {
+        Args: { p_game_id: string; p_force?: boolean };
+        Returns: undefined;
+      };
       birropoly_conclude: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
       create_bet: {
         Args: {

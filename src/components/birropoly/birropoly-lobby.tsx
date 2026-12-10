@@ -3,6 +3,8 @@
 import Link from "next/link";
 
 import { BirropolyActionForm } from "@/components/birropoly/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
+import { cancelGame } from "@/lib/games/actions";
 import {
   respondBirropolyInvite,
   setBirropolyTeam,
@@ -10,6 +12,8 @@ import {
 } from "@/lib/birropoly/actions";
 import { formatSalsicce, modeLabel, teamLabel } from "@/lib/birropoly/config";
 import type { BirropolyState } from "@/lib/birropoly/types";
+
+const CANCEL_INITIAL: { status: "idle"; message?: string } = { status: "idle" };
 
 export function BirropolyLobby({ state, viewerId }: { state: BirropolyState; viewerId: string }) {
   const pending = state.invitations.filter((invite) => invite.status === "pending");
@@ -131,6 +135,19 @@ export function BirropolyLobby({ state, viewerId }: { state: BirropolyState; vie
             />
           ) : state.isHost && pending.length > 0 ? (
             <p className="birro-note">Attendi che tutti gli invitati accettino prima di avviare.</p>
+          ) : null}
+          {state.isHost && state.gameStatus === "inviting" ? (
+            <details className="birro-details">
+              <summary>Gestione partita</summary>
+              <ConfirmAction
+                action={cancelGame}
+                initial={CANCEL_INITIAL}
+                label="Annulla partita"
+                confirmLabel="Annulla la partita"
+                description="La partita verrà annullata. Nessuna Salsicca sarà convertita in Birre."
+                fields={{ game_id: state.id }}
+              />
+            </details>
           ) : null}
         </section>
       </div>

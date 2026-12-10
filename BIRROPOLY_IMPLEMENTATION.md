@@ -24,6 +24,7 @@ Migrations, in order:
 | `20261209120000_birropoly_advanced.sql` | Tavoli/Birrifici, mortgages, jail decisions, trading, team votes/approvals, host transfer, pause/resume, shared card-effect resolver. |
 | `20261209130000_birropoly_rewards.sql` | Winner detection, conversion, sweep for timeouts/reconnection/reward retries, extension of `run_due_maintenance()`. |
 | `20261209140000_birropoly_leaderboard.sql` | Group-visible Birropoly leaderboard RPC. |
+| `20261210150000_birropoly_game_management.sql` | Phase-preserving pause/resume, early conclusion by wealth, cancel/void status sync. |
 
 Key tables: `birropoly_games`, `birropoly_players`, `birropoly_teams`, `birropoly_lobby_teams`, `birropoly_groups`, `birropoly_spaces`, `birropoly_properties`, `birropoly_cards`, `birropoly_game_cards`, `birropoly_dice_rolls`, `birropoly_auctions`, `birropoly_bids`, `birropoly_trades`, `birropoly_votes`, `birropoly_approvals`, `birropoly_actions`, `birropoly_events`, `birropoly_rewards`, `birropoly_presence`.
 
@@ -45,7 +46,8 @@ Security:
 - Jail: pay 50 🌭, use an escape card (from two cards), or roll for doubles across three attempts; a timeout resolves automatically.
 - 16 cards per deck, shuffled without repeats until exhausted, with structured effects: `pay`, `receive`, `pay_each`, `collect_each`, `go_to_jail`, `go_to_start`, `jail_card`.
 - Team decisions: majority vote with active-player tiebreak and a configurable 30 s default timeout whose outcome is "no"; building/mortgage/trade actions additionally use shareable approval keys. Rent, taxes and card effects never require votes.
-- Bankruptcy transfers assets to the creditor, applies to the whole team in team mode, and ends the game when only one side remains solvent.
+- Bankruptcy transfers assets to the creditor, applies to the whole team in team mode, and ends the game when only one side remains solvent. A host may also conclude early: the wealthiest solvent player (liquid balance plus half the price of owned properties, with turn order as tiebreak) wins.
+- Pausing stores the previous phase and resuming restores it, so a pending purchase, auction, card or team vote is not lost. Cancelling or voiding a match also sets its Birropoly phase to `cancelled`; no conversion occurs.
 - Conversion: `100 🌭 = 1 🍺` by default, snapshotted per game, whole Birre only, floor rounding. Individual balances convert independently; team balances are split equally with deterministic remainders by turn order. Cancelled, voided, abandoned and incomplete matches convert nothing.
 
 ## 4. Code layout
@@ -89,6 +91,6 @@ Known limitations / follow-up:
 
 1. Supabase GitHub auto-deploy stayed **off**.
 2. Merged to `main`; required CI run `48287689658` (and the follow-up doc-only run) went green with lint, typecheck, build, policy tests and smoke tests.
-3. Applied with `supabase db push --remote --yes` after CI. `supabase migration list --remote` confirms all six new versions (`20261209090000` … `20261209140000`) are recorded in the production ledger.
+3. Applied with `supabase db push --remote --yes` after CI. `supabase migration list --remote` confirms the Birropoly versions (`20261209090000` … `20261209140000`, plus `20261210150000`) are recorded in the production ledger.
 4. Do not edit applied migrations. If a correction is needed, add a new timestamped migration and a pgTAP test.
 5. Vercel deploys from `main` automatically; no new environment variables are required.

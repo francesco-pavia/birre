@@ -6,10 +6,9 @@ import Link from "next/link";
 import { ActionPanel } from "@/components/birropoly/action-panel";
 import { BirropolyBoard } from "@/components/birropoly/board";
 import { BirropolyDice } from "@/components/birropoly/dice";
-import { BirropolyActionForm } from "@/components/birropoly/action-form";
 import { PropertyCard } from "@/components/birropoly/property-card";
 import { BirropolyResults } from "@/components/birropoly/results";
-import { birropolyHeartbeat, concludeBirropoly } from "@/lib/birropoly/actions";
+import { birropolyHeartbeat } from "@/lib/birropoly/actions";
 import { modeLabel, phaseLabel } from "@/lib/birropoly/config";
 import type { BirropolyState } from "@/lib/birropoly/types";
 
@@ -138,15 +137,6 @@ export function BirropolyGame({ initial: state }: { initial: BirropolyState }) {
 
       {selected !== null ? (
         <PropertyCard state={state} spaceIndex={selected} onClose={() => setSelected(null)} />
-      ) : null}
-
-      {state.isHost && state.gameStatus === "active" ? (
-        <BirropolyActionForm
-          action={concludeBirropoly}
-          gameId={state.id}
-          buttons={[{ label: "Concludi partita", outline: true }]}
-          compact
-        />
       ) : null}
     </div>
   );

@@ -421,5 +421,117 @@ select is(
   'a Tavolo is constructed'
 );
 
+-- ---------------------------------------------------------------------------
+-- Game management: pause/resume, early conclude and cancel
+-- ---------------------------------------------------------------------------
+
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birropoly_create('QA gestione', 'individual',
+      array['22222222-2222-2222-2222-222222222222'::uuid], true, 100, 90, 30, 1500)$$,
+  'a management test match is created'
+);
+insert into test_games
+select 'manage', id from public.special_games where kind = 'birropoly' and title = 'QA gestione';
+
+reset role;
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.respond_game_invite((select id from test_games where kind = 'manage'), true)$$,
+  'the invitee accepts the management test match'
+);
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birropoly_start((select id from test_games where kind = 'manage'))$$,
+  'the management test match starts'
+);
+
+reset role;
+update public.birropoly_games
+set phase = 'awaiting_purchase', pending_space = 1,
+    turn_user_id = '11111111-1111-1111-1111-111111111111'
+where game_id = (select id from test_games where kind = 'manage');
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birropoly_pause((select id from test_games where kind = 'manage'), 'aaaaaaaa-pause-1')$$,
+  'the host pauses the match'
+);
+select is(
+  (select pre_pause_phase from public.birropoly_games
+    where game_id = (select id from test_games where kind = 'manage')),
+  'awaiting_purchase'::public.birropoly_phase,
+  'the phase before the pause is stored'
+);
+select lives_ok(
+  $$select public.birropoly_resume((select id from test_games where kind = 'manage'), 'aaaaaaaa-resume-1')$$,
+  'the host resumes the match'
+);
+select is(
+  (select phase from public.birropoly_games
+    where game_id = (select id from test_games where kind = 'manage')),
+  'awaiting_purchase'::public.birropoly_phase,
+  'resume restores the pending purchase phase'
+);
+select is(
+  (select pending_space from public.birropoly_games
+    where game_id = (select id from test_games where kind = 'manage')),
+  1,
+  'the pending property survives the pause'
+);
+
+reset role;
+update public.birropoly_players
+set balance = case when user_id = '11111111-1111-1111-1111-111111111111' then 1000 else 2000 end
+where game_id = (select id from test_games where kind = 'manage');
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birropoly_conclude((select id from test_games where kind = 'manage'), 'aaaaaaaa-conclude-1')$$,
+  'the host concludes the match early'
+);
+select is(
+  (select winner_user_id from public.birropoly_games
+    where game_id = (select id from test_games where kind = 'manage')),
+  '22222222-2222-2222-2222-222222222222'::uuid,
+  'the wealthiest solvent player wins an early conclusion'
+);
+select is(
+  (select phase from public.birropoly_games
+    where game_id = (select id from test_games where kind = 'manage')),
+  'finished'::public.birropoly_phase,
+  'an early conclusion finishes the match'
+);
+
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birropoly_create('QA annullata', 'individual',
+      array['33333333-3333-3333-3333-333333333333'::uuid], true, 100, 90, 30, 1500)$$,
+  'a cancellation test match is created'
+);
+insert into test_games
+select 'cancel', id from public.special_games where kind = 'birropoly' and title = 'QA annullata';
+select lives_ok(
+  $$select public.cancel_game((select id from test_games where kind = 'cancel'))$$,
+  'the creator cancels the match'
+);
+select is(
+  (select status from public.special_games where id = (select id from test_games where kind = 'cancel')),
+  'cancelled'::public.game_status,
+  'the shared game status is cancelled'
+);
+select is(
+  (select phase from public.birropoly_games where game_id = (select id from test_games where kind = 'cancel')),
+  'cancelled'::public.birropoly_phase,
+  'the Birropoly phase is cancelled too'
+);
+
 select * from finish();
 rollback;

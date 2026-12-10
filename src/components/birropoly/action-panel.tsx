@@ -21,8 +21,11 @@ import {
   teamVote,
   transferHost,
 } from "@/lib/birropoly/actions";
+import { cancelGame } from "@/lib/games/actions";
 import { formatSalsicce, myBalance, newKey, spaceAt } from "@/lib/birropoly/config";
 import { BIRROPOLY_INITIAL_STATE, type BirropolyState } from "@/lib/birropoly/types";
+
+const CANCEL_INITIAL: { status: "idle"; message?: string } = { status: "idle" };
 
 export function ActionPanel({
   state,
@@ -311,8 +314,16 @@ export function ActionPanel({
               initial={BIRROPOLY_INITIAL_STATE}
               label="Concludi partita"
               confirmLabel="Concludi"
-              description="Termina la partita e converte le Salsicce di tutti i giocatori solventi."
+              description="Termina subito la partita: vince il giocatore con più ricchezza tra quelli ancora solventi. Le Salsicce verranno convertite in base al saldo finale."
               fields={{ game_id: state.id, idempotency_key: newKey() }}
+            />
+            <ConfirmAction
+              action={cancelGame}
+              initial={CANCEL_INITIAL}
+              label="Annulla partita"
+              confirmLabel="Annulla la partita"
+              description="La partita verrà annullata. Nessuna Salsicca sarà convertita in Birre."
+              fields={{ game_id: state.id }}
             />
           </div>
           <details className="birro-details">
