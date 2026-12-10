@@ -69,13 +69,7 @@ export function BirropolyBoard({
           {cells.map((cell, index) => {
             if (!cell.space) {
               return (
-                <div
-                  key={`empty-${index}`}
-                  className={`birro-cell birro-cell-empty ${cell.row === 5 && cell.col === 5 ? "birro-cell-center" : ""}`}
-                  aria-hidden="true"
-                >
-                  {cell.row === 5 && cell.col === 5 ? <span className="birro-center-mark">BIRROPOLY</span> : null}
-                </div>
+                <div key={`empty-${index}`} className="birro-cell birro-cell-empty" aria-hidden="true" />
               );
             }
             const space = cell.space;
@@ -107,7 +101,8 @@ export function BirropolyBoard({
                       <span
                         key={token.userId}
                         className={`birro-token ${token.team ?? ""} ${token.bankrupt ? "bankrupt" : ""}`}
-                        title={token.displayName}
+                        style={{ ["--token-color" as string]: `var(--member-${(token.turnOrder % 12) + 1})` }}
+                        title={`${token.displayName}${token.team ? ` · ${token.team === "birre" ? "Birre" : "Salsicce"}` : ""}`}
                       >
                         {tokenLabel(token.displayName)}
                       </span>
@@ -117,6 +112,23 @@ export function BirropolyBoard({
               </button>
             );
           })}
+          <div
+            className="birro-center-panel"
+            style={{ gridColumn: "3 / span 5", gridRow: "3 / span 5" }}
+            aria-hidden="true"
+          >
+            <div className="birro-center-word">
+              {["B", "I", "R", "R", "O"].map((letter, index) => (
+                <span key={`birro-${index}`}>{letter}</span>
+              ))}
+            </div>
+            <div className="birro-center-word second">
+              {["P", "O", "L", "Y"].map((letter, index) => (
+                <span key={`poly-${index}`}>{letter}</span>
+              ))}
+            </div>
+            <span className="birro-center-subtitle">Compra · Costruisci · Riscuoti</span>
+          </div>
         </div>
       </div>
       <p className="birro-board-hint">

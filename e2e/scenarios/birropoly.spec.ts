@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import { anonKey, supabaseUrl, unwrap } from "../harness/env";
 import type { Bot } from "../harness/bots";
+import { boardCoordinates } from "../../src/lib/birropoly/config";
 import { createHarness, type Harness } from "../harness/scenario";
 
 async function signInWithCookie(page: Page, bot: Bot, db: Harness["db"]): Promise<void> {
@@ -45,6 +46,19 @@ test.describe("Birropoly", { tag: "@deep" }, () => {
 
   test.afterEach(async () => {
     if (harness) await harness.cleanup();
+  });
+
+  test("the 40 board cells occupy distinct positions, with 10 left of 9", () => {
+    expect(boardCoordinates(9)).toEqual({ row: 10, col: 1 });
+    expect(boardCoordinates(10)).toEqual({ row: 10, col: 0 });
+    expect(boardCoordinates(20)).toEqual({ row: 0, col: 0 });
+    const positions = new Set(
+      Array.from({ length: 40 }, (_, index) => {
+        const { row, col } = boardCoordinates(index);
+        return `${row}-${col}`;
+      }),
+    );
+    expect(positions.size).toBe(40);
   });
 
   test("a match is created, joined, started and dice are server-authoritative", async () => {

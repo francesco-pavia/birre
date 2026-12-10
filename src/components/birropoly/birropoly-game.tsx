@@ -120,7 +120,10 @@ export function BirropolyGame({ initial: state }: { initial: BirropolyState }) {
             <ul>
               {state.players.map((player) => (
                 <li key={player.userId} className={player.bankrupt ? "bankrupt" : ""}>
-                  <span className={`birro-player-dot ${player.team ?? ""}`} />
+                  <span
+                    className={`birro-player-dot ${player.team ?? ""}`}
+                    style={{ ["--token-color" as string]: `var(--member-${(player.turnOrder % 12) + 1})` }}
+                  />
                   <span>
                     {player.displayName}
                     {player.team ? <small> · {player.team === "birre" ? "Birre" : "Salsicce"}</small> : null}

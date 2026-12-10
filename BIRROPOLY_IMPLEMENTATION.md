@@ -60,7 +60,7 @@ supabase/tests/birropoly.test.sql     53 pgTAP assertions
 BIRROPOLY_IMPLEMENTATION.md            this document
 ```
 
-Integration points: Birropoly appears together with the other special games on `/play/partite` (creation card and game cards) using a house motif in `FormatMotif`; its own home and match screens live at `/play/birropoly` and `/play/birropoly/[gameId]`. Birropoly tables are in `LiveRefresh`, the Birre conversion label is in `src/lib/scoring/format.ts`, and scoped CSS is in `src/app/globals.css`. Mutations refresh through the client router instead of `revalidatePath`, avoiding authenticated page re-renders during server actions.
+Integration points: Birropoly appears together with the other special games on `/play/partite` (creation card and game cards) using a house motif in `FormatMotif`; its own home and match screens live at `/play/birropoly` and `/play/birropoly/[gameId]`. Both creation forms expose the conversion rate, vote timeout and turn duration. The board uses a distinct 11×11 coordinate ring (10 sits left of 9, 20 at top-left), a tiled centre logo instead of one overflowing label, and per-player colours from the existing `--member-1`…`--member-12` palette with a team-colour ring. Birropoly tables are in `LiveRefresh`, the Birre conversion label is in `src/lib/scoring/format.ts`, and scoped CSS is in `src/app/globals.css`. Mutations refresh through the client router instead of `revalidatePath`, avoiding authenticated page re-renders during server actions.
 
 ## 5. Testing results
 

@@ -52,6 +52,7 @@ export async function createBirropoly(
   const creatorPlays = form.get("plays") !== "false";
   const conversionRate = Number(form.get("conversion_rate") ?? 100);
   const voteSeconds = Number(form.get("vote_seconds") ?? 30);
+  const turnSeconds = Number(form.get("turn_seconds") ?? 90);
 
   if (title.length < 3 || !["individual", "teams"].includes(mode)) {
     return fail("Scegli un titolo e una modalità validi.");
@@ -62,6 +63,9 @@ export async function createBirropoly(
   if (!Number.isInteger(voteSeconds) || voteSeconds < 5) {
     return fail("Il tempo di voto non è valido.");
   }
+  if (!Number.isInteger(turnSeconds) || turnSeconds < 15) {
+    return fail("La durata del turno non è valida.");
+  }
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("birropoly_create", {
@@ -71,6 +75,7 @@ export async function createBirropoly(
     p_creator_plays: creatorPlays,
     p_conversion_rate: conversionRate,
     p_vote_seconds: voteSeconds,
+    p_turn_seconds: turnSeconds,
   });
   if (error) {
     console.error("[birropoly] create failed", error.message);

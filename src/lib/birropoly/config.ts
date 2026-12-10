@@ -102,10 +102,12 @@ export function rentRows(space: BirropolySpace): { label: string; value: number 
 }
 
 export function boardCoordinates(index: number): { row: number; col: number } {
+  // 0 is the bottom-right corner; the path runs counter-clockwise around the
+  // outer ring, so 10 is bottom-left and 20 is top-left.
   if (index <= 10) return { row: 10, col: 10 - index };
-  if (index <= 20) return { row: index - 10, col: 0 };
+  if (index <= 20) return { row: 20 - index, col: 0 };
   if (index <= 30) return { row: 0, col: index - 20 };
-  return { row: 40 - index, col: 10 };
+  return { row: index - 30, col: 10 };
 }
 
 export function boardSize(): number {

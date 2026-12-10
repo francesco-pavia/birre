@@ -80,6 +80,10 @@ export function BirropolyHome({
                   <span>Tempo di voto (secondi)</span>
                   <input type="number" name="vote_seconds" min={5} max={300} step={5} defaultValue={30} />
                 </label>
+                <label className="field">
+                  <span>Durata turno (secondi)</span>
+                  <input type="number" name="turn_seconds" min={15} max={600} step={15} defaultValue={90} />
+                </label>
               </div>
             </BirropolyActionForm>
           </details>

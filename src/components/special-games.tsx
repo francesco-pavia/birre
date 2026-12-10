@@ -178,6 +178,11 @@ export function CreatePanel({
               </label>
             </div>
             <InviteePicker members={members} viewerId={viewerId} />
+            <div className="birro-settings-grid">
+              <label className="field"><span>🌭 per 1 🍺</span><input name="conversion_rate" type="number" min={10} step={10} defaultValue={100} /></label>
+              <label className="field"><span>Tempo di voto (secondi)</span><input name="vote_seconds" type="number" min={5} max={300} step={5} defaultValue={30} /></label>
+              <label className="field"><span>Durata turno (secondi)</span><input name="turn_seconds" type="number" min={15} max={600} step={15} defaultValue={90} /></label>
+            </div>
           </BirropolyActionForm>
         </details>
 
