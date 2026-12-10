@@ -200,4 +200,10 @@ export type BirropolyActionState = {
   status: "idle" | "saved" | "error";
   message: string;
   state?: BirropolyState;
+  createdGameId?: string;
+};
+
+export const BIRROPOLY_INITIAL_STATE: BirropolyActionState = {
+  status: "idle",
+  message: "",
 };

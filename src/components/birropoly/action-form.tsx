@@ -1,10 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, type ReactNode } from "react";
 
-import { BIRROPOLY_INITIAL_STATE } from "@/lib/birropoly/actions";
 import { newKey } from "@/lib/birropoly/config";
-import type { BirropolyActionState } from "@/lib/birropoly/types";
+import { BIRROPOLY_INITIAL_STATE, type BirropolyActionState } from "@/lib/birropoly/types";
 import { playSound, type SoundEffect } from "@/lib/ui/sound-effects";
 import { useActionSound } from "@/lib/ui/use-action-sound";
 
@@ -41,13 +41,21 @@ export function BirropolyActionForm({
   sound?: SoundEffect;
 }) {
   const [state, formAction, pending] = useActionState(action, BIRROPOLY_INITIAL_STATE);
+  const router = useRouter();
   useActionSound(state);
 
   useEffect(() => {
     if (state.status === "idle") return;
     onResolved?.(state);
-    if (state.status === "saved" && sound) playSound(sound);
-  }, [state, onResolved, sound]);
+    if (state.status === "saved") {
+      if (sound) playSound(sound);
+      if (state.createdGameId) {
+        router.push(`/play/birropoly/${state.createdGameId}`);
+      } else {
+        router.refresh();
+      }
+    }
+  }, [state, onResolved, sound, router]);
 
   return (
     <form

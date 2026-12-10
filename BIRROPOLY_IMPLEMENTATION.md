@@ -60,7 +60,7 @@ supabase/tests/birropoly.test.sql     53 pgTAP assertions
 BIRROPOLY_IMPLEMENTATION.md            this document
 ```
 
-Integration points: a Birropoly banner on `/play/partite`, Birropoly tables in `LiveRefresh`, `/play/birropoly` in `revalidatePlay()`, a Birropoly motif in `FormatMotif`, Birre conversion label in `src/lib/scoring/format.ts`, and scoped CSS in `src/app/globals.css`.
+Integration points: Birropoly appears together with the other special games on `/play/partite` (creation card and game cards) using a house motif in `FormatMotif`; its own home and match screens live at `/play/birropoly` and `/play/birropoly/[gameId]`. Birropoly tables are in `LiveRefresh`, the Birre conversion label is in `src/lib/scoring/format.ts`, and scoped CSS is in `src/app/globals.css`. Mutations refresh through the client router instead of `revalidatePath`, avoiding authenticated page re-renders during server actions.
 
 ## 5. Testing results
 
@@ -71,7 +71,7 @@ Local checks run on 2026-12-09:
 - `npm run lint` — clean.
 - `npm run typecheck` — clean.
 - `npm run build` — succeeded; both new routes emitted as dynamic server-rendered pages.
-- `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **5 passed**, covering creation/join/start, server-authoritative dice, duplicate and double-buy rejection, team capital and approval, bankruptcy and exactly-once conversion, and the private route guard. The same five tests also passed in the hosted **Deep bot QA** run.
+- `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **5 passed**, covering creation/join/start, server-authoritative dice, duplicate and double-buy rejection, team capital and approval, bankruptcy and exactly-once conversion, and creation from the shared **Partite speciali** page. The UI tests caught and verified the fix for a server-action crash caused by exporting a non-function constant from a `"use server"` module; the initial state now lives in `types.ts`.
 - Pushed commit `51523b4`. Required **CI** run `48287689658` is **green** (lint, typecheck, build, `supabase test db`, `npm run test:e2e`). The on-demand **Deep bot QA** run `48287689756` passed all Birropoly tests but failed one pre-existing daily-poll test (`daily.spec.ts:24`, expected `closed`, got `open`), unrelated to this change.
 
 The existing shared magic-link UI helper fails with `otp_expired` on this local stack (the same failure reproduces on an unchanged smoke test), so the new browser test asserts the private route guard instead of duplicating that flaky flow.

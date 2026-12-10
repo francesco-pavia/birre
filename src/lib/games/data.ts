@@ -166,7 +166,8 @@ function parseGame(value: Json): GameView | null {
       kind !== "impostor" &&
       kind !== "secret_santa" &&
       kind !== "intesa_vincente" &&
-      kind !== "confessionale") ||
+      kind !== "confessionale" &&
+      kind !== "birropoly") ||
     !status ||
     !["inviting", "active", "closed", "finished", "cancelled", "voided"].includes(status)
   ) {

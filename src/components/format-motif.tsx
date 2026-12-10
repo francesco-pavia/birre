@@ -157,12 +157,28 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
   ),
   birropoly: (
     <>
-      <rect x="3" y="3" width="18" height="18" rx="2.5" style={{ fill: "var(--green-pale)" }} />
-      <rect x="8.5" y="8.5" width="7" height="7" rx="1" style={{ fill: "var(--gold)" }} />
-      <circle cx="6" cy="6" r="0.7" style={{ fill: "var(--coral)", stroke: "none" }} />
-      <circle cx="18" cy="6" r="0.7" style={{ fill: "var(--coral)", stroke: "none" }} />
-      <circle cx="6" cy="18" r="0.7" style={{ fill: "var(--coral)", stroke: "none" }} />
-      <circle cx="18" cy="18" r="0.7" style={{ fill: "var(--coral)", stroke: "none" }} />
+      <path
+        d="M3 11 12 4l9 7"
+        style={{ fill: "var(--coral-pale)", stroke: "var(--coral-deep)", strokeWidth: 1.6 }}
+      />
+      <rect
+        x="5"
+        y="10.5"
+        width="14"
+        height="9"
+        rx="1.5"
+        style={{ fill: "var(--gold-pale)", stroke: "var(--gold-deep)", strokeWidth: 1.6 }}
+      />
+      <rect
+        x="10"
+        y="14"
+        width="4"
+        height="5.5"
+        rx="0.6"
+        style={{ fill: "var(--green)", stroke: "var(--gold-deep)", strokeWidth: 1.2 }}
+      />
+      <circle cx="7.5" cy="14" r="1.1" style={{ fill: "var(--gold)", stroke: "none" }} />
+      <circle cx="16.5" cy="14" r="1.1" style={{ fill: "var(--gold)", stroke: "none" }} />
     </>
   ),
   head_to_head: (

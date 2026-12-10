@@ -77,13 +77,10 @@ export function BirropolyHome({
                   <input type="number" name="conversion_rate" min={10} step={10} defaultValue={100} />
                 </label>
                 <label className="field">
-                  <span>Voto squadra (secondi)</span>
+                  <span>Tempo di voto (secondi)</span>
                   <input type="number" name="vote_seconds" min={5} max={300} step={5} defaultValue={30} />
                 </label>
               </div>
-              <p className="birro-note">
-                Il tasso viene bloccato all’inizio della partita: ogni cambio futuro riguarderà solo le partite nuove.
-              </p>
             </BirropolyActionForm>
           </details>
         </section>

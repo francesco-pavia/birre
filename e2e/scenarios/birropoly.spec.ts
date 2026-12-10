@@ -1,7 +1,40 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
 
-import { unwrap } from "../harness/env";
+import { anonKey, supabaseUrl, unwrap } from "../harness/env";
+import type { Bot } from "../harness/bots";
 import { createHarness, type Harness } from "../harness/scenario";
+
+async function signInWithCookie(page: Page, bot: Bot, db: Harness["db"]): Promise<void> {
+  const verifier = createClient(supabaseUrl(), anonKey(), {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  });
+  const link = await db.auth.admin.generateLink({ type: "magiclink", email: bot.email });
+  if (link.error) throw link.error;
+  const properties = link.data.properties as { hashed_token?: string; action_link?: string };
+  const tokenHash =
+    properties.hashed_token ??
+    new URL(properties.action_link ?? "").searchParams.get("token_hash");
+  if (!tokenHash) throw new Error("No token hash in the magic link");
+  const verified = await verifier.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
+  if (verified.error || !verified.data.session) throw verified.error;
+  const session = verified.data.session;
+  const ref = new URL(supabaseUrl()).hostname.split(".")[0];
+  await page.context().addCookies([
+    {
+      name: `sb-${ref}-auth-token`,
+      value: JSON.stringify({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token,
+        expires_in: session.expires_in,
+        expires_at: session.expires_at,
+        token_type: "bearer",
+        user: session.user,
+      }),
+      url: "http://127.0.0.1:3000",
+    },
+  ]);
+}
 
 test.describe("Birropoly", { tag: "@deep" }, () => {
   let harness: Harness;
@@ -255,9 +288,24 @@ test.describe("Birropoly", { tag: "@deep" }, () => {
     expect(conversionRows).toHaveLength(1);
   });
 
-  test("the new route is private and reachable only after authentication", async ({ page }) => {
+  test("the game appears with other special games and creation works from there", async ({ page }) => {
+    const [creator] = harness.members;
+    await signInWithCookie(page, creator, harness.db);
+
+    await page.goto("/play/partite");
+    await expect(page.getByRole("heading", { name: "Partite speciali" })).toBeVisible();
+    const creationCard = page.locator(".create-game-card").filter({ hasText: "Birropoly" });
+    await expect(creationCard).toBeVisible();
+    await creationCard.locator("summary").click();
+    await creationCard.locator('input[name="title"]').fill("Birropoly E2E");
+    await creationCard.locator('input[name="user_id"]').first().check();
+    await creationCard.getByRole("button", { name: "Crea la partita" }).click();
+    await expect(page).toHaveURL(/\/play\/birropoly\/[0-9a-f-]{36}/);
+    await expect(page.getByRole("heading", { name: "Birropoly", level: 1 })).toBeVisible();
+
     await page.goto("/play/birropoly");
-    await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByRole("heading", { name: "Bentornato" })).toBeVisible();
+    await expect(page.getByText("Tempo di voto (secondi)")).toBeVisible();
+    await expect(page.getByText("Voto squadra")).toHaveCount(0);
+    await expect(page.getByText("Il tasso viene bloccato all’inizio della partita")).toHaveCount(0);
   });
 });

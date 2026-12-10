@@ -5,7 +5,6 @@ import { useState } from "react";
 import { BirropolyActionForm } from "@/components/birropoly/action-form";
 import { ConfirmAction } from "@/components/confirm-action";
 import {
-  BIRROPOLY_INITIAL_STATE,
   closeAuction,
   concludeBirropoly,
   declareBankruptcy,
@@ -23,7 +22,7 @@ import {
   transferHost,
 } from "@/lib/birropoly/actions";
 import { formatSalsicce, myBalance, newKey, spaceAt } from "@/lib/birropoly/config";
-import type { BirropolyState } from "@/lib/birropoly/types";
+import { BIRROPOLY_INITIAL_STATE, type BirropolyState } from "@/lib/birropoly/types";
 
 export function ActionPanel({
   state,

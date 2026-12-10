@@ -13,12 +13,6 @@ export default async function PartiteSpecialiPage() {
       <Link className="back-link" href="/play">
         ← Torna a Gioca
       </Link>
-      <Link className="birro-feature-link" href="/play/birropoly">
-        <span className="eyebrow">NUOVO GIOCO SPECIALE</span>
-        <strong>BIRROPOLY</strong>
-        <span>Compra. Costruisci. Riscuoti. Sopravvivi.</span>
-        <span aria-hidden="true">Apri →</span>
-      </Link>
       <SpecialGames view={games} />
     </>
   );

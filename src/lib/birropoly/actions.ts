@@ -1,15 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import { createClient } from "@/lib/supabase/server";
 import type { Database, TeamName } from "@/lib/supabase/database.types";
 
 import { fail, ok, parseState } from "./parse";
 import type { BirropolyActionState, BirropolyMode } from "./types";
-
-const INITIAL: BirropolyActionState = { status: "idle", message: "" };
-export { INITIAL as BIRROPOLY_INITIAL_STATE };
 
 function key(form: FormData): string {
   return String(form.get("idempotency_key") ?? "");
@@ -19,13 +14,6 @@ function game(form: FormData): string {
   return String(form.get("game_id") ?? "");
 }
 
-function refresh(gameId?: string): void {
-  revalidatePath("/play");
-  revalidatePath("/play/partite");
-  revalidatePath("/play/birropoly");
-  if (gameId) revalidatePath(`/play/birropoly/${gameId}`);
-}
-
 async function mutate(
   rpc: string,
   args: Record<string, unknown>,
@@ -33,6 +21,7 @@ async function mutate(
   failure: string,
   gameId: string,
 ): Promise<BirropolyActionState> {
+  void gameId;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc(
     rpc as keyof Database["public"]["Functions"],
@@ -50,7 +39,6 @@ async function mutate(
             : failure,
     );
   }
-  refresh(gameId);
   return ok(success, parseState(data));
 }
 
@@ -89,8 +77,11 @@ export async function createBirropoly(
     return fail("Non siamo riusciti a creare la partita.");
   }
 
-  refresh(String(data));
-  return { status: "saved", message: "Partita creata. Invita gli amici e attendi l’accettazione." };
+  return {
+    status: "saved",
+    message: "Partita creata. Invita gli amici e attendi l’accettazione.",
+    createdGameId: String(data),
+  };
 }
 
 export async function birropolyHeartbeat(gameId: string): Promise<void> {
@@ -128,7 +119,6 @@ export async function respondBirropolyInvite(
     p_accept: String(form.get("decision") ?? "") === "accept",
   });
   if (error) return fail("Non siamo riusciti a rispondere all’invito.");
-  refresh(game(form));
   return { status: "saved", message: "Risposta registrata." };
 }
 

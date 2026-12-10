@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useActionState, useState, type ReactNode } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
 import { ConfirmAction } from "@/components/confirm-action";
 import { BetCreateForm } from "@/components/bet-create-form";
+import { BirropolyActionForm } from "@/components/birropoly/action-form";
 import { FormatMotif } from "@/components/format-motif";
 import { WheelStage } from "@/components/wheel-stage";
 import {
@@ -29,6 +31,7 @@ import {
   submitIntesaResult,
   voidGame,
 } from "@/lib/games/actions";
+import { createBirropoly } from "@/lib/birropoly/actions";
 import type {
   GameView,
   GamesView,
@@ -152,6 +155,30 @@ export function CreatePanel({
           <BetCreateForm balance={balance}>
             <InviteePicker members={members} viewerId={viewerId} />
           </BetCreateForm>
+        </details>
+
+        <details className="create-game-card">
+          <summary>
+            <FormatMotif kind="birropoly" variant="game" />
+            <span className="create-game-label">
+              <strong>Birropoly</strong>
+              <small>Il tabellone delle proprietà: compra, costruisci Tavoli e riscuoti affitti in Salsicce.</small>
+            </span>
+          </summary>
+          <BirropolyActionForm action={createBirropoly} buttons={[{ label: "Crea la partita" }]}>
+            <label className="field"><span>Nome della partita</span><input name="title" required minLength={3} maxLength={140} defaultValue="Birropoly" /></label>
+            <div className="birro-choice-row">
+              <label className="checkbox-field">
+                <input type="radio" name="mode" value="individual" defaultChecked />
+                <strong>Individuale</strong>
+              </label>
+              <label className="checkbox-field">
+                <input type="radio" name="mode" value="teams" />
+                <strong>Squadre</strong>
+              </label>
+            </div>
+            <InviteePicker members={members} viewerId={viewerId} />
+          </BirropolyActionForm>
         </details>
 
         <details className="create-game-card">
@@ -424,6 +451,26 @@ function GameCard({
         displayName: view.members.find((person) => person.id === id)?.displayName ?? "Ex membro",
       }))
     : [];
+
+  if (game.kind === "birropoly") {
+    return (
+      <article className={`game-card game-card--${variant}`}>
+        <div className="game-card-head">
+          <FormatMotif kind="birropoly" variant="game" />
+          <span className="eyebrow">
+            BIRROPOLY{game.status !== "finished" ? ` · ${STATUS_LABELS[game.status] ?? game.status.toUpperCase()}` : ""}
+          </span>
+          <h3>{game.title}</h3>
+          <p className="muted">{game.participants} partecipanti · Salsicce 🌭</p>
+        </div>
+        <div className="game-invite">
+          <Link className="text-link" href={`/play/birropoly/${game.id}`}>
+            Apri Birropoly →
+          </Link>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className={`game-card game-card--${variant}`}>
