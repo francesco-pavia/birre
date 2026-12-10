@@ -94,7 +94,7 @@ export function ActionPanel({
         ) : (
           <div className="birro-action-block">
             <p className="birro-prompt">Lancia i due dadi per muoverti.</p>
-            <BirropolyActionForm action={rollDice} gameId={state.id} buttons={[{ label: "🎲 Lancia i dadi" }]} sound="spin" compact />
+            <BirropolyActionForm action={rollDice} gameId={state.id} buttons={[{ label: "🎲 Lancia i dadi" }]} compact />
           </div>
         )
       ) : null}

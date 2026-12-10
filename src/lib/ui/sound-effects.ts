@@ -2,9 +2,9 @@
  * Centralized UI sounds: a short soft tick for nearly everything, a cheerful
  * bell for recap continuation and the season insignia, a coin chime for Birre
  * gains, a softer descending chime for Birre losses, a ratchet tick while the
- * wheel spins, a paper rustle for the Cronache journal and a camera click for
- * the Bacheca delle Memorie. Assets are decoded once. No background music lives
- * here.
+ * wheel spins, a dice roll for Birropoly, a paper rustle for the Cronache
+ * journal and a camera click for the Bacheca delle Memorie. Assets are decoded
+ * once. No background music lives here.
  */
 
 export type SoundEffect =
@@ -13,6 +13,7 @@ export type SoundEffect =
   | "coin"
   | "loss"
   | "spin"
+  | "dice"
   | "journal"
   | "bacheca";
 
@@ -22,6 +23,7 @@ const SOURCES: Record<SoundEffect, string> = {
   coin: "/sounds/coin.wav",
   loss: "/sounds/loss.wav",
   spin: "/sounds/spin.wav",
+  dice: "/sounds/dice.wav",
   journal: "/sounds/journal.wav",
   bacheca: "/sounds/bacheca.wav",
 };
@@ -35,6 +37,7 @@ const THROTTLE_MS: Record<SoundEffect, number> = {
   coin: 60,
   loss: 60,
   spin: 70,
+  dice: 1200,
   journal: 400,
   bacheca: 300,
 };

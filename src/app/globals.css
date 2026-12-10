@@ -1118,7 +1118,7 @@ body{color:var(--ink)}
 .birro-dice-panel{display:grid;justify-items:center;gap:8px}
 .birro-dice-stage{display:flex;gap:14px}
 .birro-die{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:48px;height:48px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow)}
-.birro-die.rolling{animation:birro-shake .35s ease-in-out 2}
+.birro-die.rolling{animation:birro-shake 1s ease-in-out 1}
 .birro-die .pip{border-radius:50%;background:transparent}
 .birro-die .pip:not(.empty){background:var(--button)}
 @keyframes birro-shake{0%{transform:rotate(0)}25%{transform:rotate(-11deg) translateY(-3px)}50%{transform:rotate(8deg)}75%{transform:rotate(-6deg) translateY(2px)}100%{transform:rotate(0)}}

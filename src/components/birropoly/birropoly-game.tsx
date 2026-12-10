@@ -100,20 +100,6 @@ export function BirropolyGame({ initial: state }: { initial: BirropolyState }) {
         </div>
         <aside className="birro-game-side">
           <ActionPanel state={state} onShowProperty={setSelected} />
-          <section className="birro-log" aria-label="Registro attività">
-            <p className="eyebrow">ATTIVITÀ</p>
-            <ol>
-              {state.events.slice(0, 18).map((event) => (
-                <li key={event.id}>
-                  <span>{eventLabel(event)}</span>
-                  <time dateTime={event.createdAt}>
-                    {new Date(event.createdAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}
-                  </time>
-                </li>
-              ))}
-            </ol>
-            {state.events.length === 0 ? <p className="birro-note">Nessuna azione registrata.</p> : null}
-          </section>
           <section className="birro-players-panel" aria-label="Giocatori">
             <p className="eyebrow">GIOCATORI</p>
             <ul>
@@ -131,6 +117,20 @@ export function BirropolyGame({ initial: state }: { initial: BirropolyState }) {
                 </li>
               ))}
             </ul>
+          </section>
+          <section className="birro-log" aria-label="Registro attività">
+            <p className="eyebrow">ATTIVITÀ</p>
+            <ol>
+              {state.events.slice(0, 18).map((event) => (
+                <li key={event.id}>
+                  <span>{eventLabel(event)}</span>
+                  <time dateTime={event.createdAt}>
+                    {new Date(event.createdAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}
+                  </time>
+                </li>
+              ))}
+            </ol>
+            {state.events.length === 0 ? <p className="birro-note">Nessuna azione registrata.</p> : null}
           </section>
         </aside>
       </div>
