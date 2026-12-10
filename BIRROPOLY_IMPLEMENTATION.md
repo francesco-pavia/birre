@@ -1,6 +1,6 @@
 # Birropoly — implementation record
 
-**Status:** implemented and validated locally (2026-12-09). Pending: deployment to the hosted Supabase project and on-device QA by the group.
+**Status:** implemented, validated locally and deployed (2026-12-10). Pending: on-device QA by the group.
 
 ## 1. Architecture decisions
 
@@ -86,8 +86,8 @@ Known limitations / follow-up:
 
 ## 6. Deployment instructions
 
-1. Keep Supabase GitHub auto-deploy **off**.
-2. Merge, wait for CI green (`npm run verify`, `supabase test db`, `npm run test:e2e`).
-3. Run `supabase migration list`, then `supabase db push`, then `supabase migration list` again to confirm all seven new versions are recorded remotely.
+1. Supabase GitHub auto-deploy stayed **off**.
+2. Merged to `main`; required CI run `48287689658` (and the follow-up doc-only run) went green with lint, typecheck, build, policy tests and smoke tests.
+3. Applied with `supabase db push --remote --yes` after CI. `supabase migration list --remote` confirms all six new versions (`20261209090000` … `20261209140000`) are recorded in the production ledger.
 4. Do not edit applied migrations. If a correction is needed, add a new timestamped migration and a pgTAP test.
 5. Vercel deploys from `main` automatically; no new environment variables are required.
