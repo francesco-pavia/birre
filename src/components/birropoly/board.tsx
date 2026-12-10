@@ -112,11 +112,7 @@ export function BirropolyBoard({
               </button>
             );
           })}
-          <div
-            className="birro-center-panel"
-            style={{ gridColumn: "3 / span 5", gridRow: "3 / span 5" }}
-            aria-hidden="true"
-          >
+          <div className="birro-center-panel" aria-hidden="true">
             <div className="birro-center-word">
               {["B", "I", "R", "R", "O"].map((letter, index) => (
                 <span key={`birro-${index}`}>{letter}</span>
