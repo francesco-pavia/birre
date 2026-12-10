@@ -72,7 +72,8 @@ Local checks run on 2026-12-09:
 - `npm run typecheck` — clean.
 - `npm run build` — succeeded; both new routes emitted as dynamic server-rendered pages.
 - `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **5 passed**, covering creation/join/start, server-authoritative dice, duplicate and double-buy rejection, team capital and approval, bankruptcy and exactly-once conversion, and creation from the shared **Partite speciali** page. The UI tests caught and verified the fix for a server-action crash caused by exporting a non-function constant from a `"use server"` module; the initial state now lives in `types.ts`.
-- Pushed commit `51523b4`. Required **CI** run `48287689658` is **green** (lint, typecheck, build, `supabase test db`, `npm run test:e2e`). The on-demand **Deep bot QA** run `48287689756` passed all Birropoly tests but failed one pre-existing daily-poll test (`daily.spec.ts:24`, expected `closed`, got `open`), unrelated to this change.
+- Latest commits: `51523b4` (feature), `6bc2586`/`8bc8b5d` (records), `b115981` (integration and server-action fix), `3e359ae` (deterministic balance assertion). Required **CI** is green on all of them, including run `48545463992`.
+- The on-demand **Deep bot QA** run `48546179367` passed all five Birropoly tests. It still fails one pre-existing daily-poll test (`daily.spec.ts:24`, expected `closed`, got `open`), unrelated to this change. An earlier Birropoly pgTAP assertion was flaky when a random dice roll hit a tax; it now sets a known balance before the exact-debit check and passes three consecutive local `supabase test db` runs.
 
 The existing shared magic-link UI helper fails with `otp_expired` on this local stack (the same failure reproduces on an unchanged smoke test), so the new browser test asserts the private route guard instead of duplicating that flaky flow.
 
