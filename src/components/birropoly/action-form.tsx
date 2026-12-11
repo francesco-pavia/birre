@@ -42,19 +42,13 @@ export function BirropolyActionForm({
   onStart?: () => void;
   sound?: SoundEffect;
 }) {
-  const [state, formAction, pending] = useActionState(
-    async (previous: BirropolyActionState, formData: FormData) => {
-      const result = await action(previous, formData);
-      onResolved?.(result);
-      return result;
-    },
-    BIRROPOLY_INITIAL_STATE,
-  );
+  const [state, formAction, pending] = useActionState(action, BIRROPOLY_INITIAL_STATE);
   const router = useRouter();
   useActionSound(state);
 
   useEffect(() => {
     if (state.status === "idle") return;
+    onResolved?.(state);
     if (state.status === "saved") {
       if (sound) playSound(sound);
       if (state.createdGameId) {
@@ -63,7 +57,7 @@ export function BirropolyActionForm({
         router.refresh();
       }
     }
-  }, [state, sound, router]);
+  }, [state, onResolved, sound, router]);
 
   return (
     <form
