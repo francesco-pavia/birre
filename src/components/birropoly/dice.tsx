@@ -1,10 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
 import { diceRotation } from "@/lib/birropoly/config";
 import type { BirropolyState } from "@/lib/birropoly/types";
-import { playSoundWhenReady } from "@/lib/ui/sound-effects";
 
 const PIPS: Record<number, number[]> = {
   1: [5],
@@ -34,11 +31,11 @@ function Face({ value, className }: { value: number; className: string }) {
   );
 }
 
-function Die({ value }: { value: number }) {
+function Die({ value, rolling }: { value: number; rolling: boolean }) {
   const rotation = diceRotation(value);
   return (
     <span
-      className="birro-dice-cube"
+      className={`birro-dice-cube ${rolling ? "rolling" : ""}`}
       style={{
         ["--rx" as string]: `${rotation.x + 720}deg`,
         ["--ry" as string]: `${rotation.y + 720}deg`,
@@ -51,27 +48,23 @@ function Die({ value }: { value: number }) {
   );
 }
 
-export function BirropolyDice({ state }: { state: BirropolyState }) {
+export function BirropolyDice({
+  state,
+  rolling = false,
+}: {
+  state: BirropolyState;
+  rolling?: boolean;
+}) {
   const roll = state.lastRoll;
   const signature = roll ? `${roll.userId}-${roll.die1}-${roll.die2}-${roll.inJail}` : "none";
-  const previous = useRef(signature);
-
-  // The confirmed roll arrives with the server state. The keyed cubes remount
-  // to start the 3D tumble; the sound starts in the same commit so they stay
-  // together, like the Ruota della Fortuna ratchet.
-  useEffect(() => {
-    if (previous.current === signature) return;
-    previous.current = signature;
-    playSoundWhenReady("dice");
-  }, [signature]);
 
   return (
     <section className="birro-dice-panel" aria-label="Dadi">
       <p className="eyebrow">DADI</p>
-      <div className="birro-dice-stage" key={signature}>
-        <span role="img" aria-label={roll ? `Dadi: ${roll.die1} e ${roll.die2}` : "Dadi in attesa"}>
-          <Die value={roll?.die1 ?? 1} />
-          <Die value={roll?.die2 ?? 1} />
+      <div className="birro-dice-stage">
+        <span className="birro-dice-tilt" key={signature} role="img" aria-label={roll ? `Dadi: ${roll.die1} e ${roll.die2}` : "Dadi in attesa"}>
+          <Die value={roll?.die1 ?? 1} rolling={rolling} />
+          <Die value={roll?.die2 ?? 1} rolling={rolling} />
         </span>
       </div>
       <p className="birro-dice-caption">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 import { ActionPanel } from "@/components/birropoly/action-panel";
@@ -10,7 +10,8 @@ import { PropertyCard } from "@/components/birropoly/property-card";
 import { BirropolyResults } from "@/components/birropoly/results";
 import { birropolyHeartbeat } from "@/lib/birropoly/actions";
 import { modeLabel, phaseLabel } from "@/lib/birropoly/config";
-import type { BirropolyState } from "@/lib/birropoly/types";
+import type { BirropolyActionState, BirropolyState } from "@/lib/birropoly/types";
+import { playSoundWhenReady } from "@/lib/ui/sound-effects";
 
 function eventLabel(event: { kind: string; payload: Record<string, unknown> }): string {
   const p = event.payload;
@@ -60,8 +61,24 @@ function eventLabel(event: { kind: string; payload: Record<string, unknown> }): 
   }
 }
 
-export function BirropolyGame({ initial: state }: { initial: BirropolyState }) {
+export function BirropolyGame({ initial }: { initial: BirropolyState }) {
+  const [state, setState] = useState(initial);
   const [selected, setSelected] = useState<number | null>(null);
+  const [rolling, setRolling] = useState(false);
+
+  // Server refreshes (including Realtime signals) replace the local snapshot.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setState(initial), [initial]);
+
+  const onResolved = useCallback((result: BirropolyActionState) => {
+    setRolling(false);
+    if (result.state) setState(result.state);
+  }, []);
+
+  const onRollStart = useCallback(() => {
+    setRolling(true);
+    playSoundWhenReady("dice");
+  }, []);
 
   useEffect(() => {
     const beat = () => void birropolyHeartbeat(state.id);
@@ -95,11 +112,16 @@ export function BirropolyGame({ initial: state }: { initial: BirropolyState }) {
       <div className="birro-game-layout">
         <div className="birro-game-main">
           <BirropolyBoard state={state} onSelect={setSelected} selected={selected} />
-          <BirropolyDice state={state} />
+          <BirropolyDice state={state} rolling={rolling} />
           <BirropolyResults state={state} />
         </div>
         <aside className="birro-game-side">
-          <ActionPanel state={state} onShowProperty={setSelected} />
+          <ActionPanel
+            state={state}
+            onShowProperty={setSelected}
+            onResolved={onResolved}
+            onRollStart={onRollStart}
+          />
           <section className="birro-players-panel" aria-label="Giocatori">
             <p className="eyebrow">GIOCATORI</p>
             <ul>

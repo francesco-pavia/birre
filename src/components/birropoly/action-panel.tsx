@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState, type ComponentProps } from "react";
 
 import { BirropolyActionForm } from "@/components/birropoly/action-form";
 import { ConfirmAction } from "@/components/confirm-action";
@@ -23,16 +23,24 @@ import {
 } from "@/lib/birropoly/actions";
 import { cancelGame } from "@/lib/games/actions";
 import { formatSalsicce, myBalance, newKey, spaceAt } from "@/lib/birropoly/config";
-import { BIRROPOLY_INITIAL_STATE, type BirropolyState } from "@/lib/birropoly/types";
+import {
+  BIRROPOLY_INITIAL_STATE,
+  type BirropolyActionState,
+  type BirropolyState,
+} from "@/lib/birropoly/types";
 
 const CANCEL_INITIAL: { status: "idle"; message?: string } = { status: "idle" };
 
 export function ActionPanel({
   state,
   onShowProperty,
+  onResolved,
+  onRollStart,
 }: {
   state: BirropolyState;
   onShowProperty: (index: number) => void;
+  onResolved?: (result: BirropolyActionState) => void;
+  onRollStart?: () => void;
 }) {
   const [bid, setBid] = useState("");
   const [tradeTo, setTradeTo] = useState("");
@@ -40,6 +48,13 @@ export function ActionPanel({
   const [offerSpaces, setOfferSpaces] = useState("");
   const [requestMoney, setRequestMoney] = useState("0");
   const [requestSpaces, setRequestSpaces] = useState("");
+
+  const Form = useCallback(
+    (props: ComponentProps<typeof BirropolyActionForm>) => (
+      <Form {...props} onResolved={onResolved} />
+    ),
+    [onResolved],
+  );
 
   const viewer = state.viewer;
   const current = state.players.find((player) => player.userId === state.turnUserId);
@@ -68,7 +83,7 @@ export function ActionPanel({
             <p className="birro-prompt">Sei al Centro di Disintossicazione. Tira i dadi per uscire con un doppio.</p>
             <div className="birro-choice-row">
               {(viewer?.jailCards ?? 0) > 0 ? (
-                <BirropolyActionForm
+                <Form
                   action={jailDecision}
                   gameId={state.id}
                   fields={[{ name: "choice", value: "card" }]}
@@ -76,17 +91,18 @@ export function ActionPanel({
                   compact
                 />
               ) : null}
-              <BirropolyActionForm
+              <Form
                 action={jailDecision}
                 gameId={state.id}
                 fields={[{ name: "choice", value: "pay" }]}
                 buttons={[{ label: "Paga 50 🌭", outline: true }]}
                 compact
               />
-              <BirropolyActionForm
+              <Form
                 action={rollDice}
                 gameId={state.id}
                 buttons={[{ label: "Tenta il doppio" }]}
+                onStart={onRollStart}
                 compact
               />
             </div>
@@ -94,7 +110,7 @@ export function ActionPanel({
         ) : (
           <div className="birro-action-block">
             <p className="birro-prompt">Lancia i due dadi per muoverti.</p>
-            <BirropolyActionForm action={rollDice} gameId={state.id} buttons={[{ label: "🎲 Lancia i dadi" }]} compact />
+            <Form action={rollDice} gameId={state.id} buttons={[{ label: "🎲 Lancia i dadi" }]} onStart={onRollStart} compact />
           </div>
         )
       ) : null}
@@ -117,14 +133,14 @@ export function ActionPanel({
           </p>
           <p className="birro-note">Voti: {state.votes.filter((vote) => vote.approve).length} favorevoli · {state.votes.filter((vote) => !vote.approve).length} contrari</p>
           <div className="birro-choice-row">
-            <BirropolyActionForm
+            <Form
               action={teamVote}
               gameId={state.id}
               fields={[{ name: "decision", value: "approve" }]}
               buttons={[{ label: "Sì, compra" }]}
               compact
             />
-            <BirropolyActionForm
+            <Form
               action={teamVote}
               gameId={state.id}
               fields={[{ name: "decision", value: "decline" }]}
@@ -134,14 +150,14 @@ export function ActionPanel({
           </div>
           {state.isMyTurn ? (
             <div className="birro-choice-row">
-              <BirropolyActionForm
+              <Form
                 action={teamDecide}
                 gameId={state.id}
                 fields={[{ name: "decision", value: "approve" }]}
                 buttons={[{ label: "Decidi: compra", outline: true }]}
                 compact
               />
-              <BirropolyActionForm
+              <Form
                 action={teamDecide}
                 gameId={state.id}
                 fields={[{ name: "decision", value: "decline" }]}
@@ -170,7 +186,7 @@ export function ActionPanel({
                 onChange={(event) => setBid(event.target.value)}
               />
             </label>
-            <BirropolyActionForm
+            <Form
               action={placeBid}
               gameId={state.id}
               fields={[
@@ -181,7 +197,7 @@ export function ActionPanel({
               compact
             />
           </div>
-          <BirropolyActionForm
+          <Form
             action={closeAuction}
             gameId={state.id}
             buttons={[{ label: "Chiudi l’asta", outline: true }]}
@@ -195,7 +211,7 @@ export function ActionPanel({
           <p className="eyebrow">{card.deck === "serata" ? "SERATA IMPREVISTA" : "CASSA COMUNE"}</p>
           <p className="birro-prompt">{card.textIt}</p>
           {state.isMyTurn ? (
-            <BirropolyActionForm action={resolveCard} gameId={state.id} buttons={[{ label: "Applica effetto" }]} sound="achievement" compact />
+            <Form action={resolveCard} gameId={state.id} buttons={[{ label: "Applica effetto" }]} sound="achievement" compact />
           ) : (
             <p className="birro-note">Il giocatore di turno applica l’effetto.</p>
           )}
@@ -206,14 +222,14 @@ export function ActionPanel({
         <div className="birro-action-block">
           <p className="birro-prompt">Sei stato invitato a questa partita.</p>
           <div className="birro-choice-row">
-            <BirropolyActionForm
+            <Form
               action={respondBirropolyInvite}
               gameId={state.id}
               fields={[{ name: "decision", value: "accept" }]}
               buttons={[{ label: "Accetta" }]}
               compact
             />
-            <BirropolyActionForm
+            <Form
               action={respondBirropolyInvite}
               gameId={state.id}
               fields={[{ name: "decision", value: "decline" }]}
@@ -255,7 +271,7 @@ export function ActionPanel({
               <span>Richiedi immobili (indici)</span>
               <input value={requestSpaces} onChange={(event) => setRequestSpaces(event.target.value)} placeholder="11,13" />
             </label>
-            <BirropolyActionForm
+            <Form
               action={proposeTrade}
               gameId={state.id}
               fields={[
@@ -282,14 +298,14 @@ export function ActionPanel({
               {String(trade.request.spaces ?? "")}
             </p>
             <div className="birro-choice-row">
-              <BirropolyActionForm
+              <Form
                 action={respondTrade}
                 gameId={state.id}
                 fields={[{ name: "trade_id", value: trade.id }, { name: "decision", value: "accept" }]}
                 buttons={[{ label: "Accetta" }]}
                 compact
               />
-              <BirropolyActionForm
+              <Form
                 action={respondTrade}
                 gameId={state.id}
                 fields={[{ name: "trade_id", value: trade.id }, { name: "decision", value: "decline" }]}
@@ -305,9 +321,9 @@ export function ActionPanel({
           <summary>Gestione partita</summary>
           <div className="birro-choice-row">
             {state.phase === "paused" ? (
-              <BirropolyActionForm action={resumeBirropoly} gameId={state.id} buttons={[{ label: "Riprendi", outline: true }]} compact />
+              <Form action={resumeBirropoly} gameId={state.id} buttons={[{ label: "Riprendi", outline: true }]} compact />
             ) : (
-              <BirropolyActionForm action={pauseBirropoly} gameId={state.id} buttons={[{ label: "Metti in pausa", outline: true }]} compact />
+              <Form action={pauseBirropoly} gameId={state.id} buttons={[{ label: "Metti in pausa", outline: true }]} compact />
             )}
             <ConfirmAction
               action={concludeBirropoly}
@@ -332,7 +348,7 @@ export function ActionPanel({
               {state.players
                 .filter((player) => !player.bankrupt && player.userId !== state.hostId)
                 .map((player) => (
-                  <BirropolyActionForm
+                  <Form
                     key={player.userId}
                     action={transferHost}
                     gameId={state.id}

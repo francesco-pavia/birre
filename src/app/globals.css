@@ -1118,8 +1118,10 @@ body{color:var(--ink)}
 .birro-token.bankrupt{opacity:.35}
 .birro-board-hint{font-size:9px;color:var(--muted);margin:8px 0 0;line-height:1.5}
 .birro-dice-panel{display:grid;justify-items:center;gap:8px}
-.birro-dice-stage{display:flex;gap:18px;perspective:600px}
+.birro-dice-stage{display:flex;justify-content:center;perspective:600px}
+.birro-dice-tilt{display:flex;gap:18px;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-12deg)}
 .birro-dice-cube{position:relative;display:block;width:48px;height:48px;transform-style:preserve-3d;animation:birro-dice-roll 1s cubic-bezier(.15,.65,.2,1) 1;transform:rotateX(var(--rx)) rotateY(var(--ry))}
+.birro-dice-cube.rolling{animation:birro-dice-tumble .5s linear infinite}
 .birro-dice-face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--surface-alt);backface-visibility:hidden}
 .birro-dice-face.front{transform:translateZ(24px)}
 .birro-dice-face.back{transform:rotateY(180deg) translateZ(24px)}
@@ -1134,6 +1136,10 @@ body{color:var(--ink)}
   35%{transform:rotateX(300deg) rotateY(180deg) rotateZ(150deg)}
   70%{transform:rotateX(580deg) rotateY(520deg) rotateZ(200deg)}
   100%{transform:rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(720deg)}
+}
+@keyframes birro-dice-tumble{
+  0%{transform:rotateX(0deg) rotateY(0deg) rotateZ(0deg)}
+  100%{transform:rotateX(360deg) rotateY(720deg) rotateZ(180deg)}
 }
 .birro-dice-caption{font-size:11px;font-weight:700;color:var(--ink)}
 .birro-action-panel h2,.birro-log h2{font:800 17px var(--display)}

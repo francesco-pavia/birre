@@ -29,6 +29,7 @@ export function BirropolyActionForm({
   children,
   compact = false,
   onResolved,
+  onStart,
   sound,
 }: {
   action: BirropolyAction;
@@ -38,30 +39,38 @@ export function BirropolyActionForm({
   children?: ReactNode;
   compact?: boolean;
   onResolved?: (state: BirropolyActionState) => void;
+  onStart?: () => void;
   sound?: SoundEffect;
 }) {
-  const [state, formAction, pending] = useActionState(action, BIRROPOLY_INITIAL_STATE);
+  const [state, formAction, pending] = useActionState(
+    async (previous: BirropolyActionState, formData: FormData) => {
+      const result = await action(previous, formData);
+      onResolved?.(result);
+      return result;
+    },
+    BIRROPOLY_INITIAL_STATE,
+  );
   const router = useRouter();
   useActionSound(state);
 
   useEffect(() => {
     if (state.status === "idle") return;
-    onResolved?.(state);
     if (state.status === "saved") {
       if (sound) playSound(sound);
       if (state.createdGameId) {
         router.push(`/play/birropoly/${state.createdGameId}`);
-      } else {
+      } else if (!state.state) {
         router.refresh();
       }
     }
-  }, [state, onResolved, sound, router]);
+  }, [state, sound, router]);
 
   return (
     <form
       action={formAction}
       className={compact ? "birro-inline-form" : "form-stack"}
       onSubmit={(event) => {
+        onStart?.();
         const field = event.currentTarget.elements.namedItem("idempotency_key");
         if (field instanceof HTMLInputElement) field.value = newKey();
       }}
