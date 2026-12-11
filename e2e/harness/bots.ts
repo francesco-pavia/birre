@@ -97,8 +97,12 @@ export async function deleteBots(db: Db, bots: Bot[]): Promise<void> {
   if (ids.length === 0) return;
 
   // Auth user deletion does not always cascade to memberships when game rows
-  // still reference the user, so end membership explicitly first.
-  await db.from("memberships").update({ status: "removed" }).in("user_id", ids);
+  // still reference the user, so end membership explicitly first. The schema
+  // requires removed_at together with status='removed'.
+  await db
+    .from("memberships")
+    .update({ status: "removed", removed_at: new Date().toISOString() })
+    .in("user_id", ids);
   for (const bot of bots) {
     await db.auth.admin.deleteUser(bot.id);
   }
