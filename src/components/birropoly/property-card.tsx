@@ -17,6 +17,7 @@ import {
   groupColor,
   groupLabel,
   newKey,
+  ownerColor,
   ownerLabel,
   rentRows,
 } from "@/lib/birropoly/config";
@@ -54,6 +55,7 @@ export function PropertyCard({
     state.phase === "awaiting_purchase" && state.pendingSpace === spaceIndex && state.isMyTurn && !isOwned;
   const purchasable = space.kind === "property" || space.kind === "birrificio" || space.kind === "servizio";
   const group = state.groups.find((item) => item.id === space.groupId);
+  const owner = ownerColor(state, spaceIndex);
 
   return (
     <div className="birro-modal-backdrop" role="presentation" onClick={onClose}>
@@ -62,7 +64,10 @@ export function PropertyCard({
         role="dialog"
         aria-modal="true"
         aria-label={`Carta immobile ${space.nameIt}`}
-        style={{ ["--card-color" as string]: groupColor(state, space) }}
+        style={{
+          ["--card-color" as string]: groupColor(state, space),
+          ["--owner-color" as string]: owner ?? "transparent",
+        }}
         onClick={(event) => event.stopPropagation()}
       >
         <button type="button" className="birro-close" onClick={onClose} aria-label="Chiudi la carta">
@@ -71,7 +76,14 @@ export function PropertyCard({
         <p className="eyebrow">{groupLabel(state, space) || space.kind.toUpperCase()}</p>
         <h2>{space.nameIt}</h2>
         <p className="birro-card-status">
-          {isOwned ? `Proprietario: ${ownerLabel(state, spaceIndex)}` : "Di proprietà della Banca"}
+          {isOwned ? (
+            <>
+              <span className="birro-owner-chip" style={{ backgroundColor: owner ?? "transparent" }} aria-hidden="true" />
+              Proprietario: {ownerLabel(state, spaceIndex)}
+            </>
+          ) : (
+            "Di proprietà della Banca"
+          )}
           {property?.mortgaged ? " · Ipotecato" : ""}
         </p>
 

@@ -113,3 +113,46 @@ export function boardCoordinates(index: number): { row: number; col: number } {
 export function boardSize(): number {
   return 11;
 }
+
+/** CSS colour for the owner of a property, or null when it is unowned. */
+export function ownerColor(state: BirropolyState | null, index: number): string | null {
+  if (!state) return null;
+  const property = state.properties.find((item) => item.spaceIndex === index);
+  if (!property || (!property.ownerUserId && !property.ownerTeam)) return null;
+  if (property.ownerTeam === "birre") return "var(--gold)";
+  if (property.ownerTeam === "salsicce") return "var(--coral)";
+  const player = state.players.find((item) => item.userId === property.ownerUserId);
+  if (!player) return "var(--muted)";
+  return `var(--member-${(player.turnOrder % 12) + 1})`;
+}
+
+function initialOf(name: string): string {
+  return Array.from(name.trim())[0]?.toUpperCase() ?? "?";
+}
+
+/** Short owner marker for the tile corner. */
+export function ownerInitial(state: BirropolyState | null, index: number): string | null {
+  if (!state) return null;
+  const property = state.properties.find((item) => item.spaceIndex === index);
+  if (!property || (!property.ownerUserId && !property.ownerTeam)) return null;
+  if (property.ownerTeam) return property.ownerTeam === "birre" ? "B" : "S";
+  const player = state.players.find((item) => item.userId === property.ownerUserId);
+  return player ? initialOf(player.displayName) : "?";
+}
+
+/**
+ * Final cube rotation that brings a die value to the face visible to the
+ * viewer (the front face, since the CSS camera looks straight at the board).
+ * Faces: 1 front, 2 top, 3 right, 4 left, 5 bottom, 6 back.
+ */
+export function diceRotation(value: number): { x: number; y: number } {
+  const rotations: Record<number, { x: number; y: number }> = {
+    1: { x: 0, y: 0 },
+    2: { x: -90, y: 0 },
+    3: { x: 0, y: -90 },
+    4: { x: 0, y: 90 },
+    5: { x: 90, y: 0 },
+    6: { x: 0, y: 180 },
+  };
+  return rotations[value] ?? { x: 0, y: 0 };
+}

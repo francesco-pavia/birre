@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import { anonKey, supabaseUrl, unwrap } from "../harness/env";
 import type { Bot } from "../harness/bots";
-import { boardCoordinates } from "../../src/lib/birropoly/config";
+import { boardCoordinates, diceRotation } from "../../src/lib/birropoly/config";
 import { createHarness, type Harness } from "../harness/scenario";
 
 async function signInWithCookie(page: Page, bot: Bot, db: Harness["db"]): Promise<void> {
@@ -59,6 +59,17 @@ test.describe("Birropoly", { tag: "@deep" }, () => {
       }),
     );
     expect(positions.size).toBe(40);
+  });
+
+  test("every die value maps to a distinct final cube rotation", () => {
+    const rotations = [1, 2, 3, 4, 5, 6].map((value) => diceRotation(value));
+    expect(new Set(rotations.map((rotation) => `${rotation.x}:${rotation.y}`)).size).toBe(6);
+    expect(diceRotation(1)).toEqual({ x: 0, y: 0 });
+    expect(diceRotation(2)).toEqual({ x: -90, y: 0 });
+    expect(diceRotation(3)).toEqual({ x: 0, y: -90 });
+    expect(diceRotation(4)).toEqual({ x: 0, y: 90 });
+    expect(diceRotation(5)).toEqual({ x: 90, y: 0 });
+    expect(diceRotation(6)).toEqual({ x: 0, y: 180 });
   });
 
   test("a match is created, joined, started and dice are server-authoritative", async () => {

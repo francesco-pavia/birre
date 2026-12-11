@@ -1094,7 +1094,7 @@ body{color:var(--ink)}
 .birro-zoom-controls{display:flex;align-items:center;gap:7px}
 .birro-zoom-button{min-width:34px;min-height:32px;padding:4px 8px}
 .birro-board-viewport{overflow:auto;max-width:100%;padding-bottom:5px}
-.birro-board-grid{position:relative;display:grid;width:min(88vw,560px);height:min(88vw,560px);transform-origin:top left;gap:2px}
+.birro-board-grid{position:relative;display:grid;grid-template-rows:repeat(11,minmax(0,1fr));width:min(88vw,560px);height:min(88vw,560px);transform-origin:top left;gap:2px}
 .birro-cell{min-width:0;min-height:0;border:1px solid var(--line-soft);border-radius:3px;background:var(--surface-alt)}
 .birro-cell-empty{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(109,91,73,.045) 6px 12px)}
 .birro-center-panel{--birro-track:calc((100% - 20px) / 11);position:absolute;left:calc((var(--birro-track) + 2px) * 3);top:calc((var(--birro-track) + 2px) * 3);width:calc(var(--birro-track) * 5 + 8px);height:calc(var(--birro-track) * 5 + 8px);display:grid;place-content:center;justify-items:center;gap:6px;padding:8px;background:#24372a;border:1px solid var(--gold-deep);border-radius:8px;box-shadow:inset 0 0 0 1px rgba(243,223,169,.18);pointer-events:none;z-index:2}
@@ -1104,6 +1104,8 @@ body{color:var(--ink)}
 .birro-center-subtitle{font:700 clamp(5px,.65vw,8px) var(--sans);letter-spacing:.4px;color:var(--gold-pale);text-align:center;line-height:1.3}
 .birro-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1px;padding:3px;text-align:left;cursor:pointer;overflow:hidden;border-top:5px solid var(--tile-color)}
 .birro-tile.selected{outline:2px solid var(--gold);outline-offset:-2px;background:var(--gold-pale)}
+.birro-tile.owned{box-shadow:inset 4px 0 0 var(--owner-color)}
+.birro-owner-badge{position:absolute;right:2px;bottom:2px;display:grid;place-items:center;width:10px;height:10px;border-radius:3px;border:1px solid var(--surface);color:#fff7e8;font:800 6px var(--sans);line-height:1;pointer-events:none}
 .birro-tile-index{position:absolute;top:1px;right:3px;font:700 7px var(--mono);color:var(--muted)}
 .birro-tile-name{font:700 7px/1.05 var(--sans);color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .birro-tile-price{font:700 6px var(--mono);color:var(--muted)}
@@ -1116,12 +1118,23 @@ body{color:var(--ink)}
 .birro-token.bankrupt{opacity:.35}
 .birro-board-hint{font-size:9px;color:var(--muted);margin:8px 0 0;line-height:1.5}
 .birro-dice-panel{display:grid;justify-items:center;gap:8px}
-.birro-dice-stage{display:flex;gap:14px}
-.birro-die{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:48px;height:48px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow)}
-.birro-die.rolling{animation:birro-shake 1s ease-in-out 1}
-.birro-die .pip{border-radius:50%;background:transparent}
-.birro-die .pip:not(.empty){background:var(--button)}
-@keyframes birro-shake{0%{transform:rotate(0)}25%{transform:rotate(-11deg) translateY(-3px)}50%{transform:rotate(8deg)}75%{transform:rotate(-6deg) translateY(2px)}100%{transform:rotate(0)}}
+.birro-dice-stage{display:flex;gap:18px;perspective:600px}
+.birro-dice-cube{position:relative;display:block;width:48px;height:48px;transform-style:preserve-3d;animation:birro-dice-roll 1s cubic-bezier(.15,.65,.2,1) 1;transform:rotateX(var(--rx)) rotateY(var(--ry))}
+.birro-dice-face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--surface-alt);backface-visibility:hidden}
+.birro-dice-face.front{transform:translateZ(24px)}
+.birro-dice-face.back{transform:rotateY(180deg) translateZ(24px)}
+.birro-dice-face.right{transform:rotateY(90deg) translateZ(24px)}
+.birro-dice-face.left{transform:rotateY(-90deg) translateZ(24px)}
+.birro-dice-face.top{transform:rotateX(90deg) translateZ(24px)}
+.birro-dice-face.bottom{transform:rotateX(-90deg) translateZ(24px)}
+.birro-dice-face .pip{border-radius:50%;background:transparent}
+.birro-dice-face .pip:not(.empty){background:var(--button)}
+@keyframes birro-dice-roll{
+  0%{transform:rotateX(0deg) rotateY(0deg) rotateZ(0deg)}
+  35%{transform:rotateX(300deg) rotateY(180deg) rotateZ(150deg)}
+  70%{transform:rotateX(580deg) rotateY(520deg) rotateZ(200deg)}
+  100%{transform:rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(720deg)}
+}
 .birro-dice-caption{font-size:11px;font-weight:700;color:var(--ink)}
 .birro-action-panel h2,.birro-log h2{font:800 17px var(--display)}
 .birro-turn-head{display:grid;gap:3px;padding-bottom:12px;border-bottom:1px solid var(--line)}
@@ -1151,6 +1164,8 @@ body{color:var(--ink)}
 .birro-property-card h2{font:800 22px var(--display);margin:6px 0}
 .birro-close{position:absolute;top:11px;right:11px;width:32px;height:32px;border:0;border-radius:50%;background:var(--surface-sunk);font-size:20px;cursor:pointer}
 .birro-card-status{font-size:11px;color:var(--muted);margin:0 0 12px}
+.birro-owner-chip{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px;vertical-align:-1px;border:1px solid var(--line)}
+.birro-property-card{border-left:5px solid var(--owner-color,var(--card-color,var(--line)))}
 .birro-card-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:9px;margin:0 0 12px}
 .birro-card-stats div{border:1px solid var(--line-soft);border-radius:10px;padding:8px;background:var(--surface-alt)}
 .birro-card-stats dt{font-size:9px;color:var(--muted)}
@@ -1192,5 +1207,5 @@ body{color:var(--ink)}
   .birro-token{width:14px;height:14px;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){
-  .birro-feature-link:hover,.birro-die.rolling,.birro-results.winner,.birro-birre-flow{animation:none;transform:none}
+  .birro-feature-link:hover,.birro-dice-cube,.birro-results.winner,.birro-birre-flow{animation:none;transform:rotateX(var(--rx)) rotateY(var(--ry))}
 }

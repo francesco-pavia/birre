@@ -2,7 +2,14 @@
 
 import { useMemo, useState } from "react";
 
-import { boardCoordinates, boardSize, groupColor, ownerLabel } from "@/lib/birropoly/config";
+import {
+  boardCoordinates,
+  boardSize,
+  groupColor,
+  ownerColor,
+  ownerInitial,
+  ownerLabel,
+} from "@/lib/birropoly/config";
 import type { BirropolySpace, BirropolyState } from "@/lib/birropoly/types";
 
 const SIDE = boardSize();
@@ -75,20 +82,34 @@ export function BirropolyBoard({
             const space = cell.space;
             const property = state.properties.find((item) => item.spaceIndex === space.spaceIndex);
             const color = groupColor(state, space);
+            const owner = ownerColor(state, space.spaceIndex);
+            const ownerMark = ownerInitial(state, space.spaceIndex);
             const tokens = state.players.filter((player) => player.position === space.spaceIndex);
             const isSelected = selected === space.spaceIndex;
             return (
               <button
                 key={`space-${space.spaceIndex}`}
                 type="button"
-                className={`birro-cell birro-tile ${isSelected ? "selected" : ""}`}
-                style={{ ["--tile-color" as string]: color }}
+                className={`birro-cell birro-tile ${owner ? "owned" : ""} ${isSelected ? "selected" : ""}`}
+                style={{
+                  ["--tile-color" as string]: color,
+                  ["--owner-color" as string]: owner ?? "transparent",
+                }}
                 onClick={() => onSelect(space.spaceIndex)}
                 aria-label={`Casella ${space.spaceIndex}: ${space.nameIt}${property?.ownerUserId || property?.ownerTeam ? `, proprietà di ${ownerLabel(state, space.spaceIndex)}` : ""}`}
               >
                 <span className="birro-tile-index">{space.spaceIndex}</span>
                 <span className="birro-tile-name">{space.nameIt}</span>
                 {space.price ? <span className="birro-tile-price">{space.price} 🌭</span> : null}
+                {owner && ownerMark ? (
+                  <span
+                    className="birro-owner-badge"
+                    style={{ backgroundColor: owner }}
+                    title={`Proprietario: ${ownerLabel(state, space.spaceIndex)}`}
+                  >
+                    {ownerMark}
+                  </span>
+                ) : null}
                 {property?.mortgaged ? <span className="birro-tile-flag">Ipotecato</span> : null}
                 {property && (property.tavoli > 0 || property.birrificio) ? (
                   <span className="birro-tile-build" aria-label="Costruzioni">
