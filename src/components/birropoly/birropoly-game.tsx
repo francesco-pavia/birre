@@ -147,7 +147,11 @@ export function BirropolyGame({ initial }: { initial: BirropolyState }) {
                 <li key={event.id}>
                   <span>{eventLabel(event)}</span>
                   <time dateTime={event.createdAt}>
-                    {new Date(event.createdAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}
+                    {new Date(event.createdAt).toLocaleTimeString("it-IT", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      timeZone: "Europe/Zurich",
+                    })}
                   </time>
                 </li>
               ))}
