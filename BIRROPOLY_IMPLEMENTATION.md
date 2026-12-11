@@ -26,6 +26,7 @@ Migrations, in order:
 | `20261209140000_birropoly_leaderboard.sql` | Group-visible Birropoly leaderboard RPC. |
 | `20261210150000_birropoly_game_management.sql` | Phase-preserving pause/resume, early conclusion by wealth, cancel/void status sync. |
 | `20261211150000_birropoly_wealth_buildings.sql` | Includes Tavoli/Birrifici resale value in total wealth used by early conclusions and standings. |
+| `20261211160000_birropoly_winner_only_rewards.sql` | Only the winner converts, using final total wealth; losers receive no reward. |
 
 Key tables: `birropoly_games`, `birropoly_players`, `birropoly_teams`, `birropoly_lobby_teams`, `birropoly_groups`, `birropoly_spaces`, `birropoly_properties`, `birropoly_cards`, `birropoly_game_cards`, `birropoly_dice_rolls`, `birropoly_auctions`, `birropoly_bids`, `birropoly_trades`, `birropoly_votes`, `birropoly_approvals`, `birropoly_actions`, `birropoly_events`, `birropoly_rewards`, `birropoly_presence`.
 
@@ -49,7 +50,7 @@ Security:
 - Team decisions: majority vote with active-player tiebreak and a configurable 30 s default timeout whose outcome is "no"; building/mortgage/trade actions additionally use shareable approval keys. Rent, taxes and card effects never require votes.
 - Bankruptcy transfers assets to the creditor, applies to the whole team in team mode, and ends the game when only one side remains solvent. A host may also conclude early: the solvent player with the highest **total wealth** wins — liquid Salsicce plus the mortgage value of owned properties plus the resale value of Tavoli/Birrifici (half their construction cost), with turn order as tiebreak. Liquid balance alone does not decide an early conclusion.
 - Pausing stores the previous phase and resuming restores it, so a pending purchase, auction, card or team vote is not lost. Cancelling or voiding a match also sets its Birropoly phase to `cancelled`; no conversion occurs.
-- Conversion: `100 🌭 = 1 🍺` by default, snapshotted per game, whole Birre only, floor rounding. Individual balances convert independently; team balances are split equally with deterministic remainders by turn order. Cancelled, voided, abandoned and incomplete matches convert nothing.
+- Conversion: `100 🌭 = 1 🍺` by default, snapshotted per game, whole Birre only, floor rounding. **Only the winner converts**, using their final total wealth from the standings (liquid balance + property mortgage values + Tavoli/Birrifici resale value); every other player receives zero. Cancelled, voided, abandoned and incomplete matches convert nothing.
 
 ## 4. Code layout
 

@@ -34,7 +34,7 @@ export function BirropolyResults({ state }: { state: BirropolyState }) {
           <h3>HAI GUADAGNATO {formatBirre(reward.birreAwarded)}!</h3>
         </div>
       ) : (
-        <p className="birro-note">Nessuna conversione: la tua partita è terminata senza saldo idoneo.</p>
+        <p className="birro-note">Solo il vincitore converte le proprie Salsicce in Birre.</p>
       )}
 
       <div className="birro-standings">

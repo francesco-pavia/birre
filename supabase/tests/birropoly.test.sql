@@ -300,19 +300,26 @@ select is(
   (select count(*)::int from public.birropoly_rewards
     where game_id = (select id from test_games where kind = 'individual')),
   1,
-  'only the solvent player receives a conversion'
+  'only the winner receives a conversion'
+);
+select is(
+  (select count(*)::int from public.birropoly_rewards
+    where game_id = (select id from test_games where kind = 'individual')
+      and user_id = '22222222-2222-2222-2222-222222222222'),
+  0,
+  'the loser receives nothing'
 );
 select is(
   (select birre_awarded from public.birropoly_rewards
     where game_id = (select id from test_games where kind = 'individual')),
-  14,
-  '1440 Salsicce convert to 14 whole Birre'
+  15,
+  'the winner converts final total wealth into whole Birre'
 );
 select is(
   (select amount from public.point_transactions
     where source_id = (select source_id from public.birropoly_rewards
       where game_id = (select id from test_games where kind = 'individual'))),
-  14,
+  15,
   'the conversion is recorded in the Birre ledger'
 );
 
