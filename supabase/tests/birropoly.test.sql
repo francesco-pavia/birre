@@ -508,6 +508,58 @@ select is(
   'an early conclusion finishes the match'
 );
 
+-- Wealth includes properties and buildings, not just liquid Salsicce.
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birropoly_create('QA ricchezza', 'individual',
+      array['22222222-2222-2222-2222-222222222222'::uuid], true, 100, 90, 30, 1500)$$,
+  'a wealth test match is created'
+);
+insert into test_games
+select 'wealth', id from public.special_games where kind = 'birropoly' and title = 'QA ricchezza';
+reset role;
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.respond_game_invite((select id from test_games where kind = 'wealth'), true)$$,
+  'the invitee accepts the wealth test match'
+);
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birropoly_start((select id from test_games where kind = 'wealth'))$$,
+  'the wealth test match starts'
+);
+reset role;
+update public.birropoly_players
+set balance = 1000
+where game_id = (select id from test_games where kind = 'wealth');
+update public.birropoly_properties
+set owner_user_id = '11111111-1111-1111-1111-111111111111', tavoli = 2
+where game_id = (select id from test_games where kind = 'wealth') and space_index = 1;
+select is(
+  (select private.birropoly_player_wealth(
+    (select id from test_games where kind = 'wealth'),
+    '11111111-1111-1111-1111-111111111111'::uuid)),
+  1080::bigint,
+  'wealth includes property mortgage value and Tavolo resale value'
+);
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birropoly_conclude((select id from test_games where kind = 'wealth'), 'aaaaaaaa-conclude-2')$$,
+  'the wealth test match is concluded early'
+);
+select is(
+  (select winner_user_id from public.birropoly_games
+    where game_id = (select id from test_games where kind = 'wealth')),
+  '11111111-1111-1111-1111-111111111111'::uuid,
+  'the player with more total wealth wins the early conclusion'
+);
+
 reset role;
 select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
 set local role authenticated;
