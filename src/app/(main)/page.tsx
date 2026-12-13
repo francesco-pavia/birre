@@ -195,13 +195,15 @@ export default async function HomePage() {
 
       <section className="daily-hero" aria-labelledby="daily-heading">
         {dailyImageUrl ? (
-          // Private, short-lived signed URL: keep it out of the image optimizer.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            className="daily-photo-image daily-hero-photo"
-            src={dailyImageUrl}
-            alt={dailyImageAlt}
-          />
+          <div className="daily-hero-media">
+            {/* Private, short-lived signed URL: keep it out of the image optimizer. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="daily-photo-image daily-hero-photo"
+              src={dailyImageUrl}
+              alt={dailyImageAlt}
+            />
+          </div>
         ) : (
           <div className="daily-poll-art" aria-hidden="true">
             {isMeme && daily?.status !== "closed" ? (

@@ -283,6 +283,7 @@ test.describe("daily activities", { tag: "@deep" }, () => {
     const image = hero.getByRole("img", { name: "Template del meme del giorno" });
     await expect(image).toBeVisible();
     await expect(image).toHaveClass(/daily-hero-photo/);
+    await expect(image).toHaveCSS("object-fit", "cover");
     await expect(image).toHaveAttribute("src", /meme-templates/);
     await expect(hero).toContainText("10 🍺 per ogni voto ricevuto");
     await expect(hero).not.toContainText("25 🍺 per votare");
