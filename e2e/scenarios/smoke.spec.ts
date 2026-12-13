@@ -194,18 +194,68 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
 
     // Use the real current week: Home reads it through ensure_current_team_week,
     // which resolves the Zurich week start rather than an arbitrary timestamp.
-    const headUpdate = await harness.raw
-      .from("team_week_challenges")
-      .update({ objective: "QA testa a testa", unit: "km" })
-      .eq("team_week_id", weekId)
-      .eq("kind", "head_to_head");
-    expect(headUpdate.error).toBeNull();
-    const withinUpdate = await harness.db
-      .from("team_week_challenges")
-      .update({ objective: "QA dentro squadra" })
-      .eq("team_week_id", weekId)
-      .eq("kind", "within_team");
-    expect(withinUpdate.error).toBeNull();
+    // Seed this test's own pool entries and challenge rows: earlier harnesses
+    // delete their bots, and the pool entries now clear the challenge reference
+    // instead of blocking that deletion.
+    const headEntry = await harness.db
+      .from("team_challenge_entries")
+      .insert({
+        kind: "head_to_head",
+        created_by: author.id,
+        objective: "QA testa a testa",
+        form: "numeric",
+        evidence: "numeric_result",
+        unit: "km",
+        status: "active",
+        drawn_cycle: null,
+      })
+      .select("id")
+      .single();
+    expect(headEntry.error).toBeNull();
+    const withinEntry = await harness.db
+      .from("team_challenge_entries")
+      .insert({
+        kind: "within_team",
+        created_by: author.id,
+        objective: "QA dentro squadra",
+        form: "numeric",
+        evidence: "numeric_result",
+        unit: "passi",
+        target: 100,
+        require_all_members: false,
+        status: "active",
+        drawn_cycle: null,
+      })
+      .select("id")
+      .single();
+    expect(withinEntry.error).toBeNull();
+
+    const challenges = await harness.raw.from("team_week_challenges").upsert(
+      [
+        {
+          team_week_id: weekId,
+          kind: "head_to_head",
+          pool_entry_id: unwrap(headEntry).id,
+          objective: "QA testa a testa",
+          form: "numeric",
+          evidence: "numeric_result",
+          unit: "km",
+        },
+        {
+          team_week_id: weekId,
+          kind: "within_team",
+          pool_entry_id: unwrap(withinEntry).id,
+          objective: "QA dentro squadra",
+          form: "numeric",
+          evidence: "numeric_result",
+          unit: "passi",
+          target: 100,
+          require_all_members: false,
+        },
+      ],
+      { onConflict: "team_week_id,kind" },
+    );
+    expect(challenges.error).toBeNull();
 
     const assignments = await harness.raw.from("team_assignments").upsert([
       { team_week_id: weekId, user_id: harness.members[0].id, team: "birre" },
