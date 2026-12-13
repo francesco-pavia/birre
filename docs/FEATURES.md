@@ -23,7 +23,7 @@ The Home dashboard should bring together:
 
 Home should prioritize actionable and time-sensitive information. It should not become a complex algorithmic feed. The exact visual hierarchy can be refined during design.
 
-The **daily activity** must be a prominent Home item, showing its format, prompt/preview, open or closed state, participation status, deadline, and results when available. There is exactly one shared activity for each group-local calendar day. On the Play screen, the daily activity remains visible until the next daily activity starts, including after a member completes it. For completed activities, show the member's completion state, result, and Birre earned. A poll can close earlier once every member has voted.
+The **daily activity** must be a prominent Home item, showing its format, prompt/preview, open or closed state, participation status, deadline, and results when available. There is exactly one shared activity for each group-local calendar day. On the Play screen, the daily activity remains visible until the next daily activity starts, including after a member completes it. For completed activities, show the member's completion state, result, and Birre earned. **Make it Meme** shows its signed template image in the same full-card hero treatment as **Foto del giorno**, instead of a format motif. A poll can close earlier once every member has voted.
 
 ## 2. Play
 

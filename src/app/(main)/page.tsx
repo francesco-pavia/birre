@@ -74,6 +74,14 @@ export default async function HomePage() {
       : isMeme
         ? "MAKE IT MEME"
         : "SONDAGGIO";
+  const dailyImageUrl = isPhoto
+    ? daily?.photoUrl
+    : isMeme
+      ? daily?.memeTemplateUrl
+      : null;
+  const dailyImageAlt = isPhoto
+    ? "Foto del gruppo da datare"
+    : "Template del meme del giorno";
   const dailyPitch = isPhoto
     ? "Indovina mese e anno della foto: 50 🍺 se ci prendi."
     : isChallenge
@@ -186,13 +194,13 @@ export default async function HomePage() {
       </div>
 
       <section className="daily-hero" aria-labelledby="daily-heading">
-        {isPhoto && daily?.photoUrl ? (
+        {dailyImageUrl ? (
           // Private, short-lived signed URL: keep it out of the image optimizer.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             className="daily-photo-image daily-hero-photo"
-            src={daily.photoUrl}
-            alt="Foto del gruppo da datare"
+            src={dailyImageUrl}
+            alt={dailyImageAlt}
           />
         ) : (
           <div className="daily-poll-art" aria-hidden="true">

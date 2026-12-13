@@ -263,7 +263,7 @@ test.describe("daily activities", { tag: "@deep" }, () => {
     expect(closedMemes.some((meme) => typeof meme.authorName === "string")).toBe(true);
   });
 
-  test("Home hero shows the meme motif instead of the poll reward", async ({
+  test("Home hero shows the meme template like Foto del giorno", async ({
     page,
   }: {
     page: Page;
@@ -280,9 +280,12 @@ test.describe("daily activities", { tag: "@deep" }, () => {
 
     const hero = page.locator(".daily-hero");
     await expect(hero.getByRole("heading", { name: "QA meme hero" })).toBeVisible();
-    await expect(hero.locator(".daily-poll-art .motif-meme")).toBeVisible();
-    await expect(hero.locator(".daily-poll-art")).toContainText("10 🍺 PER VOTO");
-    await expect(hero.locator(".daily-poll-art")).not.toContainText("25+25");
+    const image = hero.getByRole("img", { name: "Template del meme del giorno" });
+    await expect(image).toBeVisible();
+    await expect(image).toHaveClass(/daily-hero-photo/);
+    await expect(image).toHaveAttribute("src", /meme-templates/);
+    await expect(hero).toContainText("10 🍺 per ogni voto ricevuto");
+    await expect(hero).not.toContainText("25 🍺 per votare");
   });
 
   test("five consecutive participations pay 50 Birre and show both streaks", async ({
