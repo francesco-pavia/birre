@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useActionState } from "react";
 
 import type { DailyActionState } from "@/lib/daily/actions";
-import { editPoolEntry, withdrawPoolEntry } from "@/lib/pool/actions";
+import { editPoolEntry, erasePoolEntry, withdrawPoolEntry } from "@/lib/pool/actions";
 import type { PoolEntryView } from "@/lib/pool/data";
+import { ConfirmAction } from "@/components/confirm-action";
 import { SectionHeading } from "@/components/ui";
 import { useActionSound } from "@/lib/ui/use-action-sound";
 
@@ -262,7 +263,17 @@ function AdminEntryRow({ entry }: { entry: PoolEntryView }) {
           <StateMessage state={state} />
         </form>
       ) : (
-        <small>Ritirata</small>
+        <div className="review-buttons">
+          <small>Ritirata</small>
+          <ConfirmAction
+            action={erasePoolEntry}
+            initial={INITIAL}
+            label="Elimina definitivamente"
+            confirmLabel="Elimina proposta"
+            description="Eliminare definitivamente questa proposta ritirata? L'attività o la settimana di squadra già giocata resta nello storico."
+            fields={{ entry_id: entry.id, source: entry.source }}
+          />
+        </div>
       )}
     </li>
   );

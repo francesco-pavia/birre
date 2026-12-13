@@ -90,6 +90,15 @@ as $$
   select status::text from public.team_challenge_entries where kind::text = p_kind limit 1;
 $$;
 
+create or replace function public.test_team_pool_id_by_objective(p_objective text)
+returns uuid
+language sql
+security definer
+set search_path = ''
+as $$
+  select id from public.team_challenge_entries where objective = p_objective limit 1;
+$$;
+
 insert into public.profiles (id, display_name)
 values
   ('11111111-1111-1111-1111-111111111111', 'Alice'),
@@ -343,6 +352,107 @@ select is(
     where objective = 'Recente sfida ritirata'),
   1,
   'a recent withdrawn team challenge is kept'
+);
+
+-- ---------------------------------------------------------------------------
+-- Administrator permanent erase of retired proposals
+-- ---------------------------------------------------------------------------
+
+insert into public.daily_activities (
+  activity_date, kind, pool_entry_id, title, options, opens_at, closes_at,
+  eligible_member_count
+)
+values (
+  current_date, 'poll', public.test_daily_pool_id('Ritirata sorteggiata'),
+  'Sondaggio storico', array['A', 'B'],
+  now() - interval '2 days', now() - interval '1 day', 3
+);
+
+insert into public.team_weeks (starts_at, ends_at)
+values (now() - interval '2 days', now() - interval '1 day');
+
+insert into public.team_week_challenges (
+  team_week_id, kind, pool_entry_id, objective, form, evidence, unit
+)
+select week.id, 'head_to_head',
+       public.test_team_pool_id_by_objective('Recente sfida ritirata'),
+       'Sfida storica', 'numeric', 'numeric_result', 'km'
+from public.team_weeks week
+where week.starts_at >= now() - interval '3 days';
+
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+
+select throws_ok(
+  $$select public.admin_erase_pool_entry(
+      public.test_daily_pool_id('Ritirata sorteggiata'), 'daily')$$,
+  '42501', null, 'a plain member cannot erase a retired pool entry'
+);
+
+reset role;
+
+select public.test_claims('33333333-3333-3333-3333-333333333333', 'admin@example.com');
+set local role authenticated;
+
+select lives_ok(
+  $$select public.admin_erase_pool_entry(
+      public.test_daily_pool_id('Ritirata sorteggiata'), 'daily')$$,
+  'an administrator can permanently erase a retired daily entry'
+);
+
+select lives_ok(
+  $$select public.admin_erase_pool_entry(
+      public.test_team_pool_id_by_objective('Recente sfida ritirata'), 'team')$$,
+  'an administrator can permanently erase a retired team entry'
+);
+
+select throws_ok(
+  $$select public.admin_erase_pool_entry(
+      public.test_daily_pool_id('Ancora attiva'), 'daily')$$,
+  '55000', null, 'an active entry cannot be erased'
+);
+
+select throws_ok(
+  $$select public.admin_erase_pool_entry(
+      '00000000-0000-0000-0000-000000000000'::uuid, 'unknown')$$,
+  '22023', null, 'an unknown pool source is rejected'
+);
+
+reset role;
+
+select is(
+  (select count(*)::int from public.daily_pool_entries
+    where title = 'Ritirata sorteggiata'),
+  0,
+  'the erased daily proposal is gone'
+);
+
+select is(
+  (select count(*)::int from public.team_challenge_entries
+    where objective = 'Recente sfida ritirata'),
+  0,
+  'the erased team proposal is gone'
+);
+
+select is(
+  (select pool_entry_id from public.daily_activities
+    where title = 'Sondaggio storico'),
+  null::uuid,
+  'the played activity keeps its snapshot with a null pool reference'
+);
+
+select is(
+  (select pool_entry_id from public.team_week_challenges
+    where objective = 'Sfida storica'),
+  null::uuid,
+  'the played team week keeps its snapshot with a null pool reference'
+);
+
+select is(
+  (select count(*)::int from public.daily_activities
+    where title = 'Sondaggio storico'),
+  1,
+  'erasing a retired entry does not delete played activity history'
 );
 
 select * from finish();

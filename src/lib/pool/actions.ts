@@ -21,6 +21,9 @@ function report(error: { code?: string; message: string }, fallback: string): Da
   if (error.message.includes("locked") || error.message.includes("already been drawn")) {
     return fail("Questa proposta è già stata sorteggiata e non si può più modificare.");
   }
+  if (error.message.includes("Only withdrawn entries")) {
+    return fail("Puoi eliminare definitivamente solo le proposte ritirate.");
+  }
   if (error.message.includes("withdrawn")) {
     return fail("Questa proposta è già stata ritirata.");
   }
@@ -123,4 +126,29 @@ export async function withdrawPoolEntry(
   revalidatePlay();
   revalidatePath("/admin");
   return ok(asAdmin ? "Proposta rimossa dal pool." : "Proposta ritirata.");
+}
+
+/** Permanently deletes a withdrawn proposal for an administrator. */
+export async function erasePoolEntry(
+  _previous: DailyActionState,
+  formData: FormData,
+): Promise<DailyActionState> {
+  const id = String(formData.get("entry_id") ?? "");
+  const source = String(formData.get("source") ?? "");
+
+  if (!id || (source !== "daily" && source !== "team")) {
+    return fail("Proposta non valida.");
+  }
+
+  const supabase = await createClient();
+
+  const { error } = await supabase.rpc("admin_erase_pool_entry", {
+    p_entry_id: id,
+    p_source: source,
+  });
+  if (error) return report(error, "Non siamo riusciti a eliminare la proposta. Riprova.");
+
+  revalidatePlay();
+  revalidatePath("/admin");
+  return ok("Proposta eliminata definitivamente.");
 }

@@ -600,7 +600,7 @@ export type Database = {
           id: string;
           activity_date: string;
           kind: DailyActivityKind;
-          pool_entry_id: string;
+          pool_entry_id: string | null;
           title: string;
           options: string[] | null;
           photo_path: string | null;
@@ -624,7 +624,7 @@ export type Database = {
           id?: string;
           activity_date: string;
           kind: DailyActivityKind;
-          pool_entry_id: string;
+          pool_entry_id: string | null;
           title: string;
           options?: string[] | null;
           photo_path?: string | null;
@@ -796,7 +796,7 @@ export type Database = {
         Row: {
           team_week_id: string;
           kind: TeamChallengeType;
-          pool_entry_id: string;
+          pool_entry_id: string | null;
           objective: string;
           form: ChallengeForm;
           evidence: ChallengeEvidence;
@@ -807,7 +807,7 @@ export type Database = {
         Insert: {
           team_week_id: string;
           kind: TeamChallengeType;
-          pool_entry_id: string;
+          pool_entry_id: string | null;
           objective: string;
           form: ChallengeForm;
           evidence: ChallengeEvidence;
@@ -2346,6 +2346,10 @@ export type Database = {
       };
       withdraw_daily_pool_entry: { Args: { p_entry_id: string }; Returns: undefined };
       admin_withdraw_daily_pool_entry: { Args: { p_entry_id: string }; Returns: undefined };
+      admin_erase_pool_entry: {
+        Args: { p_entry_id: string; p_source: string };
+        Returns: undefined;
+      };
       edit_team_pool_entry: {
         Args: {
           p_entry_id: string;

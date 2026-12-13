@@ -27,6 +27,7 @@ If automatic alerting is wanted later, it requires either a Vercel Pro upgrade o
 - **Weekly:** check Storage usage for `daily-photos`, `challenge-proof`, `meme-templates` and `meme-submissions`, and confirm expired images are being removed.
 - **Before inviting someone new:** send a test magic link to that address and confirm it arrives within a minute; Apple iCloud SMTP can throttle or delay unusual volumes.
 - **Before risky changes:** take a logical backup with `supabase db dump --remote > birre-dump.sql` and store it outside the repository.
+- **Launch cleanup (13 December 2026):** migration `20261213091000_launch_history_cleanup.sql` removed concluded games, past events and retired pool proposals from the hosted project before the group was invited. It is a one-time, dated migration and must never be re-applied by hand; Cronache journals, Bacheca photos, the Birre ledger and badges were kept.
 - **Before launch and after game/scoring changes:** run the deep multi-user bot suite (`npm run test:e2e:deep` locally, or the `Deep bot QA` workflow from GitHub) described in [docs/QA_BOTS.md](QA_BOTS.md). Only the fast smoke project runs on every push; run deep before merging game/scoring changes, before `supabase db push`, and before inviting the group.
 
 ## Backup and restore
