@@ -240,6 +240,8 @@ test.describe("bot QA smoke", { tag: "@smoke" }, () => {
           form: "numeric",
           evidence: "numeric_result",
           unit: "km",
+          target: null,
+          require_all_members: false,
         },
         {
           team_week_id: weekId,
