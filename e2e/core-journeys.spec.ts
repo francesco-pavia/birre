@@ -2,8 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 
-import { jpegFixture } from "./harness/fixtures";
-
 const supabaseUrl = process.env.E2E_SUPABASE_URL;
 const serviceKey = process.env.E2E_SUPABASE_SERVICE_KEY;
 
@@ -188,10 +186,15 @@ test("a photo proposal can set the Bacheca title", async ({ page }) => {
   await page.locator(".crea-section-block > summary").first().click();
   const form = page.locator(".crea-proposal").filter({ hasText: "Foto del giorno" });
   await form.locator("summary").click();
+  const photo = await sharp({
+    create: { width: 8, height: 8, channels: 3, background: { r: 180, g: 130, b: 90 } },
+  })
+    .jpeg()
+    .toBuffer();
   await form.locator('input[name="photo"]').setInputFiles({
     name: "foto.jpg",
     mimeType: "image/jpeg",
-    buffer: jpegFixture(),
+    buffer: photo,
   });
   await form.locator('select[name="month"]').selectOption("6");
   await form.locator('select[name="year"]').selectOption(String(new Date().getFullYear()));
