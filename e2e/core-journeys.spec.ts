@@ -185,7 +185,7 @@ test("a photo proposal can set the Bacheca title", async ({ page }) => {
 
   const response = await page.goto("/play/crea");
   expect(response?.status()).toBe(200);
-  await page.locator(".crea-section-block").first().locator("summary").click();
+  await page.locator(".crea-section-block > summary").first().click();
   const form = page.locator(".crea-proposal").filter({ hasText: "Foto del giorno" });
   await form.locator("summary").click();
   await form.locator('input[name="photo"]').setInputFiles({
