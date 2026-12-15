@@ -1,0 +1,298 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent } from "react";
+
+import { BIRRE_UP_CAMERA } from "@/lib/birre-up/config";
+import { playBirreUpFinish, setBirreUpMuted } from "@/lib/birre-up/audio";
+import { finishBirreUpRun, loadBirreUpRecord } from "@/lib/birre-up/records";
+import {
+  createBirreUpInput,
+  type BirreUpRecord,
+  type BirreUpSnapshot,
+} from "@/lib/birre-up/types";
+import { BirreUpHud, formatRunTime } from "./hud";
+import { TouchControls } from "./touch-controls";
+
+const GameCanvas = dynamic(() => import("./engine/game-canvas"), {
+  ssr: false,
+  loading: () => <div className="bu-loading">Carico il mondo…</div>,
+});
+
+type Phase = "playing" | "paused" | "results";
+
+const INITIAL_SNAPSHOT: BirreUpSnapshot = {
+  altitude: 0,
+  maxAltitude: 0,
+  elapsedMs: 0,
+  salsicce: 0,
+  falls: 0,
+  zoneComplete: false,
+};
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+export function BirreUpGame({ onExit }: { onExit: () => void }) {
+  const router = useRouter();
+  const container = useRef<HTMLDivElement>(null);
+  const inputRef = useRef(createBirreUpInput());
+  const snapshotRef = useRef(INITIAL_SNAPSHOT);
+  const drag = useRef<{ pointer: number; x: number; y: number } | null>(null);
+  const ended = useRef(false);
+  const [result, setResult] = useState<{
+    snapshot: BirreUpSnapshot;
+    record: BirreUpRecord;
+    personalRecord: boolean;
+  } | null>(null);
+
+  const [phase, setPhase] = useState<Phase>("playing");
+  const [snapshot, setSnapshot] = useState(INITIAL_SNAPSHOT);
+  const [runId, setRunId] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [supported, setSupported] = useState<boolean | null>(null);
+  const [previousBest, setPreviousBest] = useState(0);
+
+  const quality = useMemo<"low" | "high">(() => {
+    if (typeof window === "undefined") return "low";
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    return !coarse && (nav.hardwareConcurrency ?? 4) >= 8 && (nav.deviceMemory ?? 4) >= 8
+      ? "high"
+      : "low";
+  }, []);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      setPreviousBest(loadBirreUpRecord().bestAltitude);
+      try {
+        const canvas = document.createElement("canvas");
+        setSupported(Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl")));
+      } catch {
+        setSupported(false);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    setBirreUpMuted(muted);
+  }, [muted]);
+
+  const togglePause = useCallback(() => {
+    setPhase((current) =>
+      current === "playing" ? "paused" : current === "paused" ? "playing" : current,
+    );
+  }, []);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const input = inputRef.current;
+      switch (event.code) {
+        case "KeyW":
+        case "ArrowUp":
+          input.moveY = 1;
+          event.preventDefault();
+          break;
+        case "KeyS":
+        case "ArrowDown":
+          input.moveY = -1;
+          event.preventDefault();
+          break;
+        case "KeyA":
+        case "ArrowLeft":
+          input.moveX = -1;
+          event.preventDefault();
+          break;
+        case "KeyD":
+        case "ArrowRight":
+          input.moveX = 1;
+          event.preventDefault();
+          break;
+        case "Space":
+          if (!event.repeat) input.jumpQueued = true;
+          event.preventDefault();
+          break;
+        case "ShiftLeft":
+        case "ShiftRight":
+          input.sprint = true;
+          break;
+        case "Escape":
+          togglePause();
+          break;
+      }
+    }
+
+    function onKeyUp(event: KeyboardEvent) {
+      const input = inputRef.current;
+      if (["KeyW", "ArrowUp", "KeyS", "ArrowDown"].includes(event.code)) input.moveY = 0;
+      if (["KeyA", "ArrowLeft", "KeyD", "ArrowRight"].includes(event.code)) input.moveX = 0;
+      if (event.code === "ShiftLeft" || event.code === "ShiftRight") input.sprint = false;
+    }
+
+    function onBlur() {
+      Object.assign(inputRef.current, createBirreUpInput());
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [togglePause]);
+
+  const onSnapshot = useCallback((next: BirreUpSnapshot) => {
+    snapshotRef.current = next;
+    setSnapshot(next);
+  }, []);
+
+  function endRun() {
+    if (ended.current) return;
+    ended.current = true;
+    const saved = finishBirreUpRun(snapshotRef.current);
+    setResult({ snapshot: snapshotRef.current, ...saved });
+    playBirreUpFinish();
+    setPhase("results");
+  }
+
+  function restart() {
+    ended.current = false;
+    setResult(null);
+    Object.assign(inputRef.current, createBirreUpInput());
+    setPreviousBest(loadBirreUpRecord().bestAltitude);
+    setSnapshot(INITIAL_SNAPSHOT);
+    snapshotRef.current = INITIAL_SNAPSHOT;
+    setRunId((current) => current + 1);
+    setPhase("playing");
+  }
+
+  function startDrag(event: ReactPointerEvent<HTMLDivElement>) {
+    if ((event.target as HTMLElement).closest("button, .bu-touch")) return;
+    drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function moveDrag(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!drag.current || drag.current.pointer !== event.pointerId) return;
+    const input = inputRef.current;
+    input.orbitYaw -= (event.clientX - drag.current.x) * 0.006;
+    input.orbitPitch = clamp(
+      input.orbitPitch + (event.clientY - drag.current.y) * 0.005,
+      BIRRE_UP_CAMERA.minPitch,
+      BIRRE_UP_CAMERA.maxPitch,
+    );
+    drag.current.x = event.clientX;
+    drag.current.y = event.clientY;
+  }
+
+  function stopDrag(event: ReactPointerEvent<HTMLDivElement>) {
+    if (drag.current?.pointer === event.pointerId) drag.current = null;
+  }
+
+  function onWheel(event: ReactWheelEvent<HTMLDivElement>) {
+    inputRef.current.zoomDelta += Math.sign(event.deltaY) * 0.7;
+  }
+
+  function toggleFullscreen() {
+    if (!container.current) return;
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    else void container.current.requestFullscreen?.().catch(() => undefined);
+  }
+
+  return (
+    <div
+      className="bu-overlay"
+      ref={container}
+      onPointerDown={startDrag}
+      onPointerMove={moveDrag}
+      onPointerUp={stopDrag}
+      onPointerCancel={stopDrag}
+      onWheel={onWheel}
+    >
+      {supported === null ? (
+        <div className="bu-loading">Preparo la scena…</div>
+      ) : supported ? (
+        <GameCanvas
+          key={runId}
+          inputRef={inputRef}
+          paused={phase !== "playing"}
+          onSnapshot={onSnapshot}
+          quality={quality}
+        />
+      ) : (
+        <div className="bu-fallback" role="alert">
+          <h2>Questo dispositivo non supporta la grafica 3D</h2>
+          <p>Prova con un browser aggiornato o riattiva l’accelerazione hardware.</p>
+          <button type="button" className="button" onClick={onExit}>Torna alle partite</button>
+        </div>
+      )}
+
+      {supported && phase === "playing" ? (
+        <>
+          <BirreUpHud
+            snapshot={snapshot}
+            muted={muted}
+            onPause={togglePause}
+            onToggleMute={() => setMuted((current) => !current)}
+            onFullscreen={toggleFullscreen}
+          />
+          <TouchControls inputRef={inputRef} />
+          <p className="bu-desktop-hint">WASD per muoverti · Spazio per saltare · Shift per correre · trascina per orbitare</p>
+        </>
+      ) : null}
+
+      {phase === "paused" ? (
+        <div className="bu-modal-backdrop">
+          <div className="bu-modal" role="dialog" aria-modal="true" aria-labelledby="bu-pause-title">
+            <p className="eyebrow">IN PAUSA</p>
+            <h2 id="bu-pause-title">Birre Up!</h2>
+            <p className="bu-modal-copy">La corsa è ferma. Riprendi quando vuoi.</p>
+            <dl className="bu-modal-stats">
+              <div><dt>Quota massima</dt><dd>{Math.round(snapshot.maxAltitude)} m</dd></div>
+              <div><dt>Tempo</dt><dd>{formatRunTime(snapshot.elapsedMs)}</dd></div>
+              <div><dt>Salsicce</dt><dd>🌭 {snapshot.salsicce}</dd></div>
+            </dl>
+            <div className="bu-modal-actions">
+              <button type="button" className="button" onClick={togglePause}>Riprendi</button>
+              <button type="button" className="button outline" onClick={restart}>Ricomincia</button>
+              <button type="button" className="button outline" onClick={endRun}>Termina corsa</button>
+              <button type="button" className="button quiet" onClick={onExit}>Esci</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {phase === "results" && result ? (
+        <div className="bu-modal-backdrop">
+          <div className="bu-modal bu-results" role="dialog" aria-modal="true" aria-labelledby="bu-results-title">
+            <p className="eyebrow">FINE DELLA CORSA</p>
+            <h2 id="bu-results-title">Hai scalato fino a {Math.round(result.snapshot.maxAltitude)} m</h2>
+            {result.personalRecord ? (
+              <p className="bu-record-badge" role="status">🏆 Nuovo record personale</p>
+            ) : (
+              <p className="bu-modal-copy">Il tuo record resta {Math.round(previousBest)} m.</p>
+            )}
+            <dl className="bu-modal-stats">
+              <div><dt>Quota massima</dt><dd>{Math.round(result.snapshot.maxAltitude)} m</dd></div>
+              <div><dt>Tempo di gioco</dt><dd>{formatRunTime(result.snapshot.elapsedMs)}</dd></div>
+              <div><dt>Salsicce raccolte</dt><dd>🌭 {result.snapshot.salsicce}</dd></div>
+              <div><dt>Ricadute</dt><dd>{result.snapshot.falls}</dd></div>
+            </dl>
+            <p className="bu-modal-note">
+              In questa fase il record resta sul dispositivo: premi e classifica condivisi arrivano con la modalità Solo.
+            </p>
+            <div className="bu-modal-actions">
+              <button type="button" className="button" onClick={restart}>Gioca ancora</button>
+              <button type="button" className="button outline" onClick={() => router.push("/play/partite")}>Torna alle partite</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

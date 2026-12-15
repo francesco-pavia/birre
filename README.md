@@ -24,6 +24,7 @@ The project is being designed as a **Progressive Web App (PWA)**: usable from a 
 - [Agent workflow](docs/agents/WORKFLOW.md)
 - [Task template](docs/agents/TASK_TEMPLATE.md)
 - [Architecture decisions](docs/decisions/)
+- [Birre Up! implementation record](BIRRE_UP_IMPLEMENTATION.md)
 - [Automated bot QA](docs/QA_BOTS.md)
 
 ## Project status

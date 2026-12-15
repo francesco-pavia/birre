@@ -309,6 +309,10 @@ Clients get only `SELECT`: pool entries and their own team result are owner-scop
 
 `supabase/migrations/20261205120000_team_proof_required.sql` (decision of 5 December 2026) makes the photo mandatory on both submission paths: `submit_team_contribution` gained a validated `p_proof_path` argument and `submit_team_result` requires a stored proof for every evidence rule. The note remains optional. Existing rows were not backfilled; the retention sweep now covers contribution proofs as well as within-team submissions.
 
+### Birre Up! implementation (prototype)
+
+The Phase 2 prototype adds a client-only 3D engine under `src/components/birre-up/engine/` (scene/loop, character controller, orbit camera, procedural level, platforms and collectibles) with pure configuration, types, level generation, local records and audio under `src/lib/birre-up/`. Three.js, React Three Fiber and Rapier are pinned dependencies; the canvas is loaded with a client-only `next/dynamic` import so it never enters the server bundle. Mutable frame state stays in refs and HUD snapshots are throttled, so per-frame physics does not re-render React. The game is reached from a creation card on `/play/partite` and from `/play/birre-up`. No database tables, migrations or reward RPCs exist yet: the prototype writes records only to versioned local storage. Later phases will add authoritative run/reward RPCs using `private.record_point`, race tables and Realtime broadcast for positions only; details are in `BIRRE_UP_IMPLEMENTATION.md`.
+
 ### Special games implementation
 
 `supabase/migrations/20261123230000_special_games.sql` and `20261123240000_admin_game_list.sql` add the original three special games; `20261125170000_secret_santa_kind.sql` and `20261125171000_secret_santa.sql` add Secret Santa:

@@ -1,0 +1,55 @@
+// Birre Up! tuning constants. Kept separate from React so the engine, the HUD
+// and (later) the trusted server-side reward code can share the same numbers.
+
+export const BIRRE_UP_WORLD = {
+  gravity: -24,
+  spawn: [0, 2.4, 0] as [number, number, number],
+  baseTopY: 1,
+  playerRadius: 0.38,
+  playerHalfHeight: 0.45,
+  moveSpeed: 7.4,
+  sprintMultiplier: 1.5,
+  jumpVelocity: 12,
+  groundAcceleration: 15,
+  airAcceleration: 6,
+  airControl: 0.45,
+  respawnFallDistance: 13,
+  zoneTopAltitude: 60,
+} as const;
+
+export const BIRRE_UP_LEVEL = {
+  platformCount: 30,
+  stepHeight: 2.4,
+  seed: 0x62757272,
+} as const;
+
+export const BIRRE_UP_CAMERA = {
+  distance: 8.5,
+  minDistance: 4.5,
+  maxDistance: 15,
+  pitch: 0.42,
+  minPitch: -0.35,
+  maxPitch: 0.95,
+  follow: 7,
+  height: 1.25,
+} as const;
+
+// Approved reward caps. Phase 4/5 will enforce these in trusted RPCs; the
+// client only displays them and never submits an amount.
+export const BIRRE_UP_REWARDS = {
+  soloZoneBirre: 5,
+  soloRecordBirre: 10,
+  soloMaxBirrePerDay: 25,
+  soloRewardedRunsPerDay: 1,
+  racePlacementBirre: [15, 10, 5, 2],
+  raceMaxBirrePerDay: 30,
+  raceRewardedRunsPerDay: 2,
+  salsiccePerBirra: 10,
+  minRunSeconds: 60,
+} as const;
+
+export const BIRRE_UP_ZONE = {
+  id: "glattbronx",
+  name: "GLATTBRONX",
+  subtitle: "I tetti del Bronx di Glatt",
+} as const;

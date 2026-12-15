@@ -2,6 +2,15 @@
 
 **Status:** Phase 4 is complete and Phase 5 implementation is done apart from launch and deferred on-device checks. Scoring, the four daily formats, weekly team challenges, the Bet/Wheel/Impostor games, the Christmas Secret Santa game, Intesa vincente, Confessionale degli Ubriachi, the all-time individual ranking, event QR check-in, daily participation streaks, the daily Ruota della Fortuna, the weekly **Cronache di Birre** journal, the **Bacheca delle Memorie** photo board, and the shared month calendar on Eventi are implemented. All five draw pools are seeded. Cronache currently generates labelled demo drafts; live AI generation is enabled by the three `CRONACHE_AI_*` environment values. The real-time board game **Birropoly** is implemented, locally verified and applied to the hosted project; on-device QA by the group remains. See `BIRROPOLY_IMPLEMENTATION.md`.
 
+## Birre Up! — new special game
+
+- [X] Phase 1 audit and architecture: repository, Play section, economy, Realtime and conventions documented in `BIRRE_UP_IMPLEMENTATION.md`.
+- [X] Phase 2 playable prototype: Solo mode in GLATTBRONX with real 3D physics, third-person camera, desktop and touch controls, HUD, pause, results and a local record; verified with lint, typecheck, build, desktop browser and iPhone mobile emulation.
+- [ ] Phase 3 world and gameplay: remaining four zones, more platform types, obstacles, power-ups, checkpoints and audio polish.
+- [ ] Phase 4 Solo persistence: server-validated runs, rewards within the approved caps, personal records and leaderboard.
+- [ ] Phase 5 Race: rooms with join code, ready state, countdown, Realtime positions, winner logic, disconnections and rewards.
+- [ ] Phase 6/7: full Birre Calde integration, reward integrity tests, on-device QA.
+
 ## Immediate next step (Phase 5 — polish and launch)
 
 1. Phone verification of Foto del giorno, Sfida del giorno, cumulative team contributions, and the five special games is **deferred** until the newly seeded daily activities have had a chance to appear across days. These flows are live and independent of the daily draw, so they can be checked at any time; auth, invitations, events, and Sondaggio are already phone-verified.

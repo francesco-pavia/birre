@@ -188,6 +188,24 @@ export function CreatePanel({
 
         <details className="create-game-card">
           <summary>
+            <FormatMotif kind="birre_up" variant="game" />
+            <span className="create-game-label">
+              <strong>Birre Up!</strong>
+              <small>Scala i tetti del GLATTBRONX in 3D, raccogli salsicce e supera il tuo record.</small>
+            </span>
+          </summary>
+          <div className="birre-up-create-body">
+            <p className="daily-footnote">
+              La corsa Solo è pronta. La Gara con stanza, codice e countdown arriva nella prossima fase.
+            </p>
+            <Link className="button" href="/play/birre-up">
+              Apri Birre Up!
+            </Link>
+          </div>
+        </details>
+
+        <details className="create-game-card">
+          <summary>
             <FormatMotif kind="wheel" variant="game" />
             <span className="create-game-label">
               <strong>Ruota</strong>

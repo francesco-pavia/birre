@@ -16,6 +16,7 @@ export type FormatMotifKind =
   | "intesa_vincente"
   | "confessionale"
   | "birropoly"
+  | "birre_up"
   | "head_to_head"
   | "within_team";
 
@@ -179,6 +180,48 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
       />
       <circle cx="7.5" cy="14" r="1.1" style={{ fill: "var(--gold)", stroke: "none" }} />
       <circle cx="16.5" cy="14" r="1.1" style={{ fill: "var(--gold)", stroke: "none" }} />
+    </>
+  ),
+  birre_up: (
+    <>
+      <rect
+        x="3.5"
+        y="18"
+        width="9"
+        height="2.6"
+        rx="0.6"
+        style={{ fill: "var(--line)", stroke: "var(--gold-deep)" }}
+      />
+      <rect
+        x="11"
+        y="13.5"
+        width="9"
+        height="2.6"
+        rx="0.6"
+        style={{ fill: "var(--gold-pale)", stroke: "var(--gold-deep)" }}
+      />
+      <rect
+        x="4"
+        y="9"
+        width="9"
+        height="2.6"
+        rx="0.6"
+        style={{ fill: "var(--coral-pale)", stroke: "var(--coral-deep)" }}
+      />
+      <path d="M8.5 17.8 14.8 14M14.5 13.3 8.8 9.4" style={{ strokeWidth: 1.1 }} />
+      <rect
+        x="10.2"
+        y="2.8"
+        width="5"
+        height="6.2"
+        rx="1"
+        style={{ fill: "var(--gold-pale)", stroke: "var(--gold-deep)" }}
+      />
+      <path d="M15.2 4h1.6a1.5 1.5 0 0 1 0 3h-1.6" />
+      <path
+        d="M10.4 2.9c-.6-1.1.5-1.7 1.1-.7.5-1.1 1.9-.9 2.1.2.8-.7 1.7 0 1.3.7"
+        style={{ fill: "var(--surface)" }}
+      />
     </>
   ),
   head_to_head: (
