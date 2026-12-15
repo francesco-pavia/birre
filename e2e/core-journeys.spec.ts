@@ -425,6 +425,7 @@ test("a member adds a Bacheca photo and downloads it", async ({ page }) => {
   await month.locator("summary").click();
   await expect(page.locator(".bacheca-card")).toHaveCount(1);
   await expect(page.locator(".bacheca-caption")).toHaveText("Gita di prova");
+  await expect(page.locator(".bacheca-image")).toHaveCSS("object-fit", "cover");
   await expect(page.locator(".bacheca-meta")).toContainText(/7 \w+ 2026/);
 
   const downloadPromise = page.waitForEvent("download");

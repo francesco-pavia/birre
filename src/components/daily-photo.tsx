@@ -322,10 +322,6 @@ export function PhotoProposal() {
             maxLength={140}
             placeholder="Es. Gita al lago"
           />
-          <small className="field-hint">
-            Diventerà il titolo nella Bacheca delle Memorie. Se lo lasci vuoto:
-            “Quando è stata scattata questa foto?”.
-          </small>
         </label>
         <button className="button button-dark" type="submit" disabled={pending}>
           {pending ? "Caricamento…" : "Aggiungi al pool"}
