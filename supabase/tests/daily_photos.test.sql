@@ -160,6 +160,43 @@ select is(
   'a member sees only the photo prompts they submitted'
 );
 
+select is(
+  (select title from public.daily_pool_entries
+    where photo_path = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg'),
+  'Quando è stata scattata questa foto?',
+  'a blank title keeps the default photo prompt'
+);
+
+select lives_ok(
+  $$select public.submit_photo(
+      'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg', 3, 2019, null, 'Gita al lago')$$,
+  'a member can supply an optional photo title'
+);
+
+select is(
+  (select count(*)::int from public.daily_pool_entries
+    where photo_path = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg'
+      and title = 'Gita al lago'),
+  1,
+  'the custom title is stored on the pool entry'
+);
+
+select throws_ok(
+  $$select public.submit_photo(
+      'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg', 3, 2019, null, 'abc')$$,
+  '22023',
+  null,
+  'a title shorter than five characters is rejected'
+);
+
+select throws_ok(
+  $$select public.submit_photo(
+      'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg', 3, 2019, null, repeat('x', 141))$$,
+  '22023',
+  null,
+  'a title longer than 140 characters is rejected'
+);
+
 reset role;
 
 -- ---------------------------------------------------------------------------

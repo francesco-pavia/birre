@@ -1897,6 +1897,7 @@ export type Database = {
           p_month: number;
           p_year: number;
           p_day?: number | null;
+          p_title?: string | null;
         };
         Returns: string;
       };

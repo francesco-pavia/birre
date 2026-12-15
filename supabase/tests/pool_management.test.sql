@@ -369,7 +369,7 @@ values (
 );
 
 insert into public.team_weeks (starts_at, ends_at)
-values (now() - interval '2 days', now() - interval '1 day');
+values (timestamptz '2020-01-06 00:00:00+01', timestamptz '2020-01-13 00:00:00+01');
 
 insert into public.team_week_challenges (
   team_week_id, kind, pool_entry_id, objective, form, evidence, unit
@@ -378,7 +378,7 @@ select week.id, 'head_to_head',
        public.test_team_pool_id_by_objective('Recente sfida ritirata'),
        'Sfida storica', 'numeric', 'numeric_result', 'km'
 from public.team_weeks week
-where week.starts_at >= now() - interval '3 days';
+where week.starts_at = timestamptz '2020-01-06 00:00:00+01';
 
 select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
 set local role authenticated;

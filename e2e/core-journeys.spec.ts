@@ -2,6 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 
+import { jpegFixture } from "./harness/fixtures";
+
 const supabaseUrl = process.env.E2E_SUPABASE_URL;
 const serviceKey = process.env.E2E_SUPABASE_SERVICE_KEY;
 
@@ -175,6 +177,34 @@ test("a member votes in the daily poll and sees it on Home", async ({ page }) =>
   await page.goto("/play/pool");
   await expect(page.getByRole("heading", { name: "Il tuo pool", level: 1 })).toBeVisible();
   await expect(page.locator(".pool-entry").filter({ hasText: "Sondaggio end-to-end" })).toBeVisible();
+});
+
+test("a photo proposal can set the Bacheca title", async ({ page }) => {
+  await signInAsMember(page);
+  const title = `Gita al lago ${Date.now()}`;
+
+  const response = await page.goto("/play/crea");
+  expect(response?.status()).toBe(200);
+  const form = page.locator(".crea-proposal").filter({ hasText: "Foto del giorno" });
+  await form.locator("summary").click();
+  await form.locator('input[name="photo"]').setInputFiles({
+    name: "foto.jpg",
+    mimeType: "image/jpeg",
+    buffer: jpegFixture(),
+  });
+  await form.locator('select[name="month"]').selectOption("6");
+  await form.locator('select[name="year"]').selectOption(String(new Date().getFullYear()));
+  await form.locator('input[name="title"]').fill(title);
+  await form.getByRole("button", { name: "Aggiungi al pool" }).click();
+
+  await expect(page.getByText("Foto aggiunta al pool.")).toBeVisible();
+  const row = await adminClient()
+    .from("daily_pool_entries")
+    .select("title")
+    .eq("title", title)
+    .single();
+  expect(row.error).toBeNull();
+  expect(row.data?.title).toBe(title);
 });
 
 test("a member can edit their profile", async ({ page }) => {

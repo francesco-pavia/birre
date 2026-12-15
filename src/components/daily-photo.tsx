@@ -259,6 +259,7 @@ export function PhotoProposal() {
       prepared.set("month", String(raw.get("month") ?? ""));
       prepared.set("year", String(raw.get("year") ?? ""));
       prepared.set("day", String(raw.get("day") ?? ""));
+      prepared.set("title", String(raw.get("title") ?? ""));
 
       if (file instanceof File && file.size > 0) {
         prepared.set("photo", await resizeForUpload(file), "photo.jpg");
@@ -281,7 +282,7 @@ export function PhotoProposal() {
         <FormatMotif kind="frame" variant="game" />
         <span className="crea-card-label">
           <strong>Foto del giorno</strong>
-          <small>Una foto del gruppo con mese e anno da indovinare; il giorno è facoltativo.</small>
+          <small>Una foto del gruppo con mese e anno da indovinare; giorno e titolo sono facoltativi.</small>
         </span>
       </summary>
       <form onSubmit={handleSubmit} className="form-stack">
@@ -312,6 +313,20 @@ export function PhotoProposal() {
           }}
           onDayChange={setDay}
         />
+        <label className="field">
+          <span>Titolo (facoltativo)</span>
+          <input
+            name="title"
+            type="text"
+            minLength={5}
+            maxLength={140}
+            placeholder="Es. Gita al lago"
+          />
+          <small className="field-hint">
+            Diventerà il titolo nella Bacheca delle Memorie. Se lo lasci vuoto:
+            “Quando è stata scattata questa foto?”.
+          </small>
+        </label>
         <button className="button button-dark" type="submit" disabled={pending}>
           {pending ? "Caricamento…" : "Aggiungi al pool"}
         </button>

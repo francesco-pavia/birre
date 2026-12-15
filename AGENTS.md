@@ -55,7 +55,7 @@ The documentation is a working source of truth. If it conflicts with the code, d
 - If a task overlaps with another active task, stop and coordinate rather than editing the same files concurrently.
 - The agent owns CI and database delivery for a task; do not leave these steps to the product owner. After local checks pass, commit and push routine work to `main` without asking.
 - After pushing, watch the CI run (`gh run list --branch main`, then `gh run view`/`gh run watch`) and report the result. Fix failed checks and repeat before reporting the task complete.
-- If the change contains a new migration, apply it after CI is green: check pending versions with `supabase migration list`, run `supabase db push`, then re-run `supabase migration list` to confirm the remote ledger matches. Never apply migration SQL by hand or edit an applied migration. If the change has no migration, skip the database step.
+- If the change contains a new migration, apply it after CI is green: check pending versions with `supabase migration list --remote`, run `supabase db push --remote --yes`, then re-run `supabase migration list --remote` to confirm the remote ledger matches. The product owner has granted standing approval for hosted database pushes, so do not ask for permission each time. Never apply migration SQL by hand or edit an applied migration. If the change has no migration, skip the database step.
 
 ## 6. Definition of done
 

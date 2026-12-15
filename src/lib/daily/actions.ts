@@ -166,6 +166,7 @@ export async function proposePhoto(
   const year = Number(formData.get("year"));
   const rawDay = String(formData.get("day") ?? "").trim();
   const day = rawDay === "" ? null : Number(rawDay);
+  const title = String(formData.get("title") ?? "").trim();
 
   if (!(file instanceof File) || file.size === 0) {
     return { status: "error", message: "Scegli una foto del gruppo." };
@@ -200,6 +201,13 @@ export async function proposePhoto(
     return { status: "error", message: "Il giorno non è valido per quel mese." };
   }
 
+  if (title.length > 0 && (title.length < 5 || title.length > 140)) {
+    return {
+      status: "error",
+      message: "Il titolo deve essere tra 5 e 140 caratteri.",
+    };
+  }
+
   const identity = await getIdentity();
   if (!identity || identity.membership?.status !== "active") {
     return {
@@ -230,6 +238,7 @@ export async function proposePhoto(
     p_month: month,
     p_year: year,
     p_day: day,
+    p_title: title === "" ? null : title,
   });
 
   if (error) {

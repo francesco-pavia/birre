@@ -371,8 +371,9 @@ select throws_ok(
 );
 
 select lives_ok(
-  $$select public.submit_photo('ffffffff-ffff-ffff-ffff-ffffffffffff.jpg', 2, 2024, 29)$$,
-  'a real calendar day is accepted'
+  $$select public.submit_photo(
+      'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg', 2, 2024, 29, 'Gita al lago')$$,
+  'a real calendar day and an optional title are accepted'
 );
 
 select is(
@@ -393,7 +394,9 @@ values (
   '2026-12-09', 'photo',
   (select id from public.daily_pool_entries
     where photo_path = 'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg'),
-  'Foto di prova con giorno', 'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg',
+  (select title from public.daily_pool_entries
+     where photo_path = 'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg'),
+  'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg',
   2, 2024, 29,
   now(), now() + interval '1 day', 4, 'open'
 );
@@ -426,6 +429,13 @@ select is(
     where object_path = 'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg'),
   '2024-02-29',
   'the board stores the exact date for a carried-over photo'
+);
+
+select is(
+  (select caption from public.memory_board_photos
+    where object_path = 'ffffffff-ffff-ffff-ffff-ffffffffffff.jpg'),
+  'Gita al lago',
+  'a custom photo title becomes the Bacheca caption'
 );
 
 select throws_ok(
