@@ -32,11 +32,20 @@ export function BirreUpHud({
     <div className="bu-hud" aria-live="off">
       <div className="bu-hud-top">
         <div className="bu-altitude-panel">
+          <span className="bu-zone-name">{BIRRE_UP_ZONE.name}</span>
           <span className="bu-hud-label">Quota</span>
           <strong>
             {Math.round(snapshot.altitude)} <small>m</small>
           </strong>
-          <span className="bu-hud-record">Record corsa {Math.round(snapshot.maxAltitude)} m</span>
+          <div className="bu-altitude-stats">
+            <span>Record <b>{Math.round(snapshot.maxAltitude)} m</b></span>
+            <span>Zona <b>{progress}%</b></span>
+            <span>🌭 <b>{snapshot.salsicce}</b></span>
+            <span>Ricadute <b>{snapshot.falls}</b></span>
+          </div>
+          {snapshot.zoneComplete ? (
+            <span className="bu-zone-done" role="status">Zona scalata! 🍺</span>
+          ) : null}
         </div>
         <div className="bu-hud-actions">
           <span className="bu-timer" role="timer">
@@ -52,19 +61,6 @@ export function BirreUpHud({
             ❚❚
           </button>
         </div>
-      </div>
-
-      <div className="bu-zone-panel">
-        <span className="bu-zone-name">{BIRRE_UP_ZONE.name}</span>
-        <span className="bu-zone-bar" role="img" aria-label={`Progresso zona ${progress}%`}>
-          <span style={{ width: `${progress}%` }} />
-        </span>
-        <span className="bu-zone-stats">
-          🌭 {snapshot.salsicce} · ricadute {snapshot.falls}
-        </span>
-        {snapshot.zoneComplete ? (
-          <span className="bu-zone-done" role="status">Zona scalata! 🍺</span>
-        ) : null}
       </div>
     </div>
   );

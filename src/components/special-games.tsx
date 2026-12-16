@@ -190,7 +190,10 @@ export function CreatePanel({
           <summary>
             <FormatMotif kind="birre_up" variant="game" />
             <span className="create-game-label">
-              <strong>Birre Up!</strong>
+              <span className="create-game-title-row">
+                <strong>Birre Up!</strong>
+                <span className="bu-wip-pill">In lavorazione</span>
+              </span>
               <small>Scala i tetti del GLATTBRONX in 3D, raccogli salsicce e supera il tuo record.</small>
             </span>
           </summary>

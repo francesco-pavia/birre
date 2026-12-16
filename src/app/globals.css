@@ -855,6 +855,8 @@ body{color:var(--ink)}
 .create-game-label{display:grid;gap:3px;min-width:0}
 .create-game-label strong{font:800 15px/1.2 var(--display)}
 .create-game-label small{font-size:11px;color:var(--muted);line-height:1.35}
+.create-game-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bu-wip-pill{font:700 9px var(--mono);padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:var(--gold-pale);color:var(--gold-deep);white-space:nowrap}
 .create-game-card>form{padding:14px}
 @keyframes game-live-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .game-card--live:first-child{animation:game-live-in .32s ease-out both}
@@ -1260,20 +1262,18 @@ body{color:var(--ink)}
 .bu-fallback p{max-width:42ch;margin:0;font-size:12px;color:var(--muted)}
 .bu-hud{position:absolute;inset:0;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
 .bu-hud-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.bu-altitude-panel,.bu-zone-panel,.bu-hud-actions{pointer-events:auto}
-.bu-altitude-panel{display:grid;gap:2px;padding:10px 13px;border-radius:13px;background:rgba(255,250,240,.93);border:1px solid var(--line);box-shadow:var(--shadow)}
+.bu-altitude-panel,.bu-hud-actions{pointer-events:auto}
+.bu-altitude-panel{display:grid;gap:4px;max-width:min(52vw,240px);padding:10px 12px;border-radius:13px;background:rgba(255,250,240,.93);border:1px solid var(--line);box-shadow:var(--shadow)}
 .bu-hud-label{font:800 8px var(--mono);letter-spacing:1px;color:var(--muted)}
-.bu-altitude-panel strong{font:800 28px/1 var(--display);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.bu-altitude-panel strong{font:800 26px/1 var(--display);letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .bu-altitude-panel strong small{font-size:12px;font-weight:600}
-.bu-hud-record{font-size:9px;color:var(--muted)}
+.bu-altitude-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:2px;padding-top:6px;border-top:1px solid var(--line-soft)}
+.bu-altitude-stats span{display:flex;align-items:baseline;justify-content:space-between;gap:5px;font-size:9px;color:var(--muted)}
+.bu-altitude-stats b{font:800 10px var(--mono);color:var(--ink);white-space:nowrap}
 .bu-hud-actions{display:flex;align-items:center;gap:6px}
 .bu-timer{padding:8px 10px;border-radius:10px;background:rgba(255,250,240,.93);border:1px solid var(--line);font:800 15px var(--mono);font-variant-numeric:tabular-nums}
 .bu-icon-button{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:rgba(255,250,240,.93);color:var(--ink);font-size:14px;cursor:pointer}
-.bu-zone-panel{position:absolute;top:calc(82px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;padding:8px 14px;border-radius:13px;background:rgba(255,250,240,.91);border:1px solid var(--line)}
-.bu-zone-name{font:800 10px var(--mono);letter-spacing:1.4px;color:var(--gold-deep)}
-.bu-zone-bar{display:block;width:min(52vw,320px);height:6px;border-radius:6px;background:var(--surface-sunk);overflow:hidden}
-.bu-zone-bar>span{display:block;height:100%;background:var(--gold);transition:width .2s ease}
-.bu-zone-stats{font:700 9px var(--mono);color:var(--muted)}
+.bu-zone-name{font:800 9px var(--mono);letter-spacing:1.4px;color:var(--gold-deep)}
 .bu-zone-done{font:800 10px var(--display);color:var(--gold-deep)}
 .bu-touch{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px;pointer-events:none}
 .bu-joystick{pointer-events:auto;display:grid;place-items:center;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,250,240,.65);background:rgba(51,38,28,.25);touch-action:none}
@@ -1304,5 +1304,5 @@ body{color:var(--ink)}
   .bu-hero-art .play-motif{width:92px;height:92px}
   .bu-mode-grid,.bu-controls-grid{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){.bu-zone-bar>span,.button:hover,.button:active{transition:none}}
+@media(prefers-reduced-motion:reduce){.button:hover,.button:active{transition:none}}
 
