@@ -9,6 +9,7 @@ export interface EngineRuntime {
   falls: number;
   grounded: boolean;
   wasGrounded: boolean;
+  respawnTick: number;
 }
 
 export function createEngineRuntime(): EngineRuntime {
@@ -20,5 +21,6 @@ export function createEngineRuntime(): EngineRuntime {
     falls: 0,
     grounded: false,
     wasGrounded: false,
+    respawnTick: 0,
   };
 }

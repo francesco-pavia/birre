@@ -87,6 +87,7 @@ export function Player({
       body.setLinvel({ x: 0, y: 0, z: 0 }, true);
       runtimeRef.current.falls += 1;
       runtimeRef.current.grounded = false;
+      runtimeRef.current.respawnTick += 1;
       playBirreUpFall();
       return;
     }
@@ -97,7 +98,8 @@ export function Player({
     );
 
     if (visual.current) {
-      visual.current.position.set(position.x, position.y, position.z);
+      // The RigidBody group is already driven by physics; only the local lean
+      // is animated here so the model always matches its collider.
       const lean = 1 - Math.exp(-8 * delta);
       visual.current.rotation.z +=
         (-direction.current.x * 0.14 - visual.current.rotation.z) * lean;

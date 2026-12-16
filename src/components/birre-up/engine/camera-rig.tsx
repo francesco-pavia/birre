@@ -24,6 +24,7 @@ export function CameraRig({
   const direction = useRef(new Vector3());
   const distance = useRef<number>(BIRRE_UP_CAMERA.distance);
   const raycaster = useRef(new Raycaster());
+  const lastRespawn = useRef(runtime.respawnTick);
 
   useFrame((_, delta) => {
     const body = runtimeRef.current.body;
@@ -61,8 +62,19 @@ export function CameraRig({
         .addScaledVector(direction.current, Math.max(BIRRE_UP_CAMERA.minDistance, hit.distance - 0.4));
     }
 
-    const blend = 1 - Math.exp(-BIRRE_UP_CAMERA.follow * delta);
-    camera.position.lerp(desired.current, blend);
+    if (runtimeRef.current.respawnTick !== lastRespawn.current) {
+      // A fall teleports the player back to the start: jump the camera there
+      // instead of lerping through the level and losing the character.
+      lastRespawn.current = runtimeRef.current.respawnTick;
+      camera.position.copy(desired.current);
+    } else {
+      const blend = 1 - Math.exp(-BIRRE_UP_CAMERA.follow * delta);
+      camera.position.lerp(desired.current, blend);
+      // Never let fast movement or a frame spike leave the player behind.
+      if (camera.position.distanceTo(target.current) > distance.current * 2.2) {
+        camera.position.copy(desired.current);
+      }
+    }
     camera.lookAt(target.current);
   });
 
