@@ -1,17 +1,18 @@
 # Birre Up! — implementation record
 
-**Status:** Phase 2 prototype built and locally verified (16 December 2026). Solo mode only; the Race mode, shared records, leaderboard and rewards are still to be implemented in later phases.
+**Status:** Phase 3 in progress (16 December 2026). The Solo prototype now spans two continuous zones — GLATTBRONX and ZÜRICH HB — with checkpoints and moving train hazards. The remaining three zones, Race mode, shared records, leaderboard and rewards still need implementation.
 
 ## Product decisions (product owner, 15 December 2026)
 
 1. **Salsicce:** collected 🌭 are a private in-run score. Only a **race winner** converts them to Birre, at a server-defined rate (proposed `10 🌭 = 1 🍺`, integer floor), inside the daily Birre cap. No global Salsicce wallet is introduced.
 2. **Race lobby:** dedicated rooms with a short join code, player list, ready toggles, host start and countdown. The existing `special_games` invite flow is not reused for joining.
 3. **Reward caps (approved):** Solo `+5 🍺` per zone completed per 24 h (max `25/day`), `+10 🍺` for a new personal record (max `1/day`); Race `+15/+10/+5/+2 🍺` by placement, max `2` rewarded races and `30 🍺/day`. Minimum run duration, altitude-vs-time bounds, per-run idempotency and administrator void apply. All amounts are enforced in trusted server code; the client never submits an amount.
-4. **Prototype scope:** Solo mode, one procedural zone (GLATTBRONX), three platform types (static, moving, bouncy), desktop and mobile controls.
+4. **Prototype scope:** Solo mode, procedurally generated zones, desktop and mobile controls. Phase 2 shipped one zone and three platform types; Phase 3 adds ZÜRICH HB, checkpoints and hazards.
 
 ## What is implemented now
 
 - A real-time 3D scene rendered with React Three Fiber and Rapier physics: low-poly procedural rooftops, a spiral climb, parapets, decorative buildings, a floating beer-stein summit marker, and floating salsicce.
+- **ZÜRICH HB** continues the climb above GLATTBRONX: station walls, a large clock, a departure board, tracks, moving walkways, escalating platform types (rotating, collapsing, slippery), four moving train hazards and checkpoints at the zone entry and upper section. Falling or touching a train respawns at the latest checkpoint; the HUD shows the active zone and per-zone progress.
 - Character controller with WASD, sprint, air control, jump, grounded raycast, collision, falling and respawn at the start. Bouncy platforms keep their energetic `1.15` restitution, but upward speed is capped at the normal jump speed and recorded altitude is capped at the level ceiling, so bouncing in place cannot climb forever. Hold-to-move and jump/sprint on desktop; a virtual joystick and action buttons on touch devices (sprint uses ⚡). The player is a low-poly **walking beer stein** with a foam head that squashes on landing, swinging legs and a handle-arm, chosen from three concept models rendered in the real engine.
 - Third-person orbit camera with pointer drag, wheel zoom, smooth following and a geometry clip guard. Adaptive render quality (DPR, shadows, antialias) based on input device and hardware hints.
 - HUD with current/max altitude, timer, salsicce, falls, zone progress and completion feedback; pause menu; results screen; local personal record in versioned `localStorage`; small synthesized Web Audio cues with a mute toggle.

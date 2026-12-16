@@ -1,6 +1,12 @@
 import { BIRRE_UP_CAMERA } from "./config";
 
-export type BirreUpPlatformKind = "static" | "moving" | "bouncy";
+export type BirreUpPlatformKind =
+  | "static"
+  | "moving"
+  | "bouncy"
+  | "rotating"
+  | "collapsing"
+  | "slippery";
 
 export interface BirreUpMotion {
   axis: "x" | "y" | "z";
@@ -29,12 +35,38 @@ export interface BirreUpDecor {
   position: [number, number, number];
   size: [number, number, number];
   color: string;
+  solid?: boolean;
+  shape?: "box" | "clock" | "board" | "track";
+}
+
+export interface BirreUpHazard {
+  id: string;
+  position: [number, number, number];
+  size: [number, number, number];
+  color: string;
+  motion: BirreUpMotion;
+}
+
+export interface BirreUpCheckpoint {
+  id: string;
+  position: [number, number, number];
+  altitude: number;
+}
+
+export interface BirreUpZone {
+  id: string;
+  name: string;
+  startAltitude: number;
+  endAltitude: number;
 }
 
 export interface BirreUpLevel {
   platforms: BirreUpPlatform[];
   collectibles: BirreUpCollectible[];
   decor: BirreUpDecor[];
+  hazards: BirreUpHazard[];
+  checkpoints: BirreUpCheckpoint[];
+  zones: BirreUpZone[];
   topAltitude: number;
 }
 
@@ -66,6 +98,8 @@ export interface BirreUpSnapshot {
   elapsedMs: number;
   salsicce: number;
   falls: number;
+  zoneName: string;
+  zoneProgress: number;
   zoneComplete: boolean;
 }
 

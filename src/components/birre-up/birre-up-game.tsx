@@ -29,6 +29,8 @@ const INITIAL_SNAPSHOT: BirreUpSnapshot = {
   elapsedMs: 0,
   salsicce: 0,
   falls: 0,
+  zoneName: "GLATTBRONX",
+  zoneProgress: 0,
   zoneComplete: false,
 };
 

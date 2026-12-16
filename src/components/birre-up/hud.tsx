@@ -1,7 +1,6 @@
 "use client";
 
 import type { BirreUpSnapshot } from "@/lib/birre-up/types";
-import { BIRRE_UP_WORLD, BIRRE_UP_ZONE } from "@/lib/birre-up/config";
 
 export function formatRunTime(ms: number): string {
   const total = Math.floor(ms / 1000);
@@ -21,23 +20,18 @@ export function BirreUpHud({
   onPause: () => void;
   onToggleMute: () => void;
 }) {
-  const progress = Math.min(
-    100,
-    Math.round((snapshot.maxAltitude / BIRRE_UP_WORLD.zoneTopAltitude) * 100),
-  );
-
   return (
     <div className="bu-hud" aria-live="off">
       <div className="bu-hud-top">
         <div className="bu-altitude-panel">
-          <span className="bu-zone-name">{BIRRE_UP_ZONE.name}</span>
+          <span className="bu-zone-name">{snapshot.zoneName}</span>
           <span className="bu-hud-label">Quota</span>
           <strong>
             {Math.round(snapshot.altitude)} <small>m</small>
           </strong>
           <div className="bu-altitude-stats">
             <span>Record <b>{Math.round(snapshot.maxAltitude)} m</b></span>
-            <span>Zona <b>{progress}%</b></span>
+            <span>Zona <b>{snapshot.zoneProgress}%</b></span>
             <span>🌭 <b>{snapshot.salsicce}</b></span>
             <span>Ricadute <b>{snapshot.falls}</b></span>
           </div>

@@ -6,8 +6,8 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
 
 import { BIRRE_UP_WORLD } from "@/lib/birre-up/config";
-import { createGlattbronxLevel } from "@/lib/birre-up/level";
-import type { BirreUpInput, BirreUpSnapshot } from "@/lib/birre-up/types";
+import { createBirreUpLevel } from "@/lib/birre-up/level";
+import type { BirreUpInput, BirreUpSnapshot, BirreUpZone } from "@/lib/birre-up/types";
 import { CameraRig } from "./camera-rig";
 import { Collectibles } from "./collectibles";
 import { LevelMesh } from "./level-mesh";
@@ -18,9 +18,11 @@ type Runtime = ReturnType<typeof createEngineRuntime>;
 
 function SnapshotLoop({
   runtime,
+  zones,
   onSnapshot,
 }: {
   runtime: Runtime;
+  zones: BirreUpZone[];
   onSnapshot: (snapshot: BirreUpSnapshot) => void;
 }) {
   const accumulator = useRef(0);
@@ -33,6 +35,20 @@ function SnapshotLoop({
     accumulator.current = 0;
     const state = runtimeRef.current;
     const y = state.body?.translation().y;
+    const zone =
+      [...zones].reverse().find((item) => state.maxAltitude >= item.startAltitude) ?? zones[0];
+    const zoneProgress = zone
+      ? Math.min(
+          100,
+          Math.round(
+            ((state.maxAltitude - zone.startAltitude) /
+              (zone.endAltitude - zone.startAltitude)) *
+              100,
+          ),
+        )
+      : 0;
+    state.zoneId = zone?.id ?? "glattbronx";
+    state.zoneName = zone?.name ?? "GLATTBRONX";
     onSnapshot({
       altitude:
         y === undefined
@@ -45,7 +61,9 @@ function SnapshotLoop({
       elapsedMs: state.elapsedMs,
       salsicce: state.salsicce,
       falls: state.falls,
-      zoneComplete: state.maxAltitude >= BIRRE_UP_WORLD.zoneTopAltitude,
+      zoneName: state.zoneName,
+      zoneProgress,
+      zoneComplete: zoneProgress >= 100,
     });
   });
 
@@ -63,8 +81,24 @@ export default function GameCanvas({
   onSnapshot: (snapshot: BirreUpSnapshot) => void;
   quality: "low" | "high";
 }) {
-  const level = useMemo(() => createGlattbronxLevel(), []);
-  const runtime = useMemo(() => createEngineRuntime(), []);
+  const level = useMemo(() => createBirreUpLevel(), []);
+  const runtime = useMemo(
+    () =>
+      createEngineRuntime(
+        level.hazards.map((hazard) => ({
+          position: {
+            x: hazard.position[0],
+            y: hazard.position[1],
+            z: hazard.position[2],
+          },
+          size: hazard.size,
+        })),
+        [...level.checkpoints[0]!.position],
+        level.zones[0]!.id,
+        level.zones[0]!.name,
+      ),
+    [level],
+  );
 
   return (
     <Canvas
@@ -88,12 +122,12 @@ export default function GameCanvas({
       />
       <Suspense fallback={null}>
         <Physics gravity={[0, BIRRE_UP_WORLD.gravity, 0]} paused={paused}>
-          <LevelMesh level={level} />
-          <Player inputRef={inputRef} runtime={runtime} />
+          <LevelMesh level={level} runtime={runtime} />
+          <Player inputRef={inputRef} runtime={runtime} checkpoints={level.checkpoints} />
           <Collectibles level={level} runtime={runtime} />
         </Physics>
         <CameraRig inputRef={inputRef} runtime={runtime} />
-        <SnapshotLoop runtime={runtime} onSnapshot={onSnapshot} />
+        <SnapshotLoop runtime={runtime} zones={level.zones} onSnapshot={onSnapshot} />
       </Suspense>
     </Canvas>
   );

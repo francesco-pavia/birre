@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { FormatMotif } from "@/components/format-motif";
-import { BIRRE_UP_ZONE } from "@/lib/birre-up/config";
+import { BIRRE_UP_ZONES } from "@/lib/birre-up/config";
 import { loadBirreUpRecord } from "@/lib/birre-up/records";
 import type { BirreUpRecord } from "@/lib/birre-up/types";
 import { BirreUpGame } from "./birre-up-game";
@@ -33,7 +33,7 @@ export function BirreUpHome() {
         </div>
         <div className="bu-hero-art" aria-hidden="true">
           <FormatMotif kind="birre_up" />
-          <span>{BIRRE_UP_ZONE.name}</span>
+          <span>{BIRRE_UP_ZONES.map((zone) => zone.name).join(" → ")}</span>
         </div>
       </div>
 

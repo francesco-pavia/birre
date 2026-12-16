@@ -6,7 +6,7 @@
 
 - [X] Phase 1 audit and architecture: repository, Play section, economy, Realtime and conventions documented in `BIRRE_UP_IMPLEMENTATION.md`.
 - [X] Phase 2 playable prototype: Solo mode in GLATTBRONX with real 3D physics, third-person camera, desktop and touch controls, HUD, pause, results and a local record; verified with lint, typecheck, build, desktop browser and iPhone mobile emulation.
-- [ ] Phase 3 world and gameplay: remaining four zones, more platform types, obstacles, power-ups, checkpoints and audio polish.
+- [~] Phase 3 world and gameplay in progress: ZÜRICH HB added with station landmarks, moving trains, walkways, rotating/collapsing/slippery platforms and checkpoints; LETTEN, OKTOBERFEST, PARADISO, power-ups and audio polish remain.
 - [ ] Phase 4 Solo persistence: server-validated runs, rewards within the approved caps, personal records and leaderboard.
 - [ ] Phase 5 Race: rooms with join code, ready state, countdown, Realtime positions, winner logic, disconnections and rewards.
 - [ ] Phase 6/7: full Birre Calde integration, reward integrity tests, on-device QA.

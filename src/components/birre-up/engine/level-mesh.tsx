@@ -6,46 +6,112 @@ import {
   CuboidCollider,
   CylinderCollider,
   RigidBody,
+  type RapierCollider,
   type RapierRigidBody,
 } from "@react-three/rapier";
 import { useRef } from "react";
+import { Quaternion, Vector3, type Mesh } from "three";
 
-import type { BirreUpDecor, BirreUpLevel, BirreUpPlatform } from "@/lib/birre-up/types";
+import type {
+  BirreUpDecor,
+  BirreUpHazard,
+  BirreUpLevel,
+  BirreUpPlatform,
+} from "@/lib/birre-up/types";
+import type { EngineRuntime } from "./runtime";
+
+const Y_AXIS = new Vector3(0, 1, 0);
 
 function Platform({ spec }: { spec: BirreUpPlatform }) {
   const body = useRef<RapierRigidBody>(null);
+  const collider = useRef<RapierCollider>(null);
+  const visual = useRef<Mesh>(null);
   const origin = useRef(spec.position);
-  const moving = spec.kind === "moving";
-  const bouncy = spec.kind === "bouncy";
+  const rotation = useRef(new Quaternion());
+  const collapseTimer = useRef(0);
+  const collapsed = useRef(false);
 
-  useFrame(({ clock }) => {
-    if (!body.current || !spec.motion || !moving) return;
-    const { axis, amplitude, speed, phase } = spec.motion;
-    const offset = Math.sin(clock.elapsedTime * speed + phase) * amplitude;
-    const base = origin.current;
-    const next: [number, number, number] = [base[0], base[1], base[2]];
-    const index = axis === "x" ? 0 : axis === "y" ? 1 : 2;
-    next[index] += offset;
-    body.current.setNextKinematicTranslation({ x: next[0], y: next[1], z: next[2] });
+  const moving = spec.kind === "moving";
+  const rotating = spec.kind === "rotating";
+  const collapsing = spec.kind === "collapsing";
+  const bouncy = spec.kind === "bouncy";
+  const slippery = spec.kind === "slippery";
+
+  useFrame(({ clock }, delta) => {
+    if (body.current && spec.motion && moving) {
+      const { axis, amplitude, speed, phase } = spec.motion;
+      const offset = Math.sin(clock.elapsedTime * speed + phase) * amplitude;
+      const base = origin.current;
+      const next: [number, number, number] = [base[0], base[1], base[2]];
+      next[axis === "x" ? 0 : axis === "y" ? 1 : 2] += offset;
+      body.current.setNextKinematicTranslation({ x: next[0], y: next[1], z: next[2] });
+    }
+    if (body.current && rotating) {
+      const angle = clock.elapsedTime * (spec.motion?.speed ?? 0.4) + (spec.motion?.phase ?? 0);
+      rotation.current.setFromAxisAngle(Y_AXIS, angle);
+      const q = rotation.current;
+      body.current.setNextKinematicRotation({ x: q.x, y: q.y, z: q.z, w: q.w });
+    }
+    if (collapsing && collapseTimer.current > 0) {
+      collapseTimer.current += delta;
+      if (collapseTimer.current > 0.55 && !collapsed.current) {
+        collapsed.current = true;
+        collider.current?.setEnabled(false);
+        if (visual.current) visual.current.visible = false;
+      } else if (collapseTimer.current > 3.2 && collapsed.current) {
+        collider.current?.setEnabled(true);
+        if (visual.current) visual.current.visible = true;
+        collapsed.current = false;
+        collapseTimer.current = 0;
+      }
+    }
   });
 
   return (
     <RigidBody
       ref={body}
-      type={moving ? "kinematicPosition" : "fixed"}
+      type={moving || rotating ? "kinematicPosition" : "fixed"}
       colliders={false}
       position={spec.position}
     >
       <CuboidCollider
+        ref={collider}
         args={[spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2]}
-        friction={bouncy ? 0.25 : 0.95}
+        friction={slippery ? 0.04 : bouncy ? 0.25 : 0.95}
         restitution={bouncy ? 1.15 : 0}
         restitutionCombineRule={bouncy ? CoefficientCombineRule.Max : undefined}
+        onCollisionEnter={({ other }) => {
+          if (
+            collapsing &&
+            collapseTimer.current === 0 &&
+            other.rigidBodyObject?.name === "player"
+          ) {
+            collapseTimer.current = 0.001;
+          }
+        }}
       />
-      <mesh castShadow receiveShadow userData={{ birreUpPlatform: true }}>
+      <mesh ref={visual} castShadow receiveShadow userData={{ birreUpPlatform: true }}>
         <boxGeometry args={spec.size} />
         <meshStandardMaterial color={spec.color} flatShading roughness={0.88} />
       </mesh>
+      {slippery ? (
+        <mesh position={[0, spec.size[1] / 2 + 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[spec.size[0] * 0.8, spec.size[2] * 0.8]} />
+          <meshBasicMaterial color="#fffaf0" transparent opacity={0.35} />
+        </mesh>
+      ) : null}
+      {rotating ? (
+        <mesh position={[0, spec.size[1] / 2 + 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.6, 1.05, 12]} />
+          <meshBasicMaterial color="#fffaf0" />
+        </mesh>
+      ) : null}
+      {bouncy ? (
+        <mesh position={[0, spec.size[1] / 2 + 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.55, 0.9, 12]} />
+          <meshBasicMaterial color="#f3dfa9" />
+        </mesh>
+      ) : null}
       <CuboidCollider
         args={[spec.size[0] * 0.48, 0.15, 0.11]}
         position={[0, spec.size[1] / 2 + 0.16, -spec.size[2] / 2 + 0.12]}
@@ -57,17 +123,53 @@ function Platform({ spec }: { spec: BirreUpPlatform }) {
         <boxGeometry args={[spec.size[0] * 0.96, 0.3, 0.22]} />
         <meshStandardMaterial color="#33261c" flatShading />
       </mesh>
-      {bouncy ? (
-        <mesh position={[0, spec.size[1] / 2 + 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.55, 0.9, 12]} />
-          <meshBasicMaterial color="#f3dfa9" />
-        </mesh>
-      ) : null}
     </RigidBody>
   );
 }
 
-function Building({ spec }: { spec: BirreUpDecor }) {
+function DecorMesh({ spec }: { spec: BirreUpDecor }) {
+  if (spec.shape === "clock") {
+    return (
+      <group position={spec.position}>
+        <mesh castShadow rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[2.3, 2.3, 0.5, 20]} />
+          <meshStandardMaterial color="#fffaf0" flatShading />
+        </mesh>
+        <mesh position={[0, 0.7, 0.3]}>
+          <boxGeometry args={[0.16, 1.3, 0.08]} />
+          <meshStandardMaterial color="#33261c" />
+        </mesh>
+        <mesh position={[0.55, -0.25, 0.3]} rotation={[0, 0, -1]}>
+          <boxGeometry args={[0.14, 1.1, 0.08]} />
+          <meshStandardMaterial color="#33261c" />
+        </mesh>
+      </group>
+    );
+  }
+  if (spec.shape === "board") {
+    return (
+      <group position={spec.position}>
+        <mesh castShadow>
+          <boxGeometry args={spec.size} />
+          <meshStandardMaterial color="#33261c" flatShading />
+        </mesh>
+        {[0, 1, 2].map((row) => (
+          <mesh key={row} position={[0, 0.7 - row * 0.65, 0.3]}>
+            <boxGeometry args={[spec.size[0] * 0.82, 0.16, 0.05]} />
+            <meshStandardMaterial color={row === 0 ? "#b97a12" : "#f3dfa9"} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  if (!spec.solid) {
+    return (
+      <mesh position={spec.position} castShadow={false} receiveShadow>
+        <boxGeometry args={spec.size} />
+        <meshStandardMaterial color={spec.color} flatShading roughness={1} />
+      </mesh>
+    );
+  }
   return (
     <RigidBody type="fixed" colliders={false} position={spec.position}>
       <CuboidCollider args={[spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2]} friction={0.9} />
@@ -79,10 +181,49 @@ function Building({ spec }: { spec: BirreUpDecor }) {
   );
 }
 
-/** A beer-stein landmark marks the top of the prototype tower. */
-function Summit() {
+function Train({
+  spec,
+  runtime,
+  index,
+}: {
+  spec: BirreUpHazard;
+  runtime: EngineRuntime;
+  index: number;
+}) {
+  const body = useRef<RapierRigidBody>(null);
+  const origin = useRef(spec.position);
+  const runtimeRef = useRef(runtime);
+
+  useFrame(({ clock }) => {
+    const { axis, amplitude, speed, phase } = spec.motion;
+    const offset = Math.sin(clock.elapsedTime * speed + phase) * amplitude;
+    const base = origin.current;
+    const next: [number, number, number] = [base[0], base[1], base[2]];
+    next[axis === "x" ? 0 : axis === "y" ? 1 : 2] += offset;
+    body.current?.setNextKinematicTranslation({ x: next[0], y: next[1], z: next[2] });
+    const state = runtimeRef.current.hazards[index];
+    if (state) state.position = { x: next[0], y: next[1], z: next[2] };
+  });
+
   return (
-    <RigidBody type="fixed" colliders={false} position={[0, 74, 0]}>
+    <RigidBody ref={body} type="kinematicPosition" colliders={false} position={spec.position}>
+      <CuboidCollider args={[spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2]} sensor />
+      <mesh castShadow userData={{ birreUpPlatform: true }}>
+        <boxGeometry args={spec.size} />
+        <meshStandardMaterial color={spec.color} flatShading roughness={0.7} />
+      </mesh>
+      <mesh position={[0, 0.2, spec.size[2] / 2 + 0.02]}>
+        <boxGeometry args={[spec.size[0] * 0.85, 0.45, 0.05]} />
+        <meshStandardMaterial color="#f3dfa9" />
+      </mesh>
+    </RigidBody>
+  );
+}
+
+/** A beer-stein landmark marks the top of the current climb. */
+function Summit({ altitude }: { altitude: number }) {
+  return (
+    <RigidBody type="fixed" colliders={false} position={[0, altitude + 4, 0]}>
       <CylinderCollider args={[1.4, 1.05]} />
       <group>
         <mesh castShadow userData={{ birreUpPlatform: true }}>
@@ -107,22 +248,23 @@ function Summit() {
   );
 }
 
-export function LevelMesh({ level }: { level: BirreUpLevel }) {
+export function LevelMesh({ level, runtime }: { level: BirreUpLevel; runtime: EngineRuntime }) {
   return (
     <group>
-      {/* Scenery street sits below the respawn threshold so falling never
-          looks like passing through a solid floor. */}
       <mesh position={[0, -14, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[180, 180]} />
         <meshStandardMaterial color="#6f8a72" roughness={1} />
       </mesh>
       {level.decor.map((spec) => (
-        <Building key={spec.id} spec={spec} />
+        <DecorMesh key={spec.id} spec={spec} />
       ))}
       {level.platforms.map((spec) => (
         <Platform key={spec.id} spec={spec} />
       ))}
-      <Summit />
+      {level.hazards.map((spec, index) => (
+        <Train key={spec.id} spec={spec} runtime={runtime} index={index} />
+      ))}
+      <Summit altitude={level.topAltitude} />
     </group>
   );
 }

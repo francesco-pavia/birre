@@ -1,7 +1,14 @@
-import { BIRRE_UP_LEVEL, BIRRE_UP_ZONE } from "./config";
+import {
+  BIRRE_UP_HB_ZONE,
+  BIRRE_UP_LEVEL,
+  BIRRE_UP_ZONE,
+  BIRRE_UP_ZONES,
+} from "./config";
 import type {
+  BirreUpCheckpoint,
   BirreUpCollectible,
   BirreUpDecor,
+  BirreUpHazard,
   BirreUpLevel,
   BirreUpPlatform,
   BirreUpPlatformKind,
@@ -17,16 +24,24 @@ function makeRandom(seed: number): () => number {
 
 const BUILDING_COLORS = ["#c9b391", "#d8c3a5", "#b9a58f", "#e6d7bd"];
 
-/**
- * Deterministic, procedural GLATTBRONX tower: a spiral of rooftops with a
- * few moving and bouncy surprises. No downloaded meshes or textures, which
- * keeps the first load and the PWA cache small.
- */
-export function createGlattbronxLevel(): BirreUpLevel {
-  const random = makeRandom(BIRRE_UP_LEVEL.seed);
+interface ZoneResult {
+  platforms: BirreUpPlatform[];
+  collectibles: BirreUpCollectible[];
+  decor: BirreUpDecor[];
+  hazards: BirreUpHazard[];
+  checkpoints: BirreUpCheckpoint[];
+  topAltitude: number;
+}
+
+/** GLATTBRONX: the original spiral of rooftops, moving walkways and bouncy tarps. */
+function buildGlattbronx(random: () => number): ZoneResult {
   const platforms: BirreUpPlatform[] = [];
   const collectibles: BirreUpCollectible[] = [];
   const decor: BirreUpDecor[] = [];
+  const hazards: BirreUpHazard[] = [];
+  const checkpoints: BirreUpCheckpoint[] = [
+    { id: "bronx-start", position: [0, 2.4, 0], altitude: 0 },
+  ];
 
   for (let index = 0; index < BIRRE_UP_LEVEL.platformCount; index += 1) {
     const altitude = index * BIRRE_UP_LEVEL.stepHeight;
@@ -39,11 +54,7 @@ export function createGlattbronxLevel(): BirreUpLevel {
       size = [9, 1, 9];
     } else {
       const radius = 4.2 + (index % 4) * 0.85;
-      position = [
-        Math.cos(angle) * radius,
-        altitude + 0.5,
-        Math.sin(angle) * radius,
-      ];
+      position = [Math.cos(angle) * radius, altitude + 0.5, Math.sin(angle) * radius];
       size = [3.5 + random() * 1.6, 0.8, 3.2 + random() * 1.4];
     }
 
@@ -61,16 +72,21 @@ export function createGlattbronxLevel(): BirreUpLevel {
           }
         : undefined;
 
-    const color =
-      kind === "bouncy"
-        ? "#a83e2c"
-        : kind === "moving"
-          ? "#3f6b46"
-          : index % 3 === 0
-            ? "#b97a12"
-            : "#efe4cf";
-
-    platforms.push({ id: `${BIRRE_UP_ZONE.id}-roof-${index}`, kind, position, size, color, motion });
+    platforms.push({
+      id: `${BIRRE_UP_ZONE.id}-roof-${index}`,
+      kind,
+      position,
+      size,
+      color:
+        kind === "bouncy"
+          ? "#a83e2c"
+          : kind === "moving"
+            ? "#3f6b46"
+            : index % 3 === 0
+              ? "#b97a12"
+              : "#efe4cf",
+      motion,
+    });
 
     if (index > 0 && index % 3 === 0) {
       collectibles.push({
@@ -90,6 +106,15 @@ export function createGlattbronxLevel(): BirreUpLevel {
         ],
         size: [size[0] * 0.8, 2.2, size[2] * 0.8],
         color: BUILDING_COLORS[index % BUILDING_COLORS.length]!,
+        solid: true,
+      });
+    }
+
+    if (index === 25) {
+      checkpoints.push({
+        id: "bronx-top",
+        position: [position[0], position[1] + 1, position[2]],
+        altitude,
       });
     }
   }
@@ -98,6 +123,176 @@ export function createGlattbronxLevel(): BirreUpLevel {
     platforms,
     collectibles,
     decor,
+    hazards,
+    checkpoints,
     topAltitude: (BIRRE_UP_LEVEL.platformCount - 1) * BIRRE_UP_LEVEL.stepHeight,
+  };
+}
+
+/** ZÜRICH HB: station hall, iconic clock, tracks, moving walkways and trains. */
+function buildZurichHb(random: () => number, startAltitude: number): ZoneResult {
+  const platforms: BirreUpPlatform[] = [];
+  const collectibles: BirreUpCollectible[] = [];
+  const decor: BirreUpDecor[] = [];
+  const hazards: BirreUpHazard[] = [];
+  const checkpoints: BirreUpCheckpoint[] = [];
+
+  for (let index = 0; index < BIRRE_UP_HB_ZONE.platformCount; index += 1) {
+    const altitude = startAltitude + index * BIRRE_UP_HB_ZONE.stepHeight;
+    const angle = index * 0.62 + 2.4;
+    const radius = 5.2 + (index % 5) * 0.9;
+    const position: [number, number, number] = [
+      Math.cos(angle) * radius,
+      altitude + 0.5,
+      Math.sin(angle) * radius,
+    ];
+    const size: [number, number, number] = [
+      4 + random() * 1.6,
+      0.8,
+      3.4 + random() * 1.3,
+    ];
+
+    let kind: BirreUpPlatformKind = "static";
+    if (index > 0 && index % 9 === 0) kind = "rotating";
+    else if (index > 0 && index % 7 === 0) kind = "collapsing";
+    else if (index > 0 && index % 5 === 0) kind = "slippery";
+    else if (index > 0 && index % 3 === 0) kind = "moving";
+
+    const motion =
+      kind === "moving" || kind === "rotating"
+        ? {
+            axis: (index % 6 === 0 ? "x" : "z") as "x" | "z",
+            amplitude: 1.5 + random() * 0.8,
+            speed: 0.45 + random() * 0.3,
+            phase: random() * Math.PI * 2,
+          }
+        : undefined;
+
+    platforms.push({
+      id: `${BIRRE_UP_HB_ZONE.id}-platform-${index}`,
+      kind,
+      position,
+      size,
+      color:
+        kind === "rotating"
+          ? "#b97a12"
+          : kind === "collapsing"
+            ? "#a83e2c"
+            : kind === "slippery"
+              ? "#bcd3d8"
+              : kind === "moving"
+                ? "#3f6b46"
+                : index % 2 === 0
+                  ? "#efe4cf"
+                  : "#c9b391",
+      motion,
+    });
+
+    if (index > 0 && index % 4 === 0) {
+      collectibles.push({
+        id: `${BIRRE_UP_HB_ZONE.id}-salsiccia-${index}`,
+        position: [position[0], position[1] + 1.4, position[2]],
+        phase: random() * Math.PI * 2,
+      });
+    }
+
+    if (index === 0) {
+      checkpoints.push({
+        id: "hb-entry",
+        position: [position[0], position[1] + 1, position[2]],
+        altitude,
+      });
+    }
+    if (index === 20) {
+      checkpoints.push({
+        id: "hb-upper",
+        position: [position[0], position[1] + 1, position[2]],
+        altitude,
+      });
+    }
+
+    if (index > 0 && index % 6 === 0) {
+      hazards.push({
+        id: `${BIRRE_UP_HB_ZONE.id}-train-${index}`,
+        position: [position[0] * 0.55, position[1] + 0.9, position[2] * 0.55],
+        size: [7.2, 1.8, 2.6],
+        color: index % 12 === 0 ? "#a83e2c" : "#33261c",
+        motion: {
+          axis: index % 12 === 0 ? "x" : "z",
+          amplitude: 6 + random() * 2,
+          speed: 0.32 + random() * 0.18,
+          phase: random() * Math.PI * 2,
+        },
+      });
+    }
+
+    if (index > 0 && index % 5 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_HB_ZONE.id}-track-${index}`,
+        position: [0, position[1] - 0.35, position[2] * 0.4],
+        size: [26, 0.3, 1.8],
+        color: "#33261c",
+        solid: true,
+        shape: "track",
+      });
+    }
+  }
+
+  decor.push(
+    {
+      id: "hb-hall-left",
+      position: [-15, startAltitude + 24, 0],
+      size: [1.6, 48, 44],
+      color: "#d8c3a5",
+      solid: true,
+    },
+    {
+      id: "hb-hall-right",
+      position: [15, startAltitude + 24, 0],
+      size: [1.6, 48, 44],
+      color: "#d8c3a5",
+      solid: true,
+    },
+    {
+      id: "hb-clock",
+      position: [0, startAltitude + 30, -12],
+      size: [4.6, 4.6, 0.6],
+      color: "#fffaf0",
+      shape: "clock",
+    },
+    {
+      id: "hb-board",
+      position: [-9, startAltitude + 18, -11],
+      size: [7, 2.6, 0.5],
+      color: "#33261c",
+      shape: "board",
+    },
+  );
+
+  return {
+    platforms,
+    collectibles,
+    decor,
+    hazards,
+    checkpoints,
+    topAltitude:
+      startAltitude + (BIRRE_UP_HB_ZONE.platformCount - 1) * BIRRE_UP_HB_ZONE.stepHeight,
+  };
+}
+
+/** Both zones share one continuous vertical climb. */
+export function createBirreUpLevel(): BirreUpLevel {
+  const random = makeRandom(BIRRE_UP_LEVEL.seed);
+  const bronx = buildGlattbronx(random);
+  const hb = buildZurichHb(random, BIRRE_UP_HB_ZONE.startAltitude);
+
+  return {
+    platforms: [...bronx.platforms, ...hb.platforms],
+    collectibles: [...bronx.collectibles, ...hb.collectibles],
+    decor: [...bronx.decor, ...hb.decor],
+    hazards: [...bronx.hazards, ...hb.hazards],
+    checkpoints: [...bronx.checkpoints, ...hb.checkpoints],
+    zones: [...BIRRE_UP_ZONES],
+    topAltitude: hb.topAltitude,
   };
 }

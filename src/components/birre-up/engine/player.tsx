@@ -8,7 +8,7 @@ import { Vector3, type Group } from "three";
 
 import { playBirreUpFall, playBirreUpJump, playBirreUpLand } from "@/lib/birre-up/audio";
 import { BIRRE_UP_WORLD } from "@/lib/birre-up/config";
-import type { BirreUpInput } from "@/lib/birre-up/types";
+import type { BirreUpCheckpoint, BirreUpInput } from "@/lib/birre-up/types";
 import type { EngineRuntime } from "./runtime";
 
 const UP = new Vector3(0, 1, 0);
@@ -16,9 +16,11 @@ const UP = new Vector3(0, 1, 0);
 export function Player({
   inputRef,
   runtime,
+  checkpoints,
 }: {
   inputRef: RefObject<BirreUpInput>;
   runtime: EngineRuntime;
+  checkpoints: BirreUpCheckpoint[];
 }) {
   const bodyRef = useRef<RapierRigidBody>(null);
   const visual = useRef<Group>(null);
@@ -93,11 +95,20 @@ export function Player({
       }
     }
 
-    if (position.y < BIRRE_UP_WORLD.spawn[1] - BIRRE_UP_WORLD.respawnFallDistance) {
-      body.setTranslation(
-        { x: BIRRE_UP_WORLD.spawn[0], y: BIRRE_UP_WORLD.spawn[1], z: BIRRE_UP_WORLD.spawn[2] },
-        true,
+    const hitHazard = runtimeRef.current.hazards.some((hazard) => {
+      const dx = Math.abs(position.x - hazard.position.x);
+      const dy = Math.abs(position.y - hazard.position.y);
+      const dz = Math.abs(position.z - hazard.position.z);
+      return (
+        dx < hazard.size[0] / 2 + BIRRE_UP_WORLD.playerRadius &&
+        dy < hazard.size[1] / 2 + BIRRE_UP_WORLD.playerHalfHeight &&
+        dz < hazard.size[2] / 2 + BIRRE_UP_WORLD.playerRadius
       );
+    });
+
+    if (hitHazard || position.y < runtimeRef.current.checkpoint[1] - BIRRE_UP_WORLD.respawnFallDistance) {
+      const checkpoint = runtimeRef.current.checkpoint;
+      body.setTranslation({ x: checkpoint[0], y: checkpoint[1], z: checkpoint[2] }, true);
       body.setLinvel({ x: 0, y: 0, z: 0 }, true);
       runtimeRef.current.falls += 1;
       runtimeRef.current.grounded = false;
@@ -106,13 +117,16 @@ export function Player({
       return;
     }
 
-    runtimeRef.current.maxAltitude = Math.max(
-      runtimeRef.current.maxAltitude,
-      Math.min(
-        Math.max(0, position.y - BIRRE_UP_WORLD.baseTopY),
-        BIRRE_UP_WORLD.maxRunAltitude,
-      ),
+    const altitude = Math.min(
+      Math.max(0, position.y - BIRRE_UP_WORLD.baseTopY),
+      BIRRE_UP_WORLD.maxRunAltitude,
     );
+    runtimeRef.current.maxAltitude = Math.max(runtimeRef.current.maxAltitude, altitude);
+    const nextCheckpoint = checkpoints[runtimeRef.current.checkpointIndex];
+    if (nextCheckpoint && altitude >= nextCheckpoint.altitude) {
+      runtimeRef.current.checkpoint = [...nextCheckpoint.position];
+      runtimeRef.current.checkpointIndex += 1;
+    }
 
     if (visual.current) {
       // The RigidBody group is already driven by physics; only the local lean
@@ -139,6 +153,7 @@ export function Player({
   return (
     <RigidBody
       ref={bodyRef}
+      name="player"
       colliders={false}
       position={BIRRE_UP_WORLD.spawn}
       enabledRotations={[false, false, false]}
