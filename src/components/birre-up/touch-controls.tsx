@@ -68,7 +68,7 @@ export function TouchControls({ inputRef }: { inputRef: RefObject<BirreUpInput> 
           onPointerCancel={() => { inputRef.current.sprint = false; }}
           onPointerLeave={() => { inputRef.current.sprint = false; }}
         >
-          ⏩
+          ⚡
         </button>
         <button
           type="button"

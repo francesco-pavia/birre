@@ -12,7 +12,7 @@
 ## What is implemented now
 
 - A real-time 3D scene rendered with React Three Fiber and Rapier physics: low-poly procedural rooftops, a spiral climb, parapets, decorative buildings, a floating beer-stein summit marker, and floating salsicce.
-- Character controller with WASD, sprint, air control, jump, grounded raycast, collision, falling and respawn at the start. Hold-to-move and jump/sprint on desktop; a virtual joystick and action buttons on touch devices.
+- Character controller with WASD, sprint, air control, jump, grounded raycast, collision, falling and respawn at the start. Hold-to-move and jump/sprint on desktop; a virtual joystick and action buttons on touch devices (sprint uses ⚡). The player is a low-poly **walking beer stein** with a foam head that squashes on landing, swinging legs and a handle-arm, chosen from three concept models rendered in the real engine.
 - Third-person orbit camera with pointer drag, wheel zoom, smooth following and a geometry clip guard. Adaptive render quality (DPR, shadows, antialias) based on input device and hardware hints.
 - HUD with current/max altitude, timer, salsicce, falls, zone progress and completion feedback; pause menu; results screen; local personal record in versioned `localStorage`; small synthesized Web Audio cues with a mute toggle.
 - Italian copy throughout, use of existing design tokens, `FormatMotif` motif `birre_up`, a launch card on `/play/partite` and a dedicated route at `/play/birre-up`.

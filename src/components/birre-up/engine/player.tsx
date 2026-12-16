@@ -25,6 +25,10 @@ export function Player({
   const forward = useRef(new Vector3());
   const right = useRef(new Vector3());
   const direction = useRef(new Vector3());
+  const foam = useRef<Group>(null);
+  const leftLeg = useRef<Group>(null);
+  const rightLeg = useRef<Group>(null);
+  const foamPulse = useRef(0);
   const { world, rapier } = useRapier();
   const runtimeRef = useRef(runtime);
 
@@ -68,7 +72,14 @@ export function Player({
     const hit = world.castRay(ray, 0.45, true, undefined, undefined, undefined, body);
     runtimeRef.current.wasGrounded = runtimeRef.current.grounded;
     runtimeRef.current.grounded = hit !== null && velocity.y <= 0.6;
-    if (runtimeRef.current.grounded && !runtimeRef.current.wasGrounded && runtimeRef.current.elapsedMs > 250) playBirreUpLand();
+    if (
+      runtimeRef.current.grounded &&
+      !runtimeRef.current.wasGrounded &&
+      runtimeRef.current.elapsedMs > 250
+    ) {
+      playBirreUpLand();
+      foamPulse.current = 1;
+    }
 
     if (input.jumpQueued) {
       input.jumpQueued = false;
@@ -106,6 +117,17 @@ export function Player({
       visual.current.rotation.x +=
         (direction.current.z * 0.1 - visual.current.rotation.x) * lean;
     }
+
+    foamPulse.current = Math.max(0, foamPulse.current - delta * 3);
+    if (foam.current) {
+      const pulse = foamPulse.current;
+      foam.current.scale.set(1 - pulse * 0.07, 1 + pulse * 0.3, 1 - pulse * 0.07);
+    }
+    const cadence = Math.min(1, Math.hypot(velocity.x, velocity.z) / 7);
+    const swing = Math.sin(runtimeRef.current.elapsedMs * 0.014) * cadence * 0.55;
+    const tuck = runtimeRef.current.grounded ? 0 : 0.25;
+    if (leftLeg.current) leftLeg.current.rotation.x = swing + tuck;
+    if (rightLeg.current) rightLeg.current.rotation.x = -swing + tuck;
   });
 
   return (
@@ -121,30 +143,57 @@ export function Player({
     >
       <CapsuleCollider args={[BIRRE_UP_WORLD.playerHalfHeight, BIRRE_UP_WORLD.playerRadius]} />
       <group ref={visual}>
-        <mesh castShadow position={[0, -0.16, 0]}>
-          <capsuleGeometry args={[0.34, 0.62, 4, 8]} />
-          <meshStandardMaterial color="#b97a12" flatShading roughness={0.75} />
+        {/* Walking beer stein: the collider stays a capsule, the character is low-poly. */}
+        <mesh castShadow position={[0, -0.08, 0]}>
+          <cylinderGeometry args={[0.36, 0.32, 0.95, 12]} />
+          <meshStandardMaterial color="#f3dfa9" flatShading roughness={0.7} />
         </mesh>
-        <mesh castShadow position={[0, 0.55, 0]}>
-          <sphereGeometry args={[0.33, 10, 7]} />
+        <mesh position={[0, -0.55, 0]}>
+          <cylinderGeometry args={[0.34, 0.34, 0.12, 12]} />
+          <meshStandardMaterial color="#b97a12" flatShading />
+        </mesh>
+        <mesh position={[0.52, 0, 0]} rotation={[0, Math.PI / 2, 0]} castShadow>
+          <torusGeometry args={[0.28, 0.08, 6, 12]} />
           <meshStandardMaterial color="#f3dfa9" flatShading />
         </mesh>
-        <mesh position={[0, 0.68, 0.29]}>
-          <boxGeometry args={[0.34, 0.1, 0.08]} />
-          <meshStandardMaterial color="#33261c" />
+        <group ref={foam} position={[0, 0.48, 0]}>
+          <mesh castShadow>
+            <sphereGeometry args={[0.42, 10, 7]} />
+            <meshStandardMaterial color="#fffaf0" flatShading />
+          </mesh>
+          <mesh position={[-0.26, -0.06, 0.27]}>
+            <sphereGeometry args={[0.22, 8, 6]} />
+            <meshStandardMaterial color="#fffaf0" flatShading />
+          </mesh>
+          <mesh position={[0.26, -0.06, 0.27]}>
+            <sphereGeometry args={[0.22, 8, 6]} />
+            <meshStandardMaterial color="#fffaf0" flatShading />
+          </mesh>
+        </group>
+        <mesh position={[-0.13, 0.12, 0.35]}>
+          <sphereGeometry args={[0.045, 8, 6]} />
+          <meshBasicMaterial color="#33261c" />
         </mesh>
-        <mesh castShadow position={[0.36, 0.1, 0.16]} rotation={[0, 0, -0.25]}>
-          <cylinderGeometry args={[0.14, 0.12, 0.35, 8]} />
-          <meshStandardMaterial color="#f3dfa9" flatShading transparent opacity={0.9} />
+        <mesh position={[0.13, 0.12, 0.35]}>
+          <sphereGeometry args={[0.045, 8, 6]} />
+          <meshBasicMaterial color="#33261c" />
         </mesh>
-        <mesh position={[0.36, 0.3, 0.16]}>
-          <sphereGeometry args={[0.14, 8, 6]} />
-          <meshStandardMaterial color="#fffaf0" flatShading />
+        <mesh position={[0, -0.08, 0.36]}>
+          <boxGeometry args={[0.16, 0.04, 0.03]} />
+          <meshBasicMaterial color="#33261c" />
         </mesh>
-        <mesh position={[0, -0.62, -0.18]}>
-          <boxGeometry args={[0.4, 0.28, 0.24]} />
-          <meshStandardMaterial color="#a83e2c" flatShading />
-        </mesh>
+        <group ref={leftLeg} position={[-0.16, -0.55, 0]}>
+          <mesh position={[0, -0.1, 0]} castShadow>
+            <capsuleGeometry args={[0.075, 0.2, 3, 6]} />
+            <meshStandardMaterial color="#b97a12" flatShading />
+          </mesh>
+        </group>
+        <group ref={rightLeg} position={[0.16, -0.55, 0]}>
+          <mesh position={[0, -0.1, 0]} castShadow>
+            <capsuleGeometry args={[0.075, 0.2, 3, 6]} />
+            <meshStandardMaterial color="#b97a12" flatShading />
+          </mesh>
+        </group>
       </group>
     </RigidBody>
   );
