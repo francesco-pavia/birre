@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { FormatMotif } from "@/components/format-motif";
@@ -31,14 +30,6 @@ export function BirreUpHome() {
             Scala i tetti, salta da un cornicione all’altro e arriva più in alto che puoi.
             Più sali, più i salti si fanno interessanti.
           </p>
-          <div className="bu-hero-actions">
-            <button type="button" className="button" onClick={() => setPlaying(true)}>
-              Inizia a scalare
-            </button>
-            <Link className="button outline" href="/play/partite">
-              Torna alle partite
-            </Link>
-          </div>
         </div>
         <div className="bu-hero-art" aria-hidden="true">
           <FormatMotif kind="birre_up" />
