@@ -15,13 +15,11 @@ export function BirreUpHud({
   muted,
   onPause,
   onToggleMute,
-  onFullscreen,
 }: {
   snapshot: BirreUpSnapshot;
   muted: boolean;
   onPause: () => void;
   onToggleMute: () => void;
-  onFullscreen: () => void;
 }) {
   const progress = Math.min(
     100,
@@ -53,9 +51,6 @@ export function BirreUpHud({
           </span>
           <button type="button" className="bu-icon-button" onClick={onToggleMute} aria-label={muted ? "Attiva audio" : "Disattiva audio"}>
             {muted ? "🔇" : "🔊"}
-          </button>
-          <button type="button" className="bu-icon-button" onClick={onFullscreen} aria-label="Schermo intero">
-            ⛶
           </button>
           <button type="button" className="bu-icon-button" onClick={onPause} aria-label="Metti in pausa">
             ❚❚

@@ -38,7 +38,6 @@ function clamp(value: number, min: number, max: number): number {
 
 export function BirreUpGame({ onExit }: { onExit: () => void }) {
   const router = useRouter();
-  const container = useRef<HTMLDivElement>(null);
   const inputRef = useRef(createBirreUpInput());
   const snapshotRef = useRef(INITIAL_SNAPSHOT);
   const drag = useRef<{ pointer: number; x: number; y: number } | null>(null);
@@ -198,16 +197,9 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     inputRef.current.zoomDelta += Math.sign(event.deltaY) * 0.7;
   }
 
-  function toggleFullscreen() {
-    if (!container.current) return;
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    else void container.current.requestFullscreen?.().catch(() => undefined);
-  }
-
   return (
     <div
       className="bu-overlay"
-      ref={container}
       onPointerDown={startDrag}
       onPointerMove={moveDrag}
       onPointerUp={stopDrag}
@@ -239,7 +231,6 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
             muted={muted}
             onPause={togglePause}
             onToggleMute={() => setMuted((current) => !current)}
-            onFullscreen={toggleFullscreen}
           />
           <TouchControls inputRef={inputRef} />
           <p className="bu-desktop-hint">WASD per muoverti · Spazio per saltare · Shift per correre · trascina per orbitare</p>
