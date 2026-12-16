@@ -1271,9 +1271,9 @@ body{color:var(--ink)}
 .bu-icon-button{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:rgba(255,250,240,.93);color:var(--ink);font-size:14px;cursor:pointer}
 .bu-zone-name{font:800 9px var(--mono);letter-spacing:1.4px;color:var(--gold-deep)}
 .bu-zone-done{font:800 10px var(--display);color:var(--gold-deep)}
-.bu-touch{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px;pointer-events:none}
-.bu-joystick{pointer-events:auto;display:grid;place-items:center;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,250,240,.65);background:rgba(51,38,28,.25);touch-action:none}
-.bu-joystick-knob{width:48px;height:48px;border-radius:50%;border:2px solid var(--gold);background:rgba(255,250,240,.92);box-shadow:var(--shadow)}
+.bu-touch{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;padding:0 12px;pointer-events:none}
+.bu-joystick{pointer-events:auto;display:grid;place-items:center;width:clamp(118px,40vw,168px);height:clamp(118px,40vw,168px);border-radius:50%;border:2px solid rgba(255,250,240,.65);background:rgba(51,38,28,.25);touch-action:none}
+.bu-joystick-knob{width:clamp(52px,16vw,68px);height:clamp(52px,16vw,68px);border-radius:50%;border:2px solid var(--gold);background:rgba(255,250,240,.92);box-shadow:var(--shadow)}
 .bu-touch-buttons{display:flex;align-items:flex-end;gap:12px;pointer-events:auto}
 .bu-touch-button{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);background:rgba(255,250,240,.92);color:var(--ink);font:800 22px var(--display);touch-action:none;cursor:pointer}
 .bu-jump{width:76px;height:76px;background:var(--gold);color:var(--button-ink)}
