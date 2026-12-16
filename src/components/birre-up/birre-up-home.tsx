@@ -101,14 +101,6 @@ export function BirreUpHome() {
           arrivano con l’integrazione del Solo.
         </p>
       </section>
-
-      <section className="bu-controls">
-        <h2>Controlli</h2>
-        <div className="bu-controls-grid">
-          <div><strong>Desktop</strong><span>WASD per muoverti, Spazio per saltare, Shift per correre. Trascina per orbitare, rotella per lo zoom.</span></div>
-          <div><strong>Telefono</strong><span>Leva a sinistra per muoverti, pulsanti a destra per salto e corsa. Trascina lo schermo per orbitare.</span></div>
-        </div>
-      </section>
     </div>
   );
 }

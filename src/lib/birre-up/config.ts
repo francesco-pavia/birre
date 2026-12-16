@@ -15,6 +15,8 @@ export const BIRRE_UP_WORLD = {
   airControl: 0.45,
   respawnFallDistance: 13,
   zoneTopAltitude: 60,
+  // Highest altitude that counts for a run: a little above the summit platform.
+  maxRunAltitude: 74,
 } as const;
 
 export const BIRRE_UP_LEVEL = {

@@ -59,7 +59,10 @@ export function Player({
     body.setLinvel(
       {
         x: velocity.x + (direction.current.x * speed - velocity.x) * blend,
-        y: velocity.y,
+        // A bounce can never launch the player higher than a normal jump.
+        // This keeps the energetic 1.15 restitution but prevents stacking
+        // bounces into an infinite climb.
+        y: Math.min(velocity.y, BIRRE_UP_WORLD.jumpVelocity),
         z: velocity.z + (direction.current.z * speed - velocity.z) * blend,
       },
       true,
@@ -105,7 +108,10 @@ export function Player({
 
     runtimeRef.current.maxAltitude = Math.max(
       runtimeRef.current.maxAltitude,
-      Math.max(0, position.y - BIRRE_UP_WORLD.baseTopY),
+      Math.min(
+        Math.max(0, position.y - BIRRE_UP_WORLD.baseTopY),
+        BIRRE_UP_WORLD.maxRunAltitude,
+      ),
     );
 
     if (visual.current) {

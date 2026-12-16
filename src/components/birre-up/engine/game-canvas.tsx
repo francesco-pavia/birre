@@ -34,7 +34,13 @@ function SnapshotLoop({
     const state = runtimeRef.current;
     const y = state.body?.translation().y;
     onSnapshot({
-      altitude: y === undefined ? 0 : Math.max(0, y - BIRRE_UP_WORLD.baseTopY),
+      altitude:
+        y === undefined
+          ? 0
+          : Math.min(
+              Math.max(0, y - BIRRE_UP_WORLD.baseTopY),
+              BIRRE_UP_WORLD.maxRunAltitude,
+            ),
       maxAltitude: state.maxAltitude,
       elapsedMs: state.elapsedMs,
       salsicce: state.salsicce,
