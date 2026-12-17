@@ -228,6 +228,117 @@ function DecorMesh({ spec }: { spec: BirreUpDecor }) {
       </group>
     );
   }
+  if (spec.shape === "shack") {
+    return (
+      <RigidBody type="fixed" colliders={false} position={spec.position}>
+        <CuboidCollider args={[spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2]} friction={0.9} />
+        <mesh castShadow={false} receiveShadow userData={{ birreUpPlatform: true }}>
+          <boxGeometry args={spec.size} />
+          <meshStandardMaterial color={spec.color} flatShading roughness={1} />
+        </mesh>
+        <mesh position={[0, spec.size[1] / 2 + 0.25, 0]} rotation={[0, 0, 0.12]} castShadow>
+          <boxGeometry args={[spec.size[0] * 1.1, 0.18, spec.size[2] * 1.15]} />
+          <meshStandardMaterial color="#6d5b49" flatShading metalness={0.3} roughness={0.8} />
+        </mesh>
+        <mesh position={[0, -0.25, spec.size[2] / 2 + 0.02]}>
+          <boxGeometry args={[0.55, 1.1, 0.06]} />
+          <meshStandardMaterial color="#33261c" />
+        </mesh>
+        <mesh position={[spec.size[0] * 0.28, 0.2, spec.size[2] / 2 + 0.02]}>
+          <boxGeometry args={[0.5, 0.5, 0.06]} />
+          <meshStandardMaterial color="#bcd3d8" emissive="#f3dfa9" emissiveIntensity={0.2} />
+        </mesh>
+      </RigidBody>
+    );
+  }
+  if (spec.shape === "ruin") {
+    return (
+      <RigidBody type="fixed" colliders={false} position={spec.position}>
+        <CuboidCollider args={[spec.size[0] / 2, spec.size[1] / 4, spec.size[2] / 2]} friction={0.9} />
+        <mesh castShadow={false} receiveShadow userData={{ birreUpPlatform: true }}>
+          <boxGeometry args={[spec.size[0], spec.size[1] / 2, spec.size[2]]} />
+          <meshStandardMaterial color={spec.color} flatShading roughness={1} />
+        </mesh>
+        <mesh position={[-spec.size[0] * 0.3, spec.size[1] * 0.42, 0]} castShadow userData={{ birreUpPlatform: true }}>
+          <boxGeometry args={[spec.size[0] * 0.32, spec.size[1] * 0.6, spec.size[2]]} />
+          <meshStandardMaterial color="#a8977f" flatShading />
+        </mesh>
+        <mesh position={[spec.size[0] * 0.32, spec.size[1] * 0.3, 0]} castShadow userData={{ birreUpPlatform: true }}>
+          <boxGeometry args={[spec.size[0] * 0.24, spec.size[1] * 0.42, spec.size[2]]} />
+          <meshStandardMaterial color="#7d6b55" flatShading />
+        </mesh>
+      </RigidBody>
+    );
+  }
+  if (spec.shape === "fence") {
+    return (
+      <group position={spec.position}>
+        {[-1, 0, 1].map((x) => (
+          <mesh key={x} position={[(x * spec.size[0]) / 2, 0, 0]}>
+            <boxGeometry args={[0.14, spec.size[1], 0.14]} />
+            <meshStandardMaterial color={spec.color} flatShading />
+          </mesh>
+        ))}
+        {[-0.25, 0.25].map((y) => (
+          <mesh key={y} position={[0, y * spec.size[1], 0]}>
+            <boxGeometry args={[spec.size[0], 0.1, 0.1]} />
+            <meshStandardMaterial color={spec.color} flatShading />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  if (spec.shape === "barrel") {
+    return (
+      <group position={spec.position}>
+        <mesh castShadow>
+          <cylinderGeometry args={[spec.size[0] / 2, spec.size[0] / 2, spec.size[1], 10]} />
+          <meshStandardMaterial color={spec.color} flatShading metalness={0.25} roughness={0.8} />
+        </mesh>
+        {[-0.3, 0.3].map((y) => (
+          <mesh key={y} position={[0, y * spec.size[1], 0]}>
+            <cylinderGeometry args={[spec.size[0] / 2 + 0.03, spec.size[0] / 2 + 0.03, 0.12, 10]} />
+            <meshStandardMaterial color="#33261c" flatShading />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  if (spec.shape === "hay") {
+    return (
+      <group position={spec.position} rotation={[0, 0, Math.PI / 2]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[spec.size[1] / 2, spec.size[1] / 2, spec.size[0], 10]} />
+          <meshStandardMaterial color={spec.color} flatShading roughness={1} />
+        </mesh>
+        {[-0.3, 0.3].map((x) => (
+          <mesh key={x} position={[x * spec.size[0], 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <torusGeometry args={[spec.size[1] / 2, 0.04, 5, 10]} />
+            <meshStandardMaterial color="#6d5b49" />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  if (spec.shape === "tank") {
+    return (
+      <RigidBody type="fixed" colliders={false} position={spec.position}>
+        <CylinderCollider args={[spec.size[1] / 2, spec.size[0] / 2]} />
+        <mesh castShadow userData={{ birreUpPlatform: true }}>
+          <cylinderGeometry args={[spec.size[0] / 2, spec.size[0] / 2, spec.size[1], 10]} />
+          <meshStandardMaterial color={spec.color} flatShading metalness={0.3} roughness={0.7} />
+        </mesh>
+        {[-0.4, 0.4].map((x) =>
+          [-0.4, 0.4].map((z) => (
+            <mesh key={`${x}-${z}`} position={[x * spec.size[0], -spec.size[1] * 0.7, z * spec.size[2]]}>
+              <boxGeometry args={[0.12, spec.size[1] * 0.6, 0.12]} />
+              <meshStandardMaterial color="#33261c" flatShading />
+            </mesh>
+          )),
+        )}
+      </RigidBody>
+    );
+  }
   if (!spec.solid) {
     return (
       <mesh position={spec.position} castShadow={false} receiveShadow>
@@ -418,7 +529,7 @@ export function LevelMesh({ level, runtime }: { level: BirreUpLevel; runtime: En
       <ZurichStation startAltitude={hbStart} />
       <mesh position={[0, -14, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[180, 180]} />
-        <meshStandardMaterial color="#6f8a72" roughness={1} />
+        <meshStandardMaterial color="#8a7a5e" roughness={1} />
       </mesh>
       {level.decor.map((spec) => (
         <DecorMesh key={spec.id} spec={spec} />

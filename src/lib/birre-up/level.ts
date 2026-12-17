@@ -22,7 +22,7 @@ function makeRandom(seed: number): () => number {
   };
 }
 
-const BUILDING_COLORS = ["#c9b391", "#d8c3a5", "#b9a58f", "#e6d7bd"];
+const SHACK_COLORS = ["#a8977f", "#8f7c63", "#b3a184", "#7d6b55"];
 
 interface ZoneResult {
   platforms: BirreUpPlatform[];
@@ -33,7 +33,7 @@ interface ZoneResult {
   topAltitude: number;
 }
 
-/** GLATTBRONX: the original spiral of rooftops, moving walkways and bouncy tarps. */
+/** GLATTBRONX: a poor, half-ruined rural outskirts climbing toward the city. */
 function buildGlattbronx(random: () => number): ZoneResult {
   const platforms: BirreUpPlatform[] = [];
   const collectibles: BirreUpCollectible[] = [];
@@ -81,10 +81,10 @@ function buildGlattbronx(random: () => number): ZoneResult {
         kind === "bouncy"
           ? "#a83e2c"
           : kind === "moving"
-            ? "#3f6b46"
+            ? "#8a7a5e"
             : index % 3 === 0
               ? "#b97a12"
-              : "#efe4cf",
+              : "#cbb593",
       motion,
     });
 
@@ -105,9 +105,58 @@ function buildGlattbronx(random: () => number): ZoneResult {
           position[2] + Math.sin(angle) * 0.7,
         ],
         size: [size[0] * 0.8, 2.2, size[2] * 0.8],
-        color: BUILDING_COLORS[index % BUILDING_COLORS.length]!,
+        color: SHACK_COLORS[index % SHACK_COLORS.length]!,
         solid: true,
-        shape: "building",
+        shape: "shack",
+      });
+    }
+
+    // Rural outskirts clutter: broken walls, fences, barrels, hay and water tanks.
+    if (index > 0 && index % 6 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_ZONE.id}-ruin-${index}`,
+        position: [position[0] - Math.cos(angle) * 2.4, position[1] - 0.9, position[2] - Math.sin(angle) * 2.4],
+        size: [2.4, 2.4, 0.7],
+        color: "#8f7c63",
+        solid: true,
+        shape: "ruin",
+      });
+    }
+    if (index > 0 && index % 5 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_ZONE.id}-fence-${index}`,
+        position: [position[0] + Math.cos(angle) * 2.6, position[1] - 0.2, position[2] + Math.sin(angle) * 2.6],
+        size: [3.2, 1.2, 0.3],
+        color: "#7d6b55",
+        shape: "fence",
+      });
+    }
+    if (index > 0 && index % 4 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_ZONE.id}-barrel-${index}`,
+        position: [position[0] - Math.cos(angle) * 1.8, position[1] + 0.1, position[2] + Math.sin(angle) * 1.8],
+        size: [0.7, 1.1, 0.7],
+        color: "#a83e2c",
+        shape: "barrel",
+      });
+    }
+    if (index > 0 && index % 9 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_ZONE.id}-tank-${index}`,
+        position: [position[0] + Math.cos(angle) * 2.2, position[1] + 0.9, position[2] - Math.sin(angle) * 2.2],
+        size: [1.3, 1.8, 1.3],
+        color: "#6d5b49",
+        solid: true,
+        shape: "tank",
+      });
+    }
+    if (index > 0 && index % 8 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_ZONE.id}-hay-${index}`,
+        position: [position[0] - Math.cos(angle) * 2.1, position[1] + 0.1, position[2] - Math.sin(angle) * 2.1],
+        size: [1.4, 1, 1.1],
+        color: "#b97a12",
+        shape: "hay",
       });
     }
 

@@ -57,7 +57,8 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
   const [supported, setSupported] = useState<boolean | null>(null);
   const [previousBest, setPreviousBest] = useState(0);
   const [zoneBanner, setZoneBanner] = useState<string | null>(null);
-  const lastZone = useRef(INITIAL_SNAPSHOT.zoneName);
+  // Start empty so the first snapshot (GLATTBRONX) plays the entry fade too.
+  const lastZone = useRef("");
 
   const quality = useMemo<"low" | "high">(() => {
     if (typeof window === "undefined") return "low";
@@ -180,7 +181,7 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     ended.current = false;
     setResult(null);
     setZoneBanner(null);
-    lastZone.current = INITIAL_SNAPSHOT.zoneName;
+    lastZone.current = "";
     Object.assign(inputRef.current, createBirreUpInput());
     setPreviousBest(loadBirreUpRecord().bestAltitude);
     setSnapshot(INITIAL_SNAPSHOT);

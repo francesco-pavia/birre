@@ -36,7 +36,20 @@ export interface BirreUpDecor {
   size: [number, number, number];
   color: string;
   solid?: boolean;
-  shape?: "box" | "building" | "wall" | "clock" | "board" | "track" | "sign";
+  shape?:
+    | "box"
+    | "building"
+    | "shack"
+    | "ruin"
+    | "fence"
+    | "barrel"
+    | "hay"
+    | "tank"
+    | "wall"
+    | "clock"
+    | "board"
+    | "track"
+    | "sign";
 }
 
 export interface BirreUpHazard {
