@@ -1,13 +1,14 @@
 # Birre Up! — implementation record
 
-**Status:** Phase 3 world complete (17 December 2026). The Solo prototype now spans all five continuous zones — GLATTBRONX, ZÜRICH HB, LETTEN, OKTOBERFEST and PARADISO — with checkpoints, zone-specific hazards and atmosphere. Power-ups, Race mode, shared records, leaderboard and rewards still need implementation.
+**Status:** Phase 3 world complete (17 December 2026). The Solo prototype now spans all five continuous zones — GLATTBRONX, ZÜRICH HB, LETTEN, OKTOBERFEST and PARADISO — with checkpoints, zone-specific hazards and atmosphere. There are no power-ups by decision. Race mode, shared records, leaderboard, rewards and final audio integration still need implementation.
 
 ## Product decisions (product owner, 15 December 2026)
 
 1. **Salsicce:** collected 🌭 are a private in-run score. Only a **race winner** converts them to Birre, at a server-defined rate (proposed `10 🌭 = 1 🍺`, integer floor), inside the daily Birre cap. No global Salsicce wallet is introduced.
 2. **Race lobby:** dedicated rooms with a short join code, player list, ready toggles, host start and countdown. The existing `special_games` invite flow is not reused for joining.
 3. **Reward caps (approved):** Solo `+5 🍺` per zone completed per 24 h (max `25/day`), `+10 🍺` for a new personal record (max `1/day`); Race `+15/+10/+5/+2 🍺` by placement, max `2` rewarded races and `30 🍺/day`. Minimum run duration, altitude-vs-time bounds, per-run idempotency and administrator void apply. All amounts are enforced in trusted server code; the client never submits an amount.
-4. **Prototype scope:** Solo mode, procedurally generated zones, desktop and mobile controls. Phase 2 shipped one zone and three platform types; Phase 3 adds ZÜRICH HB, checkpoints and hazards.
+4. **Prototype scope:** Solo mode, procedurally generated zones, desktop and mobile controls. Phase 2 shipped one zone and three platform types; Phase 3 completed all five zones with checkpoints and hazards.
+5. **No power-ups (17 December 2026):** Birre Up! does not include temporary speed boosts, higher jumps, fall protection or movement assistance. The challenge stays purely skill-based.
 
 ## What is implemented now
 
@@ -47,9 +48,8 @@ The canvas is loaded with a client-only `next/dynamic` import (`ssr: false`) so 
 
 - Server-authoritative run results, reward RPCs, shared personal records and leaderboard (Phase 4).
 - Race rooms, join codes, ready state, countdown, Realtime position broadcast, disconnection handling and race rewards (Phase 5).
-- Additional zones, platform types, obstacles, power-ups and checkpoints (Phase 3).
 - Existing economy integration, recurring reward limits and admin void for this game.
-- Real-device battery/FPS testing and audio integration with the global settings.
+- Real-device battery/FPS testing and audio integration with the global sound settings (see "audio polish").
 
 ## Known limitations
 
