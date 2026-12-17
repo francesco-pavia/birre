@@ -56,6 +56,8 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
   const [muted, setMuted] = useState(false);
   const [supported, setSupported] = useState<boolean | null>(null);
   const [previousBest, setPreviousBest] = useState(0);
+  const [zoneBanner, setZoneBanner] = useState<string | null>(null);
+  const lastZone = useRef(INITIAL_SNAPSHOT.zoneName);
 
   const quality = useMemo<"low" | "high">(() => {
     if (typeof window === "undefined") return "low";
@@ -152,6 +154,19 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     setSnapshot(next);
   }, []);
 
+  useEffect(() => {
+    if (snapshot.zoneName !== lastZone.current) {
+      lastZone.current = snapshot.zoneName;
+      setZoneBanner(snapshot.zoneName);
+    }
+  }, [snapshot.zoneName]);
+
+  useEffect(() => {
+    if (!zoneBanner) return;
+    const timer = window.setTimeout(() => setZoneBanner(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [zoneBanner]);
+
   function endRun() {
     if (ended.current) return;
     ended.current = true;
@@ -164,6 +179,8 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
   function restart() {
     ended.current = false;
     setResult(null);
+    setZoneBanner(null);
+    lastZone.current = INITIAL_SNAPSHOT.zoneName;
     Object.assign(inputRef.current, createBirreUpInput());
     setPreviousBest(loadBirreUpRecord().bestAltitude);
     setSnapshot(INITIAL_SNAPSHOT);
@@ -237,6 +254,13 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
           <TouchControls inputRef={inputRef} />
           <p className="bu-desktop-hint">WASD per muoverti · Spazio per saltare · Shift per correre · trascina per orbitare</p>
         </>
+      ) : null}
+
+      {zoneBanner && phase === "playing" ? (
+        <div className="bu-zone-transition" key={zoneBanner} role="status" aria-live="polite">
+          <span className="eyebrow">NUOVA ZONA</span>
+          <strong>{zoneBanner}</strong>
+        </div>
       ) : null}
 
       {phase === "paused" ? (

@@ -37,16 +37,14 @@ function SnapshotLoop({
     const y = state.body?.translation().y;
     const zone =
       [...zones].reverse().find((item) => state.maxAltitude >= item.startAltitude) ?? zones[0];
-    const zoneProgress = zone
-      ? Math.min(
-          100,
-          Math.round(
-            ((state.maxAltitude - zone.startAltitude) /
-              (zone.endAltitude - zone.startAltitude)) *
-              100,
-          ),
+    const rawProgress = zone
+      ? Math.round(
+          ((state.maxAltitude - zone.startAltitude) /
+            (zone.endAltitude - zone.startAltitude)) *
+            100,
         )
       : 0;
+    const zoneProgress = zone ? Math.min(100, Math.max(1, rawProgress)) : 0;
     state.zoneId = zone?.id ?? "glattbronx";
     state.zoneName = zone?.name ?? "GLATTBRONX";
     onSnapshot({
