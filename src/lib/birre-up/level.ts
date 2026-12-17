@@ -107,6 +107,7 @@ function buildGlattbronx(random: () => number): ZoneResult {
         size: [size[0] * 0.8, 2.2, size[2] * 0.8],
         color: BUILDING_COLORS[index % BUILDING_COLORS.length]!,
         solid: true,
+        shape: "building",
       });
     }
 
@@ -241,17 +242,19 @@ function buildZurichHb(random: () => number, startAltitude: number): ZoneResult 
   decor.push(
     {
       id: "hb-hall-left",
-      position: [-15, startAltitude + 24, 0],
-      size: [1.6, 48, 44],
+      position: [-30, startAltitude + 20, 10],
+      size: [1.2, 40, 24],
       color: "#d8c3a5",
       solid: true,
+      shape: "wall",
     },
     {
       id: "hb-hall-right",
-      position: [15, startAltitude + 24, 0],
-      size: [1.6, 48, 44],
+      position: [30, startAltitude + 20, 10],
+      size: [1.2, 40, 24],
       color: "#d8c3a5",
       solid: true,
+      shape: "wall",
     },
     {
       id: "hb-clock",
@@ -266,6 +269,20 @@ function buildZurichHb(random: () => number, startAltitude: number): ZoneResult 
       size: [7, 2.6, 0.5],
       color: "#33261c",
       shape: "board",
+    },
+    {
+      id: "hb-sign-lower",
+      position: [11, startAltitude + 9, -10],
+      size: [4.4, 1.5, 0.4],
+      color: "#3f6b46",
+      shape: "sign",
+    },
+    {
+      id: "hb-sign-upper",
+      position: [-11, startAltitude + 38, -10],
+      size: [4.4, 1.5, 0.4],
+      color: "#3f6b46",
+      shape: "sign",
     },
   );
 

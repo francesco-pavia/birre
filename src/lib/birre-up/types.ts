@@ -36,7 +36,7 @@ export interface BirreUpDecor {
   size: [number, number, number];
   color: string;
   solid?: boolean;
-  shape?: "box" | "clock" | "board" | "track";
+  shape?: "box" | "building" | "wall" | "clock" | "board" | "track" | "sign";
 }
 
 export interface BirreUpHazard {

@@ -1,7 +1,7 @@
 "use client";
 
 import { CoefficientCombineRule } from "@dimforge/rapier3d-compat";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
   CuboidCollider,
   CylinderCollider,
@@ -10,7 +10,7 @@ import {
   type RapierRigidBody,
 } from "@react-three/rapier";
 import { useRef } from "react";
-import { Quaternion, Vector3, type Mesh } from "three";
+import { Color, Fog, Quaternion, Vector3, type Mesh } from "three";
 
 import type {
   BirreUpDecor,
@@ -131,17 +131,38 @@ function DecorMesh({ spec }: { spec: BirreUpDecor }) {
   if (spec.shape === "clock") {
     return (
       <group position={spec.position}>
-        <mesh castShadow rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[2.3, 2.3, 0.5, 20]} />
+        <mesh castShadow>
+          <cylinderGeometry args={[2.3, 2.3, 0.5, 24]} />
           <meshStandardMaterial color="#fffaf0" flatShading />
         </mesh>
-        <mesh position={[0, 0.7, 0.3]}>
-          <boxGeometry args={[0.16, 1.3, 0.08]} />
+        <mesh position={[0, 0, 0.31]}>
+          <torusGeometry args={[2.25, 0.14, 6, 24]} />
+          <meshStandardMaterial color="#b97a12" flatShading />
+        </mesh>
+        {Array.from({ length: 12 }, (_, tick) => {
+          const angle = (tick / 12) * Math.PI * 2;
+          return (
+            <mesh
+              key={tick}
+              position={[Math.sin(angle) * 1.85, Math.cos(angle) * 1.85, 0.32]}
+              rotation={[0, 0, -angle]}
+            >
+              <boxGeometry args={[0.09, 0.32, 0.06]} />
+              <meshStandardMaterial color="#33261c" />
+            </mesh>
+          );
+        })}
+        <mesh position={[0, 0.7, 0.36]}>
+          <boxGeometry args={[0.15, 1.4, 0.08]} />
           <meshStandardMaterial color="#33261c" />
         </mesh>
-        <mesh position={[0.55, -0.25, 0.3]} rotation={[0, 0, -1]}>
-          <boxGeometry args={[0.14, 1.1, 0.08]} />
+        <mesh position={[0.55, -0.25, 0.36]} rotation={[0, 0, -1]}>
+          <boxGeometry args={[0.13, 1.1, 0.08]} />
           <meshStandardMaterial color="#33261c" />
+        </mesh>
+        <mesh position={[0, 0, 0.38]}>
+          <sphereGeometry args={[0.16, 8, 6]} />
+          <meshStandardMaterial color="#a83e2c" />
         </mesh>
       </group>
     );
@@ -153,12 +174,57 @@ function DecorMesh({ spec }: { spec: BirreUpDecor }) {
           <boxGeometry args={spec.size} />
           <meshStandardMaterial color="#33261c" flatShading />
         </mesh>
+        <mesh position={[0, 0.95, 0.28]}>
+          <boxGeometry args={[spec.size[0] * 0.88, 0.24, 0.05]} />
+          <meshStandardMaterial color="#b97a12" />
+        </mesh>
         {[0, 1, 2].map((row) => (
-          <mesh key={row} position={[0, 0.7 - row * 0.65, 0.3]}>
-            <boxGeometry args={[spec.size[0] * 0.82, 0.16, 0.05]} />
-            <meshStandardMaterial color={row === 0 ? "#b97a12" : "#f3dfa9"} />
+          <mesh key={row} position={[0, 0.45 - row * 0.5, 0.3]}>
+            <boxGeometry args={[spec.size[0] * 0.82, 0.14, 0.05]} />
+            <meshStandardMaterial color={row === 0 ? "#f3dfa9" : "#9fb8c9"} />
           </mesh>
         ))}
+      </group>
+    );
+  }
+  if (spec.shape === "track") {
+    const half = spec.size[0] / 2;
+    return (
+      <group position={spec.position}>
+        <mesh>
+          <boxGeometry args={spec.size} />
+          <meshStandardMaterial color="#6d5b49" flatShading />
+        </mesh>
+        {[-0.55, 0.55].map((offset) => (
+          <mesh key={offset} position={[0, 0.16, offset]}>
+            <boxGeometry args={[spec.size[0], 0.14, 0.12]} />
+            <meshStandardMaterial color="#c9b391" metalness={0.4} roughness={0.6} />
+          </mesh>
+        ))}
+        {Array.from({ length: 11 }, (_, index) => (
+          <mesh key={index} position={[-half + index * (spec.size[0] / 10), 0.08, 0]}>
+            <boxGeometry args={[0.22, 0.12, 1.5]} />
+            <meshStandardMaterial color="#33261c" />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  if (spec.shape === "sign") {
+    return (
+      <group position={spec.position}>
+        <mesh castShadow>
+          <boxGeometry args={spec.size} />
+          <meshStandardMaterial color={spec.color} flatShading />
+        </mesh>
+        <mesh position={[-spec.size[0] * 0.2, 0, 0.24]}>
+          <boxGeometry args={[spec.size[0] * 0.24, 0.18, 0.05]} />
+          <meshStandardMaterial color="#fffaf0" />
+        </mesh>
+        <mesh position={[spec.size[0] * 0.18, 0, 0.24]} rotation={[0, 0, -Math.PI / 4]}>
+          <boxGeometry args={[spec.size[0] * 0.3, 0.16, 0.05]} />
+          <meshStandardMaterial color="#fffaf0" />
+        </mesh>
       </group>
     );
   }
@@ -170,6 +236,33 @@ function DecorMesh({ spec }: { spec: BirreUpDecor }) {
       </mesh>
     );
   }
+  if (spec.shape === "wall") {
+    const inward = spec.position[0] < 0 ? 1 : -1;
+    return (
+      <RigidBody type="fixed" colliders={false} position={spec.position}>
+        <CuboidCollider args={[spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2]} friction={0.9} />
+        <mesh castShadow={false} receiveShadow userData={{ birreUpPlatform: true }}>
+          <boxGeometry args={spec.size} />
+          <meshStandardMaterial color={spec.color} flatShading roughness={1} />
+        </mesh>
+        {[-0.4, -0.15, 0.15, 0.4].map((fraction, index) => (
+          <mesh key={index} position={[inward * (spec.size[0] / 2 + 0.14), 0, fraction * spec.size[2]]}>
+            <boxGeometry args={[0.28, spec.size[1], 0.55]} />
+            <meshStandardMaterial color="#b97a12" flatShading />
+          </mesh>
+        ))}
+        {[-12, 0, 12].map((y) =>
+          [-0.35, 0, 0.35].map((fraction, index) => (
+            <mesh key={`${y}-${index}`} position={[inward * (spec.size[0] / 2 + 0.05), y, fraction * spec.size[2]]}>
+              <boxGeometry args={[0.08, 2.4, 3.2]} />
+              <meshStandardMaterial color="#bcd3d8" emissive="#f3dfa9" emissiveIntensity={0.2} />
+            </mesh>
+          )),
+        )}
+      </RigidBody>
+    );
+  }
+  const windows = spec.shape === "building";
   return (
     <RigidBody type="fixed" colliders={false} position={spec.position}>
       <CuboidCollider args={[spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2]} friction={0.9} />
@@ -177,6 +270,14 @@ function DecorMesh({ spec }: { spec: BirreUpDecor }) {
         <boxGeometry args={spec.size} />
         <meshStandardMaterial color={spec.color} flatShading roughness={1} />
       </mesh>
+      {windows
+        ? [-0.22, 0.22].map((offset) => (
+            <mesh key={offset} position={[offset * spec.size[0], 0.15, spec.size[2] / 2 + 0.02]}>
+              <boxGeometry args={[spec.size[0] * 0.22, 0.6, 0.06]} />
+              <meshStandardMaterial color="#3f6b46" emissive="#b97a12" emissiveIntensity={0.25} />
+            </mesh>
+          ))
+        : null}
     </RigidBody>
   );
 }
@@ -212,12 +313,72 @@ function Train({
         <boxGeometry args={spec.size} />
         <meshStandardMaterial color={spec.color} flatShading roughness={0.7} />
       </mesh>
-      <mesh position={[0, 0.2, spec.size[2] / 2 + 0.02]}>
-        <boxGeometry args={[spec.size[0] * 0.85, 0.45, 0.05]} />
+      {[-1, 1].map((side) =>
+        [-2.4, -0.8, 0.8, 2.4].map((x) => (
+          <mesh key={`${side}-${x}`} position={[x, 0.25, side * (spec.size[2] / 2 + 0.02)]}>
+            <boxGeometry args={[0.95, 0.55, 0.06]} />
+            <meshStandardMaterial color="#bcd3d8" emissive="#f3dfa9" emissiveIntensity={0.3} />
+          </mesh>
+        )),
+      )}
+      <mesh position={[0, 0.2, spec.size[2] / 2 + 0.03]}>
+        <boxGeometry args={[spec.size[0] * 0.85, 0.18, 0.05]} />
         <meshStandardMaterial color="#f3dfa9" />
       </mesh>
     </RigidBody>
   );
+}
+
+/** Arched station hall, roof beams and platform canopies for Zürich HB. */
+function ZurichStation({ startAltitude }: { startAltitude: number }) {
+  return (
+    <group>
+      {[0, 9, 18, 27, 36].map((z) => (
+        <mesh key={`arch-${z}`} position={[0, startAltitude + 3, z]} castShadow>
+          <torusGeometry args={[13, 0.28, 6, 26, Math.PI]} />
+          <meshStandardMaterial color="#d8c3a5" flatShading />
+        </mesh>
+      ))}
+      {[-11, 11].map((x) => (
+        <mesh key={`beam-${x}`} position={[x, startAltitude + 16, 18]} castShadow>
+          <boxGeometry args={[0.5, 0.5, 44]} />
+          <meshStandardMaterial color="#b97a12" flatShading />
+        </mesh>
+      ))}
+      {[8, 20, 32, 44].map((offset, index) => (
+        <group key={`canopy-${index}`} position={[0, startAltitude + offset, 2]}>
+          <mesh castShadow>
+            <boxGeometry args={[14, 0.35, 5]} />
+            <meshStandardMaterial color="#efe4cf" flatShading />
+          </mesh>
+          {[-5, 5].map((x) => (
+            <mesh key={x} position={[x, -1.6, 0]}>
+              <capsuleGeometry args={[0.12, 3, 3, 6]} />
+              <meshStandardMaterial color="#33261c" flatShading />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Shifts sky and fog subtly as the player enters a different zone. */
+function Atmosphere({ runtime }: { runtime: EngineRuntime }) {
+  const { scene } = useThree();
+  const runtimeRef = useRef(runtime);
+  const colors = useRef({
+    glattbronx: new Color("#a8c6d4"),
+    zurich_hb: new Color("#c7d6da"),
+  });
+
+  useFrame(() => {
+    const target = colors.current[runtimeRef.current.zoneId === "zurich_hb" ? "zurich_hb" : "glattbronx"];
+    if (scene.background instanceof Color) scene.background.lerp(target, 0.02);
+    if (scene.fog instanceof Fog) scene.fog.color.lerp(target, 0.02);
+  });
+
+  return null;
 }
 
 /** A beer-stein landmark marks the top of the current climb. */
@@ -249,8 +410,12 @@ function Summit({ altitude }: { altitude: number }) {
 }
 
 export function LevelMesh({ level, runtime }: { level: BirreUpLevel; runtime: EngineRuntime }) {
+  const hbStart = level.zones.find((zone) => zone.id === "zurich_hb")?.startAltitude ?? 72;
+
   return (
     <group>
+      <Atmosphere runtime={runtime} />
+      <ZurichStation startAltitude={hbStart} />
       <mesh position={[0, -14, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[180, 180]} />
         <meshStandardMaterial color="#6f8a72" roughness={1} />
