@@ -2,6 +2,8 @@ import {
   BIRRE_UP_HB_ZONE,
   BIRRE_UP_LETTEN_ZONE,
   BIRRE_UP_LEVEL,
+  BIRRE_UP_OKTOBERFEST_ZONE,
+  BIRRE_UP_PARADISO_ZONE,
   BIRRE_UP_ZONE,
   BIRRE_UP_ZONES,
 } from "./config";
@@ -482,20 +484,304 @@ function buildLetten(random: () => number, startAltitude: number): ZoneResult {
   };
 }
 
+/** OKTOBERFEST: giant mugs, sausages, beer tents, rotating stages and foam. */
+function buildOktoberfest(random: () => number, startAltitude: number): ZoneResult {
+  const platforms: BirreUpPlatform[] = [];
+  const collectibles: BirreUpCollectible[] = [];
+  const decor: BirreUpDecor[] = [];
+  const hazards: BirreUpHazard[] = [];
+  const checkpoints: BirreUpCheckpoint[] = [];
+
+  for (let index = 0; index < BIRRE_UP_OKTOBERFEST_ZONE.platformCount; index += 1) {
+    const altitude = startAltitude + index * BIRRE_UP_OKTOBERFEST_ZONE.stepHeight;
+    const angle = index * 0.66 + 1.2;
+    const radius = 4.8 + (index % 4) * 1.1;
+    const position: [number, number, number] = [
+      Math.cos(angle) * radius,
+      altitude + 0.5,
+      Math.sin(angle) * radius,
+    ];
+    const size: [number, number, number] = [3.8 + random() * 1.3, 0.8, 3.5 + random() * 1.2];
+
+    let kind: BirreUpPlatformKind = "static";
+    if (index > 0 && index % 4 === 0) kind = "rotating";
+    else if (index > 0 && index % 6 === 0) kind = "bouncy";
+    else if (index > 0 && index % 3 === 0) kind = "moving";
+    else if (index > 0 && index % 8 === 0) kind = "slippery";
+
+    const motion =
+      kind === "moving" || kind === "rotating"
+        ? {
+            axis: (index % 8 === 0 ? "x" : "z") as "x" | "z",
+            amplitude: 1.4 + random() * 0.9,
+            speed: 0.5 + random() * 0.35,
+            phase: random() * Math.PI * 2,
+          }
+        : undefined;
+
+    platforms.push({
+      id: `${BIRRE_UP_OKTOBERFEST_ZONE.id}-stage-${index}`,
+      kind,
+      position,
+      size,
+      color:
+        kind === "rotating"
+          ? "#b97a12"
+          : kind === "bouncy"
+            ? "#fffaf0"
+            : kind === "moving"
+              ? "#a83e2c"
+              : kind === "slippery"
+                ? "#c9b391"
+                : "#f3dfa9",
+      motion,
+    });
+
+    if (index > 0 && index % 3 === 0) {
+      collectibles.push({
+        id: `${BIRRE_UP_OKTOBERFEST_ZONE.id}-salsiccia-${index}`,
+        position: [position[0], position[1] + 1.35, position[2]],
+        phase: random() * Math.PI * 2,
+      });
+    }
+
+    if (index === 0 || index === 20) {
+      checkpoints.push({
+        id: `oktoberfest-${index}`,
+        position: [position[0], position[1] + 1, position[2]],
+        altitude,
+      });
+    }
+
+    if (index > 0 && index % 4 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_OKTOBERFEST_ZONE.id}-mug-${index}`,
+        position: [position[0] + Math.cos(angle) * 2.6, position[1] + 0.9, position[2] + Math.sin(angle) * 2.6],
+        size: [1.6, 2.4, 1.6],
+        color: "#f3dfa9",
+        shape: "mug",
+      });
+    }
+    if (index > 0 && index % 5 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_OKTOBERFEST_ZONE.id}-sausage-${index}`,
+        position: [position[0] - Math.cos(angle) * 2.2, position[1] + 0.6, position[2] - Math.sin(angle) * 2.2],
+        size: [1.8, 0.8, 0.8],
+        color: "#a3542f",
+        shape: "sausage",
+      });
+    }
+    if (index > 0 && index % 6 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_OKTOBERFEST_ZONE.id}-tent-${index}`,
+        position: [position[0], position[1] - 1.8, position[2]],
+        size: [5, 2.6, 4],
+        color: "#efe4cf",
+        shape: "tent",
+        solid: true,
+      });
+    }
+    if (index > 0 && index % 9 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_OKTOBERFEST_ZONE.id}-foam-${index}`,
+        position: [position[0] + Math.cos(angle) * 2.2, position[1] + 0.2, position[2] - Math.sin(angle) * 2.2],
+        size: [1.6, 1.2, 1.6],
+        color: "#fffaf0",
+        shape: "foam",
+      });
+    }
+
+    if (index > 0 && index % 7 === 0) {
+      hazards.push({
+        id: `${BIRRE_UP_OKTOBERFEST_ZONE.id}-keg-${index}`,
+        position: [position[0] * 0.6, position[1] + 0.4, position[2] * 0.6],
+        size: [2, 2, 2],
+        color: "#8f7c63",
+        shape: "keg",
+        motion: {
+          axis: index % 14 === 0 ? "x" : "z",
+          amplitude: 5 + random() * 2,
+          speed: 0.4 + random() * 0.25,
+          phase: random() * Math.PI * 2,
+        },
+      });
+    }
+  }
+
+  return {
+    platforms,
+    collectibles,
+    decor,
+    hazards,
+    checkpoints,
+    topAltitude:
+      startAltitude + (BIRRE_UP_OKTOBERFEST_ZONE.platformCount - 1) * BIRRE_UP_OKTOBERFEST_ZONE.stepHeight,
+  };
+}
+
+/** PARADISO: golden islands, clouds and heavenly architecture. */
+function buildParadiso(random: () => number, startAltitude: number): ZoneResult {
+  const platforms: BirreUpPlatform[] = [];
+  const collectibles: BirreUpCollectible[] = [];
+  const decor: BirreUpDecor[] = [];
+  const hazards: BirreUpHazard[] = [];
+  const checkpoints: BirreUpCheckpoint[] = [];
+
+  for (let index = 0; index < BIRRE_UP_PARADISO_ZONE.platformCount; index += 1) {
+    const altitude = startAltitude + index * BIRRE_UP_PARADISO_ZONE.stepHeight;
+    const angle = index * 0.74 + 2.1;
+    const radius = 5 + (index % 5) * 1.2;
+    const position: [number, number, number] = [
+      Math.cos(angle) * radius,
+      altitude + 0.5,
+      Math.sin(angle) * radius,
+    ];
+    const size: [number, number, number] = [3.4 + random() * 1.2, 0.8, 3.2 + random() * 1.2];
+
+    let kind: BirreUpPlatformKind = "static";
+    if (index > 0 && index % 3 === 0) kind = "moving";
+    else if (index > 0 && index % 5 === 0) kind = "rotating";
+    else if (index > 0 && index % 7 === 0) kind = "bouncy";
+
+    const motion =
+      kind === "moving" || kind === "rotating"
+        ? {
+            axis: (index % 6 === 0 ? "x" : "z") as "x" | "z",
+            amplitude: 2 + random() * 1.2,
+            speed: 0.4 + random() * 0.3,
+            phase: random() * Math.PI * 2,
+          }
+        : undefined;
+
+    platforms.push({
+      id: `${BIRRE_UP_PARADISO_ZONE.id}-island-${index}`,
+      kind,
+      position,
+      size,
+      color:
+        kind === "moving"
+          ? "#fffaf0"
+          : kind === "rotating"
+            ? "#b97a12"
+            : kind === "bouncy"
+              ? "#f3dfa9"
+              : "#e8ca70",
+      motion,
+    });
+
+    if (index > 0 && index % 3 === 0) {
+      collectibles.push({
+        id: `${BIRRE_UP_PARADISO_ZONE.id}-salsiccia-${index}`,
+        position: [position[0], position[1] + 1.4, position[2]],
+        phase: random() * Math.PI * 2,
+      });
+    }
+
+    if (index === 0 || index === 20) {
+      checkpoints.push({
+        id: `paradiso-${index}`,
+        position: [position[0], position[1] + 1, position[2]],
+        altitude,
+      });
+    }
+
+    if (index > 0 && index % 3 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_PARADISO_ZONE.id}-cloud-${index}`,
+        position: [position[0] + Math.cos(angle) * 2.8, position[1] + 1.2, position[2] + Math.sin(angle) * 2.8],
+        size: [2.4, 1.4, 2.2],
+        color: "#fffaf0",
+        shape: "cloud",
+      });
+    }
+    if (index > 0 && index % 5 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_PARADISO_ZONE.id}-island-${index}`,
+        position: [position[0] - Math.cos(angle) * 2.4, position[1] - 2, position[2] - Math.sin(angle) * 2.4],
+        size: [2, 2.6, 2],
+        color: "#c9b391",
+        shape: "island",
+        solid: true,
+      });
+    }
+    if (index > 0 && index % 10 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_PARADISO_ZONE.id}-temple-${index}`,
+        position: [0, position[1] + 2, -10],
+        size: [7, 4, 2],
+        color: "#f3dfa9",
+        shape: "temple",
+      });
+    }
+
+    if (index > 0 && index % 9 === 0) {
+      hazards.push({
+        id: `${BIRRE_UP_PARADISO_ZONE.id}-cloud-${index}`,
+        position: [position[0] * 0.6, position[1] + 0.6, position[2] * 0.6],
+        size: [3, 1.6, 3],
+        color: "#fffaf0",
+        shape: "cloud",
+        motion: {
+          axis: index % 18 === 0 ? "x" : "z",
+          amplitude: 5 + random() * 2,
+          speed: 0.3 + random() * 0.2,
+          phase: random() * Math.PI * 2,
+        },
+      });
+    }
+  }
+
+  return {
+    platforms,
+    collectibles,
+    decor,
+    hazards,
+    checkpoints,
+    topAltitude:
+      startAltitude + (BIRRE_UP_PARADISO_ZONE.platformCount - 1) * BIRRE_UP_PARADISO_ZONE.stepHeight,
+  };
+}
+
 /** All zones share one continuous vertical climb. */
 export function createBirreUpLevel(): BirreUpLevel {
   const random = makeRandom(BIRRE_UP_LEVEL.seed);
   const bronx = buildGlattbronx(random);
   const hb = buildZurichHb(random, BIRRE_UP_HB_ZONE.startAltitude);
   const letten = buildLetten(random, BIRRE_UP_LETTEN_ZONE.startAltitude);
+  const oktoberfest = buildOktoberfest(random, BIRRE_UP_OKTOBERFEST_ZONE.startAltitude);
+  const paradiso = buildParadiso(random, BIRRE_UP_PARADISO_ZONE.startAltitude);
 
   return {
-    platforms: [...bronx.platforms, ...hb.platforms, ...letten.platforms],
-    collectibles: [...bronx.collectibles, ...hb.collectibles, ...letten.collectibles],
-    decor: [...bronx.decor, ...hb.decor, ...letten.decor],
-    hazards: [...bronx.hazards, ...hb.hazards, ...letten.hazards],
-    checkpoints: [...bronx.checkpoints, ...hb.checkpoints, ...letten.checkpoints],
+    platforms: [
+      ...bronx.platforms,
+      ...hb.platforms,
+      ...letten.platforms,
+      ...oktoberfest.platforms,
+      ...paradiso.platforms,
+    ],
+    collectibles: [
+      ...bronx.collectibles,
+      ...hb.collectibles,
+      ...letten.collectibles,
+      ...oktoberfest.collectibles,
+      ...paradiso.collectibles,
+    ],
+    decor: [...bronx.decor, ...hb.decor, ...letten.decor, ...oktoberfest.decor, ...paradiso.decor],
+    hazards: [
+      ...bronx.hazards,
+      ...hb.hazards,
+      ...letten.hazards,
+      ...oktoberfest.hazards,
+      ...paradiso.hazards,
+    ],
+    checkpoints: [
+      ...bronx.checkpoints,
+      ...hb.checkpoints,
+      ...letten.checkpoints,
+      ...oktoberfest.checkpoints,
+      ...paradiso.checkpoints,
+    ],
     zones: [...BIRRE_UP_ZONES],
-    topAltitude: letten.topAltitude,
+    topAltitude: paradiso.topAltitude,
   };
 }

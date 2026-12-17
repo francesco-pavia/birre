@@ -16,7 +16,7 @@ export const BIRRE_UP_WORLD = {
   respawnFallDistance: 13,
   zoneTopAltitude: 60,
   // Highest altitude that counts for a run: a little above the last platform.
-  maxRunAltitude: 220,
+  maxRunAltitude: 365,
 } as const;
 
 export const BIRRE_UP_LEVEL = {
@@ -74,6 +74,24 @@ export const BIRRE_UP_LETTEN_ZONE = {
   stepHeight: 2.4,
 } as const;
 
+export const BIRRE_UP_OKTOBERFEST_ZONE = {
+  id: "oktoberfest",
+  name: "OKTOBERFEST",
+  subtitle: "Boccali, barili e salsicce",
+  startAltitude: 216,
+  platformCount: 30,
+  stepHeight: 2.4,
+} as const;
+
+export const BIRRE_UP_PARADISO_ZONE = {
+  id: "paradiso",
+  name: "PARADISO",
+  subtitle: "Isole fluttuanti e piattaforme d’oro",
+  startAltitude: 288,
+  platformCount: 30,
+  stepHeight: 2.4,
+} as const;
+
 export const BIRRE_UP_ZONES = [
   {
     id: BIRRE_UP_ZONE.id,
@@ -96,5 +114,21 @@ export const BIRRE_UP_ZONES = [
     endAltitude:
       BIRRE_UP_LETTEN_ZONE.startAltitude +
       BIRRE_UP_LETTEN_ZONE.platformCount * BIRRE_UP_LETTEN_ZONE.stepHeight,
+  },
+  {
+    id: BIRRE_UP_OKTOBERFEST_ZONE.id,
+    name: BIRRE_UP_OKTOBERFEST_ZONE.name,
+    startAltitude: BIRRE_UP_OKTOBERFEST_ZONE.startAltitude,
+    endAltitude:
+      BIRRE_UP_OKTOBERFEST_ZONE.startAltitude +
+      BIRRE_UP_OKTOBERFEST_ZONE.platformCount * BIRRE_UP_OKTOBERFEST_ZONE.stepHeight,
+  },
+  {
+    id: BIRRE_UP_PARADISO_ZONE.id,
+    name: BIRRE_UP_PARADISO_ZONE.name,
+    startAltitude: BIRRE_UP_PARADISO_ZONE.startAltitude,
+    endAltitude:
+      BIRRE_UP_PARADISO_ZONE.startAltitude +
+      BIRRE_UP_PARADISO_ZONE.platformCount * BIRRE_UP_PARADISO_ZONE.stepHeight,
   },
 ] as const;

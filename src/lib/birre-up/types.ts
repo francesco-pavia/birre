@@ -53,7 +53,14 @@ export interface BirreUpDecor {
     | "buoy"
     | "rock"
     | "reed"
-    | "diving";
+    | "diving"
+    | "mug"
+    | "sausage"
+    | "tent"
+    | "foam"
+    | "island"
+    | "cloud"
+    | "temple";
 }
 
 export interface BirreUpHazard {
@@ -62,7 +69,7 @@ export interface BirreUpHazard {
   size: [number, number, number];
   color: string;
   motion: BirreUpMotion;
-  shape?: "train" | "buoy";
+  shape?: "train" | "buoy" | "keg" | "cloud";
 }
 
 export interface BirreUpCheckpoint {

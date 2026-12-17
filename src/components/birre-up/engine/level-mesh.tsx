@@ -373,6 +373,109 @@ function DecorMesh({ spec }: { spec: BirreUpDecor }) {
       </group>
     );
   }
+  if (spec.shape === "mug") {
+    return (
+      <group position={spec.position}>
+        <mesh castShadow>
+          <cylinderGeometry args={[spec.size[0] / 2, spec.size[0] / 2.2, spec.size[1], 12]} />
+          <meshStandardMaterial color={spec.color} flatShading transparent opacity={0.9} />
+        </mesh>
+        <mesh position={[spec.size[0] * 0.6, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <torusGeometry args={[0.55, 0.14, 6, 12]} />
+          <meshStandardMaterial color={spec.color} flatShading />
+        </mesh>
+        <mesh position={[0, spec.size[1] / 2 + 0.25, 0]}>
+          <sphereGeometry args={[spec.size[0] / 2 + 0.08, 10, 7]} />
+          <meshStandardMaterial color="#fffaf0" flatShading />
+        </mesh>
+      </group>
+    );
+  }
+  if (spec.shape === "sausage") {
+    return (
+      <group position={spec.position} rotation={[0, 0, Math.PI / 2]}>
+        <mesh castShadow>
+          <capsuleGeometry args={[spec.size[1] / 2, spec.size[0] * 0.6, 4, 10]} />
+          <meshStandardMaterial color={spec.color} flatShading roughness={0.7} />
+        </mesh>
+        {[-0.4, 0.4].map((x) => (
+          <mesh key={x} position={[x * spec.size[0], 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+            <torusGeometry args={[spec.size[1] / 2, 0.04, 5, 10]} />
+            <meshStandardMaterial color="#7c2b1d" />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  if (spec.shape === "tent") {
+    return (
+      <RigidBody type="fixed" colliders={false} position={spec.position}>
+        <CuboidCollider args={[spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2]} friction={0.9} />
+        <mesh castShadow={false} userData={{ birreUpPlatform: true }}>
+          <boxGeometry args={spec.size} />
+          <meshStandardMaterial color={spec.color} flatShading />
+        </mesh>
+        {[-1, 1].map((side) => (
+          <mesh
+            key={side}
+            position={[0, spec.size[1] / 2 + 0.6, side * spec.size[2] * 0.28]}
+            rotation={[side * 0.7, 0, 0]}
+            castShadow
+          >
+            <boxGeometry args={[spec.size[0] * 1.1, 0.16, spec.size[2] * 0.7]} />
+            <meshStandardMaterial color="#a83e2c" flatShading />
+          </mesh>
+        ))}
+      </RigidBody>
+    );
+  }
+  if (spec.shape === "foam" || spec.shape === "cloud") {
+    return (
+      <group position={spec.position}>
+        <mesh castShadow>
+          <sphereGeometry args={[spec.size[0] / 2, 10, 7]} />
+          <meshStandardMaterial color={spec.color} flatShading roughness={0.9} />
+        </mesh>
+        {[-0.5, 0.5].map((x) => (
+          <mesh key={x} position={[x * spec.size[0], -spec.size[1] * 0.1, 0.1]}>
+            <sphereGeometry args={[spec.size[0] * 0.32, 8, 6]} />
+            <meshStandardMaterial color={spec.color} flatShading />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  if (spec.shape === "island") {
+    return (
+      <RigidBody type="fixed" colliders={false} position={spec.position}>
+        <CylinderCollider args={[spec.size[1] / 2, spec.size[0] / 2]} />
+        <mesh castShadow userData={{ birreUpPlatform: true }}>
+          <cylinderGeometry args={[spec.size[0] / 2, spec.size[0] / 2.4, spec.size[1], 10]} />
+          <meshStandardMaterial color={spec.color} flatShading />
+        </mesh>
+        <mesh position={[0, -spec.size[1] * 0.75, 0]}>
+          <coneGeometry args={[spec.size[0] / 2.2, spec.size[1] * 0.9, 10]} />
+          <meshStandardMaterial color="#8f7c63" flatShading />
+        </mesh>
+      </RigidBody>
+    );
+  }
+  if (spec.shape === "temple") {
+    return (
+      <group position={spec.position}>
+        {[-2.4, 0, 2.4].map((x) => (
+          <mesh key={x} position={[x, -spec.size[1] / 2 + 1.4, 0]} castShadow>
+            <cylinderGeometry args={[0.32, 0.4, 2.8, 10]} />
+            <meshStandardMaterial color={spec.color} flatShading />
+          </mesh>
+        ))}
+        <mesh position={[0, spec.size[1] / 2 - 0.5, 0]} castShadow>
+          <boxGeometry args={[spec.size[0], 0.5, spec.size[2]]} />
+          <meshStandardMaterial color="#b97a12" flatShading />
+        </mesh>
+      </group>
+    );
+  }
   if (!spec.solid) {
     return (
       <mesh position={spec.position} castShadow={false} receiveShadow>
@@ -451,12 +554,12 @@ function Train({
     if (state) state.position = { x: next[0], y: next[1], z: next[2] };
   });
 
-  const buoy = spec.shape === "buoy";
+  const shape = spec.shape ?? "train";
 
   return (
     <RigidBody ref={body} type="kinematicPosition" colliders={false} position={spec.position}>
       <CuboidCollider args={[spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2]} sensor />
-      {buoy ? (
+      {shape === "buoy" ? (
         <>
           <mesh castShadow userData={{ birreUpPlatform: true }}>
             <sphereGeometry args={[spec.size[0] / 2, 12, 8]} />
@@ -470,6 +573,32 @@ function Train({
             <cylinderGeometry args={[0.08, 0.08, 0.5, 6]} />
             <meshStandardMaterial color="#33261c" />
           </mesh>
+        </>
+      ) : shape === "keg" ? (
+        <>
+          <mesh castShadow rotation={[0, 0, Math.PI / 2]} userData={{ birreUpPlatform: true }}>
+            <cylinderGeometry args={[spec.size[1] / 2, spec.size[1] / 2, spec.size[0], 12]} />
+            <meshStandardMaterial color={spec.color} flatShading roughness={0.8} />
+          </mesh>
+          {[-0.4, 0.4].map((x) => (
+            <mesh key={x} position={[x * spec.size[0], 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <torusGeometry args={[spec.size[1] / 2, 0.08, 6, 12]} />
+              <meshStandardMaterial color="#33261c" flatShading />
+            </mesh>
+          ))}
+        </>
+      ) : shape === "cloud" ? (
+        <>
+          <mesh castShadow userData={{ birreUpPlatform: true }}>
+            <sphereGeometry args={[spec.size[0] / 2, 12, 8]} />
+            <meshStandardMaterial color={spec.color} flatShading roughness={0.9} />
+          </mesh>
+          {[-0.5, 0.5].map((x) => (
+            <mesh key={x} position={[x * spec.size[0], -0.2, 0]}>
+              <sphereGeometry args={[spec.size[0] * 0.34, 10, 7]} />
+              <meshStandardMaterial color={spec.color} flatShading />
+            </mesh>
+          ))}
         </>
       ) : (
         <>
@@ -537,13 +666,24 @@ function Atmosphere({ runtime }: { runtime: EngineRuntime }) {
     glattbronx: new Color("#a8c6d4"),
     zurich_hb: new Color("#c7d6da"),
     letten: new Color("#a9d3df"),
+    oktoberfest: new Color("#e8c9a0"),
+    paradiso: new Color("#d9c7ee"),
   });
 
   useFrame(() => {
     const zoneId = runtimeRef.current.zoneId;
-    const target = colors.current[
-      zoneId === "zurich_hb" ? "zurich_hb" : zoneId === "letten" ? "letten" : "glattbronx"
-    ];
+    const target =
+      colors.current[
+        zoneId === "zurich_hb"
+          ? "zurich_hb"
+          : zoneId === "letten"
+            ? "letten"
+            : zoneId === "oktoberfest"
+              ? "oktoberfest"
+              : zoneId === "paradiso"
+                ? "paradiso"
+                : "glattbronx"
+      ];
     if (scene.background instanceof Color) scene.background.lerp(target, 0.02);
     if (scene.fog instanceof Fog) scene.fog.color.lerp(target, 0.02);
   });

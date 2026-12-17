@@ -1,6 +1,6 @@
 # Birre Up! — implementation record
 
-**Status:** Phase 3 in progress (17 December 2026). The Solo prototype now spans three continuous zones — GLATTBRONX, ZÜRICH HB and LETTEN — with checkpoints, moving train/buoy hazards and zone-specific atmosphere. OKTOBERFEST, PARADISO, power-ups, Race mode, shared records, leaderboard and rewards still need implementation.
+**Status:** Phase 3 world complete (17 December 2026). The Solo prototype now spans all five continuous zones — GLATTBRONX, ZÜRICH HB, LETTEN, OKTOBERFEST and PARADISO — with checkpoints, zone-specific hazards and atmosphere. Power-ups, Race mode, shared records, leaderboard and rewards still need implementation.
 
 ## Product decisions (product owner, 15 December 2026)
 
@@ -13,6 +13,7 @@
 
 - A real-time 3D scene rendered with React Three Fiber and Rapier physics: low-poly procedural rooftops, a spiral climb, parapets, a floating beer-stein summit marker, and floating salsicce. GLATTBRONX is a poor rural outskirts with dusty ground, rusty shacks with corrugated roofs, broken walls, fences, barrels, hay bales and water tanks.
 - **LETTEN** adds the Limmat swimming area: a visual river below the climb, wooden rafts, slippery wet surfaces, floating buoy hazards, diving boards, rocks and reeds, plus a `SPLASH!` overlay when falling into the water resets the player to the latest checkpoint.
+- **OKTOBERFEST** adds giant beer mugs, sausages, beer tents, rotating stages, foam platforms and rolling keg hazards. **PARADISO** adds golden floating islands, clouds, temple columns, moving cloud platforms and a brighter sky. Each zone has entry/upper checkpoints and its own fog colour.
 - The zone-entry fade also plays on spawn for GLATTBRONX, so the first zone is announced like any later one. Game audio is unlocked on the first key press or pointer gesture, so cues work immediately instead of needing a mute-toggle cycle.
 - **ZÜRICH HB** continues the climb above GLATTBRONX: station walls with columns and windows, arched hall ribs, a working clock face with ticks and hands, a departure board, rails with sleepers, platform canopies, departure signs, moving walkways, escalating platform types (rotating, collapsing, slippery), four windowed train hazards and checkpoints at the zone entry and upper section. Falling or touching a train respawns at the latest checkpoint; the HUD shows the active zone and per-zone progress, and the sky/fog tint shifts when a new zone is entered. All detail is procedural geometry with no new dependency or downloaded asset.
 - Character controller with WASD, sprint, air control, jump, grounded raycast, collision, falling and respawn at the start. Bouncy platforms keep their energetic `1.15` restitution, but upward speed is capped at the normal jump speed and recorded altitude is capped at the level ceiling, so bouncing in place cannot climb forever. Hold-to-move and jump/sprint on desktop; a virtual joystick and action buttons on touch devices (sprint uses ⚡). The player is a low-poly **walking beer stein** with a foam head that squashes on landing, swinging legs and a handle-arm, chosen from three concept models rendered in the real engine.
