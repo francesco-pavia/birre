@@ -1,5 +1,6 @@
 import {
   BIRRE_UP_HB_ZONE,
+  BIRRE_UP_LETTEN_ZONE,
   BIRRE_UP_LEVEL,
   BIRRE_UP_ZONE,
   BIRRE_UP_ZONES,
@@ -346,19 +347,155 @@ function buildZurichHb(random: () => number, startAltitude: number): ZoneResult 
   };
 }
 
-/** Both zones share one continuous vertical climb. */
+/** LETTEN: the Limmat swimming area, wooden rafts, buoys and diving boards. */
+function buildLetten(random: () => number, startAltitude: number): ZoneResult {
+  const platforms: BirreUpPlatform[] = [];
+  const collectibles: BirreUpCollectible[] = [];
+  const decor: BirreUpDecor[] = [];
+  const hazards: BirreUpHazard[] = [];
+  const checkpoints: BirreUpCheckpoint[] = [];
+
+  for (let index = 0; index < BIRRE_UP_LETTEN_ZONE.platformCount; index += 1) {
+    const altitude = startAltitude + index * BIRRE_UP_LETTEN_ZONE.stepHeight;
+    const angle = index * 0.7 + 0.9;
+    const radius = 4.6 + (index % 5) * 1;
+    const position: [number, number, number] = [
+      Math.cos(angle) * radius,
+      altitude + 0.5,
+      Math.sin(angle) * radius,
+    ];
+    const size: [number, number, number] = [
+      3.6 + random() * 1.4,
+      0.7,
+      3.4 + random() * 1.4,
+    ];
+
+    let kind: BirreUpPlatformKind = "static";
+    if (index > 0 && index % 4 === 0) kind = "slippery";
+    else if (index > 0 && index % 6 === 0) kind = "moving";
+    else if (index > 0 && index % 9 === 0) kind = "bouncy";
+
+    const motion =
+      kind === "moving"
+        ? {
+            axis: (index % 8 === 0 ? "x" : "z") as "x" | "z",
+            amplitude: 1.8 + random() * 0.9,
+            speed: 0.5 + random() * 0.3,
+            phase: random() * Math.PI * 2,
+          }
+        : undefined;
+
+    platforms.push({
+      id: `${BIRRE_UP_LETTEN_ZONE.id}-raft-${index}`,
+      kind,
+      position,
+      size,
+      color:
+        kind === "slippery"
+          ? "#9fb8c9"
+          : kind === "moving"
+            ? "#a83e2c"
+            : kind === "bouncy"
+              ? "#b97a12"
+              : index % 2 === 0
+                ? "#cbb593"
+                : "#a8977f",
+      motion,
+    });
+
+    if (index > 0 && index % 3 === 0) {
+      collectibles.push({
+        id: `${BIRRE_UP_LETTEN_ZONE.id}-salsiccia-${index}`,
+        position: [position[0], position[1] + 1.3, position[2]],
+        phase: random() * Math.PI * 2,
+      });
+    }
+
+    if (index === 0) {
+      checkpoints.push({
+        id: "letten-entry",
+        position: [position[0], position[1] + 1, position[2]],
+        altitude,
+      });
+    }
+    if (index === 20) {
+      checkpoints.push({
+        id: "letten-upper",
+        position: [position[0], position[1] + 1, position[2]],
+        altitude,
+      });
+    }
+
+    if (index > 0 && index % 5 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_LETTEN_ZONE.id}-rock-${index}`,
+        position: [position[0] + Math.cos(angle) * 2.6, position[1] - 1.4, position[2] + Math.sin(angle) * 2.6],
+        size: [1.8, 1.6, 1.5],
+        color: "#9a9a8c",
+        shape: "rock",
+      });
+    }
+    if (index > 0 && index % 7 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_LETTEN_ZONE.id}-reed-${index}`,
+        position: [position[0] - Math.cos(angle) * 2.4, position[1] - 0.4, position[2] - Math.sin(angle) * 2.4],
+        size: [0.9, 1.8, 0.9],
+        color: "#3f6b46",
+        shape: "reed",
+      });
+    }
+    if (index > 0 && index % 8 === 0) {
+      decor.push({
+        id: `${BIRRE_UP_LETTEN_ZONE.id}-diving-${index}`,
+        position: [position[0] + Math.cos(angle) * 2.2, position[1] + 0.8, position[2] + Math.sin(angle) * 2.2],
+        size: [2.6, 0.2, 0.8],
+        color: "#cbb593",
+        shape: "diving",
+      });
+    }
+
+    if (index > 0 && index % 6 === 0) {
+      hazards.push({
+        id: `${BIRRE_UP_LETTEN_ZONE.id}-buoy-${index}`,
+        position: [position[0] * 0.6, position[1] + 0.2, position[2] * 0.6],
+        size: [1.6, 1.6, 1.6],
+        color: "#a83e2c",
+        shape: "buoy",
+        motion: {
+          axis: index % 12 === 0 ? "x" : "z",
+          amplitude: 5 + random() * 2,
+          speed: 0.4 + random() * 0.2,
+          phase: random() * Math.PI * 2,
+        },
+      });
+    }
+  }
+
+  return {
+    platforms,
+    collectibles,
+    decor,
+    hazards,
+    checkpoints,
+    topAltitude:
+      startAltitude + (BIRRE_UP_LETTEN_ZONE.platformCount - 1) * BIRRE_UP_LETTEN_ZONE.stepHeight,
+  };
+}
+
+/** All zones share one continuous vertical climb. */
 export function createBirreUpLevel(): BirreUpLevel {
   const random = makeRandom(BIRRE_UP_LEVEL.seed);
   const bronx = buildGlattbronx(random);
   const hb = buildZurichHb(random, BIRRE_UP_HB_ZONE.startAltitude);
+  const letten = buildLetten(random, BIRRE_UP_LETTEN_ZONE.startAltitude);
 
   return {
-    platforms: [...bronx.platforms, ...hb.platforms],
-    collectibles: [...bronx.collectibles, ...hb.collectibles],
-    decor: [...bronx.decor, ...hb.decor],
-    hazards: [...bronx.hazards, ...hb.hazards],
-    checkpoints: [...bronx.checkpoints, ...hb.checkpoints],
+    platforms: [...bronx.platforms, ...hb.platforms, ...letten.platforms],
+    collectibles: [...bronx.collectibles, ...hb.collectibles, ...letten.collectibles],
+    decor: [...bronx.decor, ...hb.decor, ...letten.decor],
+    hazards: [...bronx.hazards, ...hb.hazards, ...letten.hazards],
+    checkpoints: [...bronx.checkpoints, ...hb.checkpoints, ...letten.checkpoints],
     zones: [...BIRRE_UP_ZONES],
-    topAltitude: hb.topAltitude,
+    topAltitude: letten.topAltitude,
   };
 }

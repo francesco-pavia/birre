@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent } from "react";
 
 import { BIRRE_UP_CAMERA } from "@/lib/birre-up/config";
-import { playBirreUpFinish, setBirreUpMuted } from "@/lib/birre-up/audio";
+import { playBirreUpFinish, setBirreUpMuted, unlockBirreUpAudio } from "@/lib/birre-up/audio";
 import { finishBirreUpRun, loadBirreUpRecord } from "@/lib/birre-up/records";
 import {
   createBirreUpInput,
@@ -57,8 +57,10 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
   const [supported, setSupported] = useState<boolean | null>(null);
   const [previousBest, setPreviousBest] = useState(0);
   const [zoneBanner, setZoneBanner] = useState<string | null>(null);
+  const [splash, setSplash] = useState(false);
   // Start empty so the first snapshot (GLATTBRONX) plays the entry fade too.
   const lastZone = useRef("");
+  const lastFalls = useRef(0);
 
   const quality = useMemo<"low" | "high">(() => {
     if (typeof window === "undefined") return "low";
@@ -93,6 +95,7 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      unlockBirreUpAudio();
       const input = inputRef.current;
       switch (event.code) {
         case "KeyW":
@@ -168,6 +171,19 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     return () => window.clearTimeout(timer);
   }, [zoneBanner]);
 
+  useEffect(() => {
+    if (snapshot.falls > lastFalls.current && snapshot.zoneName === "LETTEN") {
+      setSplash(true);
+    }
+    lastFalls.current = snapshot.falls;
+  }, [snapshot.falls, snapshot.zoneName]);
+
+  useEffect(() => {
+    if (!splash) return;
+    const timer = window.setTimeout(() => setSplash(false), 950);
+    return () => window.clearTimeout(timer);
+  }, [splash]);
+
   function endRun() {
     if (ended.current) return;
     ended.current = true;
@@ -181,7 +197,9 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     ended.current = false;
     setResult(null);
     setZoneBanner(null);
+    setSplash(false);
     lastZone.current = "";
+    lastFalls.current = 0;
     Object.assign(inputRef.current, createBirreUpInput());
     setPreviousBest(loadBirreUpRecord().bestAltitude);
     setSnapshot(INITIAL_SNAPSHOT);
@@ -220,6 +238,7 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
   return (
     <div
       className="bu-overlay"
+      onPointerDownCapture={unlockBirreUpAudio}
       onPointerDown={startDrag}
       onPointerMove={moveDrag}
       onPointerUp={stopDrag}
@@ -255,6 +274,14 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
           <TouchControls inputRef={inputRef} />
           <p className="bu-desktop-hint">WASD per muoverti · Spazio per saltare · Shift per correre · trascina per orbitare</p>
         </>
+      ) : null}
+
+      {splash && phase === "playing" ? (
+        <div className="bu-splash" role="status">
+          <span aria-hidden="true">💦</span>
+          <strong>SPLASH!</strong>
+          <small>Ritorno all’ultimo checkpoint</small>
+        </div>
       ) : null}
 
       {zoneBanner && phase === "playing" ? (

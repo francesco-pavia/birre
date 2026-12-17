@@ -1275,6 +1275,12 @@ body{color:var(--ink)}
 .bu-zone-transition strong{font:800 clamp(34px,9vw,64px)/1 var(--display);letter-spacing:-2px;color:var(--surface);text-shadow:0 3px 18px rgba(0,0,0,.45)}
 @keyframes bu-zone-fade{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.bu-zone-transition{animation:none;opacity:1}}
+.bu-splash{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:1;display:grid;justify-items:center;gap:4px;pointer-events:none;color:var(--surface);text-shadow:0 3px 14px rgba(0,0,0,.5);animation:bu-splash-pop .95s ease-out both}
+.bu-splash span{font-size:44px}
+.bu-splash strong{font:800 28px var(--display);letter-spacing:-1px}
+.bu-splash small{font-size:10px}
+@keyframes bu-splash-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.bu-splash{animation:none;opacity:1}}
 .bu-touch{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;padding:0 12px;pointer-events:none}
 .bu-joystick{pointer-events:auto;display:grid;place-items:center;width:clamp(118px,40vw,168px);height:clamp(118px,40vw,168px);border-radius:50%;border:2px solid rgba(255,250,240,.65);background:rgba(51,38,28,.25);touch-action:none}
 .bu-joystick-knob{width:clamp(52px,16vw,68px);height:clamp(52px,16vw,68px);border-radius:50%;border:2px solid var(--gold);background:rgba(255,250,240,.92);box-shadow:var(--shadow)}

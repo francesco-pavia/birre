@@ -7,16 +7,30 @@ type AudioContextLike = {
   resume(): Promise<void>;
   createOscillator(): {
     type: OscillatorType;
-    frequency: { setValueAtTime(value: number, time: number): void; exponentialRampToValueAtTime(value: number, time: number): void };
+    frequency: {
+      setValueAtTime(value: number, time: number): void;
+      exponentialRampToValueAtTime(value: number, time: number): void;
+    };
     connect(node: unknown): void;
     start(time: number): void;
     stop(time: number): void;
   };
   createGain(): {
-    gain: { setValueAtTime(value: number, time: number): void; exponentialRampToValueAtTime(value: number, time: number): void };
+    gain: {
+      setValueAtTime(value: number, time: number): void;
+      exponentialRampToValueAtTime(value: number, time: number): void;
+    };
     connect(node: unknown): void;
   };
   destination: unknown;
+};
+
+type Cue = {
+  from: number;
+  to: number;
+  duration: number;
+  volume: number;
+  type: OscillatorType;
 };
 
 let context: AudioContextLike | null = null;
@@ -36,32 +50,50 @@ function getContext(): AudioContextLike | null {
       if (!constructor) return null;
       context = new constructor();
     }
-    if (context.state === "suspended") void context.resume();
     return context;
   } catch {
     return null;
   }
 }
 
-function cue(from: number, to: number, duration: number, volume: number, type: OscillatorType): void {
+/** Call from a real user gesture so mobile browsers allow sound from the first jump. */
+export function unlockBirreUpAudio(): void {
   const audio = getContext();
-  if (!audio) return;
+  if (audio && audio.state === "suspended") void audio.resume().catch(() => undefined);
+}
+
+function playCue(audio: AudioContextLike, cue: Cue): void {
   try {
     const start = audio.currentTime;
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(from, start);
-    oscillator.frequency.exponentialRampToValueAtTime(Math.max(to, 1), start + duration);
-    gain.gain.setValueAtTime(volume, start);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    oscillator.type = cue.type;
+    oscillator.frequency.setValueAtTime(cue.from, start);
+    oscillator.frequency.exponentialRampToValueAtTime(Math.max(cue.to, 1), start + cue.duration);
+    gain.gain.setValueAtTime(cue.volume, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + cue.duration);
     oscillator.connect(gain);
     gain.connect(audio.destination);
     oscillator.start(start);
-    oscillator.stop(start + duration + 0.01);
+    oscillator.stop(start + cue.duration + 0.01);
   } catch {
     // Audio is decorative; anything blocked by the browser is ignored.
   }
+}
+
+function cue(from: number, to: number, duration: number, volume: number, type: OscillatorType): void {
+  const audio = getContext();
+  if (!audio) return;
+  if (audio.state === "suspended") {
+    // iOS keeps a fresh context suspended until a gesture; schedule the cue
+    // only after resume so it is not lost while the clock is paused.
+    void audio
+      .resume()
+      .then(() => playCue(audio, { from, to, duration, volume, type }))
+      .catch(() => undefined);
+    return;
+  }
+  playCue(audio, { from, to, duration, volume, type });
 }
 
 export function playBirreUpJump(): void {

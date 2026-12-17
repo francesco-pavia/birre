@@ -49,7 +49,11 @@ export interface BirreUpDecor {
     | "clock"
     | "board"
     | "track"
-    | "sign";
+    | "sign"
+    | "buoy"
+    | "rock"
+    | "reed"
+    | "diving";
 }
 
 export interface BirreUpHazard {
@@ -58,6 +62,7 @@ export interface BirreUpHazard {
   size: [number, number, number];
   color: string;
   motion: BirreUpMotion;
+  shape?: "train" | "buoy";
 }
 
 export interface BirreUpCheckpoint {

@@ -339,6 +339,40 @@ function DecorMesh({ spec }: { spec: BirreUpDecor }) {
       </RigidBody>
     );
   }
+  if (spec.shape === "rock") {
+    return (
+      <mesh position={spec.position} castShadow receiveShadow>
+        <dodecahedronGeometry args={[spec.size[0] / 2, 0]} />
+        <meshStandardMaterial color={spec.color} flatShading roughness={1} />
+      </mesh>
+    );
+  }
+  if (spec.shape === "reed") {
+    return (
+      <group position={spec.position}>
+        {[-0.3, 0, 0.3].map((x) => (
+          <mesh key={x} position={[x, 0, 0]} rotation={[0, 0, x]}>
+            <capsuleGeometry args={[0.12, spec.size[1] * 0.8, 3, 6]} />
+            <meshStandardMaterial color={spec.color} flatShading />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  if (spec.shape === "diving") {
+    return (
+      <group position={spec.position}>
+        <mesh castShadow>
+          <boxGeometry args={spec.size} />
+          <meshStandardMaterial color={spec.color} flatShading roughness={0.9} />
+        </mesh>
+        <mesh position={[-spec.size[0] * 0.4, -0.65, 0]}>
+          <cylinderGeometry args={[0.12, 0.12, 1.3, 8]} />
+          <meshStandardMaterial color="#6d5b49" flatShading />
+        </mesh>
+      </group>
+    );
+  }
   if (!spec.solid) {
     return (
       <mesh position={spec.position} castShadow={false} receiveShadow>
@@ -417,25 +451,46 @@ function Train({
     if (state) state.position = { x: next[0], y: next[1], z: next[2] };
   });
 
+  const buoy = spec.shape === "buoy";
+
   return (
     <RigidBody ref={body} type="kinematicPosition" colliders={false} position={spec.position}>
       <CuboidCollider args={[spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2]} sensor />
-      <mesh castShadow userData={{ birreUpPlatform: true }}>
-        <boxGeometry args={spec.size} />
-        <meshStandardMaterial color={spec.color} flatShading roughness={0.7} />
-      </mesh>
-      {[-1, 1].map((side) =>
-        [-2.4, -0.8, 0.8, 2.4].map((x) => (
-          <mesh key={`${side}-${x}`} position={[x, 0.25, side * (spec.size[2] / 2 + 0.02)]}>
-            <boxGeometry args={[0.95, 0.55, 0.06]} />
-            <meshStandardMaterial color="#bcd3d8" emissive="#f3dfa9" emissiveIntensity={0.3} />
+      {buoy ? (
+        <>
+          <mesh castShadow userData={{ birreUpPlatform: true }}>
+            <sphereGeometry args={[spec.size[0] / 2, 12, 8]} />
+            <meshStandardMaterial color={spec.color} flatShading roughness={0.7} />
           </mesh>
-        )),
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[spec.size[0] / 2 + 0.02, 0.12, 6, 14]} />
+            <meshStandardMaterial color="#fffaf0" flatShading />
+          </mesh>
+          <mesh position={[0, spec.size[1] / 2 + 0.2, 0]}>
+            <cylinderGeometry args={[0.08, 0.08, 0.5, 6]} />
+            <meshStandardMaterial color="#33261c" />
+          </mesh>
+        </>
+      ) : (
+        <>
+          <mesh castShadow userData={{ birreUpPlatform: true }}>
+            <boxGeometry args={spec.size} />
+            <meshStandardMaterial color={spec.color} flatShading roughness={0.7} />
+          </mesh>
+          {[-1, 1].map((side) =>
+            [-2.4, -0.8, 0.8, 2.4].map((x) => (
+              <mesh key={`${side}-${x}`} position={[x, 0.25, side * (spec.size[2] / 2 + 0.02)]}>
+                <boxGeometry args={[0.95, 0.55, 0.06]} />
+                <meshStandardMaterial color="#bcd3d8" emissive="#f3dfa9" emissiveIntensity={0.3} />
+              </mesh>
+            )),
+          )}
+          <mesh position={[0, 0.2, spec.size[2] / 2 + 0.03]}>
+            <boxGeometry args={[spec.size[0] * 0.85, 0.18, 0.05]} />
+            <meshStandardMaterial color="#f3dfa9" />
+          </mesh>
+        </>
       )}
-      <mesh position={[0, 0.2, spec.size[2] / 2 + 0.03]}>
-        <boxGeometry args={[spec.size[0] * 0.85, 0.18, 0.05]} />
-        <meshStandardMaterial color="#f3dfa9" />
-      </mesh>
     </RigidBody>
   );
 }
@@ -481,15 +536,37 @@ function Atmosphere({ runtime }: { runtime: EngineRuntime }) {
   const colors = useRef({
     glattbronx: new Color("#a8c6d4"),
     zurich_hb: new Color("#c7d6da"),
+    letten: new Color("#a9d3df"),
   });
 
   useFrame(() => {
-    const target = colors.current[runtimeRef.current.zoneId === "zurich_hb" ? "zurich_hb" : "glattbronx"];
+    const zoneId = runtimeRef.current.zoneId;
+    const target = colors.current[
+      zoneId === "zurich_hb" ? "zurich_hb" : zoneId === "letten" ? "letten" : "glattbronx"
+    ];
     if (scene.background instanceof Color) scene.background.lerp(target, 0.02);
     if (scene.fog instanceof Fog) scene.fog.color.lerp(target, 0.02);
   });
 
   return null;
+}
+
+/** The Limmat below the LETTEN platforms — visual only, falling triggers a respawn. */
+function River({ startAltitude }: { startAltitude: number }) {
+  return (
+    <group position={[0, startAltitude - 2, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[72, 72]} />
+        <meshStandardMaterial color="#5b8fa8" roughness={0.35} metalness={0.15} />
+      </mesh>
+      {[-20, -8, 4, 16].map((z) => (
+        <mesh key={z} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, z]}>
+          <planeGeometry args={[72, 1.4]} />
+          <meshBasicMaterial color="#bcd3d8" transparent opacity={0.4} />
+        </mesh>
+      ))}
+    </group>
+  );
 }
 
 /** A beer-stein landmark marks the top of the current climb. */
@@ -522,11 +599,13 @@ function Summit({ altitude }: { altitude: number }) {
 
 export function LevelMesh({ level, runtime }: { level: BirreUpLevel; runtime: EngineRuntime }) {
   const hbStart = level.zones.find((zone) => zone.id === "zurich_hb")?.startAltitude ?? 72;
+  const lettenStart = level.zones.find((zone) => zone.id === "letten")?.startAltitude ?? 144;
 
   return (
     <group>
       <Atmosphere runtime={runtime} />
       <ZurichStation startAltitude={hbStart} />
+      <River startAltitude={lettenStart} />
       <mesh position={[0, -14, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[180, 180]} />
         <meshStandardMaterial color="#8a7a5e" roughness={1} />

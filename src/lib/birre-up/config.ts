@@ -16,7 +16,7 @@ export const BIRRE_UP_WORLD = {
   respawnFallDistance: 13,
   zoneTopAltitude: 60,
   // Highest altitude that counts for a run: a little above the last platform.
-  maxRunAltitude: 145,
+  maxRunAltitude: 220,
 } as const;
 
 export const BIRRE_UP_LEVEL = {
@@ -65,6 +65,15 @@ export const BIRRE_UP_HB_ZONE = {
   stepHeight: 2.4,
 } as const;
 
+export const BIRRE_UP_LETTEN_ZONE = {
+  id: "letten",
+  name: "LETTEN",
+  subtitle: "Il bagno nella Limmat",
+  startAltitude: 144,
+  platformCount: 30,
+  stepHeight: 2.4,
+} as const;
+
 export const BIRRE_UP_ZONES = [
   {
     id: BIRRE_UP_ZONE.id,
@@ -79,5 +88,13 @@ export const BIRRE_UP_ZONES = [
     endAltitude:
       BIRRE_UP_HB_ZONE.startAltitude +
       BIRRE_UP_HB_ZONE.platformCount * BIRRE_UP_HB_ZONE.stepHeight,
+  },
+  {
+    id: BIRRE_UP_LETTEN_ZONE.id,
+    name: BIRRE_UP_LETTEN_ZONE.name,
+    startAltitude: BIRRE_UP_LETTEN_ZONE.startAltitude,
+    endAltitude:
+      BIRRE_UP_LETTEN_ZONE.startAltitude +
+      BIRRE_UP_LETTEN_ZONE.platformCount * BIRRE_UP_LETTEN_ZONE.stepHeight,
   },
 ] as const;
