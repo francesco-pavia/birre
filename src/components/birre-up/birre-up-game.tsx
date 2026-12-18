@@ -6,7 +6,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent } from "react";
 
 import { BIRRE_UP_CAMERA } from "@/lib/birre-up/config";
-import { playBirreUpFinish, setBirreUpMuted, unlockBirreUpAudio } from "@/lib/birre-up/audio";
+import {
+  playBirreUpFinish,
+  playBirreUpSplash,
+  playBirreUpZone,
+  unlockBirreUpAudio,
+} from "@/lib/birre-up/audio";
+import {
+  getSoundEnabledSnapshot,
+  setSoundEnabled,
+  subscribeSoundEnabled,
+} from "@/lib/ui/sound-effects";
 import { finishBirreUpRun, loadBirreUpRecord } from "@/lib/birre-up/records";
 import {
   createBirreUpInput,
@@ -53,7 +63,7 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
   const [phase, setPhase] = useState<Phase>("playing");
   const [snapshot, setSnapshot] = useState(INITIAL_SNAPSHOT);
   const [runId, setRunId] = useState(0);
-  const [muted, setMuted] = useState(false);
+  const [soundEnabled, setSoundEnabledState] = useState(getSoundEnabledSnapshot);
   const [supported, setSupported] = useState<boolean | null>(null);
   const [previousBest, setPreviousBest] = useState(0);
   const [zoneBanner, setZoneBanner] = useState<string | null>(null);
@@ -83,9 +93,10 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     });
   }, []);
 
-  useEffect(() => {
-    setBirreUpMuted(muted);
-  }, [muted]);
+  useEffect(
+    () => subscribeSoundEnabled(() => setSoundEnabledState(getSoundEnabledSnapshot())),
+    [],
+  );
 
   const togglePause = useCallback(() => {
     setPhase((current) =>
@@ -162,6 +173,7 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     if (snapshot.zoneName !== lastZone.current) {
       lastZone.current = snapshot.zoneName;
       setZoneBanner(snapshot.zoneName);
+      playBirreUpZone();
     }
   }, [snapshot.zoneName]);
 
@@ -174,6 +186,7 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (snapshot.falls > lastFalls.current && snapshot.zoneName === "LETTEN") {
       setSplash(true);
+      playBirreUpSplash();
     }
     lastFalls.current = snapshot.falls;
   }, [snapshot.falls, snapshot.zoneName]);
@@ -267,9 +280,9 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
         <>
           <BirreUpHud
             snapshot={snapshot}
-            muted={muted}
+            soundEnabled={soundEnabled}
             onPause={togglePause}
-            onToggleMute={() => setMuted((current) => !current)}
+            onToggleSound={() => setSoundEnabled(!soundEnabled)}
           />
           <TouchControls inputRef={inputRef} />
           <p className="bu-desktop-hint">WASD per muoverti · Spazio per saltare · Shift per correre · trascina per orbitare</p>

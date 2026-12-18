@@ -12,6 +12,7 @@ import {
 import { useRef } from "react";
 import { Color, Fog, Quaternion, Vector3, type Mesh } from "three";
 
+import { playBirreUpBounce } from "@/lib/birre-up/audio";
 import type {
   BirreUpDecor,
   BirreUpHazard,
@@ -81,13 +82,9 @@ function Platform({ spec }: { spec: BirreUpPlatform }) {
         restitution={bouncy ? 1.15 : 0}
         restitutionCombineRule={bouncy ? CoefficientCombineRule.Max : undefined}
         onCollisionEnter={({ other }) => {
-          if (
-            collapsing &&
-            collapseTimer.current === 0 &&
-            other.rigidBodyObject?.name === "player"
-          ) {
-            collapseTimer.current = 0.001;
-          }
+          if (other.rigidBodyObject?.name !== "player") return;
+          if (collapsing && collapseTimer.current === 0) collapseTimer.current = 0.001;
+          if (bouncy) playBirreUpBounce();
         }}
       />
       <mesh ref={visual} castShadow receiveShadow userData={{ birreUpPlatform: true }}>

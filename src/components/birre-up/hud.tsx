@@ -11,14 +11,14 @@ export function formatRunTime(ms: number): string {
 
 export function BirreUpHud({
   snapshot,
-  muted,
+  soundEnabled,
   onPause,
-  onToggleMute,
+  onToggleSound,
 }: {
   snapshot: BirreUpSnapshot;
-  muted: boolean;
+  soundEnabled: boolean;
   onPause: () => void;
-  onToggleMute: () => void;
+  onToggleSound: () => void;
 }) {
   return (
     <div className="bu-hud" aria-live="off">
@@ -43,8 +43,8 @@ export function BirreUpHud({
           <span className="bu-timer" role="timer">
             {formatRunTime(snapshot.elapsedMs)}
           </span>
-          <button type="button" className="bu-icon-button" onClick={onToggleMute} aria-label={muted ? "Attiva audio" : "Disattiva audio"}>
-            {muted ? "🔇" : "🔊"}
+          <button type="button" className="bu-icon-button" onClick={onToggleSound} aria-label={soundEnabled ? "Disattiva audio" : "Attiva audio"}>
+            {soundEnabled ? "🔊" : "🔇"}
           </button>
           <button type="button" className="bu-icon-button" onClick={onPause} aria-label="Metti in pausa">
             ❚❚
