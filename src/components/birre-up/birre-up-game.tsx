@@ -17,12 +17,10 @@ import {
   setSoundEnabled,
   subscribeSoundEnabled,
 } from "@/lib/ui/sound-effects";
-import { finishBirreUpRun, loadBirreUpRecord } from "@/lib/birre-up/records";
-import {
-  createBirreUpInput,
-  type BirreUpRecord,
-  type BirreUpSnapshot,
-} from "@/lib/birre-up/types";
+import { celebrateBirre } from "@/lib/ui/birre-reward";
+import { submitBirreUpRun } from "@/lib/birre-up/actions";
+import type { BirreUpSubmitResult } from "@/lib/birre-up/actions";
+import { createBirreUpInput, type BirreUpSnapshot } from "@/lib/birre-up/types";
 import { BirreUpHud, formatRunTime } from "./hud";
 import { TouchControls } from "./touch-controls";
 
@@ -32,6 +30,8 @@ const GameCanvas = dynamic(() => import("./engine/game-canvas"), {
 });
 
 type Phase = "playing" | "paused" | "results";
+type ServerResult = Extract<BirreUpSubmitResult, { ok: true }>["result"];
+type SavedRun = { snapshot: BirreUpSnapshot; server: ServerResult | null; error: string | null };
 
 const INITIAL_SNAPSHOT: BirreUpSnapshot = {
   altitude: 0,
@@ -54,23 +54,20 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
   const snapshotRef = useRef(INITIAL_SNAPSHOT);
   const drag = useRef<{ pointer: number; x: number; y: number } | null>(null);
   const ended = useRef(false);
-  const [result, setResult] = useState<{
-    snapshot: BirreUpSnapshot;
-    record: BirreUpRecord;
-    personalRecord: boolean;
-  } | null>(null);
+  const [result, setResult] = useState<SavedRun | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const [phase, setPhase] = useState<Phase>("playing");
   const [snapshot, setSnapshot] = useState(INITIAL_SNAPSHOT);
   const [runId, setRunId] = useState(0);
   const [soundEnabled, setSoundEnabledState] = useState(getSoundEnabledSnapshot);
   const [supported, setSupported] = useState<boolean | null>(null);
-  const [previousBest, setPreviousBest] = useState(0);
   const [zoneBanner, setZoneBanner] = useState<string | null>(null);
   const [splash, setSplash] = useState(false);
   // Start empty so the first snapshot (GLATTBRONX) plays the entry fade too.
   const lastZone = useRef("");
   const lastFalls = useRef(0);
+  const clientRunIdRef = useRef("");
 
   const quality = useMemo<"low" | "high">(() => {
     if (typeof window === "undefined") return "low";
@@ -82,8 +79,8 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
   }, []);
 
   useEffect(() => {
+    if (!clientRunIdRef.current) clientRunIdRef.current = crypto.randomUUID();
     queueMicrotask(() => {
-      setPreviousBest(loadBirreUpRecord().bestAltitude);
       try {
         const canvas = document.createElement("canvas");
         setSupported(Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl")));
@@ -197,11 +194,31 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     return () => window.clearTimeout(timer);
   }, [splash]);
 
-  function endRun() {
+  async function endRun() {
     if (ended.current) return;
     ended.current = true;
-    const saved = finishBirreUpRun(snapshotRef.current);
-    setResult({ snapshot: snapshotRef.current, ...saved });
+    const snapshot = snapshotRef.current;
+    setSaving(true);
+    const response = await submitBirreUpRun({
+      clientRunId: clientRunIdRef.current,
+      maxAltitude: snapshot.maxAltitude,
+      durationMs: snapshot.elapsedMs,
+      salsicce: snapshot.salsicce,
+      falls: snapshot.falls,
+    });
+    if (response.ok && response.result.birreAwarded > 0) {
+      celebrateBirre({
+        amount: response.result.birreAwarded,
+        reason:
+          response.result.zonesCompleted > 0 ? "birre_up_zone" : "birre_up_record",
+      });
+    }
+    setResult({
+      snapshot,
+      server: response.ok ? response.result : null,
+      error: response.ok ? null : response.error,
+    });
+    setSaving(false);
     playBirreUpFinish();
     setPhase("results");
   }
@@ -213,8 +230,8 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     setSplash(false);
     lastZone.current = "";
     lastFalls.current = 0;
+    clientRunIdRef.current = crypto.randomUUID();
     Object.assign(inputRef.current, createBirreUpInput());
-    setPreviousBest(loadBirreUpRecord().bestAltitude);
     setSnapshot(INITIAL_SNAPSHOT);
     snapshotRef.current = INITIAL_SNAPSHOT;
     setRunId((current) => current + 1);
@@ -318,7 +335,9 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
             <div className="bu-modal-actions">
               <button type="button" className="button" onClick={togglePause}>Riprendi</button>
               <button type="button" className="button outline" onClick={restart}>Ricomincia</button>
-              <button type="button" className="button outline" onClick={endRun}>Termina corsa</button>
+              <button type="button" className="button outline" onClick={endRun} disabled={saving}>
+                {saving ? "Salvataggio…" : "Termina corsa"}
+              </button>
               <button type="button" className="button quiet" onClick={onExit}>Esci</button>
             </div>
           </div>
@@ -330,20 +349,38 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
           <div className="bu-modal bu-results" role="dialog" aria-modal="true" aria-labelledby="bu-results-title">
             <p className="eyebrow">FINE DELLA CORSA</p>
             <h2 id="bu-results-title">Hai scalato fino a {Math.round(result.snapshot.maxAltitude)} m</h2>
-            {result.personalRecord ? (
-              <p className="bu-record-badge" role="status">🏆 Nuovo record personale</p>
+            {result.server ? (
+              <>
+                {result.server.personalRecord ? (
+                  <p className="bu-record-badge" role="status">🏆 Nuovo record personale</p>
+                ) : (
+                  <p className="bu-modal-copy">Record personale non aggiornato.</p>
+                )}
+                <dl className="bu-modal-stats">
+                  <div><dt>Quota massima</dt><dd>{Math.round(result.server.maxAltitude)} m</dd></div>
+                  <div><dt>Tempo di gioco</dt><dd>{formatRunTime(result.server.durationMs)}</dd></div>
+                  <div><dt>Zone scalate</dt><dd>{result.server.zonesCompleted}/5</dd></div>
+                  <div><dt>Salsicce raccolte</dt><dd>🌭 {result.server.salsicce}</dd></div>
+                  <div><dt>Ricadute</dt><dd>{result.server.falls}</dd></div>
+                  <div><dt>Birre guadagnate</dt><dd>{result.server.birreAwarded} 🍺</dd></div>
+                </dl>
+                <p className="bu-modal-note">
+                  Risultato e record salvati nel tuo account. Il premio rispetta i limiti giornalieri.
+                </p>
+              </>
             ) : (
-              <p className="bu-modal-copy">Il tuo record resta {Math.round(previousBest)} m.</p>
+              <>
+                <dl className="bu-modal-stats">
+                  <div><dt>Quota massima</dt><dd>{Math.round(result.snapshot.maxAltitude)} m</dd></div>
+                  <div><dt>Tempo di gioco</dt><dd>{formatRunTime(result.snapshot.elapsedMs)}</dd></div>
+                  <div><dt>Salsicce raccolte</dt><dd>🌭 {result.snapshot.salsicce}</dd></div>
+                  <div><dt>Ricadute</dt><dd>{result.snapshot.falls}</dd></div>
+                </dl>
+                <p className="bu-modal-error" role="alert">
+                  {result.error} Il risultato non è stato salvato; riprova con una nuova corsa.
+                </p>
+              </>
             )}
-            <dl className="bu-modal-stats">
-              <div><dt>Quota massima</dt><dd>{Math.round(result.snapshot.maxAltitude)} m</dd></div>
-              <div><dt>Tempo di gioco</dt><dd>{formatRunTime(result.snapshot.elapsedMs)}</dd></div>
-              <div><dt>Salsicce raccolte</dt><dd>🌭 {result.snapshot.salsicce}</dd></div>
-              <div><dt>Ricadute</dt><dd>{result.snapshot.falls}</dd></div>
-            </dl>
-            <p className="bu-modal-note">
-              In questa fase il record resta sul dispositivo: premi e classifica condivisi arrivano con la modalità Solo.
-            </p>
             <div className="bu-modal-actions">
               <button type="button" className="button" onClick={restart}>Gioca ancora</button>
               <button type="button" className="button outline" onClick={() => router.push("/play/partite")}>Torna alle partite</button>

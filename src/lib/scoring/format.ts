@@ -56,6 +56,8 @@ export const POINT_REASON_LABELS: Record<PointReason, string> = {
   intesa_vincente_prize: "Premio Intesa vincente",
   confessionale_prize: "Confessione indovinata",
   birropoly_conversion: "Conversione Birropoly",
+  birre_up_zone: "Birre Up! · zona scalata",
+  birre_up_record: "Birre Up! · record personale",
   event_checkin: "Check-in evento",
   event_checkin_organizer: "Check-in evento (organizzatore)",
   admin_adjustment: "Modifica Birre",

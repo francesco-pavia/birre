@@ -1,22 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { FormatMotif } from "@/components/format-motif";
 import { BIRRE_UP_ZONES } from "@/lib/birre-up/config";
-import { loadBirreUpRecord } from "@/lib/birre-up/records";
-import type { BirreUpRecord } from "@/lib/birre-up/types";
+import type { BirreUpLeaderRow, BirreUpStats } from "@/lib/birre-up/data";
 import { BirreUpGame } from "./birre-up-game";
 
-const EMPTY: BirreUpRecord = { bestAltitude: 0, bestTimeMs: null, totalSalsicce: 0, runs: 0 };
-
-export function BirreUpHome() {
+export function BirreUpHome({
+  stats,
+  leaderboard,
+}: {
+  stats: BirreUpStats;
+  leaderboard: BirreUpLeaderRow[];
+}) {
   const [playing, setPlaying] = useState(false);
-  const [record, setRecord] = useState<BirreUpRecord>(EMPTY);
-
-  useEffect(() => {
-    queueMicrotask(() => setRecord(loadBirreUpRecord()));
-  }, []);
 
   if (playing) return <BirreUpGame onExit={() => setPlaying(false)} />;
 
@@ -47,9 +45,9 @@ export function BirreUpHome() {
             </div>
           </div>
           <ul>
-            <li>Tetti, parapetti e piattaforme in movimento</li>
+            <li>Cinque zone, ognuna con i suoi ostacoli</li>
             <li>Salsicce da raccogliere lungo la salita</li>
-            <li>Ricaduta e ritorno al punto di partenza</li>
+            <li>Checkpoint e ritorno all’ultima zona raggiunta</li>
           </ul>
           <button type="button" className="button" onClick={() => setPlaying(true)}>
             Gioca da solo
@@ -77,20 +75,44 @@ export function BirreUpHome() {
       </div>
 
       <section className="bu-records">
-        <h2>I tuoi record locali</h2>
+        <h2>I tuoi record</h2>
         <div className="bu-record-grid">
-          <div><span>Quota record</span><strong>{Math.round(record.bestAltitude)} m</strong></div>
-          <div><span>Corse completate</span><strong>{record.runs}</strong></div>
-          <div><span>Salsicce totali</span><strong>🌭 {record.totalSalsicce}</strong></div>
+          <div><span>Quota record</span><strong>{Math.round(stats.bestAltitude)} m</strong></div>
+          <div><span>Corse completate</span><strong>{stats.totalRuns}</strong></div>
+          <div><span>Salsicce totali</span><strong>🌭 {stats.totalSalsicce}</strong></div>
           <div>
-            <span>Miglior tempo in quota record</span>
-            <strong>{record.bestTimeMs === null ? "—" : `${Math.floor(record.bestTimeMs / 1000)} s`}</strong>
+            <span>Ultima corsa</span>
+            <strong>
+              {stats.lastRun
+                ? `${Math.round(stats.lastRun.maxAltitude)} m · ${stats.lastRun.birreAwarded} 🍺`
+                : "—"}
+            </strong>
           </div>
         </div>
         <p className="bu-footnote">
-          In questa anteprima i record restano su questo dispositivo. La classifica condivisa e i premi 🍺
-          arrivano con l’integrazione del Solo.
+          Quota, tempo e salsicce sono salvati nel tuo account. Le Birre seguono i limiti giornalieri
+          e appaiono nel tuo libretto e in Classifica.
         </p>
+      </section>
+
+      <section className="bu-records">
+        <h2>Classifica Birre Up!</h2>
+        {leaderboard.length === 0 ? (
+          <p className="muted">Nessuna corsa registrata dal gruppo.</p>
+        ) : (
+          <ol className="ranking-list bu-leaderboard">
+            {leaderboard.map((row) => (
+              <li key={row.userId}>
+                <span className="rank-number">{row.position}</span>
+                <span className="rank-name">
+                  {row.displayName}
+                  {row.isViewer ? " · Tu" : ""}
+                </span>
+                <strong>{row.bestAltitude} m</strong>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
     </div>
   );

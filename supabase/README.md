@@ -56,6 +56,10 @@ and cancellation moving no Birre.
 hidden deck order, outsider denial, lobby and start gating, server-generated
 dice, idempotency keys, purchase and rent calculation, bankruptcy, exactly-once
 Birre conversion, team capital and majority-approved building.
+`tests/birre_up_solo.test.sql` covers Solo run validation, idempotency by client
+run id, the 25 🍺 daily zone cap, the single daily record bonus, the one-minute
+minimum for rewards, server-derived zones, the leaderboard and owner-only run
+reads.
 `scheduled_maintenance.test.sql` checks the maintenance function, the
 Realtime publication, and the three scheduled cron jobs.
 `tests/push_notifications.test.sql` checks preference and subscription privacy,

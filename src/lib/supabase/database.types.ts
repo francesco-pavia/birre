@@ -97,6 +97,8 @@ export type PointReason =
   | "intesa_vincente_prize"
   | "confessionale_prize"
   | "birropoly_conversion"
+  | "birre_up_zone"
+  | "birre_up_record"
   | "event_checkin"
   | "event_checkin_organizer"
   | "admin_adjustment"
@@ -1725,6 +1727,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      birre_up_runs: {
+        Row: {
+          id: string;
+          user_id: string;
+          client_run_id: string;
+          max_altitude: number;
+          duration_ms: number;
+          salsicce: number;
+          falls: number;
+          zones_completed: number;
+          personal_record: boolean;
+          birre_awarded: number;
+          source_id: string;
+          finished_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          client_run_id: string;
+          max_altitude: number;
+          duration_ms: number;
+          salsicce: number;
+          falls: number;
+          zones_completed?: number;
+          personal_record?: boolean;
+          birre_awarded?: number;
+          source_id?: string;
+          finished_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          client_run_id?: string;
+          max_altitude?: number;
+          duration_ms?: number;
+          salsicce?: number;
+          falls?: number;
+          zones_completed?: number;
+          personal_record?: boolean;
+          birre_awarded?: number;
+          source_id?: string;
+          finished_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -1829,6 +1876,28 @@ export type Database = {
           user_id: string;
           display_name: string;
           score: number;
+          position: number;
+          is_viewer: boolean;
+        }[];
+      };
+      submit_birre_up_run: {
+        Args: {
+          p_client_run_id: string;
+          p_max_altitude: number;
+          p_duration_ms: number;
+          p_salsicce: number;
+          p_falls: number;
+        };
+        Returns: Json;
+      };
+      birre_up_leaderboard: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          user_id: string;
+          display_name: string;
+          best_altitude: number;
+          best_time_ms: number | null;
+          salsicce: number;
           position: number;
           is_viewer: boolean;
         }[];

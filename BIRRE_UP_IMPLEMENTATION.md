@@ -1,6 +1,6 @@
 # Birre Up! — implementation record
 
-**Status:** Phase 3 world complete (18 December 2026). The Solo prototype now spans all five continuous zones — GLATTBRONX, ZÜRICH HB, LETTEN, OKTOBERFEST and PARADISO — with checkpoints, zone-specific hazards and atmosphere. There are no power-ups by decision. Audio now follows the global sound settings; Race mode, shared records, leaderboard and rewards still need implementation.
+**Status:** Phase 4 implemented (18 December 2026). The Solo game spans all five continuous zones with checkpoints and zone-specific hazards, follows the global sound settings, and now saves server-validated results, personal records and rewards with a shared leaderboard. There are no power-ups by decision. Race mode is the remaining milestone.
 
 ## Product decisions (product owner, 15 December 2026)
 
@@ -14,6 +14,7 @@
 
 - A real-time 3D scene rendered with React Three Fiber and Rapier physics: low-poly procedural rooftops, a spiral climb, parapets, a floating beer-stein summit marker, and floating salsicce. GLATTBRONX is a poor rural outskirts with dusty ground, rusty shacks with corrugated roofs, broken walls, fences, barrels, hay bales and water tanks.
 - **LETTEN** adds the Limmat swimming area: a visual river below the climb, wooden rafts, slippery wet surfaces, floating buoy hazards, diving boards, rocks and reeds, plus a `SPLASH!` overlay when falling into the water resets the player to the latest checkpoint.
+- **Solo results are server-owned**: `submit_birre_up_run` validates bounds and the altitude/duration ratio, derives completed zones, stores one run per client run id, awards `birre_up_zone` and `birre_up_record` through the existing ledger with the approved daily caps, and exposes a dense-ranked `birre_up_leaderboard`. The HUD results screen shows the saved result and any error instead of claiming a local-only record.
 - **OKTOBERFEST** adds giant beer mugs, sausages, beer tents, rotating stages, foam platforms and rolling keg hazards. **PARADISO** adds golden floating islands, clouds, temple columns, moving cloud platforms and a brighter sky. Each zone has entry/upper checkpoints and its own fog colour.
 - The zone-entry fade also plays on spawn for GLATTBRONX, so the first zone is announced like any later one. Game audio is unlocked on the first key press or pointer gesture, so cues work immediately instead of needing a mute-toggle cycle.
 - **ZÜRICH HB** continues the climb above GLATTBRONX: station walls with columns and windows, arched hall ribs, a working clock face with ticks and hands, a departure board, rails with sleepers, platform canopies, departure signs, moving walkways, escalating platform types (rotating, collapsing, slippery), four windowed train hazards and checkpoints at the zone entry and upper section. Falling or touching a train respawns at the latest checkpoint; the HUD shows the active zone and per-zone progress, and the sky/fog tint shifts when a new zone is entered. All detail is procedural geometry with no new dependency or downloaded asset.
@@ -46,9 +47,8 @@ The canvas is loaded with a client-only `next/dynamic` import (`ssr: false`) so 
 
 ## Not yet implemented
 
-- Server-authoritative run results, reward RPCs, shared personal records and leaderboard (Phase 4).
 - Race rooms, join codes, ready state, countdown, Realtime position broadcast, disconnection handling and race rewards (Phase 5).
-- Existing economy integration, recurring reward limits and admin void for this game.
+- Administration can void a Birre Up! run (not needed while there is no Race payout).
 - Real-device battery/FPS and audio-latency testing.
 
 ## Known limitations
