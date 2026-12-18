@@ -193,11 +193,13 @@ select is(
 -- ---------------------------------------------------------------------------
 
 select test_claims('33333333-3333-3333-3333-333333333333', 'member2@example.com');
+set local role authenticated;
 select is(
   (select count(*)::int from public.birre_up_runs),
   0,
   'a member cannot read another member’s runs'
 );
+reset role;
 select is(
   (select count(*)::int from public.birre_up_leaderboard()),
   3,
@@ -220,6 +222,14 @@ select is(
   600000,
   'best time is the fastest run at the best altitude'
 );
+
+set local role authenticated;
+select is(
+  (select count(*)::int from public.birre_up_runs),
+  5,
+  'a member reads their own saved runs'
+);
+reset role;
 
 select finish();
 rollback;

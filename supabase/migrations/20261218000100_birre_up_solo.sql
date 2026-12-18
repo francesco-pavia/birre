@@ -217,9 +217,9 @@ begin
       sum(run.salsicce)::integer as salsicce
     from public.birre_up_runs run
     join (
-      select user_id, max(max_altitude) as best_altitude
-      from public.birre_up_runs
-      group by user_id
+      select best.user_id, max(best.max_altitude) as best_altitude
+      from public.birre_up_runs as best
+      group by best.user_id
     ) best_max
       on best_max.user_id = run.user_id
     group by run.user_id, best_max.best_altitude
