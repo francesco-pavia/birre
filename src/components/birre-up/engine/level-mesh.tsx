@@ -752,12 +752,12 @@ function Portal({
         <meshBasicMaterial color="#bcd3d8" transparent opacity={0.55} side={DoubleSide} />
       </mesh>
       <pointLight color="#b97a12" intensity={14} distance={14} />
-      <mesh position={[0, 2.9, 2.1]}>
-        <boxGeometry args={[0.24, 2.2, 0.24]} />
+      <mesh position={[0, -2, 2.1]}>
+        <boxGeometry args={[0.18, 1.8, 0.18]} />
         <meshStandardMaterial color="#6d5b49" flatShading />
       </mesh>
-      <mesh position={[0, 4.1, 2.1]}>
-        <planeGeometry args={[5.2, 1.6]} />
+      <mesh position={[0, -1.2, 1.9]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[4.4, 1.3]} />
         <meshBasicMaterial map={texture} side={DoubleSide} />
       </mesh>
     </group>
