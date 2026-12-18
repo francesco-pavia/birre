@@ -1,12 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent } from "react";
 
 import { BIRRE_UP_CAMERA } from "@/lib/birre-up/config";
 import {
+  playBettaCapocchia,
+  playBettaComplimenti,
+  playBettaSveglia,
   playBirreUpFinish,
   playBirreUpSplash,
   playBirreUpZone,
@@ -42,6 +46,7 @@ const INITIAL_SNAPSHOT: BirreUpSnapshot = {
   zoneName: "GLATTBRONX",
   zoneProgress: 0,
   zoneComplete: false,
+  portalReached: false,
 };
 
 function clamp(value: number, min: number, max: number): number {
@@ -64,10 +69,12 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
   const [supported, setSupported] = useState<boolean | null>(null);
   const [zoneBanner, setZoneBanner] = useState<string | null>(null);
   const [splash, setSplash] = useState(false);
+  const [heaven, setHeaven] = useState(false);
   // Start empty so the first snapshot (GLATTBRONX) plays the entry fade too.
   const lastZone = useRef("");
   const lastFalls = useRef(0);
   const clientRunIdRef = useRef("");
+  const paradisoCues = useRef({ sveglia: false, capocchia: false });
 
   const quality = useMemo<"low" | "high">(() => {
     if (typeof window === "undefined") return "low";
@@ -194,7 +201,26 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     return () => window.clearTimeout(timer);
   }, [splash]);
 
-  async function endRun() {
+  useEffect(() => {
+    if (snapshot.zoneName !== "PARADISO") {
+      paradisoCues.current = { sveglia: false, capocchia: false };
+      return;
+    }
+    if (!paradisoCues.current.sveglia && snapshot.zoneProgress >= 1) {
+      paradisoCues.current.sveglia = true;
+      playBettaSveglia();
+    }
+    if (!paradisoCues.current.capocchia && snapshot.zoneProgress >= 50) {
+      paradisoCues.current.capocchia = true;
+      playBettaCapocchia();
+    }
+  }, [snapshot.zoneName, snapshot.zoneProgress]);
+
+  useEffect(() => {
+    if (snapshot.portalReached) void endRun(true);
+  }, [snapshot.portalReached]);
+
+  async function endRun(completed = false) {
     if (ended.current) return;
     ended.current = true;
     const snapshot = snapshotRef.current;
@@ -219,7 +245,9 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
       error: response.ok ? null : response.error,
     });
     setSaving(false);
-    playBirreUpFinish();
+    setHeaven(completed);
+    if (completed) playBettaComplimenti();
+    else playBirreUpFinish();
     setPhase("results");
   }
 
@@ -228,8 +256,10 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
     setResult(null);
     setZoneBanner(null);
     setSplash(false);
+    setHeaven(false);
     lastZone.current = "";
     lastFalls.current = 0;
+    paradisoCues.current = { sveglia: false, capocchia: false };
     clientRunIdRef.current = crypto.randomUUID();
     Object.assign(inputRef.current, createBirreUpInput());
     setSnapshot(INITIAL_SNAPSHOT);
@@ -335,7 +365,7 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
             <div className="bu-modal-actions">
               <button type="button" className="button" onClick={togglePause}>Riprendi</button>
               <button type="button" className="button outline" onClick={restart}>Ricomincia</button>
-              <button type="button" className="button outline" onClick={endRun} disabled={saving}>
+              <button type="button" className="button outline" onClick={() => endRun()} disabled={saving}>
                 {saving ? "Salvataggio…" : "Termina corsa"}
               </button>
               <button type="button" className="button quiet" onClick={onExit}>Esci</button>
@@ -348,7 +378,22 @@ export function BirreUpGame({ onExit }: { onExit: () => void }) {
         <div className="bu-modal-backdrop">
           <div className="bu-modal bu-results" role="dialog" aria-modal="true" aria-labelledby="bu-results-title">
             <p className="eyebrow">FINE DELLA CORSA</p>
-            <h2 id="bu-results-title">Hai scalato fino a {Math.round(result.snapshot.maxAltitude)} m</h2>
+            <h2 id="bu-results-title">
+              {heaven ? "Hai raggiunto il Paradiso!" : `Hai scalato fino a ${Math.round(result.snapshot.maxAltitude)} m`}
+            </h2>
+            {heaven ? (
+              <div className="bu-heaven" role="status">
+                <Image
+                  src="/birre-up-paradiso.jpg"
+                  alt="Betta vestita da angelo con aureola e ali"
+                  width={280}
+                  height={320}
+                  className="bu-heaven-image"
+                />
+                <strong>Benvenuta al Talacher 43!</strong>
+                <p>Il portale si è aperto. Che botta di fortuna! 🍺</p>
+              </div>
+            ) : null}
             {result.server ? (
               <>
                 {result.server.personalRecord ? (

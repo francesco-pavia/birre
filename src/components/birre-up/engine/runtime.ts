@@ -20,6 +20,8 @@ export interface EngineRuntime {
   hazards: HazardState[];
   zoneId: string;
   zoneName: string;
+  portal: { x: number; y: number; z: number } | null;
+  portalReached: boolean;
 }
 
 export function createEngineRuntime(
@@ -42,5 +44,7 @@ export function createEngineRuntime(
     hazards,
     zoneId,
     zoneName,
+    portal: null,
+    portalReached: false,
   };
 }

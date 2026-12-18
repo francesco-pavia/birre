@@ -122,6 +122,16 @@ export function Player({
       BIRRE_UP_WORLD.maxRunAltitude,
     );
     runtimeRef.current.maxAltitude = Math.max(runtimeRef.current.maxAltitude, altitude);
+    const portal = runtimeRef.current.portal;
+    if (portal && !runtimeRef.current.portalReached) {
+      const dx = position.x - portal.x;
+      const dz = position.z - portal.z;
+      const dy = position.y - portal.y;
+      if (dx * dx + dz * dz < 2.6 * 2.6 && Math.abs(dy) < 2.4) {
+        runtimeRef.current.portalReached = true;
+      }
+    }
+
     const nextCheckpoint = checkpoints[runtimeRef.current.checkpointIndex];
     if (nextCheckpoint && altitude >= nextCheckpoint.altitude) {
       runtimeRef.current.checkpoint = [...nextCheckpoint.position];

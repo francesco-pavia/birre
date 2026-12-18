@@ -31,7 +31,21 @@ type AudioContextLike = {
     stop(time: number): void;
   };
   createGain(): GainLike;
+  decodeAudioData(data: ArrayBuffer): Promise<AudioBuffer>;
+  createBufferSource(): {
+    buffer: AudioBuffer | null;
+    connect(node: unknown): void;
+    start(): void;
+  };
   destination: unknown;
+};
+
+type FileCue = "bettaSveglia" | "bettaCapocchia" | "bettaComplimenti";
+
+const FILE_CUES: Record<FileCue, string> = {
+  bettaSveglia: "/sounds/betta-sveglia.mp3",
+  bettaCapocchia: "/sounds/betta-capocchia.wav",
+  bettaComplimenti: "/sounds/betta-complimenti.wav",
 };
 
 type CueName = "jump" | "land" | "bounce" | "collect" | "fall" | "splash" | "zone" | "finish";
@@ -69,6 +83,9 @@ const THROTTLE_MS: Record<CueName, number> = {
 let context: AudioContextLike | null = null;
 let masterGain: GainLike | null = null;
 const lastPlayed = new Map<CueName, number>();
+const fileBuffers = new Map<FileCue, AudioBuffer>();
+const fileLoading = new Map<FileCue, Promise<AudioBuffer | null>>();
+const lastFilePlayed = new Map<FileCue, number>();
 
 function getContext(): AudioContextLike | null {
   if (typeof window === "undefined") return null;
@@ -146,6 +163,66 @@ function cue(name: CueName): void {
     return;
   }
   playCue(audio, name);
+}
+
+function loadFileCue(audio: AudioContextLike, name: FileCue): Promise<AudioBuffer | null> {
+  const cached = fileBuffers.get(name);
+  if (cached) return Promise.resolve(cached);
+  const loading = fileLoading.get(name);
+  if (loading) return loading;
+  const promise = fetch(FILE_CUES[name])
+    .then((response) => (response.ok ? response.arrayBuffer() : null))
+    .then((data) => (data ? audio.decodeAudioData(data) : null))
+    .then((buffer) => {
+      if (buffer) fileBuffers.set(name, buffer);
+      fileLoading.delete(name);
+      return buffer;
+    })
+    .catch(() => {
+      fileLoading.delete(name);
+      return null;
+    });
+  fileLoading.set(name, promise);
+  return promise;
+}
+
+/** Plays one of the recorded Betta assets, fetched only when first needed. */
+function fileCue(name: FileCue): void {
+  if (!getSoundEnabledSnapshot()) return;
+  if (typeof document !== "undefined" && document.hidden) return;
+  const audio = getContext();
+  if (!audio) return;
+  const now = Date.now();
+  if (now - (lastFilePlayed.get(name) ?? 0) < 1200) return;
+  lastFilePlayed.set(name, now);
+  const startPlayback = (buffer: AudioBuffer | null) => {
+    if (!buffer) return;
+    try {
+      const source = audio.createBufferSource();
+      source.buffer = buffer;
+      source.connect(masterGain ?? audio.destination);
+      source.start();
+    } catch {
+      // Audio is decorative; ignore blocked playback.
+    }
+  };
+  if (audio.state === "suspended") {
+    void audio.resume().then(() => loadFileCue(audio, name).then(startPlayback));
+    return;
+  }
+  void loadFileCue(audio, name).then(startPlayback);
+}
+
+export function playBettaSveglia(): void {
+  fileCue("bettaSveglia");
+}
+
+export function playBettaCapocchia(): void {
+  fileCue("bettaCapocchia");
+}
+
+export function playBettaComplimenti(): void {
+  fileCue("bettaComplimenti");
 }
 
 export function playBirreUpJump(): void {

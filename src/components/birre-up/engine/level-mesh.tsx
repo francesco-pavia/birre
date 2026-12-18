@@ -9,8 +9,8 @@ import {
   type RapierCollider,
   type RapierRigidBody,
 } from "@react-three/rapier";
-import { useRef } from "react";
-import { Color, Fog, Quaternion, Vector3, type Mesh } from "three";
+import { useMemo, useRef } from "react";
+import { CanvasTexture, Color, DoubleSide, Fog, Quaternion, Vector3, type Mesh } from "three";
 
 import { playBirreUpBounce } from "@/lib/birre-up/audio";
 import type {
@@ -706,6 +706,64 @@ function River({ startAltitude }: { startAltitude: number }) {
   );
 }
 
+/** The heaven portal and its hand-painted sign at the top of Paradiso. */
+function Portal({
+  position,
+  runtime,
+}: {
+  position: [number, number, number];
+  runtime: EngineRuntime;
+}) {
+  const runtimeRef = useRef(runtime);
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 200;
+    const context = canvas.getContext("2d");
+    if (context) {
+      context.fillStyle = "#fffaf0";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.strokeStyle = "#b97a12";
+      context.lineWidth = 12;
+      context.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
+      context.fillStyle = "#33261c";
+      context.font = "bold 68px Georgia, serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText("Im Talacher 43", canvas.width / 2, canvas.height / 2 + 4);
+    }
+    return new CanvasTexture(canvas);
+  }, []);
+
+  useFrame(() => {
+    if (!runtimeRef.current.portal) {
+      runtimeRef.current.portal = { x: position[0], y: position[1], z: position[2] };
+    }
+  });
+
+  return (
+    <group position={position}>
+      <mesh castShadow>
+        <torusGeometry args={[1.9, 0.24, 10, 28]} />
+        <meshStandardMaterial color="#b97a12" emissive="#f3dfa9" emissiveIntensity={0.65} />
+      </mesh>
+      <mesh>
+        <circleGeometry args={[1.72, 28]} />
+        <meshBasicMaterial color="#bcd3d8" transparent opacity={0.55} side={DoubleSide} />
+      </mesh>
+      <pointLight color="#b97a12" intensity={14} distance={14} />
+      <mesh position={[0, 2.9, 2.1]}>
+        <boxGeometry args={[0.24, 2.2, 0.24]} />
+        <meshStandardMaterial color="#6d5b49" flatShading />
+      </mesh>
+      <mesh position={[0, 4.1, 2.1]}>
+        <planeGeometry args={[5.2, 1.6]} />
+        <meshBasicMaterial map={texture} side={DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
 /** A beer-stein landmark marks the top of the current climb. */
 function Summit({ altitude }: { altitude: number }) {
   return (
@@ -737,6 +795,7 @@ function Summit({ altitude }: { altitude: number }) {
 export function LevelMesh({ level, runtime }: { level: BirreUpLevel; runtime: EngineRuntime }) {
   const hbStart = level.zones.find((zone) => zone.id === "zurich_hb")?.startAltitude ?? 72;
   const lettenStart = level.zones.find((zone) => zone.id === "letten")?.startAltitude ?? 144;
+  const topPlatform = level.platforms[level.platforms.length - 1];
 
   return (
     <group>
@@ -757,6 +816,16 @@ export function LevelMesh({ level, runtime }: { level: BirreUpLevel; runtime: En
         <Train key={spec.id} spec={spec} runtime={runtime} index={index} />
       ))}
       <Summit altitude={level.topAltitude} />
+      {topPlatform ? (
+        <Portal
+          position={[
+            topPlatform.position[0],
+            topPlatform.position[1] + 2.8,
+            topPlatform.position[2],
+          ]}
+          runtime={runtime}
+        />
+      ) : null}
     </group>
   );
 }

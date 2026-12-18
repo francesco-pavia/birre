@@ -62,6 +62,7 @@ function SnapshotLoop({
       zoneName: state.zoneName,
       zoneProgress,
       zoneComplete: zoneProgress >= 100,
+      portalReached: state.portalReached,
     });
   });
 

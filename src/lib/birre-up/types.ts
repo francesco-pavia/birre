@@ -126,6 +126,7 @@ export interface BirreUpSnapshot {
   zoneName: string;
   zoneProgress: number;
   zoneComplete: boolean;
+  portalReached: boolean;
 }
 
 export interface BirreUpRecord {
