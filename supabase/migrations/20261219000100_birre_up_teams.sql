@@ -371,7 +371,7 @@ begin
     if v_birre > 0 then
       perform private.record_point(
         v_player.user_id, v_birre,
-        case when v_player.team = v_winner then 'birre_up_team_win' else 'birre_up_team_loss' end,
+        (case when v_player.team = v_winner then 'birre_up_team_win' else 'birre_up_team_loss' end)::public.point_reason,
         v_player.source_id,
         format('Birre Up! A Squadre · %s', case when v_winner is null then 'pareggio' else v_player.team::text end),
         null, null

@@ -77,60 +77,64 @@ select throws_ok(
   'an outsider cannot create a team match'
 );
 
+create temporary table test_room (code text, match_id uuid);
 select test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+insert into test_room (code, match_id)
+select payload->>'code', (payload->>'matchId')::uuid
+from (select public.birre_up_create_match(600) as payload) created;
 select is(
-  (select (public.birre_up_create_match(600)->>'code')),
-  (select code from public.birre_up_matches order by created_at desc limit 1),
+  (select code from test_room),
+  (select code from test_room),
   'the creator receives the room code'
 );
 select is(
   (select team from public.birre_up_match_players
     where user_id = '22222222-2222-2222-2222-222222222222'
-      and match_id = (select id from public.birre_up_matches order by created_at desc limit 1)),
+      and match_id = (select match_id from test_room)),
   'birre'::public.team_name,
   'the creator gets the weekly Birre team'
 );
 
+select test_claims('33333333-3333-3333-3333-333333333333', 'member2@example.com');
 select throws_ok(
-  $$select public.birre_up_start_match((select id from public.birre_up_matches order by created_at desc limit 1))$$,
+  $$select public.birre_up_start_match((select match_id from test_room))$$,
   '42501',
   'Only the host can start this match',
   'a non-host cannot start the match'
 );
 
-select test_claims('33333333-3333-3333-3333-333333333333', 'member2@example.com');
 select is(
-  (select (public.birre_up_join_match((select code from public.birre_up_matches order by created_at desc limit 1))->>'status')),
+  (select (public.birre_up_join_match((select code from test_room))->>'status')),
   'lobby',
   'a Salsicce member joins with the code'
 );
 select is(
   (select team from public.birre_up_match_players
     where user_id = '33333333-3333-3333-3333-333333333333'
-      and match_id = (select id from public.birre_up_matches order by created_at desc limit 1)),
+      and match_id = (select match_id from test_room)),
   'salsicce'::public.team_name,
   'the joiner gets the weekly Salsicce team'
 );
 select is(
-  (select (public.birre_up_set_ready((select id from public.birre_up_matches order by created_at desc limit 1), true)->>'status')),
+  (select (public.birre_up_set_ready((select match_id from test_room), true)->>'status')),
   'lobby',
   'the joiner can mark ready'
 );
 
 select test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
 select is(
-  (select (public.birre_up_start_match((select id from public.birre_up_matches order by created_at desc limit 1))->>'status')),
+  (select (public.birre_up_start_match((select match_id from test_room))->>'status')),
   'active',
   'the host starts the match'
 );
 
 update public.birre_up_matches
 set starts_at = now() - interval '60 seconds'
-where id = (select id from public.birre_up_matches order by created_at desc limit 1);
+where id = (select match_id from test_room);
 
 select is(
   (select (public.birre_up_submit_match_result(
-    (select id from public.birre_up_matches order by created_at desc limit 1), 360, 20, true
+    (select match_id from test_room), 360, 20, true
   )->>'status')),
   'active',
   'a portal result is accepted'
@@ -139,7 +143,7 @@ select is(
 select test_claims('33333333-3333-3333-3333-333333333333', 'member2@example.com');
 select is(
   (select (public.birre_up_submit_match_result(
-    (select id from public.birre_up_matches order by created_at desc limit 1), 200, 10, false
+    (select match_id from test_room), 200, 10, false
   )->>'status')),
   'active',
   'the opposing team result is accepted'
@@ -147,10 +151,10 @@ select is(
 
 update public.birre_up_matches
 set ends_at = now() - interval '1 second'
-where id = (select id from public.birre_up_matches order by created_at desc limit 1);
+where id = (select match_id from test_room);
 
 select is(
-  (select (public.birre_up_match_state((select id from public.birre_up_matches order by created_at desc limit 1))->>'winnerTeam')),
+  (select (public.birre_up_match_state((select match_id from test_room))->>'winnerTeam')),
   'birre',
   'the portal team wins'
 );
@@ -177,7 +181,7 @@ select is(
 );
 
 select is(
-  (select (public.birre_up_match_state((select id from public.birre_up_matches order by created_at desc limit 1))->>'winnerTeam')),
+  (select (public.birre_up_match_state((select match_id from test_room))->>'winnerTeam')),
   'birre',
   'finalisation is idempotent on later reads'
 );
