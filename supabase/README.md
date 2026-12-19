@@ -59,7 +59,9 @@ Birre conversion, team capital and majority-approved building.
 `tests/birre_up_solo.test.sql` covers Solo run validation, idempotency by client
 run id, the 25 🍺 daily zone cap, the single daily record bonus, the one-minute
 minimum for rewards, server-derived zones, the leaderboard and owner-only run
-reads.
+reads. `tests/birre_up_teams.test.sql` covers weekly-team sourcing, join-code
+lobby and start gating, portal winner determination, capped win/loss/conversion
+rewards and participant-only reads.
 `scheduled_maintenance.test.sql` checks the maintenance function, the
 Realtime publication, and the three scheduled cron jobs.
 `tests/push_notifications.test.sql` checks preference and subscription privacy,

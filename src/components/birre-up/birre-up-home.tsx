@@ -6,6 +6,7 @@ import { FormatMotif } from "@/components/format-motif";
 import { BIRRE_UP_ZONES } from "@/lib/birre-up/config";
 import type { BirreUpLeaderRow } from "@/lib/birre-up/data";
 import { BirreUpGame } from "./birre-up-game";
+import { TeamLobby } from "./team-lobby";
 
 function formatTime(ms: number | null): string {
   if (ms === null) return "—";
@@ -15,8 +16,10 @@ function formatTime(ms: number | null): string {
 
 export function BirreUpHome({ leaderboard }: { leaderboard: BirreUpLeaderRow[] }) {
   const [playing, setPlaying] = useState(false);
+  const [teamLobby, setTeamLobby] = useState(false);
 
   if (playing) return <BirreUpGame onExit={() => setPlaying(false)} />;
+  if (teamLobby) return <TeamLobby onBack={() => setTeamLobby(false)} />;
 
   return (
     <div className="bu-home">
@@ -56,20 +59,19 @@ export function BirreUpHome({ leaderboard }: { leaderboard: BirreUpLeaderRow[] }
 
         <section className="bu-mode-card bu-mode-race">
           <div className="bu-mode-head">
-            <span className="bu-mode-glyph" aria-hidden="true">🏁</span>
+            <span className="bu-mode-glyph" aria-hidden="true">⛓️</span>
             <div>
-              <h2>Gara</h2>
-              <p>Da 2 a 8 giocatori nella stessa corsa, con stanza, pronti e conto alla rovescia.</p>
+              <h2>A Squadre</h2>
+              <p>Birre contro Salsicce, legati da una catena di 2,5 metri. Tu imposti la durata.</p>
             </div>
           </div>
           <ul>
-            <li>Stanza con codice e lista giocatori</li>
-            <li>Posizioni e quote in tempo reale</li>
-            <li>Vincitore al traguardo o per quota massima</li>
+            <li>Squadre prese dall&apos;assegnazione settimanale</li>
+            <li>Stanza con codice, pronti e conto alla rovescia</li>
+            <li>Vince chi arriva al portale o sale più in alto</li>
           </ul>
-          <p className="bu-mode-note">Disponibile nella prossima fase dello sviluppo.</p>
-          <button type="button" className="button" disabled>
-            Gara in arrivo
+          <button type="button" className="button" onClick={() => setTeamLobby(true)}>
+            Gioca a squadre
           </button>
         </section>
       </div>

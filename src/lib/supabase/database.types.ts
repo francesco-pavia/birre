@@ -99,6 +99,9 @@ export type PointReason =
   | "birropoly_conversion"
   | "birre_up_zone"
   | "birre_up_record"
+  | "birre_up_team_win"
+  | "birre_up_team_loss"
+  | "birre_up_team_salsicce"
   | "event_checkin"
   | "event_checkin_organizer"
   | "admin_adjustment"
@@ -1772,6 +1775,84 @@ export type Database = {
         };
         Relationships: [];
       };
+      birre_up_matches: {
+        Row: {
+          id: string;
+          code: string;
+          host_id: string;
+          duration_seconds: number;
+          status: string;
+          starts_at: string | null;
+          ends_at: string | null;
+          winner_team: TeamName | null;
+          portal_team: TeamName | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          code: string;
+          host_id: string;
+          duration_seconds: number;
+          status?: string;
+          starts_at?: string | null;
+          ends_at?: string | null;
+          winner_team?: TeamName | null;
+          portal_team?: TeamName | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          code?: string;
+          host_id?: string;
+          duration_seconds?: number;
+          status?: string;
+          starts_at?: string | null;
+          ends_at?: string | null;
+          winner_team?: TeamName | null;
+          portal_team?: TeamName | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      birre_up_match_players: {
+        Row: {
+          match_id: string;
+          user_id: string;
+          team: TeamName;
+          ready: boolean;
+          max_altitude: number;
+          salsicce: number;
+          portal_reached: boolean;
+          last_seen_at: string;
+          finished_at: string | null;
+          source_id: string;
+        };
+        Insert: {
+          match_id: string;
+          user_id: string;
+          team: TeamName;
+          ready?: boolean;
+          max_altitude?: number;
+          salsicce?: number;
+          portal_reached?: boolean;
+          last_seen_at?: string;
+          finished_at?: string | null;
+          source_id?: string;
+        };
+        Update: {
+          match_id?: string;
+          user_id?: string;
+          team?: TeamName;
+          ready?: boolean;
+          max_altitude?: number;
+          salsicce?: number;
+          portal_reached?: boolean;
+          last_seen_at?: string;
+          finished_at?: string | null;
+          source_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -1901,6 +1982,39 @@ export type Database = {
           position: number;
           is_viewer: boolean;
         }[];
+      };
+      birre_up_create_match: {
+        Args: { p_duration_seconds: number };
+        Returns: Json;
+      };
+      birre_up_join_match: {
+        Args: { p_code: string };
+        Returns: Json;
+      };
+      birre_up_set_ready: {
+        Args: { p_match_id: string; p_ready: boolean };
+        Returns: Json;
+      };
+      birre_up_start_match: {
+        Args: { p_match_id: string };
+        Returns: Json;
+      };
+      birre_up_heartbeat: {
+        Args: { p_match_id: string };
+        Returns: undefined;
+      };
+      birre_up_submit_match_result: {
+        Args: {
+          p_match_id: string;
+          p_max_altitude: number;
+          p_salsicce: number;
+          p_portal: boolean;
+        };
+        Returns: Json;
+      };
+      birre_up_match_state: {
+        Args: { p_match_id: string };
+        Returns: Json;
       };
       get_event_checkin_code: {
         Args: { p_event_id: string };

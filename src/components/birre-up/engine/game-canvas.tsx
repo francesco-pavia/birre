@@ -7,12 +7,15 @@ import { Physics } from "@react-three/rapier";
 
 import { BIRRE_UP_WORLD } from "@/lib/birre-up/config";
 import { createBirreUpLevel } from "@/lib/birre-up/level";
+import type { TeamName } from "@/lib/supabase/database.types";
+import type { TeamPosition } from "@/lib/birre-up/team-realtime";
 import type { BirreUpInput, BirreUpSnapshot, BirreUpZone } from "@/lib/birre-up/types";
 import { CameraRig } from "./camera-rig";
 import { Collectibles } from "./collectibles";
 import { LevelMesh } from "./level-mesh";
 import { Player } from "./player";
 import { createEngineRuntime } from "./runtime";
+import { TeamScene } from "./team-scene";
 
 type Runtime = ReturnType<typeof createEngineRuntime>;
 
@@ -20,10 +23,12 @@ function SnapshotLoop({
   runtime,
   zones,
   onSnapshot,
+  onLocalPosition,
 }: {
   runtime: Runtime;
   zones: BirreUpZone[];
   onSnapshot: (snapshot: BirreUpSnapshot) => void;
+  onLocalPosition?: (position: { x: number; y: number; z: number }) => void;
 }) {
   const accumulator = useRef(0);
   const runtimeRef = useRef(runtime);
@@ -34,7 +39,9 @@ function SnapshotLoop({
     if (accumulator.current < 0.12) return;
     accumulator.current = 0;
     const state = runtimeRef.current;
-    const y = state.body?.translation().y;
+    const position = state.body?.translation();
+    const y = position?.y;
+    if (position && onLocalPosition) onLocalPosition({ x: position.x, y: position.y, z: position.z });
     const zone =
       [...zones].reverse().find((item) => state.maxAltitude >= item.startAltitude) ?? zones[0];
     const rawProgress = zone
@@ -74,11 +81,20 @@ export default function GameCanvas({
   paused,
   onSnapshot,
   quality,
+  team,
+  onLocalPosition,
 }: {
   inputRef: RefObject<BirreUpInput>;
   paused: boolean;
   onSnapshot: (snapshot: BirreUpSnapshot) => void;
   quality: "low" | "high";
+  team?: {
+    userId: string;
+    team: TeamName;
+    remoteRef: { current: Map<string, TeamPosition> };
+    teammateIds: string[];
+  };
+  onLocalPosition?: (position: { x: number; y: number; z: number }) => void;
 }) {
   const level = useMemo(() => createBirreUpLevel(), []);
   const runtime = useMemo(
@@ -124,9 +140,22 @@ export default function GameCanvas({
           <LevelMesh level={level} runtime={runtime} />
           <Player inputRef={inputRef} runtime={runtime} checkpoints={level.checkpoints} />
           <Collectibles level={level} runtime={runtime} />
+          {team ? (
+            <TeamScene
+              runtime={runtime}
+              remoteRef={team.remoteRef}
+              teammateIds={team.teammateIds}
+              team={team.team}
+            />
+          ) : null}
         </Physics>
         <CameraRig inputRef={inputRef} runtime={runtime} />
-        <SnapshotLoop runtime={runtime} zones={level.zones} onSnapshot={onSnapshot} />
+        <SnapshotLoop
+          runtime={runtime}
+          zones={level.zones}
+          onSnapshot={onSnapshot}
+          onLocalPosition={onLocalPosition}
+        />
       </Suspense>
     </Canvas>
   );

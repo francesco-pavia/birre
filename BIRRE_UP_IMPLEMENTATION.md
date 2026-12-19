@@ -1,12 +1,12 @@
 # Birre Up! — implementation record
 
-**Status:** Phase 4 implemented (18 December 2026). The Solo game spans all five continuous zones with checkpoints and zone-specific hazards, follows the global sound settings, and now saves server-validated results, personal records and rewards with a shared leaderboard. There are no power-ups by decision. Race mode is the remaining milestone.
+**Status:** Phase 5 implemented (19 December 2026). The Solo game spans all five continuous zones with checkpoints and zone-specific hazards, follows the global sound settings, and saves server-validated results, personal records, rewards and a single leaderboard. The second mode is **A Squadre**, a join-code team match between the current weekly Birre and Salsicce teams, chained with 2.5 m Rapier rope joints. There are no power-ups by decision.
 
 ## Product decisions (product owner, 15 December 2026)
 
-1. **Salsicce:** collected 🌭 are a private in-run score. Only a **race winner** converts them to Birre, at a server-defined rate (proposed `10 🌭 = 1 🍺`, integer floor), inside the daily Birre cap. No global Salsicce wallet is introduced.
-2. **Race lobby:** dedicated rooms with a short join code, player list, ready toggles, host start and countdown. The existing `special_games` invite flow is not reused for joining.
-3. **Reward caps (approved):** Solo `+5 🍺` per zone completed per 24 h (max `25/day`), `+10 🍺` for a new personal record (max `1/day`); Race `+15/+10/+5/+2 🍺` by placement, max `2` rewarded races and `30 🍺/day`. Minimum run duration, altitude-vs-time bounds, per-run idempotency and administrator void apply. All amounts are enforced in trusted server code; the client never submits an amount.
+1. **Salsicce:** collected 🌭 are a private in-run score. Only the **winning A Squadre team** converts them to Birre, at a server-defined rate (proposed `10 🌭 = 1 🍺`, integer floor), inside the daily Birre cap. No global Salsicce wallet is introduced.
+2. **A Squadre (19 December 2026):** the second mode replaces Race entirely. It uses join-code rooms with a player list, ready toggles, host-selected duration (5/10/15/20 min) and countdown. Teams are the current weekly Birre/Salsicce assignments; members without a weekly assignment cannot join. Chain length is 2.5 m; a falling player is caught by the rope and auto-rescued to a teammate after 2 seconds. The winning team is the first to the Paradiso portal or, at expiry, the team with the highest single-member altitude.
+3. **Reward caps (approved):** Solo `+5 🍺` per zone completed per 24 h (max `25/day`), `+10 🍺` for a new personal record (max `1/day`); A Squadre `+15 🍺` per winner and `+5 🍺` per loser, max `2` rewarded matches and `30 🍺/day`. Minimum run duration, altitude-vs-time bounds, per-run idempotency and administrator void apply. All amounts are enforced in trusted server code; the client never submits an amount.
 4. **Prototype scope:** Solo mode, procedurally generated zones, desktop and mobile controls. Phase 2 shipped one zone and three platform types; Phase 3 completed all five zones with checkpoints and hazards.
 5. **No power-ups (17 December 2026):** Birre Up! does not include temporary speed boosts, higher jumps, fall protection or movement assistance. The challenge stays purely skill-based.
 
@@ -15,6 +15,7 @@
 - A real-time 3D scene rendered with React Three Fiber and Rapier physics: low-poly procedural rooftops, a spiral climb, parapets, a floating beer-stein summit marker, and floating salsicce. GLATTBRONX is a poor rural outskirts with dusty ground, rusty shacks with corrugated roofs, broken walls, fences, barrels, hay bales and water tanks.
 - **LETTEN** adds the Limmat swimming area: a visual river below the climb, wooden rafts, slippery wet surfaces, floating buoy hazards, diving boards, rocks and reeds, plus a `SPLASH!` overlay when falling into the water resets the player to the latest checkpoint.
 - **PARADISO finale**: a glowing heaven portal and a `Im Talacher 43` sign sit above the final platform. Entering the portal ends the run and shows the attached angel image with the `betta_complimenti.wav` cue. `betta_sveglia.mp3` plays at 1% of Paradiso and `Betta_capocchia.wav` at 50%; the recorded cues are fetched on demand and follow the global sound settings.
+- **A Squadre** adds join-code team matches, weekly-team assignment, host-set duration and countdown, local player physics with Realtime position proxies, 2.5 m `useRopeJoint` chains with visible links and chain-catch rescue, and server-owned winner/reward finalisation.
 - **Solo results are server-owned**: `submit_birre_up_run` validates bounds and the altitude/duration ratio, derives completed zones, stores one run per client run id, awards `birre_up_zone` and `birre_up_record` through the existing ledger with the approved daily caps, and exposes a dense-ranked `birre_up_leaderboard` on the Birre Up! subpage only. It lists the maximum altitude and the minimum time spent reaching it; there is no separate records panel and no Birre Up! panel on Classifica. The HUD results screen shows the saved result and any error.
 - **OKTOBERFEST** adds giant beer mugs, sausages, beer tents, rotating stages, foam platforms and rolling keg hazards. **PARADISO** adds golden floating islands, clouds, temple columns, moving cloud platforms and a brighter sky. Each zone has entry/upper checkpoints and its own fog colour.
 - The zone-entry fade also plays on spawn for GLATTBRONX, so the first zone is announced like any later one. Game audio is unlocked on the first key press or pointer gesture, so cues work immediately instead of needing a mute-toggle cycle.
@@ -48,8 +49,8 @@ The canvas is loaded with a client-only `next/dynamic` import (`ssr: false`) so 
 
 ## Not yet implemented
 
-- Race rooms, join codes, ready state, countdown, Realtime position broadcast, disconnection handling and race rewards (Phase 5).
-- Administration can void a Birre Up! run (not needed while there is no Race payout).
+- Real-device testing of chain feel and Realtime latency with several simultaneous phones.
+- Administration can void a Birre Up! team match.
 - Real-device battery/FPS and audio-latency testing.
 
 ## Known limitations
