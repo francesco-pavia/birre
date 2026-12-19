@@ -465,15 +465,25 @@ create policy birre_up_matches_select_member
   on public.birre_up_matches for select to authenticated
   using (private.is_active_member());
 
+create or replace function private.birre_up_is_match_player(p_match_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.birre_up_match_players player
+    where player.match_id = p_match_id and player.user_id = (select auth.uid())
+  );
+$$;
+
+revoke all on function private.birre_up_is_match_player(uuid) from public;
+grant execute on function private.birre_up_is_match_player(uuid) to authenticated;
+
 create policy birre_up_match_players_select_member
   on public.birre_up_match_players for select to authenticated
-  using (
-    private.is_active_member()
-    and exists (
-      select 1 from public.birre_up_match_players self
-      where self.match_id = birre_up_match_players.match_id and self.user_id = (select auth.uid())
-    )
-  );
+  using (private.is_active_member() and private.birre_up_is_match_player(match_id));
 
 alter publication supabase_realtime add table public.birre_up_matches;
 alter publication supabase_realtime add table public.birre_up_match_players;
