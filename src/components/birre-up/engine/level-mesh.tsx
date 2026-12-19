@@ -10,7 +10,7 @@ import {
   type RapierRigidBody,
 } from "@react-three/rapier";
 import { useMemo, useRef } from "react";
-import { CanvasTexture, Color, DoubleSide, Fog, Quaternion, Vector3, type Mesh } from "three";
+import { CanvasTexture, Color, DoubleSide, Fog, Quaternion, Vector3, type Group, type Mesh } from "three";
 
 import { playBirreUpBounce } from "@/lib/birre-up/audio";
 import type {
@@ -706,7 +706,7 @@ function River({ startAltitude }: { startAltitude: number }) {
   );
 }
 
-/** The heaven portal and its hand-painted sign at the top of Paradiso. */
+/** The heaven courtyard: a castle wall with two doors that open on approach. */
 function Portal({
   position,
   runtime,
@@ -715,6 +715,8 @@ function Portal({
   runtime: EngineRuntime;
 }) {
   const runtimeRef = useRef(runtime);
+  const leftDoor = useRef<Group>(null);
+  const rightDoor = useRef<Group>(null);
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 640;
@@ -735,29 +737,70 @@ function Portal({
     return new CanvasTexture(canvas);
   }, []);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     if (!runtimeRef.current.portal) {
       runtimeRef.current.portal = { x: position[0], y: position[1], z: position[2] };
     }
+    const body = runtimeRef.current.body;
+    const distance = body
+      ? Math.hypot(
+          body.translation().x - position[0],
+          body.translation().z - position[2],
+        )
+      : Infinity;
+    const target = distance < 6 ? 1.15 : 0;
+    const blend = 1 - Math.exp(-4 * delta);
+    if (leftDoor.current) leftDoor.current.rotation.y += (target - leftDoor.current.rotation.y) * blend;
+    if (rightDoor.current) rightDoor.current.rotation.y += (-target - rightDoor.current.rotation.y) * blend;
   });
 
   return (
     <group position={position}>
-      <mesh castShadow>
-        <torusGeometry args={[1.9, 0.24, 10, 28]} />
-        <meshStandardMaterial color="#b97a12" emissive="#f3dfa9" emissiveIntensity={0.65} />
-      </mesh>
-      <mesh>
-        <circleGeometry args={[1.72, 28]} />
-        <meshBasicMaterial color="#bcd3d8" transparent opacity={0.55} side={DoubleSide} />
-      </mesh>
-      <pointLight color="#b97a12" intensity={14} distance={14} />
-      <mesh position={[0, -2, 2.1]}>
-        <boxGeometry args={[0.18, 1.8, 0.18]} />
+      <RigidBody
+        type="fixed"
+        colliders={false}
+        position={[0, -3.2, 0]}
+      >
+        <CuboidCollider args={[11, 0.5, 11]} />
+        <mesh castShadow receiveShadow userData={{ birreUpPlatform: true }}>
+          <boxGeometry args={[22, 1, 22]} />
+          <meshStandardMaterial color="#e6d7bd" flatShading roughness={0.95} />
+        </mesh>
+      </RigidBody>
+
+      <group position={[0, -0.4, 5.6]}>
+        <mesh castShadow>
+          <boxGeometry args={[13, 7, 1.4]} />
+          <meshStandardMaterial color="#d8c3a5" flatShading />
+        </mesh>
+        {[-5.5, -3.3, -1.1, 1.1, 3.3, 5.5].map((x) => (
+          <mesh key={x} position={[x, 3.7, 0]} castShadow>
+            <boxGeometry args={[1.2, 0.9, 1.6]} />
+            <meshStandardMaterial color="#c9b391" flatShading />
+          </mesh>
+        ))}
+      </group>
+
+      <group ref={leftDoor} position={[-2.7, -0.4, 4.8]}>
+        <mesh position={[1.35, 0, 0]} castShadow>
+          <boxGeometry args={[2.7, 5.4, 0.35]} />
+          <meshStandardMaterial color="#fffaf0" flatShading roughness={0.7} />
+        </mesh>
+      </group>
+      <group ref={rightDoor} position={[2.7, -0.4, 4.8]}>
+        <mesh position={[-1.35, 0, 0]} castShadow>
+          <boxGeometry args={[2.7, 5.4, 0.35]} />
+          <meshStandardMaterial color="#fffaf0" flatShading roughness={0.7} />
+        </mesh>
+      </group>
+
+      <pointLight color="#b97a12" intensity={16} distance={18} />
+      <mesh position={[-2.8, -3, 2]}>
+        <boxGeometry args={[0.18, 2, 0.18]} />
         <meshStandardMaterial color="#6d5b49" flatShading />
       </mesh>
-      <mesh position={[0, -1.2, 1.9]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[4.4, 1.3]} />
+      <mesh position={[-2.8, -2.2, 1.9]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[3.8, 1.1]} />
         <meshBasicMaterial map={texture} side={DoubleSide} />
       </mesh>
     </group>
