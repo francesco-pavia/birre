@@ -112,6 +112,8 @@ Progress is tracked here at a high level. Individual tasks should be GitHub Issu
 
 **Phase 5 — polish and launch — is current (24 November 2026).** Identity and events were phone-verified on 19 and 20 November; Play and leaderboard are implemented and live. Classifica now includes an all-time individual ranking, and events support shared-code QR check-in with a 25 Birre attendance reward. Remaining work: invite the group, collect feedback, enable operational alerts, finish the deferred on-device checks above, and implement the approved Welcome/Recap screens (`docs/FEATURES.md` §9) and shared season-badge component (`docs/DESIGN_SYSTEM.md` §8).
 
+**One-time fairness correction (19 December 2026):** the Creator's November 2026 season (840 Birre, earned before the other members joined) was zeroed with a single audited `admin_adjustment` row, so the all-time standing now matches the active month (15 at the time). Leaderboard logic, other members and the already-issued November badge are unchanged.
+
 **Completed milestone — Phase 2 — identity and the private group — verified on a phone (19 November 2026).** Production runs on Vercel against the hosted Supabase project in Zurich (`eu-central-2`) with custom SMTP; the pgTAP policy suite passes in CI; the database matches the repository. Shared and personal invitations, email binding, revocation, role changes, removal, and re-joining were checked with real accounts.
 
 **Phase 3 — events is complete and verified on a phone (20 November 2026).** List, detail, creation, editing, cancellation, RSVP, and the Home widgets for the next event and recent event proposals run against the real tables. Home's season, Birre, team, and daily-activity widgets also read real data from Phase 4 onward.

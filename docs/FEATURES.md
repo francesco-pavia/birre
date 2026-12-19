@@ -117,6 +117,7 @@ The Classifica section provides the monthly individual ranking, an all-time indi
 - It uses the same dense ranking rule as the monthly leaderboard, so equal totals share a position.
 - Removed members are excluded, consistent with the monthly leaderboard and private-group access.
 - It is a separate panel on Classifica; monthly standings and permanent season badges remain unchanged. Keep monthly season history and permanent season badges.
+- Decision (19 December 2026): a one-time correction of −840 Birre was applied to the Creator's 2026-11 ledger entries (reason `admin_adjustment`, booked in the already-closed November season) because those Birre were earned before the other members joined. The all-time total then matches the active month (15 at the time); the November season badge stays as originally issued and the leaderboard logic is unchanged.
 
 ### Weekly team competition
 
