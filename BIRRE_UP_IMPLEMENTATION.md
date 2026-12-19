@@ -22,7 +22,7 @@
 - **ZÜRICH HB** continues the climb above GLATTBRONX: station walls with columns and windows, arched hall ribs, a working clock face with ticks and hands, a departure board, rails with sleepers, platform canopies, departure signs, moving walkways, escalating platform types (rotating, collapsing, slippery), four windowed train hazards and checkpoints at the zone entry and upper section. Falling or touching a train respawns at the latest checkpoint; the HUD shows the active zone and per-zone progress, and the sky/fog tint shifts when a new zone is entered. All detail is procedural geometry with no new dependency or downloaded asset.
 - Character controller with WASD, sprint, air control, jump, grounded raycast, collision, falling and respawn at the start. Bouncy platforms keep their energetic `1.15` restitution, but upward speed is capped at the normal jump speed and recorded altitude is capped at the level ceiling, so bouncing in place cannot climb forever. Hold-to-move and jump/sprint on desktop; a virtual joystick and action buttons on touch devices (sprint uses ⚡). The player is a low-poly **walking beer stein** with a foam head that squashes on landing, swinging legs and a handle-arm, chosen from three concept models rendered in the real engine.
 - Third-person orbit camera with pointer drag, wheel zoom, smooth following and a geometry clip guard. Adaptive render quality (DPR, shadows, antialias) based on input device and hardware hints.
-- HUD with current/max altitude, timer, salsicce, falls, zone progress and completion feedback; pause menu; results screen; local personal record in versioned `localStorage`. Synthesised Web Audio cues follow the shared **Effetti sonori** toggle and volume; contextual sounds cover jump, landing, bouncy platforms, collectibles, falling, water splash and zone entry. The HUD speaker button toggles the same global setting.
+- HUD with current/max altitude, timer, salsicce, falls, zone progress and completion feedback; pause menu and results screen. Personal records are stored server-side and reported by `submit_birre_up_run`; the HUD's `Record` figure is the current run's maximum altitude. Synthesised Web Audio cues follow the shared **Effetti sonori** toggle and volume; contextual sounds cover jump, landing, bouncy platforms, collectibles, falling, water splash and zone entry. The HUD speaker button toggles the same global setting.
 - Italian copy throughout, use of existing design tokens, `FormatMotif` motif `birre_up`, a launch card on `/play/partite` and a dedicated route at `/play/birre-up`.
 - Graceful fallback when WebGL is unavailable.
 
@@ -49,13 +49,11 @@ The canvas is loaded with a client-only `next/dynamic` import (`ssr: false`) so 
 
 ## Not yet implemented
 
-- Real-device testing of chain feel and Realtime latency with several simultaneous phones.
-- Administration can void a Birre Up! team match.
-- Real-device battery/FPS and audio-latency testing.
+- Real-device testing of A Squadre chain feel and Realtime latency with several simultaneous phones.
+- Real-device battery/FPS and audio-latency measurements.
+- Administration can void a Birre Up! A Squadre match. Other special games have `void_game` and this schema has a `cancelled` status, but there is no Birre Up! void RPC or admin action yet. Reversing an incorrect payout currently needs a manual admin balance adjustment, which does not mark the match as annulled. A void needs a product decision on whether awarded Birre are reversed and whether the daily cap and two-rewarded-match counter are released.
 
 ## Known limitations
 
-- Records persist only in the browser that played the run.
-- The prototype has no migration, no database tables and no new `point_reason`; none are needed until Phase 4.
 - Three.js 0.187 emits deprecation warnings (Clock and shadow map) through React Three Fiber; they are non-fatal and will be revisited when the renderer is upgraded.
 - `npm audit` still reports two dev-only transitive advisories (`cross-spawn` via ESLint, `minimatch` via typescript-eslint); they predate this feature and were not changed here.

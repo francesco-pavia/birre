@@ -6,10 +6,10 @@
 
 - [X] Phase 1 audit and architecture: repository, Play section, economy, Realtime and conventions documented in `BIRRE_UP_IMPLEMENTATION.md`.
 - [X] Phase 2 playable prototype: Solo mode in GLATTBRONX with real 3D physics, third-person camera, desktop and touch controls, HUD, pause, results and a local record; verified with lint, typecheck, build, desktop browser and iPhone mobile emulation.
-- [X] Phase 3 world and gameplay: ZÜRICH HB (station, trains, walkways), LETTEN (river, rafts, buoys, splash resets), OKTOBERFEST (mugs, sausages, tents, rotating stages, kegs) and PARADISO (golden islands, clouds, temple). Power-ups and audio polish are still open.
+- [X] Phase 3 world and gameplay: ZÜRICH HB (station, trains, walkways), LETTEN (river, rafts, buoys, splash resets), OKTOBERFEST (mugs, sausages, tents, rotating stages, kegs) and PARADISO (golden islands, clouds, temple, castle doors). Power-ups were explicitly rejected; the audio cues are implemented.
 - [X] Phase 4 Solo persistence: server-validated runs, rewards within the approved caps through the existing ledger, personal records and a single leaderboard on the Birre Up! subpage showing maximum altitude and minimum time.
 - [X] Phase 5 A Squadre: open rooms any member can join with host-set duration, weekly Birre/Salsicce teams, 2.5 m rope-joint chains, Realtime position proxies, portal/time winner logic and capped team rewards.
-- [ ] Phase 6/7: full Birre Calde integration, reward integrity tests, on-device QA.
+- [ ] Phase 6/7: remaining Birre Calde integration and on-device QA. Reward integrity tests are in place (`birre_up_solo.test.sql` and `birre_up_teams.test.sql`, green in CI); an admin void for A Squadre matches is still open.
 
 ## Immediate next step (Phase 5 — polish and launch)
 
