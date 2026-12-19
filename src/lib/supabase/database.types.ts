@@ -1991,6 +1991,20 @@ export type Database = {
         Args: { p_code: string };
         Returns: Json;
       };
+      birre_up_join_match_by_id: {
+        Args: { p_match_id: string };
+        Returns: Json;
+      };
+      birre_up_open_matches: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          match_id: string;
+          host_id: string;
+          duration_seconds: number;
+          player_count: number;
+          created_at: string;
+        }[];
+      };
       birre_up_set_ready: {
         Args: { p_match_id: string; p_ready: boolean };
         Returns: Json;

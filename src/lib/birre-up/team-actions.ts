@@ -56,6 +56,34 @@ export async function birreUpJoinMatch(code: string): Promise<TeamActionResult> 
   return { ok: true, state: toState(data)! };
 }
 
+export type OpenMatch = {
+  matchId: string;
+  hostId: string;
+  durationSeconds: number;
+  playerCount: number;
+};
+
+export async function birreUpOpenMatches(): Promise<OpenMatch[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("birre_up_open_matches");
+  if (error) return [];
+  return (data as { match_id: string; host_id: string; duration_seconds: number; player_count: number }[]).map(
+    (row) => ({
+      matchId: row.match_id,
+      hostId: row.host_id,
+      durationSeconds: row.duration_seconds,
+      playerCount: row.player_count,
+    }),
+  );
+}
+
+export async function birreUpJoinOpenMatch(matchId: string): Promise<TeamActionResult> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("birre_up_join_match_by_id", { p_match_id: matchId });
+  if (error) return { ok: false, error: message(error) };
+  return { ok: true, state: toState(data)! };
+}
+
 export async function birreUpSetReady(matchId: string, ready: boolean): Promise<TeamActionResult> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("birre_up_set_ready", {

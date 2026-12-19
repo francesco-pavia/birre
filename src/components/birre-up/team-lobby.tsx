@@ -5,10 +5,12 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import {
   birreUpCreateMatch,
-  birreUpJoinMatch,
+  birreUpJoinOpenMatch,
   birreUpMatchState,
+  birreUpOpenMatches,
   birreUpSetReady,
   birreUpStartMatch,
+  type OpenMatch,
 } from "@/lib/birre-up/team-actions";
 import type { TeamMatchState } from "@/lib/birre-up/team-types";
 import { TeamGame } from "./team-game";
@@ -22,7 +24,7 @@ const DURATIONS = [
 
 export function TeamLobby({ onBack }: { onBack: () => void }) {
   const [duration, setDuration] = useState(600);
-  const [code, setCode] = useState("");
+  const [openMatches, setOpenMatches] = useState<OpenMatch[]>([]);
   const [match, setMatch] = useState<TeamMatchState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,6 +32,7 @@ export function TeamLobby({ onBack }: { onBack: () => void }) {
 
   useEffect(() => {
     void createClient().auth.getUser().then(({ data }) => setViewerId(data.user?.id ?? ""));
+    void birreUpOpenMatches().then(setOpenMatches);
   }, []);
 
   useEffect(() => {
@@ -64,10 +67,10 @@ export function TeamLobby({ onBack }: { onBack: () => void }) {
     if (state.ok) setMatch(state.state);
   }
 
-  async function joinMatch() {
+  async function joinOpenMatch(matchId: string) {
     setBusy(true);
     setError(null);
-    const result = await birreUpJoinMatch(code);
+    const result = await birreUpJoinOpenMatch(matchId);
     setBusy(false);
     if (!result.ok) return setError(result.error);
     setMatch(result.state);
@@ -122,19 +125,24 @@ export function TeamLobby({ onBack }: { onBack: () => void }) {
             </button>
           </section>
           <section className="bu-mode-card">
-            <h2>Entra con il codice</h2>
-            <label className="field">
-              <span>Codice a 6 caratteri</span>
-              <input
-                value={code}
-                onChange={(event) => setCode(event.target.value.toUpperCase())}
-                maxLength={6}
-                placeholder="ABC123"
-              />
-            </label>
-            <button type="button" className="button" onClick={joinMatch} disabled={busy}>
-              Entra
-            </button>
+            <h2>Stanze aperte</h2>
+            <p className="muted">Qualsiasi membro può entrare, senza codice.</p>
+            {openMatches.length === 0 ? (
+              <p className="muted">Nessuna stanza aperta al momento.</p>
+            ) : (
+              <ul className="bu-open-matches">
+                {openMatches.map((open) => (
+                  <li key={open.matchId}>
+                    <span>
+                      {DURATIONS.find((item) => item.seconds === open.durationSeconds)?.label} · {open.playerCount}/8 giocatori
+                    </span>
+                    <button type="button" className="button" onClick={() => joinOpenMatch(open.matchId)} disabled={busy}>
+                      Entra
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </div>
       ) : (
@@ -169,7 +177,7 @@ export function TeamLobby({ onBack }: { onBack: () => void }) {
               </button>
             ) : null}
           </div>
-          <p className="bu-footnote">Codice da condividere: <strong>{match.code}</strong></p>
+          <p className="bu-footnote">La stanza è aperta a tutti i membri del gruppo.</p>
         </section>
       )}
 

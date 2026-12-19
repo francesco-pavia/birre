@@ -104,9 +104,14 @@ select throws_ok(
 );
 
 select is(
-  (select (public.birre_up_join_match((select code from test_room))->>'status')),
+  (select count(*)::int from public.birre_up_open_matches()),
+  1,
+  'the open lobby is visible to members without a code'
+);
+select is(
+  (select (public.birre_up_join_match_by_id((select match_id from test_room))->>'status')),
   'lobby',
-  'a Salsicce member joins with the code'
+  'a Salsicce member joins the open lobby without a code'
 );
 select is(
   (select team from public.birre_up_match_players
