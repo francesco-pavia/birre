@@ -740,6 +740,11 @@ function Portal({
   useFrame((_, delta) => {
     if (!runtimeRef.current.portal) {
       runtimeRef.current.portal = { x: position[0], y: position[1], z: position[2] };
+      runtimeRef.current.portalDoor = {
+        x: position[0],
+        y: position[1] - 0.4,
+        z: position[2] + 4.8,
+      };
     }
     const body = runtimeRef.current.body;
     const distance = body
@@ -759,11 +764,11 @@ function Portal({
       <RigidBody
         type="fixed"
         colliders={false}
-        position={[0, -3.2, 0]}
+        position={[0, -3.2, 8]}
       >
-        <CuboidCollider args={[11, 0.5, 11]} />
+        <CuboidCollider args={[4, 0.5, 5]} />
         <mesh castShadow receiveShadow userData={{ birreUpPlatform: true }}>
-          <boxGeometry args={[22, 1, 22]} />
+          <boxGeometry args={[8, 1, 10]} />
           <meshStandardMaterial color="#e6d7bd" flatShading roughness={0.95} />
         </mesh>
       </RigidBody>
@@ -795,11 +800,11 @@ function Portal({
       </group>
 
       <pointLight color="#b97a12" intensity={16} distance={18} />
-      <mesh position={[-2.8, -3, 2]}>
-        <boxGeometry args={[0.18, 2, 0.18]} />
+      <mesh position={[-2.8, -2.3, 2]}>
+        <boxGeometry args={[0.18, 1.8, 0.18]} />
         <meshStandardMaterial color="#6d5b49" flatShading />
       </mesh>
-      <mesh position={[-2.8, -2.2, 1.9]} rotation={[0, Math.PI, 0]}>
+      <mesh position={[-2.8, -1.4, 1.9]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[3.8, 1.1]} />
         <meshBasicMaterial map={texture} side={DoubleSide} />
       </mesh>

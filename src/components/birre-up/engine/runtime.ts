@@ -21,6 +21,7 @@ export interface EngineRuntime {
   zoneId: string;
   zoneName: string;
   portal: { x: number; y: number; z: number } | null;
+  portalDoor: { x: number; y: number; z: number } | null;
   portalReached: boolean;
 }
 
@@ -45,6 +46,7 @@ export function createEngineRuntime(
     zoneId,
     zoneName,
     portal: null,
+    portalDoor: null,
     portalReached: false,
   };
 }
