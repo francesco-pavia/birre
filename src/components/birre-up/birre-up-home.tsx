@@ -4,16 +4,16 @@ import { useState } from "react";
 
 import { FormatMotif } from "@/components/format-motif";
 import { BIRRE_UP_ZONES } from "@/lib/birre-up/config";
-import type { BirreUpLeaderRow, BirreUpStats } from "@/lib/birre-up/data";
+import type { BirreUpLeaderRow } from "@/lib/birre-up/data";
 import { BirreUpGame } from "./birre-up-game";
 
-export function BirreUpHome({
-  stats,
-  leaderboard,
-}: {
-  stats: BirreUpStats;
-  leaderboard: BirreUpLeaderRow[];
-}) {
+function formatTime(ms: number | null): string {
+  if (ms === null) return "—";
+  const total = Math.floor(ms / 1000);
+  return `${Math.floor(total / 60)}:${(total % 60).toString().padStart(2, "0")}`;
+}
+
+export function BirreUpHome({ leaderboard }: { leaderboard: BirreUpLeaderRow[] }) {
   const [playing, setPlaying] = useState(false);
 
   if (playing) return <BirreUpGame onExit={() => setPlaying(false)} />;
@@ -75,28 +75,10 @@ export function BirreUpHome({
       </div>
 
       <section className="bu-records">
-        <h2>I tuoi record</h2>
-        <div className="bu-record-grid">
-          <div><span>Quota record</span><strong>{Math.round(stats.bestAltitude)} m</strong></div>
-          <div><span>Corse completate</span><strong>{stats.totalRuns}</strong></div>
-          <div><span>Salsicce totali</span><strong>🌭 {stats.totalSalsicce}</strong></div>
-          <div>
-            <span>Ultima corsa</span>
-            <strong>
-              {stats.lastRun
-                ? `${Math.round(stats.lastRun.maxAltitude)} m · ${stats.lastRun.birreAwarded} 🍺`
-                : "—"}
-            </strong>
-          </div>
-        </div>
-        <p className="bu-footnote">
-          Quota, tempo e salsicce sono salvati nel tuo account. Le Birre seguono i limiti giornalieri
-          e appaiono nel tuo libretto e in Classifica.
-        </p>
-      </section>
-
-      <section className="bu-records">
         <h2>Classifica Birre Up!</h2>
+        <p className="bu-leaderboard-intro">
+          Quota massima raggiunta e tempo minimo impiegato per raggiungerla.
+        </p>
         {leaderboard.length === 0 ? (
           <p className="muted">Nessuna corsa registrata dal gruppo.</p>
         ) : (
@@ -108,7 +90,10 @@ export function BirreUpHome({
                   {row.displayName}
                   {row.isViewer ? " · Tu" : ""}
                 </span>
-                <strong>{row.bestAltitude} m</strong>
+                <span className="bu-leaderboard-metrics">
+                  <strong>{row.bestAltitude} m</strong>
+                  <small>{formatTime(row.bestTimeMs)}</small>
+                </span>
               </li>
             ))}
           </ol>

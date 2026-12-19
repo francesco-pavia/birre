@@ -4,7 +4,6 @@ import { MemberAvatar } from "@/components/member-avatar";
 import { SeasonEmblem } from "@/components/season-emblem";
 import { PageHeading, SectionHeading } from "@/components/ui";
 import { ROLE_LABELS } from "@/lib/auth/roles";
-import { getBirreUpLeaderboard } from "@/lib/birre-up/data";
 import { getMemberDirectory } from "@/lib/profile/data";
 import { getRankingOverview, type LeaderboardRow } from "@/lib/scoring/data";
 import {
@@ -47,12 +46,10 @@ function RankRow({ row, role }: { row: LeaderboardRow; role?: MemberRole }) {
 }
 
 export default async function RankingPage() {
-  const [{ month, leaderboard, allTimeLeaderboard, teamWeek }, directory, birreUp] =
-    await Promise.all([
-      getRankingOverview(),
-      getMemberDirectory(),
-      getBirreUpLeaderboard(),
-    ]);
+  const [{ month, leaderboard, allTimeLeaderboard, teamWeek }, directory] = await Promise.all([
+    getRankingOverview(),
+    getMemberDirectory(),
+  ]);
   const roles = new Map(directory.map((member) => [member.id, member.role] as const));
   const weekRange = formatWeekRange(teamWeek.startsAt, teamWeek.endsAt);
   const teamOrder: TeamName[] = ["birre", "salsicce"];
@@ -142,34 +139,6 @@ export default async function RankingPage() {
           )}
         </section>
 
-        <section className="panel birre-up-panel">
-          <SectionHeading eyebrow="GIOCO SPECIALE" title="Birre Up!" />
-          <p className="muted">
-            Quota massima raggiunta. Il premio in Birre rispetta i limiti giornalieri.
-          </p>
-          {birreUp.length === 0 ? (
-            <p className="muted">Nessuna corsa registrata.</p>
-          ) : (
-            <ol className="ranking-list">
-              {birreUp.map((row) => (
-                <li key={row.userId}>
-                  <span className="rank-number">{row.position}</span>
-                  <MemberAvatar userId={row.userId} displayName={row.displayName} />
-                  <span className="rank-name">
-                    <Link href={`/profile/${row.userId}`} data-sfx="click">
-                      {row.displayName}
-                    </Link>
-                    {row.isViewer ? <small>Tu</small> : null}
-                  </span>
-                  <strong>{row.bestAltitude} m</strong>
-                </li>
-              ))}
-            </ol>
-          )}
-          <p className="score-note">
-            <Link href="/play/birre-up" data-sfx="click">Apri Birre Up! →</Link>
-          </p>
-        </section>
       </div>
     </>
   );

@@ -1,20 +1,17 @@
 import Link from "next/link";
 
 import { BirreUpHome } from "@/components/birre-up/birre-up-home";
-import { getBirreUpLeaderboard, getBirreUpStats } from "@/lib/birre-up/data";
+import { getBirreUpLeaderboard } from "@/lib/birre-up/data";
 
 export default async function BirreUpPage() {
-  const [stats, leaderboard] = await Promise.all([
-    getBirreUpStats(),
-    getBirreUpLeaderboard(),
-  ]);
+  const leaderboard = await getBirreUpLeaderboard();
 
   return (
     <>
       <Link className="back-link" href="/play/partite">
         ← Partite speciali
       </Link>
-      <BirreUpHome stats={stats} leaderboard={leaderboard} />
+      <BirreUpHome leaderboard={leaderboard} />
     </>
   );
 }
