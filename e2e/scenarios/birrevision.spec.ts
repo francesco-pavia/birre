@@ -317,6 +317,28 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
       .select("game_id")
       .eq("game_id", gameId);
     expect(rewards.data ?? []).toHaveLength(0);
+    const listed = unwrap(await creator.client.rpc("birrevision_list_my_games", {})) as { id: string }[];
+    expect(listed.some((row) => row.id === gameId)).toBe(false);
+  });
+
+  test("the back link inside a game returns to Birrevision", async ({ browser }) => {
+    const [creator] = harness.members;
+    const created = unwrap(
+      await creator.client.rpc("birrevision_create", {
+        p_title: "Birrevision QA back link",
+        p_categories: ["sanremo"],
+        p_rounds: 1,
+        p_min_players: 1,
+      }),
+    ) as { gameId: string; code: string };
+    await creator.client.rpc("birrevision_start", { p_game_id: created.gameId });
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await signIn(page, creator, harness.db);
+    await page.goto(`http://127.0.0.1:3000/play/birrevision/${created.gameId}`);
+    await page.getByRole("link", { name: /Torna a Birrevision/ }).click();
+    await expect(page).toHaveURL(/play\/birrevision$/);
+    await context.close();
   });
 
   test("a member joins an open lobby without a code", async ({ browser }) => {

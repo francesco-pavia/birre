@@ -79,8 +79,7 @@ export function BirrevisionHome({
   leaderboard: BirrevisionLeaderEntry[];
   openLobbies: BirrevisionOpenLobby[];
 }) {
-  const open = games.filter((game) => ["lobby", "playing", "paused"].includes(game.phase));
-  const finished = games.filter((game) => !["lobby", "playing", "paused"].includes(game.phase));
+  const active = games.filter((game) => ["lobby", "playing", "paused"].includes(game.phase));
 
   return (
     <div className="brv-home">
@@ -172,18 +171,18 @@ export function BirrevisionHome({
       </div>
 
       <section className="brv-panel">
-        <h2>Le tue partite</h2>
-        {games.length === 0 ? (
-          <p className="brv-empty">Nessuna partita. Crea una stanza o entra con un codice.</p>
+        <h2>Le tue partite in corso</h2>
+        {active.length === 0 ? (
+          <p className="brv-empty">Nessuna partita in corso. Crea una stanza o entra da «Stanze aperte».</p>
         ) : (
           <ul className="brv-game-list">
-            {[...open, ...finished].map((game) => (
+            {active.map((game) => (
               <li key={game.id}>
                 <Link href={`/play/birrevision/${game.id}`} className="brv-game-link">
                   <span>
                     <strong>{game.title}</strong>
                     <small>
-                      {game.code} · {game.roundsTotal} round · {phaseLabel(game.phase)}
+                      {game.roundsTotal} round · {phaseLabel(game.phase)}
                     </small>
                   </span>
                   <span aria-hidden="true">→</span>

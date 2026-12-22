@@ -22,6 +22,7 @@
 | `20261221120000_birrevision_rewards.sql` | Host election, pause/resume, winners, conversion with daily cap, leaderboard, fallback sweep in `run_due_maintenance()` |
 | `20261222090000_birrevision_playability.sql` | Millisecond/microsecond deadline tolerance, `birrevision_open_lobbies()`, `birrevision_join_room()` |
 | `20261222100000_birrevision_controls.sql` | Host cancellation, player leave during a match, 30-second dev clips |
+| `20261222110000_birrevision_hide_history.sql` | Show only active rooms in the member game list |
 
 Tables: `birrevision_games`, `birrevision_players`, `birrevision_categories`, `birrevision_songs`, `birrevision_rounds`, `birrevision_answers`, `birrevision_round_events`, `birrevision_events`, `birrevision_rewards`.
 
@@ -64,10 +65,10 @@ No credentials are required for the dev provider. A licensed music provider need
 
 ## 6. Tests executed
 
-- `supabase db reset` — all 92 migrations applied cleanly.
-- `supabase test db` — **PASS**, 34 files, 1,049 assertions (95 new Birrevision assertions).
+- `supabase db reset` — all 93 migrations applied cleanly.
+- `supabase test db` — **PASS**, 34 files, 1,050 assertions (96 new Birrevision assertions).
 - `npm run lint`, `npm run typecheck`, `npm run build` — clean; both new routes emitted as dynamic.
-- `npx playwright test --project=deep e2e/scenarios/birrevision.spec.ts` — **6 passed**: two clients receive the same scheduled clip/deadline, duplicate transitions harmless, missed realtime event recovery, host disconnection during playback and total-disconnect pause, player leave and host cancel, code-free lobby join, two browser clients scheduling the same 30-second clip window.
+- `npx playwright test --project=deep e2e/scenarios/birrevision.spec.ts` — **7 passed**: two clients receive the same scheduled clip/deadline, duplicate transitions harmless, missed realtime event recovery, host disconnection during playback and total-disconnect pause, player leave and host cancel, top back link, code-free lobby join, two browser clients scheduling the same 30-second clip window.
 - `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **7 passed** (non-regression).
 - `npm run test:e2e` — **35 passed** (smoke suite).
 

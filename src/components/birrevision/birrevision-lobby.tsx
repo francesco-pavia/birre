@@ -40,6 +40,10 @@ export function BirrevisionLobby({ state, viewerId }: { state: BirrevisionState;
         <p className="brv-tagline">Indovina la canzone.</p>
       </section>
 
+      <Link className="back-link" href="/play/birrevision">
+        ← Torna a Birrevision
+      </Link>
+
       <section className="brv-panel">
         <h2>Stanza aperta</h2>
         <p className="brv-note">
@@ -148,9 +152,6 @@ export function BirrevisionLobby({ state, viewerId }: { state: BirrevisionState;
         </div>
       </section>
 
-      <Link href="/play/birrevision" className="text-link">
-        ← Torna a Birrevision
-      </Link>
     </div>
   );
 }

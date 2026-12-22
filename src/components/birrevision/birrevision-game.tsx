@@ -327,6 +327,10 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
         </div>
       </section>
 
+      <Link className="back-link" href="/play/birrevision">
+        ← Torna a Birrevision
+      </Link>
+
       {state.phase === "paused" ? (
         <section className="brv-panel">
           <h2>Partita in pausa</h2>
@@ -452,10 +456,6 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
       </section>
 
       {diagnosticsEnabled ? <DiagnosticsPanel roundId={current?.id ?? state.id} /> : null}
-
-      <Link href="/play/birrevision" className="text-link">
-        ← Torna a Birrevision
-      </Link>
     </div>
   );
 }
@@ -490,6 +490,9 @@ function BirrevisionResults({ state, viewerId }: { state: BirrevisionState; view
           {winners.map((winner) => winner.displayName).join(" e ")} {winners.length === 1 ? "vince" : "vincono"} la serata.
         </p>
       </section>
+      <Link className="back-link" href="/play/birrevision">
+        ← Torna a Birrevision
+      </Link>
       <section className="brv-panel">
         <h2>Classifica finale</h2>
         <ol className="ranking-list">

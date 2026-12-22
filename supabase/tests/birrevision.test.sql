@@ -677,6 +677,11 @@ select is(
   (select status from public.special_games where id = (select id from test_games where label = 'annulla')),
   'cancelled'::public.game_status, 'the shared game status is cancelled'
 );
+select ok(
+  not ((select public.birrevision_list_my_games()) @>
+    jsonb_build_array(jsonb_build_object('id', (select id from test_games where label = 'annulla')))),
+  'a cancelled game is removed from the member’s active game list'
+);
 reset role;
 select is(
   (select count(*)::int from public.birrevision_rewards
