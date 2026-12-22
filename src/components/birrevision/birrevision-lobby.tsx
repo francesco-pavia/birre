@@ -37,11 +37,11 @@ export function BirrevisionLobby({ state, viewerId }: { state: BirrevisionState;
       </section>
 
       <section className="brv-panel">
-        <h2>Codice stanza</h2>
-        <p className="brv-code" aria-label={`Codice stanza ${state.code}`}>
-          {state.code}
+        <h2>Stanza aperta</h2>
+        <p className="brv-note">
+          La stanza è visibile a tutti i membri in «Stanze aperte» sulla pagina Birrevision:
+          gli amici possono entrare direttamente senza codice.
         </p>
-        <p className="brv-note">Condividi questo codice con gli amici: entrano dalla pagina Birrevision.</p>
       </section>
 
       <section className="brv-panel">

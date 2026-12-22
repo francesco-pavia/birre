@@ -78,6 +78,17 @@ export type BirrevisionLeaderEntry = {
 
 export type BirrevisionCategory = { slug: string; label: string };
 
+export type BirrevisionOpenLobby = {
+  id: string;
+  title: string;
+  hostName: string;
+  players: number;
+  roundsTotal: number;
+  minPlayers: number;
+  categories: string[];
+  createdAt: string;
+};
+
 export type BirrevisionListItem = {
   id: string;
   code: string;

@@ -7,13 +7,15 @@ import {
   getBirrevisionCategories,
   getBirrevisionGames,
   getBirrevisionLeaderboard,
+  getBirrevisionOpenLobbies,
 } from "@/lib/birrevision/data";
 
 export default async function BirrevisionHomePage() {
-  const [games, categories, leaderboard] = await Promise.all([
+  const [games, categories, leaderboard, openLobbies] = await Promise.all([
     getBirrevisionGames(),
     getBirrevisionCategories(),
     getBirrevisionLeaderboard(),
+    getBirrevisionOpenLobbies(),
     requireMember(),
   ]);
 
@@ -23,7 +25,12 @@ export default async function BirrevisionHomePage() {
       <Link className="back-link" href="/play/partite">
         ← Torna alle Partite speciali
       </Link>
-      <BirrevisionHome games={games} categories={categories} leaderboard={leaderboard} />
+      <BirrevisionHome
+        games={games}
+        categories={categories}
+        leaderboard={leaderboard}
+        openLobbies={openLobbies}
+      />
     </>
   );
 }

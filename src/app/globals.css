@@ -1370,6 +1370,7 @@ body{color:var(--ink)}
 .brv-score-chip{padding:6px 9px;border-radius:9px;background:var(--surface);border:1px solid var(--line-soft);font:800 11px var(--mono)}
 .brv-score-chip--host{border-color:var(--gold);background:var(--gold-pale)}
 .brv-stage{text-align:center}
+.brv-audio-unlock{display:grid;gap:8px;justify-items:center;margin:10px 0}
 .brv-countdown{font:800 56px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--gold-deep);margin:10px 0}
 .brv-progress{height:8px;border-radius:6px;background:var(--surface-sunk);overflow:hidden;margin:10px 0 14px}
 .brv-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--coral));transition:width .2s linear}

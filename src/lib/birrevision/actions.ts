@@ -98,7 +98,7 @@ export async function createBirrevision(
   if (!created) return fail("Non siamo riusciti a creare la stanza.");
   return {
     status: "saved",
-    message: "Stanza creata. Condividi il codice con gli amici.",
+    message: "Stanza creata. Gli amici possono entrare dalle Stanze aperte.",
     createdGameId: created.gameId,
     state: null,
   };
@@ -116,6 +116,23 @@ export async function joinBirrevision(
     console.error("[birrevision] join failed", error.message);
     return error.message.includes("Stanza non trovata")
       ? fail("Codice stanza non trovato.")
+      : fail("Non siamo riusciti a entrare nella stanza.");
+  }
+  return {
+    status: "saved",
+    message: "Sei entrato nella stanza.",
+    createdGameId: String(data),
+    state: null,
+  };
+}
+
+export async function joinBirrevisionRoom(gameId: string): Promise<BirrevisionActionState> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("birrevision_join_room", { p_game_id: gameId });
+  if (error) {
+    console.error("[birrevision] join room failed", error.message);
+    return error.message.includes("già iniziata")
+      ? fail("Questa partita è già iniziata.")
       : fail("Non siamo riusciti a entrare nella stanza.");
   }
   return {

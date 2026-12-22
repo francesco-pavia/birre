@@ -19,6 +19,10 @@ export async function resumeAudioContext(): Promise<void> {
   if (ctx && ctx.state === "suspended") await ctx.resume();
 }
 
+export function isAudioContextRunning(): boolean {
+  return getAudioContext()?.state === "running";
+}
+
 export type LoadedClip = {
   buffer: AudioBuffer;
   fetchMs: number;

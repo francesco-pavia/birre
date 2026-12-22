@@ -571,6 +571,65 @@ select is(
   1, 'a fresh round is scheduled after the void'
 );
 
+-- Direct lobby discovery, code-free join and microsecond deadline tolerance --
+
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_create('Birrevision aperta', array['sanremo'], 2, 2, 30, 30, 8, 100)$$,
+  'a discoverable lobby is created'
+);
+reset role;
+insert into test_games
+select 'aperta', game_id, room_code from public.birrevision_games where title = 'Birrevision aperta';
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+select ok(
+  (select public.birrevision_open_lobbies() @> jsonb_build_array(
+    jsonb_build_object('id', (select id from test_games where label = 'aperta'))
+  )),
+  'an active member sees the open lobby without a code'
+);
+select lives_ok(
+  $$select public.birrevision_join_room((select id from test_games where label = 'aperta'))$$,
+  'an active member joins directly by room'
+);
+select is(
+  (select count(*)::int from public.birrevision_players
+    where game_id = (select id from test_games where label = 'aperta')),
+  2, 'code-free join adds the player'
+);
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_start((select id from test_games where label = 'aperta'))$$,
+  'the discoverable lobby starts'
+);
+reset role;
+-- Server-generated now() carries microseconds; JS timestamps carry milliseconds.
+update public.birrevision_rounds
+set start_at = now() - interval '3 seconds',
+    reveal_at = now() + interval '30 seconds'
+where game_id = (select id from test_games where label = 'aperta') and round_no = 1;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_advance_if_due(
+      (select id from test_games where label = 'aperta'),
+      (select id from public.birrevision_rounds
+        where game_id = (select id from test_games where label = 'aperta') and round_no = 1),
+      date_trunc('milliseconds', (select start_at from public.birrevision_rounds
+        where game_id = (select id from test_games where label = 'aperta') and round_no = 1)))$$,
+  'a millisecond client deadline matches a microsecond server deadline'
+);
+select is(
+  (select status from public.birrevision_rounds
+    where game_id = (select id from test_games where label = 'aperta') and round_no = 1),
+  'playing'::public.birrevision_round_status,
+  'the round starts after the tolerance fix'
+);
+
 -- Authorization --------------------------------------------------------------
 
 reset role;

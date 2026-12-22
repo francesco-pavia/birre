@@ -185,10 +185,10 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
   ),
   birrevision: (
     <>
-      <path d="M4 5.5v9a2.5 2.5 0 0 0 2.5 2.5H9l3 3v-3h5.5a2.5 2.5 0 0 0 2.5-2.5v-9a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 5.5z" />
-      <path d="M12 5.5v8.5" style={{ stroke: "var(--coral-deep)" }} />
-      <path d="M12 7.5c-1.6-2-3.6-1.6-3.6 0s2.6 1.4 3.6 0zM12 7.5c1.6-2 3.6-1.6 3.6 0S14 8.9 12 7.5z" style={{ stroke: "var(--gold-deep)" }} />
-      <circle cx="12" cy="11" r="1" style={{ fill: "currentColor", stroke: "none" }} />
+      <path d="M9.5 17.5V6.2l9-2.2v11.3" />
+      <path d="M9.5 9.4l9-2.2" />
+      <ellipse cx="7" cy="17.8" rx="2.6" ry="1.9" style={{ fill: "var(--coral)", stroke: "var(--coral-deep)" }} />
+      <ellipse cx="16.5" cy="16.1" rx="2.6" ry="1.9" style={{ fill: "var(--gold)", stroke: "var(--gold-deep)" }} />
     </>
   ),
   birre_up: (

@@ -2515,6 +2515,8 @@ export type Database = {
         Returns: Json;
       };
       birrevision_join: { Args: { p_code: string }; Returns: string };
+      birrevision_join_room: { Args: { p_game_id: string }; Returns: string };
+      birrevision_open_lobbies: { Args: Record<PropertyKey, never>; Returns: Json };
       birrevision_set_ready: {
         Args: { p_game_id: string; p_ready: boolean };
         Returns: Json;

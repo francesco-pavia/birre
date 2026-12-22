@@ -9,7 +9,8 @@
 - **Deadline-driven transitions, cron only as fallback.** `birrevision_rounds.start_at` and `reveal_at` are stored by the server. Connected clients arm countdowns from a synchronized server clock and call `birrevision_advance_if_due()` at each deadline; `birrevision_sync()` and `run_due_maintenance()` recover missed transitions. `birrevision_round_events(round_id, kind)` makes transitions idempotent. Supabase Realtime publishes state tables as a wake-up signal only.
 - **Deterministic host election.** Heartbeats (15 s client interval, configurable 10–120 s per room) drive `private.birrevision_elect_host()` under a per-game advisory lock with a compare-and-swap on `host_id`. Election never alters round timestamps, answers or scoring. When nobody is connected, an open lobby is cancelled and a live room is paused after voiding the unheard round; a replacement round is scheduled on resume.
 - **In-match Salsicce 🌭 only.** Quiz points are Salsicce, named "salsicce" everywhere. Only winner(s) convert at the snapshotted 100:1 rate (`1.000 🌭 = 10 🍺`), capped at **100 🍺 per Zurich day** for `birrevision_conversion` using the existing Birre Up! per-reason daily-sum pattern. Cancelled, voided, abandoned and paused games pay nothing.
-- **Replaceable audio provider.** `private.birrevision_clip_url()` resolves a catalogue path to the browser URL; the dev provider serves original public-domain WAV clips. A licensed provider can replace the hook to return short-lived signed URLs without exposing credentials.
+- **Code-free lobby join.** Active members discover open rooms through `birrevision_open_lobbies()` and join with `birrevision_join_room()` directly from `/play/birrevision`; the room-code column remains in the database for compatibility but is not used by the UI.
+- **Replaceable audio provider.** `private.birrevision_clip_url()` resolves a catalogue path to the browser URL; the dev provider serves original public-domain WAV clips. A licensed provider can replace the hook to return short-lived signed URLs without exposing credentials. User-gesture AudioContext unlocking is required by browsers and handled in the game screen.
 
 ## 2. Migrations and security
 
@@ -19,6 +20,7 @@
 | `20261221100000_birrevision_foundation.sql` | Enums, tables, RLS, grants, Realtime publication, 10 categories, 12 dev songs, helpers, read models and lobby RPCs |
 | `20261221110000_birrevision_rounds.sql` | Round scheduling, scoring, idempotent transitions, answer submission, `birrevision_advance_if_due`, `birrevision_sync` |
 | `20261221120000_birrevision_rewards.sql` | Host election, pause/resume, winners, conversion with daily cap, leaderboard, fallback sweep in `run_due_maintenance()` |
+| `20261222090000_birrevision_playability.sql` | Millisecond/microsecond deadline tolerance, `birrevision_open_lobbies()`, `birrevision_join_room()` |
 
 Tables: `birrevision_games`, `birrevision_players`, `birrevision_categories`, `birrevision_songs`, `birrevision_rounds`, `birrevision_answers`, `birrevision_round_events`, `birrevision_events`, `birrevision_rewards`.
 
@@ -61,10 +63,10 @@ No credentials are required for the dev provider. A licensed music provider need
 
 ## 6. Tests executed
 
-- `supabase db reset` — all 90 migrations applied cleanly.
-- `supabase test db` — **PASS**, 34 files, 1,023 assertions (69 new Birrevision assertions).
+- `supabase db reset` — all 91 migrations applied cleanly.
+- `supabase test db` — **PASS**, 34 files, 1,030 assertions (76 new Birrevision assertions).
 - `npm run lint`, `npm run typecheck`, `npm run build` — clean; both new routes emitted as dynamic.
-- `npx playwright test --project=deep e2e/scenarios/birrevision.spec.ts` — **4 passed**: two clients receive the same scheduled clip/deadline, duplicate transitions harmless, missed realtime event recovery, host disconnection during playback and total-disconnect pause, two browser clients scheduling the same clip window.
+- `npx playwright test --project=deep e2e/scenarios/birrevision.spec.ts` — **5 passed**: two clients receive the same scheduled clip/deadline, duplicate transitions harmless, missed realtime event recovery, host disconnection during playback and total-disconnect pause, code-free lobby join, two browser clients scheduling the same clip window.
 - `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **7 passed** (non-regression).
 - `npm run test:e2e` — **35 passed** (smoke suite).
 
@@ -74,5 +76,5 @@ No credentials are required for the dev provider. A licensed music provider need
 - Audio synchronization uses Web Audio scheduling plus drift correction; it is **not sample-perfect**. Device/Bluetooth output latency cannot be corrected, and browsers do not always expose the true audible start time. Diagnostics make these metrics visible under `NEXT_PUBLIC_BIRREVISION_DEBUG=1`.
 - Realtime delivery is not guaranteed. Deadline timers, `birrevision_sync` and the 30 s cron fallback cover missed events; a backgrounded mobile tab may react late.
 - A room whose host never sends a heartbeat keeps its host role until another connected player's heartbeat triggers election (same pattern as Birropoly).
-- No album artwork, no public room discovery (join by code), and no dedicated "play again" room cloning yet — "Gioca ancora" returns to `/play/birrevision`.
+- No album artwork and no dedicated "play again" room cloning yet — "Gioca ancora" returns to `/play/birrevision`.
 - Hosted migration deployment and on-device phone QA remain outstanding.

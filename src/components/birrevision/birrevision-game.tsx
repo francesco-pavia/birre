@@ -15,7 +15,13 @@ import {
   birrevisionDiagnostics,
   diagnosticsEnabled,
 } from "@/lib/birrevision/audio/diagnostics";
-import { loadClip, resumeAudioContext, schedulePlayback, type PlaybackController } from "@/lib/birrevision/audio/player";
+import {
+  isAudioContextRunning,
+  loadClip,
+  resumeAudioContext,
+  schedulePlayback,
+  type PlaybackController,
+} from "@/lib/birrevision/audio/player";
 import { BIRREVISION_INITIAL_STATE, type BirrevisionState } from "@/lib/birrevision/types";
 import { createClient } from "@/lib/supabase/browser";
 import { formatBirre } from "@/lib/scoring/format";
@@ -33,7 +39,8 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
   const [state, setState] = useState(initial);
   const [clock, setClock] = useState<ClockSync | null>(null);
   const [tick, setTick] = useState(() => Date.now());
-  const [audioStatus, setAudioStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [audioStatus, setAudioStatus] = useState<"idle" | "loading" | "ready" | "blocked" | "error">("idle");
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [audioError, setAudioError] = useState("");
   const [answerKey, setAnswerKey] = useState(0);
   const clockRef = useRef<ClockSync | null>(null);
@@ -84,6 +91,23 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [state.id]);
+
+  // iOS/desktop browsers keep a new AudioContext suspended until a user
+  // gesture. Unlock it on the first interaction with the game screen.
+  useEffect(() => {
+    if (isAudioContextRunning()) void Promise.resolve().then(() => setAudioUnlocked(true));
+    const unlock = () => {
+      void resumeAudioContext().then(() => {
+        if (isAudioContextRunning()) void Promise.resolve().then(() => setAudioUnlocked(true));
+      });
+    };
+    document.addEventListener("pointerdown", unlock, { passive: true });
+    document.addEventListener("keydown", unlock);
+    return () => {
+      document.removeEventListener("pointerdown", unlock);
+      document.removeEventListener("keydown", unlock);
+    };
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -148,10 +172,18 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
   useEffect(() => {
     if (!current || current.status !== "playing" || !current.clipUrl || !current.startAt) return;
     if (playedRound.current === current.id) return;
+    if (!audioUnlocked) {
+      void Promise.resolve().then(() => setAudioStatus("blocked"));
+      return;
+    }
     playedRound.current = current.id;
     let cancelled = false;
-    setAudioStatus("loading");
-    setAudioError("");
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        setAudioStatus("loading");
+        setAudioError("");
+      }
+    });
 
     void (async () => {
       try {
@@ -184,7 +216,7 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
       controller.current?.stop();
       controller.current = null;
     };
-  }, [current]);
+  }, [current, audioUnlocked]);
 
   const serverTime = clock ? serverNow(clock) : tick;
   const countdown = current?.revealAt
@@ -211,7 +243,7 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
         <p className="eyebrow">GIOCA · BIRREVISION</p>
         <h1>{state.title}</h1>
         <p className="brv-round-count">
-          Round {roundNumber} di {state.roundsTotal} · Codice {state.code}
+          Round {roundNumber} di {state.roundsTotal}
         </p>
         <div className="brv-score-strip">
           {state.players.map((player) => (
@@ -247,6 +279,22 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
           <div className="brv-progress" role="img" aria-label="Tempo rimasto per rispondere">
             <span style={{ width: `${progress}%` }} />
           </div>
+          {audioStatus === "blocked" ? (
+            <div className="brv-audio-unlock">
+              <p className="brv-note">Il browser richiede un tocco per avviare l’audio.</p>
+              <button
+                type="button"
+                className="button button-dark"
+                onClick={() => {
+                  void resumeAudioContext().then(() => {
+                    if (isAudioContextRunning()) void Promise.resolve().then(() => setAudioUnlocked(true));
+                  });
+                }}
+              >
+                Attiva audio
+              </button>
+            </div>
+          ) : null}
           {audioStatus === "loading" ? <p className="brv-note">Caricamento audio…</p> : null}
           {audioStatus === "ready" ? <p className="brv-note brv-note--good">Audio pronto · riproduzione sincronizzata</p> : null}
           {audioStatus === "error" ? (

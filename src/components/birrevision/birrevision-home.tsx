@@ -1,14 +1,65 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 
 import { BirrevisionActionForm } from "@/components/birrevision/action-form";
-import { createBirrevision, joinBirrevision } from "@/lib/birrevision/actions";
+import { createBirrevision, joinBirrevisionRoom } from "@/lib/birrevision/actions";
 import type {
   BirrevisionCategory,
   BirrevisionLeaderEntry,
   BirrevisionListItem,
+  BirrevisionOpenLobby,
 } from "@/lib/birrevision/types";
+
+function JoinRoomButton({
+  gameId,
+  title,
+  hostName,
+  players,
+  roundsTotal,
+}: {
+  gameId: string;
+  title: string;
+  hostName: string;
+  players: number;
+  roundsTotal: number;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+
+  return (
+    <>
+      <button
+        type="button"
+        className="brv-game-link"
+        disabled={pending}
+        onClick={() => {
+          setError("");
+          startTransition(async () => {
+            const result = await joinBirrevisionRoom(gameId);
+            if (result.status === "error" || !result.createdGameId) {
+              setError(result.message);
+              return;
+            }
+            router.push(`/play/birrevision/${result.createdGameId}`);
+          });
+        }}
+      >
+        <span>
+          <strong>{title}</strong>
+          <small>
+            {hostName} · {players} giocatori · {roundsTotal} round
+          </small>
+        </span>
+        <span aria-hidden="true">{pending ? "…" : "Entra →"}</span>
+      </button>
+      {error ? <p className="auth-alert" role="alert">{error}</p> : null}
+    </>
+  );
+}
 
 function phaseLabel(phase: string): string {
   if (phase === "lobby") return "In attesa";
@@ -21,10 +72,12 @@ export function BirrevisionHome({
   games,
   categories,
   leaderboard,
+  openLobbies,
 }: {
   games: BirrevisionListItem[];
   categories: BirrevisionCategory[];
   leaderboard: BirrevisionLeaderEntry[];
+  openLobbies: BirrevisionOpenLobby[];
 }) {
   const open = games.filter((game) => ["lobby", "playing", "paused"].includes(game.phase));
   const finished = games.filter((game) => !["lobby", "playing", "paused"].includes(game.phase));
@@ -97,17 +150,24 @@ export function BirrevisionHome({
         </section>
 
         <section className="brv-panel">
-          <details open>
-            <summary>
-              <h2>Entra in una stanza</h2>
-            </summary>
-            <BirrevisionActionForm action={joinBirrevision} buttons={[{ label: "Entra" }]}>
-              <label className="field">
-                <span>Codice stanza</span>
-                <input name="code" required minLength={4} maxLength={8} placeholder="ABC123" autoCapitalize="characters" />
-              </label>
-            </BirrevisionActionForm>
-          </details>
+          <h2>Stanze aperte</h2>
+          {openLobbies.length === 0 ? (
+            <p className="brv-empty">Nessuna stanza aperta. Creane una per iniziare.</p>
+          ) : (
+            <ul className="brv-game-list">
+              {openLobbies.map((lobby) => (
+                <li key={lobby.id}>
+                  <JoinRoomButton
+                    gameId={lobby.id}
+                    title={lobby.title}
+                    hostName={lobby.hostName}
+                    players={lobby.players}
+                    roundsTotal={lobby.roundsTotal}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 

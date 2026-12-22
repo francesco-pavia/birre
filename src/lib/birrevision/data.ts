@@ -9,6 +9,7 @@ import type {
   BirrevisionCategory,
   BirrevisionLeaderEntry,
   BirrevisionListItem,
+  BirrevisionOpenLobby,
   BirrevisionState,
 } from "./types";
 
@@ -49,6 +50,32 @@ async function loadState(gameId: string): Promise<BirrevisionState | null> {
   return parseState(data);
 }
 
+async function loadOpenLobbies(): Promise<BirrevisionOpenLobby[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("birrevision_open_lobbies");
+  if (error) throw new Error(error.message);
+  if (!Array.isArray(data)) return [];
+  return data.flatMap((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const row = item as Record<string, unknown>;
+    if (typeof row.id !== "string") return [];
+    return [
+      {
+        id: row.id,
+        title: typeof row.title === "string" ? row.title : "Birrevision",
+        hostName: typeof row.hostName === "string" ? row.hostName : "Giocatore",
+        players: typeof row.players === "number" ? row.players : 0,
+        roundsTotal: typeof row.roundsTotal === "number" ? row.roundsTotal : 10,
+        minPlayers: typeof row.minPlayers === "number" ? row.minPlayers : 1,
+        categories: Array.isArray(row.categories)
+          ? row.categories.filter((value): value is string => typeof value === "string")
+          : [],
+        createdAt: typeof row.createdAt === "string" ? row.createdAt : "",
+      },
+    ];
+  });
+}
+
 async function loadLeaderboard(): Promise<BirrevisionLeaderEntry[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("birrevision_leaderboard");
@@ -59,4 +86,5 @@ async function loadLeaderboard(): Promise<BirrevisionLeaderEntry[]> {
 export const getBirrevisionCategories = cache(loadCategories);
 export const getBirrevisionGames = cache(loadGames);
 export const getBirrevisionState = cache(loadState);
+export const getBirrevisionOpenLobbies = cache(loadOpenLobbies);
 export const getBirrevisionLeaderboard = cache(loadLeaderboard);

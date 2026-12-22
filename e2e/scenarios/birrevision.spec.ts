@@ -290,6 +290,26 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
     expect((resumed.rounds as Round[]).some((item) => item.status === "scheduled")).toBe(true);
   });
 
+  test("a member joins an open lobby without a code", async ({ browser }) => {
+    const [creator, other] = harness.members;
+    const created = unwrap(
+      await creator.client.rpc("birrevision_create", {
+        p_title: "Birrevision QA aperta",
+        p_categories: ["sanremo"],
+        p_rounds: 2,
+        p_min_players: 2,
+      }),
+    ) as { gameId: string; code: string };
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await signIn(page, other, harness.db);
+    await page.goto("http://127.0.0.1:3000/play/birrevision");
+    await page.locator("button.brv-game-link", { hasText: "Birrevision QA aperta" }).click();
+    await expect(page).toHaveURL(new RegExp(`/play/birrevision/${created.gameId}`));
+    await expect(page.getByText("Giocatori (2)")).toBeVisible();
+    await context.close();
+  });
+
   test("two browser clients schedule the same clip window", async ({ browser }) => {
     const [creator, other] = harness.members;
     const created = unwrap(
