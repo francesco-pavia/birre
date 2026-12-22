@@ -630,6 +630,139 @@ select is(
   'the round starts after the tolerance fix'
 );
 
+-- Host cancellation and player leave during a match -------------------------
+
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_create('Birrevision annulla', array['sanremo'], 2, 2, 30, 30, 8, 100)$$,
+  'a cancellation room is created'
+);
+reset role;
+insert into test_games
+select 'annulla', game_id, room_code from public.birrevision_games where title = 'Birrevision annulla';
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_join_room((select id from test_games where label = 'annulla'))$$,
+  'the second player joins the cancellation room'
+);
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_start((select id from test_games where label = 'annulla'))$$,
+  'the cancellation room starts'
+);
+reset role;
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+select throws_ok(
+  $$select public.birrevision_cancel_game((select id from test_games where label = 'annulla'))$$,
+  '42501', null, 'a non-host cannot cancel the game'
+);
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_cancel_game((select id from test_games where label = 'annulla'))$$,
+  'the host cancels the game'
+);
+select is(
+  (select phase from public.birrevision_games where title = 'Birrevision annulla'),
+  'cancelled'::public.birrevision_phase, 'the cancelled game is marked cancelled'
+);
+select is(
+  (select status from public.special_games where id = (select id from test_games where label = 'annulla')),
+  'cancelled'::public.game_status, 'the shared game status is cancelled'
+);
+reset role;
+select is(
+  (select count(*)::int from public.birrevision_rewards
+    where game_id = (select id from test_games where label = 'annulla')),
+  0, 'a cancelled game creates no rewards'
+);
+
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_create('Birrevision esco', array['sanremo'], 2, 2, 30, 30, 8, 100)$$,
+  'a leave room is created'
+);
+reset role;
+insert into test_games
+select 'esco', game_id, room_code from public.birrevision_games where title = 'Birrevision esco';
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_join_room((select id from test_games where label = 'esco'))$$,
+  'the second player joins the leave room'
+);
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_start((select id from test_games where label = 'esco'))$$,
+  'the leave room starts'
+);
+reset role;
+update public.birrevision_rounds
+set start_at = now() - interval '3 seconds', reveal_at = now() + interval '30 seconds'
+where game_id = (select id from test_games where label = 'esco') and round_no = 1;
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_advance_if_due(
+      (select id from test_games where label = 'esco'),
+      (select id from public.birrevision_rounds
+        where game_id = (select id from test_games where label = 'esco') and round_no = 1),
+      (select start_at from public.birrevision_rounds
+        where game_id = (select id from test_games where label = 'esco') and round_no = 1))$$,
+  'the round opens before the player answers'
+);
+select lives_ok(
+  $$select public.birrevision_submit_answer(
+      (select id from test_games where label = 'esco'),
+      (select id from public.birrevision_rounds
+        where game_id = (select id from test_games where label = 'esco') and round_no = 1),
+      'La canzone del sole', 'I Quattro Gatti')$$,
+  'the second player submits an answer before leaving'
+);
+select lives_ok(
+  $$select public.birrevision_leave_game((select id from test_games where label = 'esco'))$$,
+  'a player leaves during a round'
+);
+reset role;
+select is(
+  (select count(*)::int from public.birrevision_players
+    where game_id = (select id from test_games where label = 'esco')),
+  1, 'only the host remains'
+);
+select is(
+  (select count(*)::int from public.birrevision_answers
+    where game_id = (select id from test_games where label = 'esco')),
+  0, 'the departed player’s un-scored answer is removed'
+);
+select public.test_claims('22222222-2222-2222-2222-222222222222', 'member@example.com');
+set local role authenticated;
+select throws_ok(
+  $$select public.birrevision_leave_game((select id from test_games where label = 'esco'))$$,
+  '42501', null, 'a departed player cannot act on the room again'
+);
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_leave_game((select id from test_games where label = 'esco'))$$,
+  'the last player leaves'
+);
+reset role;
+select is(
+  (select phase from public.birrevision_games where title = 'Birrevision esco'),
+  'cancelled'::public.birrevision_phase, 'a room with nobody left is cancelled'
+);
+
 -- Authorization --------------------------------------------------------------
 
 reset role;

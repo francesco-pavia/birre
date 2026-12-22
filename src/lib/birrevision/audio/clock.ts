@@ -17,8 +17,13 @@ export async function syncServerClock(force = false): Promise<ClockSync> {
   const samples: ClockSync[] = [];
   for (let index = 0; index < 3; index += 1) {
     const start = performance.now();
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), 2500);
     try {
-      const response = await fetch("/api/birrevision/time", { cache: "no-store" });
+      const response = await fetch("/api/birrevision/time", {
+        cache: "no-store",
+        signal: abort.signal,
+      });
       if (!response.ok) continue;
       const payload = (await response.json()) as { now?: number };
       if (typeof payload.now !== "number") continue;
@@ -30,7 +35,9 @@ export async function syncServerClock(force = false): Promise<ClockSync> {
         sampledAt: Date.now(),
       });
     } catch {
-      // A failed probe leaves the previous estimate in place.
+      // A failed or timed-out probe leaves the previous estimate in place.
+    } finally {
+      clearTimeout(timeout);
     }
   }
 

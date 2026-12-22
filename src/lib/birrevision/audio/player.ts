@@ -29,7 +29,11 @@ export type LoadedClip = {
   decodeMs: number;
 };
 
+const bufferCache = new Map<string, AudioBuffer>();
+
 export async function loadClip(url: string, roundId: string): Promise<LoadedClip> {
+  const cached = bufferCache.get(url);
+  if (cached) return { buffer: cached, fetchMs: 0, decodeMs: 0 };
   const ctx = getAudioContext();
   if (!ctx) {
     birrevisionDiagnostics.fail(roundId, {
@@ -64,6 +68,7 @@ export async function loadClip(url: string, roundId: string): Promise<LoadedClip
     throw new Error("Impossibile decodificare l'audio del brano.");
   }
   const decodeMs = performance.now() - decodeStart;
+  bufferCache.set(url, buffer);
   birrevisionDiagnostics.patch(roundId, { fetchMs, decodeMs });
   return { buffer, fetchMs, decodeMs };
 }

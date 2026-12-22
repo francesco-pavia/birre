@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { BirrevisionActionForm } from "@/components/birrevision/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
 import {
   advanceBirrevision,
   birrevisionHeartbeat,
+  cancelBirrevision,
+  leaveBirrevisionGame,
   submitBirrevisionAnswer,
   syncBirrevision,
 } from "@/lib/birrevision/actions";
@@ -36,15 +40,21 @@ function formatSalsicce(value: number): string {
 }
 
 export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionState; viewerId: string }) {
+  const router = useRouter();
   const [state, setState] = useState(initial);
   const [clock, setClock] = useState<ClockSync | null>(null);
   const [tick, setTick] = useState(() => Date.now());
-  const [audioStatus, setAudioStatus] = useState<"idle" | "loading" | "ready" | "blocked" | "error">("idle");
+  const [audioStatus, setAudioStatus] = useState<
+    "idle" | "loading" | "ready" | "playing" | "blocked" | "error"
+  >("idle");
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [audioError, setAudioError] = useState("");
+  const [audioRetry, setAudioRetry] = useState(0);
   const [answerKey, setAnswerKey] = useState(0);
   const clockRef = useRef<ClockSync | null>(null);
-  const playedRound = useRef<string | null>(null);
+  const loadedFor = useRef<string | null>(null);
+  const bufferFor = useRef<AudioBuffer | null>(null);
+  const playingFor = useRef<string | null>(null);
   const controller = useRef<PlaybackController | null>(null);
 
   useEffect(() => {
@@ -127,7 +137,10 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
     }
     channel.subscribe();
     const onVisible = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "visible") {
+        controller.current?.resync();
+        void refresh();
+      }
     };
     window.addEventListener("focus", onVisible);
     document.addEventListener("visibilitychange", onVisible);
@@ -168,55 +181,76 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
     return () => clearTimeout(timer);
   }, [current, state.phase, state.id, clock]);
 
-  // Preload and schedule the shared clip at the server timestamp.
+  // Preload during the countdown so the buffer is ready before start_at.
+  // This effect is keyed to the clip identity, not to the full round object,
+  // so unrelated Realtime refreshes never cancel an in-flight download.
   useEffect(() => {
-    if (!current || current.status !== "playing" || !current.clipUrl || !current.startAt) return;
-    if (playedRound.current === current.id) return;
-    if (!audioUnlocked) {
-      void Promise.resolve().then(() => setAudioStatus("blocked"));
-      return;
-    }
-    playedRound.current = current.id;
-    let cancelled = false;
+    if (!current || !current.clipUrl || !audioUnlocked) return;
+    const key = `${current.id}:${current.clipUrl}`;
+    if (loadedFor.current === key) return;
+    loadedFor.current = key;
+    const roundId = current.id;
+    const clipUrl = current.clipUrl;
     void Promise.resolve().then(() => {
-      if (!cancelled) {
-        setAudioStatus("loading");
-        setAudioError("");
-      }
+      setAudioStatus("loading");
+      setAudioError("");
     });
 
     void (async () => {
       try {
-        await resumeAudioContext();
         const sync = clockRef.current ?? (await syncServerClock(true));
         if (!clockRef.current) clockRef.current = sync;
         setClock(sync);
-        const loaded = await loadClip(current.clipUrl!, current.id);
-        if (cancelled) return;
-        const playback = schedulePlayback({
-          roundId: current.id,
-          buffer: loaded.buffer,
-          clock: sync,
-          startAtMs: new Date(current.startAt!).getTime(),
-          offsetSeconds: current.clipOffsetSeconds ?? 0,
-          durationSeconds: current.clipDurationSeconds ?? 10,
-        });
-        controller.current = playback;
-        setAudioStatus(playback ? "ready" : "error");
-        if (!playback) setAudioError("Audio non disponibile su questo dispositivo.");
+        const loaded = await loadClip(clipUrl, roundId);
+        bufferFor.current = loaded.buffer;
+        setAudioStatus("ready");
       } catch (error) {
-        if (cancelled) return;
+        loadedFor.current = null;
+        bufferFor.current = null;
         setAudioStatus("error");
         setAudioError(error instanceof Error ? error.message : "Audio non caricato.");
       }
     })();
+  }, [current, current?.id, current?.clipUrl, audioUnlocked, audioRetry]);
 
+  // Schedule playback once the shared clip is buffered and the round starts.
+  useEffect(() => {
+    if (!current || current.status !== "playing" || !current.startAt || !audioUnlocked) return;
+    if (playingFor.current === current.id) return;
+    const key = `${current.id}:${current.clipUrl ?? ""}`;
+    if (!bufferFor.current || loadedFor.current !== key) return;
+    playingFor.current = current.id;
+    const sync = clockRef.current ?? { offsetMs: 0, rttMs: Number.POSITIVE_INFINITY, sampledAt: Date.now() };
+    const playback = schedulePlayback({
+      roundId: current.id,
+      buffer: bufferFor.current,
+      clock: sync,
+      startAtMs: new Date(current.startAt).getTime(),
+      offsetSeconds: current.clipOffsetSeconds ?? 0,
+      durationSeconds: current.clipDurationSeconds ?? 30,
+    });
+    controller.current = playback;
+    void Promise.resolve().then(() => {
+      if (playback) setAudioStatus("playing");
+      else {
+        setAudioStatus("error");
+        setAudioError("Audio non disponibile su questo dispositivo.");
+      }
+    });
+  }, [current, current?.id, current?.status, current?.startAt, current?.clipUrl, audioUnlocked, audioStatus]);
+
+  // Only tear down playback when leaving this round or unmounting.
+  useEffect(() => {
+    const roundId = current?.id;
     return () => {
-      cancelled = true;
+      if (playingFor.current !== roundId) return;
       controller.current?.stop();
       controller.current = null;
+      playingFor.current = null;
+      loadedFor.current = null;
+      bufferFor.current = null;
     };
-  }, [current, audioUnlocked]);
+  }, [current?.id]);
 
   const serverTime = clock ? serverNow(clock) : tick;
   const countdown = current?.revealAt
@@ -230,8 +264,47 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
         (new Date(current.revealAt).getTime() - new Date(current.startAt).getTime())) * 100))
     : 0;
   const myAnswer = current ? state.myAnswers[current.id] : undefined;
-  const canAnswer = current?.status === "playing" && countdown > 0 && !myAnswer && audioStatus === "ready";
+  const canAnswer =
+    current?.status === "playing" &&
+    countdown > 0 &&
+    !myAnswer &&
+    (audioStatus === "ready" || audioStatus === "playing");
   const roundNumber = current?.roundNo ?? state.rounds.length;
+
+  const audioUnlockNotice = (
+    <div className="brv-audio-unlock">
+      <p className="brv-note">Il browser richiede un tocco per avviare l’audio.</p>
+      <button
+        type="button"
+        className="button button-dark"
+        onClick={() => {
+          void resumeAudioContext().then(() => {
+            if (isAudioContextRunning()) void Promise.resolve().then(() => setAudioUnlocked(true));
+          });
+        }}
+      >
+        Attiva audio
+      </button>
+    </div>
+  );
+
+  const audioErrorNotice = (
+    <div className="brv-audio-unlock">
+      <p className="auth-alert" role="alert">Audio non disponibile: {audioError}</p>
+      <button
+        type="button"
+        className="button button-outline"
+        onClick={() => {
+          loadedFor.current = null;
+          bufferFor.current = null;
+          playingFor.current = null;
+          setAudioRetry((value) => value + 1);
+        }}
+      >
+        Riprova audio
+      </button>
+    </div>
+  );
 
   if (state.phase === "finished") {
     return <BirrevisionResults state={state} viewerId={viewerId} />;
@@ -265,7 +338,10 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
         <section className="brv-panel brv-stage">
           <p className="eyebrow">IL BRANO PARTE TRA</p>
           <p className="brv-countdown" role="timer">{clockLabel(waiting)}</p>
-          <p className="brv-note">Caricamento audio e sincronizzazione degli orologi…</p>
+          {audioStatus === "loading" ? <p className="brv-note">Precaricamento audio…</p> : null}
+          {audioStatus === "ready" ? <p className="brv-note brv-note--good">Audio pronto · in attesa del via</p> : null}
+          {audioStatus === "blocked" ? audioUnlockNotice : null}
+          {audioStatus === "error" ? audioErrorNotice : null}
           <div className="brv-progress" role="img" aria-label="Attesa prima del brano">
             <span style={{ width: `${Math.min(100, (1 - waiting / Math.max(state.leadSeconds, 1)) * 100)}%` }} />
           </div>
@@ -279,27 +355,11 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
           <div className="brv-progress" role="img" aria-label="Tempo rimasto per rispondere">
             <span style={{ width: `${progress}%` }} />
           </div>
-          {audioStatus === "blocked" ? (
-            <div className="brv-audio-unlock">
-              <p className="brv-note">Il browser richiede un tocco per avviare l’audio.</p>
-              <button
-                type="button"
-                className="button button-dark"
-                onClick={() => {
-                  void resumeAudioContext().then(() => {
-                    if (isAudioContextRunning()) void Promise.resolve().then(() => setAudioUnlocked(true));
-                  });
-                }}
-              >
-                Attiva audio
-              </button>
-            </div>
-          ) : null}
+          {audioStatus === "blocked" ? audioUnlockNotice : null}
           {audioStatus === "loading" ? <p className="brv-note">Caricamento audio…</p> : null}
-          {audioStatus === "ready" ? <p className="brv-note brv-note--good">Audio pronto · riproduzione sincronizzata</p> : null}
-          {audioStatus === "error" ? (
-            <p className="auth-alert" role="alert">Audio non disponibile: {audioError}. Non puoi rispondere a questo round.</p>
-          ) : null}
+          {audioStatus === "ready" ? <p className="brv-note">Avvio della riproduzione…</p> : null}
+          {audioStatus === "playing" ? <p className="brv-note brv-note--good">Audio pronto · riproduzione sincronizzata</p> : null}
+          {audioStatus === "error" ? audioErrorNotice : null}
           {myAnswer ? (
             <p className="auth-note" role="status">Risposta inviata: {myAnswer.title} — {myAnswer.artist}</p>
           ) : (
@@ -361,6 +421,34 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
               </li>
             ))}
         </ol>
+      </section>
+
+      <section className="brv-panel">
+        <h2>Gestione partita</h2>
+        <div className="review-buttons">
+          <ConfirmAction
+            action={leaveBirrevisionGame}
+            initial={BIRREVISION_INITIAL_STATE}
+            label="Esci dalla partita"
+            confirmLabel="Esci"
+            description="Abbandoni la partita: le risposte di questo round non saranno valutate e non riceverai premi."
+            fields={{ game_id: state.id }}
+            className="button button-outline"
+            onSuccess={() => router.push("/play/birrevision")}
+          />
+          {state.isHost ? (
+            <ConfirmAction
+              action={cancelBirrevision}
+              initial={BIRREVISION_INITIAL_STATE}
+              label="Annulla la partita"
+              confirmLabel="Annulla la partita"
+              description="La partita verrà chiusa per tutti. Nessuna Salsicca sarà convertita in Birre."
+              fields={{ game_id: state.id }}
+              className="button button-danger"
+              onSuccess={() => router.push("/play/birrevision")}
+            />
+          ) : null}
+        </div>
       </section>
 
       {diagnosticsEnabled ? <DiagnosticsPanel roundId={current?.id ?? state.id} /> : null}

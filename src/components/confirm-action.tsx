@@ -15,6 +15,7 @@ type ConfirmActionProps<S extends StateWithMessage> = {
   fields: Record<string, string>;
   className?: string;
   successStatuses?: string[];
+  onSuccess?: () => void;
 };
 
 /** Native dialog gives focus trapping and Escape handling for free. */
@@ -27,6 +28,7 @@ export function ConfirmAction<S extends StateWithMessage>({
   fields,
   className = "text-link danger",
   successStatuses = ["success", "saved"],
+  onSuccess,
 }: ConfirmActionProps<S>) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -47,6 +49,7 @@ export function ConfirmAction<S extends StateWithMessage>({
       if (successStatuses.includes(result.status)) {
         playSound();
         dialogRef.current?.close();
+        onSuccess?.();
       } else {
         playSound();
         setError(result.message ?? "Operazione non riuscita. Riprova.");

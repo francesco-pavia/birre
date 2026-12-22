@@ -21,6 +21,7 @@
 | `20261221110000_birrevision_rounds.sql` | Round scheduling, scoring, idempotent transitions, answer submission, `birrevision_advance_if_due`, `birrevision_sync` |
 | `20261221120000_birrevision_rewards.sql` | Host election, pause/resume, winners, conversion with daily cap, leaderboard, fallback sweep in `run_due_maintenance()` |
 | `20261222090000_birrevision_playability.sql` | Millisecond/microsecond deadline tolerance, `birrevision_open_lobbies()`, `birrevision_join_room()` |
+| `20261222100000_birrevision_controls.sql` | Host cancellation, player leave during a match, 30-second dev clips |
 
 Tables: `birrevision_games`, `birrevision_players`, `birrevision_categories`, `birrevision_songs`, `birrevision_rounds`, `birrevision_answers`, `birrevision_round_events`, `birrevision_events`, `birrevision_rewards`.
 
@@ -57,16 +58,16 @@ No credentials are required for the dev provider. A licensed music provider need
 
 ## 5. Populating the catalogue
 
-1. Run `node scripts/generate-birrevision-audio.mjs` to regenerate the twelve public-domain test clips in `public/birrevision/audio/` (or supply your own licensed clips at those paths with the same 12 s duration and a short lead-in tone for diagnostics).
+1. Run `node scripts/generate-birrevision-audio.mjs` to regenerate the twelve public-domain 30-second test clips in `public/birrevision/audio/` (or supply your own licensed clips at those paths with the same 30 s duration and a short lead-in tone for diagnostics).
 2. Replace rows in `public.birrevision_songs` with licensed song titles, artists, categories, optional `title_aliases`/`artist_aliases`, `clip_path`, `clip_offset_seconds` and `clip_duration_seconds`. Never edit applied migrations; insert via an authenticated admin workflow or a new versioned migration.
 3. Album artwork (`artwork_path`) is supported in the schema and withheld until licensed assets exist.
 
 ## 6. Tests executed
 
-- `supabase db reset` — all 91 migrations applied cleanly.
-- `supabase test db` — **PASS**, 34 files, 1,030 assertions (76 new Birrevision assertions).
+- `supabase db reset` — all 92 migrations applied cleanly.
+- `supabase test db` — **PASS**, 34 files, 1,049 assertions (95 new Birrevision assertions).
 - `npm run lint`, `npm run typecheck`, `npm run build` — clean; both new routes emitted as dynamic.
-- `npx playwright test --project=deep e2e/scenarios/birrevision.spec.ts` — **5 passed**: two clients receive the same scheduled clip/deadline, duplicate transitions harmless, missed realtime event recovery, host disconnection during playback and total-disconnect pause, code-free lobby join, two browser clients scheduling the same clip window.
+- `npx playwright test --project=deep e2e/scenarios/birrevision.spec.ts` — **6 passed**: two clients receive the same scheduled clip/deadline, duplicate transitions harmless, missed realtime event recovery, host disconnection during playback and total-disconnect pause, player leave and host cancel, code-free lobby join, two browser clients scheduling the same 30-second clip window.
 - `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **7 passed** (non-regression).
 - `npm run test:e2e` — **35 passed** (smoke suite).
 

@@ -20,6 +20,7 @@ type State = {
   hostId: string;
   currentRoundId: string | null;
   rounds: Round[];
+  players: { userId: string }[];
 };
 
 async function signIn(page: Page, bot: Bot, db: Harness["db"]): Promise<void> {
@@ -290,6 +291,34 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
     expect((resumed.rounds as Round[]).some((item) => item.status === "scheduled")).toBe(true);
   });
 
+  test("players can leave an active game and the host can cancel it", async () => {
+    const [creator, other] = harness.members;
+    const created = unwrap(
+      await creator.client.rpc("birrevision_create", {
+        p_title: "Birrevision QA gestione",
+        p_categories: ["sanremo"],
+        p_rounds: 2,
+        p_min_players: 1,
+      }),
+    ) as { gameId: string; code: string };
+    const gameId = created.gameId;
+    await other.client.rpc("birrevision_join_room", { p_game_id: gameId });
+    await creator.client.rpc("birrevision_start", { p_game_id: gameId });
+
+    await other.client.rpc("birrevision_leave_game", { p_game_id: gameId });
+    const afterLeave = await stateOf(creator, gameId);
+    expect(afterLeave.players).toHaveLength(1);
+
+    await creator.client.rpc("birrevision_cancel_game", { p_game_id: gameId });
+    const afterCancel = await stateOf(creator, gameId);
+    expect(afterCancel.phase).toBe("cancelled");
+    const rewards = await harness.raw
+      .from("birrevision_rewards")
+      .select("game_id")
+      .eq("game_id", gameId);
+    expect(rewards.data ?? []).toHaveLength(0);
+  });
+
   test("a member joins an open lobby without a code", async ({ browser }) => {
     const [creator, other] = harness.members;
     const created = unwrap(
@@ -363,7 +392,7 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
             };
           }
           decodeAudioData() {
-            return Promise.resolve({ duration: 10 });
+            return Promise.resolve({ duration: 30 });
           }
           resume() {
             return Promise.resolve();

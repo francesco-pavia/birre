@@ -167,6 +167,30 @@ export async function startBirrevision(
   );
 }
 
+export async function cancelBirrevision(
+  _previous: BirrevisionActionState,
+  form: FormData,
+): Promise<BirrevisionActionState> {
+  return mutate(
+    "birrevision_cancel_game",
+    { p_game_id: game(form) },
+    "Partita annullata.",
+    "Non siamo riusciti ad annullare la partita.",
+  );
+}
+
+export async function leaveBirrevisionGame(
+  _previous: BirrevisionActionState,
+  form: FormData,
+): Promise<BirrevisionActionState> {
+  return mutate(
+    "birrevision_leave_game",
+    { p_game_id: game(form) },
+    "Hai lasciato la partita.",
+    "Non siamo riusciti a uscire dalla partita.",
+  );
+}
+
 export async function leaveBirrevision(
   _previous: BirrevisionActionState,
   form: FormData,

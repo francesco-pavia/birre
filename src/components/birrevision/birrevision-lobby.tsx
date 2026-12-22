@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { BirrevisionActionForm } from "@/components/birrevision/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
 import {
+  cancelBirrevision,
   leaveBirrevision,
   setBirrevisionReady,
   startBirrevision,
 } from "@/lib/birrevision/actions";
-import type { BirrevisionState } from "@/lib/birrevision/types";
+import { BIRREVISION_INITIAL_STATE, type BirrevisionState } from "@/lib/birrevision/types";
 import { avatarColor } from "@/lib/events/format";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -25,6 +28,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export function BirrevisionLobby({ state, viewerId }: { state: BirrevisionState; viewerId: string }) {
+  const router = useRouter();
   const me = state.players.find((player) => player.userId === viewerId);
   const canStart = state.isHost && state.players.length >= state.minPlayers;
 
@@ -122,12 +126,26 @@ export function BirrevisionLobby({ state, viewerId }: { state: BirrevisionState;
               : "Attendi che l’organizzatore avvii la partita."}
           </p>
         )}
-        <BirrevisionActionForm
-          action={leaveBirrevision}
-          gameId={state.id}
-          buttons={[{ label: "Esci dalla stanza", outline: true }]}
-          compact
-        />
+        <div className="review-buttons">
+          <BirrevisionActionForm
+            action={leaveBirrevision}
+            gameId={state.id}
+            buttons={[{ label: "Esci dalla stanza", outline: true }]}
+            compact
+          />
+          {state.isHost ? (
+            <ConfirmAction
+              action={cancelBirrevision}
+              initial={BIRREVISION_INITIAL_STATE}
+              label="Annulla la stanza"
+              confirmLabel="Annulla la stanza"
+              description="La stanza verrà chiusa e nessuna Salsicca sarà convertita in Birre."
+              fields={{ game_id: state.id }}
+              className="button button-danger"
+              onSuccess={() => router.push("/play/birrevision")}
+            />
+          ) : null}
+        </div>
       </section>
 
       <Link href="/play/birrevision" className="text-link">

@@ -5,8 +5,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const OUT = join(process.cwd(), "public", "birrevision", "audio");
-const SAMPLE_RATE = 22050;
-const SECONDS = 12;
+const SAMPLE_RATE = 16000;
+const SECONDS = 30;
 const LEAD_IN = 0.25;
 const NOTES = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25];
 
