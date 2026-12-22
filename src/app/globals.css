@@ -808,6 +808,7 @@ body{color:var(--ink)}
 .motif-plus{background:var(--surface-sunk);color:var(--gold-deep)}
 .motif-stack,.motif-impostor{background:var(--surface-alt);color:var(--muted)}
 .motif-intesa_vincente{background:linear-gradient(135deg,var(--gold-pale),var(--green-pale));color:var(--gold-deep)}
+.motif-birrevision{background:linear-gradient(135deg,var(--gold-pale),var(--coral-pale));color:var(--gold-deep)}
 .motif-confessionale{border-color:var(--gold);background:linear-gradient(135deg,var(--gold-pale),var(--coral-pale));color:var(--gold-deep)}
 .motif-confessionale svg{width:86%;height:86%}
 .motif-head_to_head{background:linear-gradient(90deg,var(--gold-pale) 0 50%,var(--coral-pale) 50%);color:var(--gold-deep)}
@@ -1333,4 +1334,54 @@ body{color:var(--ink)}
 .bu-team-label.salsicce{color:var(--coral-deep)}
 .bu-team-wait{position:absolute;left:50%;top:64px;transform:translateX(-50%);font-size:11px;color:var(--surface);text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.button:hover,.button:active{transition:none}}
+
+/* ---- Birrevision ---- */
+.brv-home,.brv-lobby,.brv-game,.brv-results{display:grid;gap:16px}
+.brv-cover,.brv-lobby-cover,.brv-results-hero{padding:20px;border-radius:var(--radius-lg);border:1px solid var(--line);background:linear-gradient(135deg,var(--gold-pale),var(--coral-pale));box-shadow:var(--shadow)}
+.brv-cover h1,.brv-lobby-cover h1,.brv-results-hero h1{font:800 40px/1 var(--display);letter-spacing:-.02em;margin:8px 0 4px}
+.brv-tagline{font:800 18px var(--display);color:var(--coral-deep);margin:0 0 8px}
+.brv-cover-note{font-size:13px;line-height:1.5;max-width:62ch;margin:0 0 8px}
+.brv-cover-rate{font:800 11px var(--mono);color:var(--gold-deep);margin:0}
+.brv-home-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.brv-panel{padding:16px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.brv-panel h2{font:800 18px var(--display);margin:0 0 10px}
+.brv-panel summary h2{margin:0}
+.brv-panel details summary{cursor:pointer}
+.brv-note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+.brv-note--good{color:var(--gold-deep)}
+.brv-empty{font-size:12px;color:var(--muted)}
+.brv-categories{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:10px;margin:0}
+.brv-categories legend{font:800 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
+.brv-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.brv-settings-list{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
+.brv-settings-list li{padding:7px 10px;border-radius:9px;background:var(--surface-alt)}
+.brv-code{font:800 30px/1 var(--mono);letter-spacing:.12em;margin:6px 0;color:var(--gold-deep)}
+.brv-player-list,.brv-game-list,.brv-answer-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.brv-player{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--surface-alt)}
+.brv-player-name{display:grid;gap:2px;flex:1;font-size:12px}
+.brv-player-name small{font:800 10px var(--mono);color:var(--muted)}
+.brv-ready{font:800 10px var(--mono);padding:5px 8px;border-radius:8px;background:var(--surface-sunk);color:var(--muted)}
+.brv-ready--on{background:var(--green-pale);color:var(--green)}
+.brv-game-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--surface-alt);text-decoration:none;color:var(--ink)}
+.brv-game-link small{display:block;font:10px var(--mono);color:var(--muted);margin-top:3px}
+.brv-game-head h1{font:800 34px/1 var(--display);margin:8px 0 4px}
+.brv-round-count{font:800 11px var(--mono);color:var(--muted);margin:0 0 10px}
+.brv-score-strip{display:flex;flex-wrap:wrap;gap:6px}
+.brv-score-chip{padding:6px 9px;border-radius:9px;background:var(--surface);border:1px solid var(--line-soft);font:800 11px var(--mono)}
+.brv-score-chip--host{border-color:var(--gold);background:var(--gold-pale)}
+.brv-stage{text-align:center}
+.brv-countdown{font:800 56px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--gold-deep);margin:10px 0}
+.brv-progress{height:8px;border-radius:6px;background:var(--surface-sunk);overflow:hidden;margin:10px 0 14px}
+.brv-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--coral));transition:width .2s linear}
+.brv-artist{font:700 14px var(--display);color:var(--muted);margin:0}
+.brv-answer-list li{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;align-items:center;padding:8px;border-radius:9px;background:var(--surface-alt);font-size:12px}
+.brv-metric{font:800 11px var(--mono);white-space:nowrap}
+.brv-winner-tag{margin-left:6px;font:800 10px var(--mono);color:var(--gold-deep)}
+.brv-conversion p{font-size:14px}
+.brv-diagnostics{padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-alt);font-size:11px}
+.brv-diagnostics pre{max-height:240px;overflow:auto;font:10px var(--mono)}
+.brv-inline-form{display:grid;gap:8px}
+@media(max-width:900px){.brv-home-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.brv-cover h1,.brv-lobby-cover h1,.brv-results-hero h1{font-size:32px}.brv-countdown{font-size:46px}.brv-settings-grid,.brv-categories{grid-template-columns:1fr}.brv-answer-list li{grid-template-columns:1fr 1fr}.brv-answer-list li .brv-metric{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.brv-progress span{transition:none}}
 

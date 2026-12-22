@@ -1,0 +1,404 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { BirrevisionActionForm } from "@/components/birrevision/action-form";
+import {
+  advanceBirrevision,
+  birrevisionHeartbeat,
+  submitBirrevisionAnswer,
+  syncBirrevision,
+} from "@/lib/birrevision/actions";
+import { syncServerClock, serverNow, type ClockSync } from "@/lib/birrevision/audio/clock";
+import {
+  birrevisionDiagnostics,
+  diagnosticsEnabled,
+} from "@/lib/birrevision/audio/diagnostics";
+import { loadClip, resumeAudioContext, schedulePlayback, type PlaybackController } from "@/lib/birrevision/audio/player";
+import { BIRREVISION_INITIAL_STATE, type BirrevisionState } from "@/lib/birrevision/types";
+import { createClient } from "@/lib/supabase/browser";
+import { formatBirre } from "@/lib/scoring/format";
+
+function clockLabel(ms: number): string {
+  const safe = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, "0")}`;
+}
+
+function formatSalsicce(value: number): string {
+  return `${new Intl.NumberFormat("it-IT").format(value)} 🌭`;
+}
+
+export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionState; viewerId: string }) {
+  const [state, setState] = useState(initial);
+  const [clock, setClock] = useState<ClockSync | null>(null);
+  const [tick, setTick] = useState(() => Date.now());
+  const [audioStatus, setAudioStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [audioError, setAudioError] = useState("");
+  const [answerKey, setAnswerKey] = useState(0);
+  const clockRef = useRef<ClockSync | null>(null);
+  const playedRound = useRef<string | null>(null);
+  const controller = useRef<PlaybackController | null>(null);
+
+  useEffect(() => {
+    // The server periodically re-renders this page with fresh authoritative
+    // state; adopt it after the current render so effects stay asynchronous.
+    void Promise.resolve().then(() => setState(initial));
+  }, [initial]);
+
+  const current = useMemo(
+    () => state.rounds.find((round) => round.id === state.currentRoundId) ?? null,
+    [state.rounds, state.currentRoundId],
+  );
+
+  const refresh = useCallback(async () => {
+    const result = await syncBirrevision(state.id);
+    if (result.state) setState(result.state);
+  }, [state.id]);
+
+  useEffect(() => {
+    let active = true;
+    void syncServerClock().then((sync) => {
+      if (!active) return;
+      clockRef.current = sync;
+      setClock(sync);
+    });
+    const beat = () => {
+      void birrevisionHeartbeat(state.id);
+      void syncServerClock(true).then((sync) => {
+        if (!active) return;
+        clockRef.current = sync;
+        setClock(sync);
+      });
+    };
+    const timer = setInterval(beat, 15_000);
+    window.addEventListener("focus", beat);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") beat();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", beat);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [state.id]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    let debounce: ReturnType<typeof setTimeout> | null = null;
+    const signal = () => {
+      if (debounce) clearTimeout(debounce);
+      // Deadline timers and sync cover missed events; this is only a wake-up.
+      debounce = setTimeout(() => void refresh(), 150);
+    };
+    const channel = supabase.channel(`birrevision-room-${state.id}`);
+    for (const table of ["birrevision_games", "birrevision_players", "birrevision_rounds", "birrevision_events"]) {
+      channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table, filter: `game_id=eq.${state.id}` },
+        signal,
+      );
+    }
+    channel.subscribe();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      if (debounce) clearTimeout(debounce);
+      window.removeEventListener("focus", onVisible);
+      void supabase.removeChannel(channel);
+      controller.current?.stop();
+    };
+  }, [state.id, refresh]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setTick(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Automatic, server-authoritative transition at each stored deadline.
+  useEffect(() => {
+    if (!current || state.phase !== "playing") return;
+    const deadline =
+      current.status === "scheduled" ? current.startAt : current.status === "playing" ? current.revealAt : null;
+    if (!deadline) return;
+    const sync = clockRef.current;
+    const delay = new Date(deadline).getTime() - (sync ? serverNow(sync) : Date.now());
+    const fire = async () => {
+      const form = new FormData();
+      form.set("game_id", state.id);
+      form.set("round_id", current.id);
+      form.set("deadline", deadline);
+      const result = await advanceBirrevision(BIRREVISION_INITIAL_STATE, form);
+      if (result.state) setState(result.state);
+    };
+    if (delay <= 0) {
+      void fire();
+      return;
+    }
+    const timer = setTimeout(() => void fire(), delay);
+    return () => clearTimeout(timer);
+  }, [current, state.phase, state.id, clock]);
+
+  // Preload and schedule the shared clip at the server timestamp.
+  useEffect(() => {
+    if (!current || current.status !== "playing" || !current.clipUrl || !current.startAt) return;
+    if (playedRound.current === current.id) return;
+    playedRound.current = current.id;
+    let cancelled = false;
+    setAudioStatus("loading");
+    setAudioError("");
+
+    void (async () => {
+      try {
+        await resumeAudioContext();
+        const sync = clockRef.current ?? (await syncServerClock(true));
+        if (!clockRef.current) clockRef.current = sync;
+        setClock(sync);
+        const loaded = await loadClip(current.clipUrl!, current.id);
+        if (cancelled) return;
+        const playback = schedulePlayback({
+          roundId: current.id,
+          buffer: loaded.buffer,
+          clock: sync,
+          startAtMs: new Date(current.startAt!).getTime(),
+          offsetSeconds: current.clipOffsetSeconds ?? 0,
+          durationSeconds: current.clipDurationSeconds ?? 10,
+        });
+        controller.current = playback;
+        setAudioStatus(playback ? "ready" : "error");
+        if (!playback) setAudioError("Audio non disponibile su questo dispositivo.");
+      } catch (error) {
+        if (cancelled) return;
+        setAudioStatus("error");
+        setAudioError(error instanceof Error ? error.message : "Audio non caricato.");
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      controller.current?.stop();
+      controller.current = null;
+    };
+  }, [current]);
+
+  const serverTime = clock ? serverNow(clock) : tick;
+  const countdown = current?.revealAt
+    ? Math.max(0, new Date(current.revealAt).getTime() - serverTime)
+    : 0;
+  const waiting = current?.status === "scheduled" && current.startAt
+    ? Math.max(0, new Date(current.startAt).getTime() - serverTime)
+    : 0;
+  const progress = current?.startAt && current.revealAt
+    ? Math.min(100, Math.max(0, ((serverTime - new Date(current.startAt).getTime()) /
+        (new Date(current.revealAt).getTime() - new Date(current.startAt).getTime())) * 100))
+    : 0;
+  const myAnswer = current ? state.myAnswers[current.id] : undefined;
+  const canAnswer = current?.status === "playing" && countdown > 0 && !myAnswer && audioStatus === "ready";
+  const roundNumber = current?.roundNo ?? state.rounds.length;
+
+  if (state.phase === "finished") {
+    return <BirrevisionResults state={state} viewerId={viewerId} />;
+  }
+
+  return (
+    <div className="brv-game">
+      <section className="brv-game-head">
+        <p className="eyebrow">GIOCA · BIRREVISION</p>
+        <h1>{state.title}</h1>
+        <p className="brv-round-count">
+          Round {roundNumber} di {state.roundsTotal} · Codice {state.code}
+        </p>
+        <div className="brv-score-strip">
+          {state.players.map((player) => (
+            <span className={player.isHost ? "brv-score-chip brv-score-chip--host" : "brv-score-chip"} key={player.userId}>
+              {player.displayName} {formatSalsicce(player.salsicce)}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {state.phase === "paused" ? (
+        <section className="brv-panel">
+          <h2>Partita in pausa</h2>
+          <p className="brv-note">Nessun giocatore è connesso. Il round in corso è stato annullato senza 🌭. Torna quando qualcuno si ricollega.</p>
+        </section>
+      ) : null}
+
+      {current && current.status === "scheduled" ? (
+        <section className="brv-panel brv-stage">
+          <p className="eyebrow">IL BRANO PARTE TRA</p>
+          <p className="brv-countdown" role="timer">{clockLabel(waiting)}</p>
+          <p className="brv-note">Caricamento audio e sincronizzazione degli orologi…</p>
+          <div className="brv-progress" role="img" aria-label="Attesa prima del brano">
+            <span style={{ width: `${Math.min(100, (1 - waiting / Math.max(state.leadSeconds, 1)) * 100)}%` }} />
+          </div>
+        </section>
+      ) : null}
+
+      {current && current.status === "playing" ? (
+        <section className="brv-panel brv-stage">
+          <p className="eyebrow">ASCOLTA E INDOVINA</p>
+          <p className="brv-countdown" role="timer">{clockLabel(countdown)}</p>
+          <div className="brv-progress" role="img" aria-label="Tempo rimasto per rispondere">
+            <span style={{ width: `${progress}%` }} />
+          </div>
+          {audioStatus === "loading" ? <p className="brv-note">Caricamento audio…</p> : null}
+          {audioStatus === "ready" ? <p className="brv-note brv-note--good">Audio pronto · riproduzione sincronizzata</p> : null}
+          {audioStatus === "error" ? (
+            <p className="auth-alert" role="alert">Audio non disponibile: {audioError}. Non puoi rispondere a questo round.</p>
+          ) : null}
+          {myAnswer ? (
+            <p className="auth-note" role="status">Risposta inviata: {myAnswer.title} — {myAnswer.artist}</p>
+          ) : (
+            <BirrevisionActionForm
+              key={answerKey}
+              action={submitBirrevisionAnswer}
+              gameId={state.id}
+              fields={[{ name: "round_id", value: current.id }]}
+              buttons={[{ label: "Invia risposta", disabled: !canAnswer }]}
+              onResolved={(result) => {
+                if (result.state) setState(result.state);
+                setAnswerKey((value) => value + 1);
+              }}
+              compact
+            >
+              <label className="field">
+                <span>Titolo della canzone</span>
+                <input name="title" required maxLength={120} disabled={!canAnswer} autoComplete="off" />
+              </label>
+              <label className="field">
+                <span>Artista</span>
+                <input name="artist" required maxLength={120} disabled={!canAnswer} autoComplete="off" />
+              </label>
+            </BirrevisionActionForm>
+          )}
+        </section>
+      ) : null}
+
+      {current && current.status === "revealed" ? (
+        <section className="brv-panel brv-reveal">
+          <p className="eyebrow">RISULTATO DEL ROUND {current.roundNo}</p>
+          <h2>{state.reveals[current.id]?.title ?? "Brano"}</h2>
+          <p className="brv-artist">{state.reveals[current.id]?.artist ?? ""}</p>
+          <ul className="brv-answer-list">
+            {(state.visibleAnswers[current.id] ?? []).map((answer) => (
+              <li key={answer.userId}>
+                <strong>{answer.displayName}</strong>
+                <span>{answer.title} — {answer.artist}</span>
+                <span className="brv-metric">{formatSalsicce(answer.salsicce)}</span>
+              </li>
+            ))}
+          </ul>
+          {state.rounds.some((round) => round.status === "upcoming") ? (
+            <p className="brv-note">Il prossimo round parte tra {clockLabel(waiting || state.leadSeconds * 1000)}.</p>
+          ) : null}
+        </section>
+      ) : null}
+
+      <section className="brv-panel">
+        <h2>Classifica</h2>
+        <ol className="ranking-list">
+          {[...state.players]
+            .sort((a, b) => b.salsicce - a.salsicce || a.userId.localeCompare(b.userId))
+            .map((player, index) => (
+              <li key={player.userId}>
+                <span className="rank-number">{index + 1}°</span>
+                <span className="rank-name">{player.displayName}</span>
+                <span className="brv-metric">{formatSalsicce(player.salsicce)}</span>
+              </li>
+            ))}
+        </ol>
+      </section>
+
+      {diagnosticsEnabled ? <DiagnosticsPanel roundId={current?.id ?? state.id} /> : null}
+
+      <Link href="/play/birrevision" className="text-link">
+        ← Torna a Birrevision
+      </Link>
+    </div>
+  );
+}
+
+function DiagnosticsPanel({ roundId }: { roundId: string }) {
+  return (
+    <details className="brv-diagnostics">
+      <summary>Diagnostica audio (sviluppo)</summary>
+      <pre>{JSON.stringify(birrevisionDiagnostics.get(roundId), null, 2)}</pre>
+      <button
+        type="button"
+        className="button button-outline"
+        onClick={() => {
+          console.table(birrevisionDiagnostics.export());
+        }}
+      >
+        Esporta metriche in console
+      </button>
+    </details>
+  );
+}
+
+function BirrevisionResults({ state, viewerId }: { state: BirrevisionState; viewerId: string }) {
+  const myStanding = state.standings.find((entry) => entry.userId === viewerId);
+  const winners = state.standings.filter((entry) => entry.isWinner);
+  return (
+    <div className="brv-results">
+      <section className="brv-results-hero">
+        <p className="eyebrow">GIOCA · BIRREVISION</p>
+        <h1>Finale!</h1>
+        <p className="brv-tagline">
+          {winners.map((winner) => winner.displayName).join(" e ")} {winners.length === 1 ? "vince" : "vincono"} la serata.
+        </p>
+      </section>
+      <section className="brv-panel">
+        <h2>Classifica finale</h2>
+        <ol className="ranking-list">
+          {state.standings.map((entry) => (
+            <li key={entry.userId}>
+              <span className="rank-number">{entry.position}°</span>
+              <span className="rank-name">
+                {entry.displayName}
+                {entry.isWinner ? <small className="brv-winner-tag">Vincitore</small> : null}
+              </span>
+              <span className="brv-metric">{formatSalsicce(entry.salsicce)}</span>
+              <span className="brv-metric">{entry.answeredCount} risposte</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      {state.myReward ? (
+        <section className="brv-panel brv-conversion">
+          <h2>La tua conversione</h2>
+          <p>
+            {formatSalsicce(state.myReward.eligibleSalsicce)} ÷ {state.myReward.conversionRate} ={" "}
+            <strong>{formatBirre(state.myReward.birreAwarded)}</strong>
+          </p>
+          <p className="brv-note">
+            Resto: {formatSalsicce(state.myReward.salsicceRemainder)}. Il limite giornaliero di 100 🍺
+            può ridurre la conversione.
+          </p>
+        </section>
+      ) : (
+        <section className="brv-panel">
+          <p className="brv-note">
+            {myStanding?.isWinner
+              ? "La conversione sarà registrata a breve."
+              : "Solo i vincitori convertono le proprie Salsicce in Birre."}
+          </p>
+        </section>
+      )}
+      <div className="review-buttons">
+        <Link href="/play/birrevision" className="button button-dark">
+          Gioca ancora
+        </Link>
+        <Link href="/play" className="button button-outline">
+          ← Torna a Gioca
+        </Link>
+      </div>
+    </div>
+  );
+}

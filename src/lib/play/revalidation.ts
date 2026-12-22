@@ -11,4 +11,5 @@ export function revalidatePlay() {
   revalidatePath("/play/crea");
   revalidatePath("/play/pool");
   revalidatePath("/play/birropoly");
+  revalidatePath("/play/birrevision");
 }

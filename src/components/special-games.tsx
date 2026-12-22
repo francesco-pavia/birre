@@ -188,6 +188,22 @@ export function CreatePanel({
 
         <details className="create-game-card">
           <summary>
+            <FormatMotif kind="birrevision" variant="game" />
+            <span className="create-game-label">
+              <strong>Birrevision</strong>
+              <small>Indovina la canzone: tutti ascoltano lo stesso brano e rispondono in tempo reale.</small>
+            </span>
+          </summary>
+          <div className="birre-up-create-body">
+            <p className="daily-footnote">Crea una stanza, scegli le categorie e condividi il codice con gli amici.</p>
+            <Link className="button" href="/play/birrevision">
+              Apri Birrevision →
+            </Link>
+          </div>
+        </details>
+
+        <details className="create-game-card">
+          <summary>
             <FormatMotif kind="birre_up" variant="game" />
             <span className="create-game-label">
               <span className="create-game-title-row">

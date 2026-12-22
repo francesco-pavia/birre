@@ -16,6 +16,7 @@ export type FormatMotifKind =
   | "intesa_vincente"
   | "confessionale"
   | "birropoly"
+  | "birrevision"
   | "birre_up"
   | "head_to_head"
   | "within_team";
@@ -180,6 +181,14 @@ const GLYPHS: Record<FormatMotifKind, ReactNode> = {
       />
       <circle cx="7.5" cy="14" r="1.1" style={{ fill: "var(--gold)", stroke: "none" }} />
       <circle cx="16.5" cy="14" r="1.1" style={{ fill: "var(--gold)", stroke: "none" }} />
+    </>
+  ),
+  birrevision: (
+    <>
+      <path d="M4 5.5v9a2.5 2.5 0 0 0 2.5 2.5H9l3 3v-3h5.5a2.5 2.5 0 0 0 2.5-2.5v-9a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 5.5z" />
+      <path d="M12 5.5v8.5" style={{ stroke: "var(--coral-deep)" }} />
+      <path d="M12 7.5c-1.6-2-3.6-1.6-3.6 0s2.6 1.4 3.6 0zM12 7.5c1.6-2 3.6-1.6 3.6 0S14 8.9 12 7.5z" style={{ stroke: "var(--gold-deep)" }} />
+      <circle cx="12" cy="11" r="1" style={{ fill: "currentColor", stroke: "none" }} />
     </>
   ),
   birre_up: (

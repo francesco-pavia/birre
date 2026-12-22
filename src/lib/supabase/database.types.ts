@@ -20,7 +20,21 @@ export type GameKind =
   | "secret_santa"
   | "intesa_vincente"
   | "confessionale"
-  | "birropoly";
+  | "birropoly"
+  | "birrevision";
+export type BirrevisionPhase =
+  | "lobby"
+  | "playing"
+  | "paused"
+  | "finished"
+  | "cancelled"
+  | "voided";
+export type BirrevisionRoundStatus =
+  | "upcoming"
+  | "scheduled"
+  | "playing"
+  | "revealed"
+  | "voided";
 export type BirropolyMode = "individual" | "teams";
 export type BirropolyPhase =
   | "lobby"
@@ -97,6 +111,7 @@ export type PointReason =
   | "intesa_vincente_prize"
   | "confessionale_prize"
   | "birropoly_conversion"
+  | "birrevision_conversion"
   | "birre_up_zone"
   | "birre_up_record"
   | "birre_up_team_win"
@@ -1853,6 +1868,229 @@ export type Database = {
         };
         Relationships: [];
       };
+      birrevision_games: {
+        Row: {
+          game_id: string;
+          phase: BirrevisionPhase;
+          host_id: string;
+          room_code: string;
+          title: string;
+          categories: string[];
+          rounds_total: number;
+          min_players: number;
+          heartbeat_timeout_seconds: number;
+          answer_seconds: number;
+          lead_seconds: number;
+          conversion_rate: number;
+          rules: Json;
+          current_round_id: string | null;
+          event_version: number;
+          started_at: string | null;
+          finished_at: string | null;
+          paused_at: string | null;
+          voided_round_id: string | null;
+          winner_ids: string[] | null;
+          result: Json | null;
+          created_at: string;
+        };
+        Insert: {
+          game_id: string;
+          phase?: BirrevisionPhase;
+          host_id: string;
+          room_code: string;
+          title: string;
+          categories: string[];
+          rounds_total?: number;
+          min_players?: number;
+          heartbeat_timeout_seconds?: number;
+          answer_seconds?: number;
+          lead_seconds?: number;
+          conversion_rate?: number;
+          rules?: Json;
+          current_round_id?: string | null;
+          event_version?: number;
+          started_at?: string | null;
+          finished_at?: string | null;
+          paused_at?: string | null;
+          voided_round_id?: string | null;
+          winner_ids?: string[] | null;
+          result?: Json | null;
+          created_at?: string;
+        };
+        Update: {
+          game_id?: string;
+          phase?: BirrevisionPhase;
+          host_id?: string;
+          room_code?: string;
+          title?: string;
+          categories?: string[];
+          rounds_total?: number;
+          min_players?: number;
+          heartbeat_timeout_seconds?: number;
+          answer_seconds?: number;
+          lead_seconds?: number;
+          conversion_rate?: number;
+          rules?: Json;
+          current_round_id?: string | null;
+          event_version?: number;
+          started_at?: string | null;
+          finished_at?: string | null;
+          paused_at?: string | null;
+          voided_round_id?: string | null;
+          winner_ids?: string[] | null;
+          result?: Json | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      birrevision_players: {
+        Row: {
+          game_id: string;
+          user_id: string;
+          ready: boolean;
+          salsicce: number;
+          answered_count: number;
+          response_ms_total: number;
+          last_seen_at: string | null;
+        };
+        Insert: {
+          game_id: string;
+          user_id: string;
+          ready?: boolean;
+          salsicce?: number;
+          answered_count?: number;
+          response_ms_total?: number;
+          last_seen_at?: string | null;
+        };
+        Update: {
+          game_id?: string;
+          user_id?: string;
+          ready?: boolean;
+          salsicce?: number;
+          answered_count?: number;
+          response_ms_total?: number;
+          last_seen_at?: string | null;
+        };
+        Relationships: [];
+      };
+      birrevision_categories: {
+        Row: { id: string; slug: string; label: string; position: number; active: boolean };
+        Insert: { id?: string; slug: string; label: string; position: number; active?: boolean };
+        Update: { id?: string; slug?: string; label?: string; position?: number; active?: boolean };
+        Relationships: [];
+      };
+      birrevision_songs: {
+        Row: {
+          id: string;
+          title: string;
+          artist: string;
+          category_id: string;
+          title_aliases: string[];
+          artist_aliases: string[];
+          clip_path: string;
+          clip_offset_seconds: number;
+          clip_duration_seconds: number;
+          artwork_path: string | null;
+          active: boolean;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birrevision_rounds: {
+        Row: {
+          id: string;
+          game_id: string;
+          round_no: number;
+          song_id: string;
+          status: BirrevisionRoundStatus;
+          start_at: string | null;
+          reveal_at: string | null;
+          clip_offset_seconds: number | null;
+          clip_duration_seconds: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          game_id: string;
+          round_no: number;
+          song_id: string;
+          status?: BirrevisionRoundStatus;
+          start_at?: string | null;
+          reveal_at?: string | null;
+          clip_offset_seconds?: number | null;
+          clip_duration_seconds?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          game_id?: string;
+          round_no?: number;
+          song_id?: string;
+          status?: BirrevisionRoundStatus;
+          start_at?: string | null;
+          reveal_at?: string | null;
+          clip_offset_seconds?: number | null;
+          clip_duration_seconds?: number | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      birrevision_answers: {
+        Row: {
+          id: string;
+          game_id: string;
+          round_id: string;
+          user_id: string;
+          title_input: string;
+          artist_input: string;
+          title_normalized: string;
+          artist_normalized: string;
+          response_ms: number;
+          title_correct: boolean | null;
+          artist_correct: boolean | null;
+          salsicce_awarded: number;
+          submitted_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birrevision_round_events: {
+        Row: { round_id: string; kind: string; actor: string | null; created_at: string };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birrevision_events: {
+        Row: {
+          id: string;
+          game_id: string;
+          kind: string;
+          round_id: string | null;
+          payload: Json;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
+      birrevision_rewards: {
+        Row: {
+          game_id: string;
+          user_id: string;
+          eligible_salsicce: number;
+          conversion_rate: number;
+          birre_awarded: number;
+          salsicce_remainder: number;
+          source_id: string;
+          created_at: string;
+        };
+        Insert: Record<PropertyKey, never>;
+        Update: Record<PropertyKey, never>;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -2262,6 +2500,44 @@ export type Database = {
         Returns: Json;
       };
       birropoly_get_state: { Args: { p_game_id: string }; Returns: Json };
+      birrevision_categories: { Args: Record<PropertyKey, never>; Returns: Json };
+      birrevision_create: {
+        Args: {
+          p_title: string;
+          p_categories: string[];
+          p_rounds?: number;
+          p_min_players?: number;
+          p_heartbeat_timeout?: number;
+          p_answer_seconds?: number;
+          p_lead_seconds?: number;
+          p_conversion_rate?: number;
+        };
+        Returns: Json;
+      };
+      birrevision_join: { Args: { p_code: string }; Returns: string };
+      birrevision_set_ready: {
+        Args: { p_game_id: string; p_ready: boolean };
+        Returns: Json;
+      };
+      birrevision_leave: { Args: { p_game_id: string }; Returns: undefined };
+      birrevision_start: { Args: { p_game_id: string }; Returns: Json };
+      birrevision_submit_answer: {
+        Args: { p_game_id: string; p_round_id: string; p_title: string; p_artist: string };
+        Returns: Json;
+      };
+      birrevision_advance_if_due: {
+        Args: { p_game_id: string; p_round_id: string; p_deadline: string };
+        Returns: Json;
+      };
+      birrevision_sync: { Args: { p_game_id: string }; Returns: Json };
+      birrevision_heartbeat: { Args: { p_game_id: string }; Returns: undefined };
+      birrevision_claim_host: {
+        Args: { p_game_id: string; p_expected_host: string };
+        Returns: Json;
+      };
+      birrevision_get_state: { Args: { p_game_id: string }; Returns: Json };
+      birrevision_list_my_games: { Args: Record<PropertyKey, never>; Returns: Json };
+      birrevision_leaderboard: { Args: Record<PropertyKey, never>; Returns: Json };
       birropoly_heartbeat: { Args: { p_game_id: string }; Returns: undefined };
       birropoly_roll: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
       birropoly_buy: { Args: { p_game_id: string; p_idempotency_key: string }; Returns: Json };
@@ -2648,6 +2924,8 @@ export type Database = {
       game_status: GameStatus;
       game_invite_status: GameInviteStatus;
       birropoly_mode: BirropolyMode;
+      birrevision_phase: BirrevisionPhase;
+      birrevision_round_status: BirrevisionRoundStatus;
       birropoly_phase: BirropolyPhase;
       birropoly_space_kind: BirropolySpaceKind;
       birropoly_auction_status: BirropolyAuctionStatus;

@@ -34,6 +34,10 @@ const SHARED_TABLES = [
   "birropoly_votes",
   "birropoly_events",
   "birropoly_presence",
+  "birrevision_games",
+  "birrevision_players",
+  "birrevision_rounds",
+  "birrevision_events",
 ] as const;
 
 /**

@@ -1,0 +1,8 @@
+Birrevision development audio
+
+The twelve WAV files in this folder are original, algorithmically generated
+test tones created by scripts/generate-birrevision-audio.mjs and dedicated
+to the public domain (CC0 1.0). They are not recordings of real songs and
+are used only to exercise synchronized playback in development.
+
+Replace them with legally licensed clips before playing real Italian songs.
