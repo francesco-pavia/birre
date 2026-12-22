@@ -1991,6 +1991,7 @@ export type Database = {
           clip_offset_seconds: number;
           clip_duration_seconds: number;
           artwork_path: string | null;
+          provider_url: string | null;
           active: boolean;
           created_at: string;
         };

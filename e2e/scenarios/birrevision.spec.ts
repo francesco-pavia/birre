@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+import { expect, request as apiRequest, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 import { anonKey, supabaseUrl, unwrap } from "../harness/env";
@@ -139,11 +141,21 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
       first.client.rpc("birrevision_advance_if_due", form(dueRound)),
       second.client.rpc("birrevision_advance_if_due", form(dueRound)),
     ]);
+    const { data: roundSong } = await harness.raw
+      .from("birrevision_rounds")
+      .select("song_id")
+      .eq("id", roundA.id)
+      .single();
+    const { data: song } = await harness.raw
+      .from("birrevision_songs")
+      .select("title, artist")
+      .eq("id", roundSong!.song_id)
+      .single();
     await first.client.rpc("birrevision_submit_answer", {
       p_game_id: gameId,
       p_round_id: roundA.id,
-      p_title: "La canzone del sole",
-      p_artist: "I Quattro Gatti",
+      p_title: song!.title,
+      p_artist: song!.artist,
     });
     await forceRevealed(harness, roundA.id);
     const revealedRound = currentRound(await stateOf(first, gameId));
@@ -361,6 +373,39 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
     await context.close();
   });
 
+  test("the clip proxy requires membership and streams without caching", async ({ browser }) => {
+    const [creator] = harness.members;
+    const { data: song, error } = await harness.raw
+      .from("birrevision_songs")
+      .insert({
+        title: "QA proxy",
+        artist: "QA",
+        category_id: (await harness.db.from("birrevision_categories").select("id").eq("slug", "sanremo").single()).data!.id,
+        clip_path: `deezer:qa-${harness.runId}`,
+        provider_url: "http://127.0.0.1:3000/birrevision/audio/brv-01.wav",
+        clip_offset_seconds: 0,
+        clip_duration_seconds: 30,
+        active: true,
+      })
+      .select("id")
+      .single();
+    if (error || !song) throw error ?? new Error("Song insert failed");
+
+    const anonymousContext = await apiRequest.newContext();
+    const anonymous = await anonymousContext.get(`http://127.0.0.1:3000/api/birrevision/clip/${song.id}`);
+    expect(anonymous.url()).toContain("/login");
+    await anonymousContext.dispose();
+
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await signIn(page, creator, harness.db);
+    const response = await page.request.get(`http://127.0.0.1:3000/api/birrevision/clip/${song.id}`);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    expect((await response.body()).length).toBeGreaterThan(1000);
+    await context.close();
+  });
+
   test("two browser clients schedule the same clip window", async ({ browser }) => {
     const [creator, other] = harness.members;
     const created = unwrap(
@@ -424,6 +469,13 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
           }
         }
         (window as Window & { AudioContext?: unknown }).AudioContext = FakeAudioContext;
+      });
+      await page.route("**/api/birrevision/clip/**", async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "audio/wav",
+          body: readFileSync("public/birrevision/audio/brv-01.wav"),
+        });
       });
       await signIn(page, bot, harness.db);
       await page.goto(`http://127.0.0.1:3000/play/birrevision/${gameId}`);

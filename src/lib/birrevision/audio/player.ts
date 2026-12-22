@@ -44,7 +44,7 @@ export async function loadClip(url: string, roundId: string): Promise<LoadedClip
     throw new Error("Audio non disponibile su questo dispositivo.");
   }
   const fetchStart = performance.now();
-  const response = await fetch(url, { cache: "force-cache" });
+  const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) {
     birrevisionDiagnostics.fail(roundId, {
       kind: "fetch",

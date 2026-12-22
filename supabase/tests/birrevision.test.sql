@@ -768,6 +768,28 @@ select is(
   'cancelled'::public.birrevision_phase, 'a room with nobody left is cancelled'
 );
 
+-- Temporary Deezer provider hook ---------------------------------------------
+
+reset role;
+select is(
+  private.birrevision_clip_url(
+    (select id from public.birrevision_songs where clip_path = '/birrevision/audio/brv-01.wav')),
+  '/birrevision/audio/brv-01.wav',
+  'dev clip paths stay static'
+);
+insert into public.birrevision_songs
+  (title, artist, category_id, clip_path, provider_url, clip_offset_seconds, clip_duration_seconds)
+values
+  ('Canzone Deezer', 'Artista Deezer',
+    (select id from public.birrevision_categories where slug = 'sanremo'),
+    'deezer:999999', 'https://cdns-preview-d.deezer.com/test.mp3', 0, 30);
+select is(
+  private.birrevision_clip_url(
+    (select id from public.birrevision_songs where clip_path = 'deezer:999999')),
+  '/api/birrevision/clip/' || (select id from public.birrevision_songs where clip_path = 'deezer:999999'),
+  'Deezer clips resolve to an opaque same-origin proxy path'
+);
+
 -- Authorization --------------------------------------------------------------
 
 reset role;
