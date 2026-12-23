@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { BirrevisionActionForm } from "@/components/birrevision/action-form";
+import { BirrevisionBackLink } from "@/components/birrevision/back-link";
 import { ConfirmAction } from "@/components/confirm-action";
 import {
   advanceBirrevision,
@@ -335,9 +336,7 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
         </div>
       </section>
 
-      <a className="back-link" href="/play/birrevision">
-        ← Torna a Birrevision
-      </a>
+      <BirrevisionBackLink />
 
       {state.phase === "paused" ? (
         <section className="brv-panel">
@@ -498,9 +497,7 @@ function BirrevisionResults({ state, viewerId }: { state: BirrevisionState; view
           {winners.map((winner) => winner.displayName).join(" e ")} {winners.length === 1 ? "vince" : "vincono"} la serata.
         </p>
       </section>
-      <a className="back-link" href="/play/birrevision">
-        ← Torna a Birrevision
-      </a>
+      <BirrevisionBackLink />
       <section className="brv-panel">
         <h2>Classifica finale</h2>
         <ol className="ranking-list">

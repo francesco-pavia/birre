@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { BirrevisionActionForm } from "@/components/birrevision/action-form";
+import { BirrevisionBackLink } from "@/components/birrevision/back-link";
 import { ConfirmAction } from "@/components/confirm-action";
 import {
   cancelBirrevision,
@@ -39,9 +40,7 @@ export function BirrevisionLobby({ state, viewerId }: { state: BirrevisionState;
         <p className="brv-tagline">Indovina la canzone.</p>
       </section>
 
-      <a className="back-link" href="/play/birrevision">
-        ← Torna a Birrevision
-      </a>
+      <BirrevisionBackLink />
 
       <section className="brv-panel">
         <h2>Stanza aperta</h2>
