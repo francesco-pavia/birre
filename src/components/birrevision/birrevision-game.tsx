@@ -514,6 +514,34 @@ function BirrevisionResults({ state, viewerId }: { state: BirrevisionState; view
           ))}
         </ol>
       </section>
+      <section className="brv-panel">
+        <h2>I brani della serata</h2>
+        {state.rounds.filter((round) => state.reveals[round.id]).length === 0 ? (
+          <p className="brv-empty">Nessun brano rivelato in questa partita.</p>
+        ) : (
+          <ol className="brv-song-recap">
+            {state.rounds
+              .filter((round) => state.reveals[round.id])
+              .map((round) => (
+                <li key={round.id}>
+                  <p className="eyebrow">ROUND {round.roundNo}</p>
+                  <strong>{state.reveals[round.id].title}</strong>
+                  <span className="brv-artist">{state.reveals[round.id].artist}</span>
+                  <ul className="brv-answer-list">
+                    {(state.visibleAnswers[round.id] ?? []).map((answer) => (
+                      <li key={answer.userId}>
+                        <strong>{answer.displayName}</strong>
+                        <span>{answer.title} — {answer.artist}</span>
+                        <span className="brv-metric">{formatSalsicce(answer.salsicce)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+          </ol>
+        )}
+      </section>
+
       {state.myReward ? (
         <section className="brv-panel brv-conversion">
           <h2>La tua conversione</h2>

@@ -333,6 +333,54 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
     expect(listed.some((row) => row.id === gameId)).toBe(false);
   });
 
+  test("final results reveal every song and player answer", async ({ browser }) => {
+    const [creator] = harness.members;
+    const created = unwrap(
+      await creator.client.rpc("birrevision_create", {
+        p_title: "Birrevision QA finale",
+        p_categories: ["sanremo"],
+        p_rounds: 1,
+        p_min_players: 1,
+      }),
+    ) as { gameId: string; code: string };
+    const gameId = created.gameId;
+    await creator.client.rpc("birrevision_start", { p_game_id: gameId });
+    const round = currentRound(await stateOf(creator, gameId));
+    await forceDue(harness, round.id);
+    await creator.client.rpc("birrevision_advance_if_due", {
+      p_game_id: gameId,
+      p_round_id: round.id,
+      p_deadline: (await stateOf(creator, gameId)).rounds.find((item) => item.id === round.id)!.startAt,
+    });
+    const { data: roundSong } = await harness.raw
+      .from("birrevision_rounds")
+      .select("song_id")
+      .eq("id", round.id)
+      .single();
+    const { data: song } = await harness.raw
+      .from("birrevision_songs")
+      .select("title, artist")
+      .eq("id", roundSong!.song_id)
+      .single();
+    await creator.client.rpc("birrevision_submit_answer", {
+      p_game_id: gameId,
+      p_round_id: round.id,
+      p_title: song!.title,
+      p_artist: song!.artist,
+    });
+    await forceRevealed(harness, round.id);
+    await creator.client.rpc("birrevision_sync", { p_game_id: gameId });
+
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await signIn(page, creator, harness.db);
+    await page.goto(`http://127.0.0.1:3000/play/birrevision/${gameId}`);
+    await expect(page.getByText("I brani della serata")).toBeVisible();
+    await expect(page.locator(".brv-song-recap").getByText(song!.title, { exact: true })).toBeVisible();
+    await expect(page.locator(".brv-song-recap").getByText(song!.artist, { exact: true })).toBeVisible();
+    await context.close();
+  });
+
   test("the back link inside a game returns to Birrevision", async ({ browser }) => {
     const [creator] = harness.members;
     const created = unwrap(

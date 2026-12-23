@@ -60,7 +60,7 @@ No credentials are required for either provider: the dev provider serves static 
 
 ## 5. Populating the catalogue
 
-1. **Temporary Deezer dev catalogue:** run `node scripts/import-birrevision-deezer.mjs` with `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY`. It resolves a curated list of ~28 Italian songs across all ten categories via Deezer's public search, imports the 25 with working 30 s previews, skips the rest, and deactivates the synthesized dev rows. Re-run anytime to refresh preview URLs.
+1. **Temporary Deezer dev catalogue:** run `node scripts/import-birrevision-deezer.mjs` with `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY`. It resolves a curated list of ~66 Italian songs across all ten categories via Deezer's public search, imports those with working 30 s previews (currently 54 active unique tracks), skips the rest, and deactivates the synthesized dev rows. Re-run anytime to refresh preview URLs.
 2. **Original dev clips:** run `node scripts/generate-birrevision-audio.mjs` to regenerate the twelve public-domain 30-second WAV clips in `public/birrevision/audio/`.
 3. **Licensed production catalogue:** replace rows in `public.birrevision_songs` with licensed song titles, artists, categories, optional `title_aliases`/`artist_aliases`, `clip_path`, `clip_offset_seconds` and `clip_duration_seconds`. Never edit applied migrations; insert via an authenticated admin workflow or a new versioned migration. Album artwork (`artwork_path`) is supported in the schema.
 
@@ -69,14 +69,14 @@ No credentials are required for either provider: the dev provider serves static 
 - `supabase db reset` — all 94 migrations applied cleanly.
 - `supabase test db` — **PASS**, 34 files, 1,052 assertions (98 new Birrevision assertions).
 - `npm run lint`, `npm run typecheck`, `npm run build` — clean; all three new routes emitted as dynamic.
-- `node scripts/import-birrevision-deezer.mjs` — **25 imported, 3 skipped**, dev clips deactivated.
-- `npx playwright test --project=deep e2e/scenarios/birrevision.spec.ts` — **8 passed**: two clients receive the same scheduled clip/deadline, duplicate transitions harmless, missed realtime event recovery, host disconnection during playback and total-disconnect pause, player leave and host cancel, top back link, code-free lobby join, clip proxy authorization and no-store streaming, two browser clients scheduling the same 30-second clip window.
+- `node scripts/import-birrevision-deezer.mjs` — **57 imported (54 active unique tracks), 9 skipped**, dev clips deactivated.
+- `npx playwright test --project=deep e2e/scenarios/birrevision.spec.ts` — **9 passed**: two clients receive the same scheduled clip/deadline, duplicate transitions harmless, missed realtime event recovery, host disconnection during playback and total-disconnect pause, player leave and host cancel, final-results song reveal, top back link, code-free lobby join, clip proxy authorization and fresh no-store streaming, two browser clients scheduling the same 30-second clip window.
 - `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **7 passed** (non-regression).
 - `npm run test:e2e` — **35 passed** (smoke suite).
 
 ## 7. Known limitations and follow-up
 
-- The Deezer preview catalogue is for private development/testing only and depends on Deezer's public preview availability; 3 curated songs had no matching preview and were skipped. A licensed provider/catalogue is required for production. The default `p_min_players` is **1** for solo testing and should be raised to **2** when the game launches (pass `p_min_players => 2` in `birrevision_create` or change its default in a new migration).
+- The Deezer preview catalogue is for private development/testing only and depends on Deezer's public preview availability; 9 curated songs had no matching preview and were skipped. A licensed provider/catalogue is required for production. The default `p_min_players` is **1** for solo testing and should be raised to **2** when the game launches (pass `p_min_players => 2` in `birrevision_create` or change its default in a new migration).
 - Audio synchronization uses Web Audio scheduling plus drift correction; it is **not sample-perfect**. Device/Bluetooth output latency cannot be corrected, and browsers do not always expose the true audible start time. Diagnostics make these metrics visible under `NEXT_PUBLIC_BIRREVISION_DEBUG=1`.
 - Realtime delivery is not guaranteed. Deadline timers, `birrevision_sync` and the 30 s cron fallback cover missed events; a backgrounded mobile tab may react late.
 - A room whose host never sends a heartbeat keeps its host role until another connected player's heartbeat triggers election (same pattern as Birropoly).

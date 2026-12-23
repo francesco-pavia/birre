@@ -113,7 +113,7 @@ export function BirrevisionHome({
                 <legend>Categorie musicali</legend>
                 {categories.map((category) => (
                   <label className="checkbox-field" key={category.slug}>
-                    <input type="checkbox" name="categories" value={category.slug} defaultChecked={category.slug === "sanremo"} />
+                    <input type="checkbox" name="categories" value={category.slug} defaultChecked />
                     <span>{category.label}</span>
                   </label>
                 ))}
