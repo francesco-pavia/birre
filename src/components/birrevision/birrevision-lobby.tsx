@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { BirrevisionActionForm } from "@/components/birrevision/action-form";
@@ -40,9 +39,9 @@ export function BirrevisionLobby({ state, viewerId }: { state: BirrevisionState;
         <p className="brv-tagline">Indovina la canzone.</p>
       </section>
 
-      <Link className="back-link" href="/play/birrevision">
+      <a className="back-link" href="/play/birrevision">
         ← Torna a Birrevision
-      </Link>
+      </a>
 
       <section className="brv-panel">
         <h2>Stanza aperta</h2>

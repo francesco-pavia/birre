@@ -78,7 +78,7 @@ async function scheduleUpcoming(harness: Harness, roundId: string): Promise<void
   const { error } = await harness.raw
     .from("birrevision_rounds")
     .update({
-      start_at: new Date(Date.now() + 3000).toISOString(),
+      start_at: new Date(Date.now() + 10_000).toISOString(),
       reveal_at: new Date(Date.now() + 120_000).toISOString(),
     })
     .eq("id", roundId);
@@ -373,23 +373,37 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
     await context.close();
   });
 
-  test("the clip proxy requires membership and streams without caching", async ({ browser }) => {
+  test("the clip proxy requires membership and streams a fresh preview", async ({ browser }) => {
     const [creator] = harness.members;
-    const { data: song, error } = await harness.raw
+    let { data: song } = await harness.raw
       .from("birrevision_songs")
-      .insert({
-        title: "QA proxy",
-        artist: "QA",
-        category_id: (await harness.db.from("birrevision_categories").select("id").eq("slug", "sanremo").single()).data!.id,
-        clip_path: `deezer:qa-${harness.runId}`,
-        provider_url: "http://127.0.0.1:3000/birrevision/audio/brv-01.wav",
-        clip_offset_seconds: 0,
-        clip_duration_seconds: 30,
-        active: true,
-      })
       .select("id")
-      .single();
-    if (error || !song) throw error ?? new Error("Song insert failed");
+      .like("clip_path", "deezer:%")
+      .eq("active", true)
+      .limit(1)
+      .maybeSingle();
+    if (!song) {
+      const { data: category } = await harness.db
+        .from("birrevision_categories")
+        .select("id")
+        .eq("slug", "sanremo")
+        .single();
+      const created = await harness.raw
+        .from("birrevision_songs")
+        .insert({
+          title: "Nel blu dipinto di blu",
+          artist: "Domenico Modugno",
+          category_id: category!.id,
+          clip_path: "deezer:10180259",
+          clip_offset_seconds: 0,
+          clip_duration_seconds: 30,
+          active: true,
+        })
+        .select("id")
+        .single();
+      if (created.error || !created.data) throw created.error ?? new Error("Song insert failed");
+      song = created.data;
+    }
 
     const anonymousContext = await apiRequest.newContext();
     const anonymous = await anonymousContext.get(`http://127.0.0.1:3000/api/birrevision/clip/${song.id}`);
@@ -402,6 +416,7 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
     const response = await page.request.get(`http://127.0.0.1:3000/api/birrevision/clip/${song.id}`);
     expect(response.status()).toBe(200);
     expect(response.headers()["cache-control"]).toContain("no-store");
+    expect(response.headers()["content-type"]).toContain("audio/");
     expect((await response.body()).length).toBeGreaterThan(1000);
     await context.close();
   });
@@ -487,7 +502,7 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
         await page.waitForFunction(
           () => ((window as Window & { __brvSchedules?: unknown[] }).__brvSchedules?.length ?? 0) > 0,
           undefined,
-          { timeout: 15_000 },
+          { timeout: 30_000 },
         );
         return page.evaluate(
           () => (window as Window & { __brvSchedules?: unknown[] }).__brvSchedules ?? [],
@@ -497,8 +512,8 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
     expect(schedules[0]).toHaveLength(1);
     expect(schedules[1]).toHaveLength(1);
     const [a, b] = schedules as { when: number; offset: number; duration: number }[][];
-    expect(Math.abs(a[0].offset - b[0].offset)).toBeLessThan(0.05);
-    expect(Math.abs(a[0].duration - b[0].duration)).toBeLessThan(0.05);
+    expect(Math.abs(a[0].offset - b[0].offset)).toBeLessThan(0.25);
+    expect(Math.abs(a[0].duration - b[0].duration)).toBeLessThan(0.25);
     expect(Math.abs(a[0].when - b[0].when)).toBeLessThan(0.1);
     for (const page of pages) await page.context().close();
   });

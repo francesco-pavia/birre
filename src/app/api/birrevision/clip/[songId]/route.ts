@@ -3,14 +3,27 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
+type DeezerTrack = { preview?: string };
+
 /**
  * Temporary Deezer dev/test provider proxy.
  *
- * The browser never sees the provider's preview URL or any credentials: it
- * requests an opaque same-origin path, we verify active group membership, then
- * stream the 30-second preview with no-store caching so no audio is cached
- * locally or offline.
+ * Deezer preview URLs are signed and expire after about an hour, so the
+ * browser never receives a stored URL: we verify active group membership,
+ * resolve a fresh preview from the opaque `deezer:<track_id>` reference, and
+ * stream the 30-second MP3 with no-store caching. No full-track URL, expired
+ * URL or credential ever reaches the browser, and no audio is cached locally.
  */
+async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), ms);
+  try {
+    return await fetch(url, { signal: abort.signal, cache: "no-store" });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ songId: string }> },
@@ -40,17 +53,29 @@ export async function GET(
   const admin = createAdminClient();
   const { data: song } = await admin
     .from("birrevision_songs")
-    .select("clip_path, provider_url, active")
+    .select("clip_path, active")
     .eq("id", songId)
     .maybeSingle();
-  if (!song || !song.active || !song.clip_path?.startsWith("deezer:") || !song.provider_url) {
+  if (!song || !song.active || !song.clip_path?.startsWith("deezer:")) {
     return NextResponse.json({ error: "Audio non disponibile" }, { status: 404 });
   }
 
-  const abort = new AbortController();
-  const timeout = setTimeout(() => abort.abort(), 8000);
+  const trackId = song.clip_path.slice("deezer:".length);
+  if (!/^\d+$/.test(trackId)) {
+    return NextResponse.json({ error: "Audio non disponibile" }, { status: 404 });
+  }
+
   try {
-    const upstream = await fetch(song.provider_url, { signal: abort.signal, cache: "no-store" });
+    const metadata = await fetchWithTimeout(`https://api.deezer.com/track/${trackId}`, 5000);
+    if (!metadata.ok) {
+      return NextResponse.json({ error: "Audio non disponibile" }, { status: 502 });
+    }
+    const track = (await metadata.json()) as DeezerTrack;
+    if (!track.preview?.startsWith("https://")) {
+      return NextResponse.json({ error: "Audio non disponibile" }, { status: 404 });
+    }
+
+    const upstream = await fetchWithTimeout(track.preview, 8000);
     if (!upstream.ok || !upstream.body) {
       return NextResponse.json({ error: "Audio non disponibile" }, { status: 502 });
     }
@@ -64,7 +89,5 @@ export async function GET(
     });
   } catch {
     return NextResponse.json({ error: "Audio non disponibile" }, { status: 502 });
-  } finally {
-    clearTimeout(timeout);
   }
 }

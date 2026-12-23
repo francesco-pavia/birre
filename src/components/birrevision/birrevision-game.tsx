@@ -69,8 +69,13 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
   );
 
   const refresh = useCallback(async () => {
-    const result = await syncBirrevision(state.id);
-    if (result.state) setState(result.state);
+    try {
+      const result = await syncBirrevision(state.id);
+      if (result.state) setState(result.state);
+    } catch {
+      // A refresh racing with navigation is harmless; the server state is
+      // re-read on the next load or Realtime event.
+    }
   }, [state.id]);
 
   useEffect(() => {
@@ -121,14 +126,16 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
 
   useEffect(() => {
     const supabase = createClient();
+    let active = true;
     let debounce: ReturnType<typeof setTimeout> | null = null;
     const signal = () => {
+      if (!active) return;
       if (debounce) clearTimeout(debounce);
       // Deadline timers and sync cover missed events; this is only a wake-up.
       debounce = setTimeout(() => void refresh(), 150);
     };
     const channel = supabase.channel(`birrevision-room-${state.id}`);
-    for (const table of ["birrevision_games", "birrevision_players", "birrevision_rounds", "birrevision_events"]) {
+    for (const table of ["birrevision_games", "birrevision_rounds", "birrevision_events"]) {
       channel.on(
         "postgres_changes",
         { event: "*", schema: "public", table, filter: `game_id=eq.${state.id}` },
@@ -145,6 +152,7 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
     window.addEventListener("focus", onVisible);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      active = false;
       if (debounce) clearTimeout(debounce);
       window.removeEventListener("focus", onVisible);
       void supabase.removeChannel(channel);
@@ -327,9 +335,9 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
         </div>
       </section>
 
-      <Link className="back-link" href="/play/birrevision">
+      <a className="back-link" href="/play/birrevision">
         ← Torna a Birrevision
-      </Link>
+      </a>
 
       {state.phase === "paused" ? (
         <section className="brv-panel">
@@ -490,9 +498,9 @@ function BirrevisionResults({ state, viewerId }: { state: BirrevisionState; view
           {winners.map((winner) => winner.displayName).join(" e ")} {winners.length === 1 ? "vince" : "vincono"} la serata.
         </p>
       </section>
-      <Link className="back-link" href="/play/birrevision">
+      <a className="back-link" href="/play/birrevision">
         ← Torna a Birrevision
-      </Link>
+      </a>
       <section className="brv-panel">
         <h2>Classifica finale</h2>
         <ol className="ranking-list">
