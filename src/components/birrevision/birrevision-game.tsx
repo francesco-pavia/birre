@@ -68,6 +68,10 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
     () => state.rounds.find((round) => round.id === state.currentRoundId) ?? null,
     [state.rounds, state.currentRoundId],
   );
+  const lastRevealed = useMemo(
+    () => [...state.rounds].reverse().find((round) => round.status === "revealed") ?? null,
+    [state.rounds],
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -319,6 +323,8 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
     return <BirrevisionResults state={state} viewerId={viewerId} />;
   }
 
+  const revealedRound = current?.status === "revealed" ? current : lastRevealed;
+
   return (
     <div className="brv-game">
       <section className="brv-game-head">
@@ -342,6 +348,26 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
         <section className="brv-panel">
           <h2>Partita in pausa</h2>
           <p className="brv-note">Nessun giocatore è connesso. Il round in corso è stato annullato senza 🌭. Torna quando qualcuno si ricollega.</p>
+        </section>
+      ) : null}
+
+      {revealedRound ? (
+        <section className="brv-panel brv-reveal">
+          <p className="eyebrow">RISULTATO DEL ROUND {revealedRound.roundNo}</p>
+          <h2>{state.reveals[revealedRound.id]?.title ?? "Brano"}</h2>
+          <p className="brv-artist">{state.reveals[revealedRound.id]?.artist ?? ""}</p>
+          <ul className="brv-answer-list">
+            {(state.visibleAnswers[revealedRound.id] ?? []).map((answer) => (
+              <li key={answer.userId}>
+                <strong>{answer.displayName}</strong>
+                <span>{answer.title} — {answer.artist}</span>
+                <span className="brv-metric">{formatSalsicce(answer.salsicce)}</span>
+              </li>
+            ))}
+          </ul>
+          {current?.status === "scheduled" ? (
+            <p className="brv-note">Il prossimo brano parte tra {clockLabel(waiting)}.</p>
+          ) : null}
         </section>
       ) : null}
 
@@ -396,26 +422,6 @@ export function BirrevisionGame({ initial, viewerId }: { initial: BirrevisionSta
               </label>
             </BirrevisionActionForm>
           )}
-        </section>
-      ) : null}
-
-      {current && current.status === "revealed" ? (
-        <section className="brv-panel brv-reveal">
-          <p className="eyebrow">RISULTATO DEL ROUND {current.roundNo}</p>
-          <h2>{state.reveals[current.id]?.title ?? "Brano"}</h2>
-          <p className="brv-artist">{state.reveals[current.id]?.artist ?? ""}</p>
-          <ul className="brv-answer-list">
-            {(state.visibleAnswers[current.id] ?? []).map((answer) => (
-              <li key={answer.userId}>
-                <strong>{answer.displayName}</strong>
-                <span>{answer.title} — {answer.artist}</span>
-                <span className="brv-metric">{formatSalsicce(answer.salsicce)}</span>
-              </li>
-            ))}
-          </ul>
-          {state.rounds.some((round) => round.status === "upcoming") ? (
-            <p className="brv-note">Il prossimo round parte tra {clockLabel(waiting || state.leadSeconds * 1000)}.</p>
-          ) : null}
         </section>
       ) : null}
 

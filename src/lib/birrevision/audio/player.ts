@@ -44,7 +44,31 @@ export async function loadClip(url: string, roundId: string): Promise<LoadedClip
     throw new Error("Audio non disponibile su questo dispositivo.");
   }
   const fetchStart = performance.now();
-  const response = await fetch(url, { cache: "no-store" });
+  let audioUrl = url;
+  // The opaque proxy path resolves to a fresh, short-lived provider URL;
+  // audio itself is fetched directly from the CDN to avoid serverless lag.
+  if (url.startsWith("/api/birrevision/clip/")) {
+    const resolved = await fetch(url, { cache: "no-store" });
+    if (!resolved.ok) {
+      birrevisionDiagnostics.fail(roundId, {
+        kind: "fetch",
+        message: `Resolver HTTP ${resolved.status}`,
+        at: Date.now(),
+      });
+      throw new Error("Impossibile risolvere l'audio del brano.");
+    }
+    const payload = (await resolved.json()) as { url?: string };
+    if (!payload.url) {
+      birrevisionDiagnostics.fail(roundId, {
+        kind: "fetch",
+        message: "Nessun URL audio restituito",
+        at: Date.now(),
+      });
+      throw new Error("Impossibile caricare l'audio del brano.");
+    }
+    audioUrl = payload.url;
+  }
+  const response = await fetch(audioUrl, { cache: "no-store" });
   if (!response.ok) {
     birrevisionDiagnostics.fail(roundId, {
       kind: "fetch",
@@ -206,7 +230,7 @@ export function schedulePlayback(options: ScheduleOptions): PlaybackController |
     birrevisionDiagnostics.patch(roundId, {
       driftSamples: [...birrevisionDiagnostics.get(roundId).driftSamples, driftMs],
     });
-    if (Math.abs(driftMs) > 100) {
+    if (Math.abs(driftMs) > 250) {
       disconnect();
       birrevisionDiagnostics.patch(roundId, {
         resyncCount: birrevisionDiagnostics.get(roundId).resyncCount + 1,

@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { expect, request as apiRequest, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
@@ -464,8 +462,14 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
     const response = await page.request.get(`http://127.0.0.1:3000/api/birrevision/clip/${song.id}`);
     expect(response.status()).toBe(200);
     expect(response.headers()["cache-control"]).toContain("no-store");
-    expect(response.headers()["content-type"]).toContain("audio/");
-    expect((await response.body()).length).toBeGreaterThan(1000);
+    const descriptor = (await response.json()) as { url: string };
+    expect(descriptor.url).toContain("cdnt-preview.dzcdn.net");
+    const direct = (await page.evaluate(async (audioUrl) => {
+      const audio = await fetch(audioUrl);
+      return { status: audio.status, type: audio.headers.get("content-type") };
+    }, descriptor.url)) as { status: number; type: string | null };
+    expect(direct.status).toBe(200);
+    expect(direct.type).toContain("audio/");
     await context.close();
   });
 
@@ -536,8 +540,8 @@ test.describe("Birrevision", { tag: "@deep" }, () => {
       await page.route("**/api/birrevision/clip/**", async (route) => {
         await route.fulfill({
           status: 200,
-          contentType: "audio/wav",
-          body: readFileSync("public/birrevision/audio/brv-01.wav"),
+          contentType: "application/json",
+          body: JSON.stringify({ url: "/birrevision/audio/brv-01.wav" }),
         });
       });
       await signIn(page, bot, harness.db);

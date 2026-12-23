@@ -102,6 +102,7 @@ export type BirrevisionListItem = {
 export type BirrevisionRules = {
   titleBoth: number;
   titleOnly: number;
+  artistOnly: number;
   wrong: number;
   speedBonusMax: number;
   speedWindowSeconds: number;

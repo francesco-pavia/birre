@@ -790,6 +790,75 @@ select is(
   'Deezer clips resolve to an opaque same-origin proxy path'
 );
 
+-- Artist-only scoring and inter-round reveal hold ---------------------------
+
+reset role;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_create('Birrevision artista', array['sanremo'], 2, 1, 30, 30, 8, 100)$$,
+  'an artist-only scoring room is created'
+);
+reset role;
+insert into test_games
+select 'artista', game_id, room_code from public.birrevision_games where title = 'Birrevision artista';
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_start((select id from test_games where label = 'artista'))$$,
+  'the artist-only room starts'
+);
+reset role;
+update public.birrevision_rounds
+set start_at = now() - interval '3 seconds', reveal_at = now() + interval '30 seconds'
+where game_id = (select id from test_games where label = 'artista') and round_no = 1;
+create temporary table qa_artist as
+select artist from public.birrevision_songs
+where id = (select song_id from public.birrevision_rounds
+  where game_id = (select id from test_games where label = 'artista') and round_no = 1);
+grant select on qa_artist to authenticated;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_advance_if_due(
+      (select id from test_games where label = 'artista'),
+      (select id from public.birrevision_rounds
+        where game_id = (select id from test_games where label = 'artista') and round_no = 1),
+      (select start_at from public.birrevision_rounds
+        where game_id = (select id from test_games where label = 'artista') and round_no = 1))$$,
+  'the artist-only round opens'
+);
+select lives_ok(
+  $$select public.birrevision_submit_answer(
+      (select id from test_games where label = 'artista'),
+      (select id from public.birrevision_rounds
+        where game_id = (select id from test_games where label = 'artista') and round_no = 1),
+      'Titolo completamente sbagliato',
+      (select artist from qa_artist))$$,
+  'a player guesses only the artist correctly'
+);
+reset role;
+update public.birrevision_rounds
+set reveal_at = now() - interval '1 second'
+where game_id = (select id from test_games where label = 'artista') and round_no = 1;
+select public.test_claims('11111111-1111-1111-1111-111111111111', 'creator@example.com');
+set local role authenticated;
+select lives_ok(
+  $$select public.birrevision_sync((select id from test_games where label = 'artista'))$$,
+  'the artist-only round is revealed'
+);
+reset role;
+select ok(
+  (select salsicce between 50 and 99 from public.birrevision_players
+    where game_id = (select id from test_games where label = 'artista')),
+  'an artist-only guess earns the artist award plus speed bonus'
+);
+select ok(
+  (select start_at > now() + interval '12 seconds' from public.birrevision_rounds
+    where game_id = (select id from test_games where label = 'artista') and round_no = 2),
+  'the next song waits for the reveal hold plus lead seconds'
+);
+
 -- Authorization --------------------------------------------------------------
 
 reset role;

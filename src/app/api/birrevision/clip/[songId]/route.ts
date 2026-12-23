@@ -6,24 +6,16 @@ import { createClient } from "@/lib/supabase/server";
 type DeezerTrack = { preview?: string };
 
 /**
- * Temporary Deezer dev/test provider proxy.
+ * Temporary Deezer dev/test provider resolver.
  *
  * Deezer preview URLs are signed and expire after about an hour, so the
  * browser never receives a stored URL: we verify active group membership,
- * resolve a fresh preview from the opaque `deezer:<track_id>` reference, and
- * stream the 30-second MP3 with no-store caching. No full-track URL, expired
- * URL or credential ever reaches the browser, and no audio is cached locally.
+ * resolve a fresh 30-second preview from the opaque `deezer:<track_id>`
+ * reference, and return that short-lived CDN URL for direct browser playback
+ * (Deezer's CDN sends `Access-Control-Allow-Origin: *`). Streaming through
+ * this function would add serverless latency and stutter; returning only the
+ * fresh URL keeps credentials private and playback smooth. No audio is cached.
  */
-async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
-  const abort = new AbortController();
-  const timeout = setTimeout(() => abort.abort(), ms);
-  try {
-    return await fetch(url, { signal: abort.signal, cache: "no-store" });
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ songId: string }> },
@@ -65,29 +57,28 @@ export async function GET(
     return NextResponse.json({ error: "Audio non disponibile" }, { status: 404 });
   }
 
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), 5000);
   try {
-    const metadata = await fetchWithTimeout(`https://api.deezer.com/track/${trackId}`, 5000);
+    const metadata = await fetch(`https://api.deezer.com/track/${trackId}`, {
+      signal: abort.signal,
+      cache: "no-store",
+    });
     if (!metadata.ok) {
       return NextResponse.json({ error: "Audio non disponibile" }, { status: 502 });
     }
     const track = (await metadata.json()) as DeezerTrack;
-    if (!track.preview?.startsWith("https://")) {
+    const preview = track.preview;
+    if (!preview || new URL(preview).hostname !== "cdnt-preview.dzcdn.net") {
       return NextResponse.json({ error: "Audio non disponibile" }, { status: 404 });
     }
-
-    const upstream = await fetchWithTimeout(track.preview, 8000);
-    if (!upstream.ok || !upstream.body) {
-      return NextResponse.json({ error: "Audio non disponibile" }, { status: 502 });
-    }
-    return new Response(upstream.body, {
-      status: 200,
-      headers: {
-        "Content-Type": upstream.headers.get("content-type") ?? "audio/mpeg",
-        "Cache-Control": "no-store, private",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
+    return NextResponse.json(
+      { url: preview },
+      { headers: { "Cache-Control": "no-store, private" } },
+    );
   } catch {
     return NextResponse.json({ error: "Audio non disponibile" }, { status: 502 });
+  } finally {
+    clearTimeout(timeout);
   }
 }

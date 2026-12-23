@@ -109,7 +109,7 @@ export function BirrevisionLobby({ state, viewerId }: { state: BirrevisionState;
         </p>
         <p className="brv-note">
           Punteggio: {state.rules.titleBoth} 🌭 titolo + artista, {state.rules.titleOnly} 🌭 solo titolo,
-          fino a +{state.rules.speedBonusMax} 🌭 di bonus velocità.
+          {state.rules.artistOnly ?? 50} 🌭 solo artista, fino a +{state.rules.speedBonusMax} 🌭 di bonus velocità.
         </p>
       </section>
 

@@ -229,6 +229,7 @@ export function parseState(value: Json | undefined): BirrevisionState | null {
     rules: {
       titleBoth: num(rules?.titleBoth) ?? 100,
       titleOnly: num(rules?.titleOnly) ?? 50,
+      artistOnly: num(rules?.artistOnly) ?? 50,
       wrong: num(rules?.wrong) ?? 0,
       speedBonusMax: num(rules?.speedBonusMax) ?? 50,
       speedWindowSeconds: num(rules?.speedWindowSeconds) ?? 20,

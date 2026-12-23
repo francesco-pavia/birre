@@ -10,7 +10,7 @@
 - **Deterministic host election.** Heartbeats (15 s client interval, configurable 10–120 s per room) drive `private.birrevision_elect_host()` under a per-game advisory lock with a compare-and-swap on `host_id`. Election never alters round timestamps, answers or scoring. When nobody is connected, an open lobby is cancelled and a live room is paused after voiding the unheard round; a replacement round is scheduled on resume.
 - **In-match Salsicce 🌭 only.** Quiz points are Salsicce, named "salsicce" everywhere. Only winner(s) convert at the snapshotted 100:1 rate (`1.000 🌭 = 10 🍺`), capped at **100 🍺 per Zurich day** for `birrevision_conversion` using the existing Birre Up! per-reason daily-sum pattern. Cancelled, voided, abandoned and paused games pay nothing.
 - **Code-free lobby join.** Active members discover open rooms through `birrevision_open_lobbies()` and join with `birrevision_join_room()` directly from `/play/birrevision`; the room-code column remains in the database for compatibility but is not used by the UI.
-- **Replaceable audio provider.** `private.birrevision_clip_url(song_id)` resolves a song to its browser URL. The dev provider serves original public-domain WAV clips; the temporary Deezer provider stores only an opaque `deezer:<track_id>` reference and exposes `/api/birrevision/clip/<song_id>`. Because Deezer's preview URLs are signed and expire after about an hour, the proxy resolves a **fresh** 30 s preview from `https://api.deezer.com/track/<id>` on every playback, checks active membership, and streams with `Cache-Control: no-store, private`. No provider URL, full-track URL or credential reaches the browser and no audio is cached locally. User-gesture AudioContext unlocking is handled in the game screen.
+- **Replaceable audio provider.** `private.birrevision_clip_url(song_id)` resolves a song to its browser URL. The dev provider serves original public-domain WAV clips; the temporary Deezer provider stores only an opaque `deezer:<track_id>` reference and exposes `/api/birrevision/clip/<song_id>`. Because Deezer's preview URLs are signed and expire after about an hour, the authenticated endpoint resolves a **fresh** 30 s preview from `https://api.deezer.com/track/<id>` and returns it with `Cache-Control: no-store, private`; the browser fetches audio **directly from Deezer's CORS-enabled CDN** to avoid serverless streaming lag. No full-track URL or credential reaches the browser and no audio is cached locally. User-gesture AudioContext unlocking is handled in the game screen.
 
 ## 2. Migrations and security
 
@@ -24,6 +24,7 @@
 | `20261222100000_birrevision_controls.sql` | Host cancellation, player leave during a match, 30-second dev clips |
 | `20261222110000_birrevision_hide_history.sql` | Show only active rooms in the member game list |
 | `20261222120000_birrevision_deezer_provider.sql` | Private `provider_url` column, `deezer:` proxy path hook, `get_state()` wiring |
+| `20261222130000_birrevision_scoring_and_reveal.sql` | Artist-only scoring (+ speed bonus), `artistOnly` rule, 5 s inter-round reveal hold |
 
 Tables: `birrevision_games`, `birrevision_players`, `birrevision_categories`, `birrevision_songs`, `birrevision_rounds`, `birrevision_answers`, `birrevision_round_events`, `birrevision_events`, `birrevision_rewards`.
 
@@ -66,11 +67,11 @@ No credentials are required for either provider: the dev provider serves static 
 
 ## 6. Tests executed
 
-- `supabase db reset` — all 94 migrations applied cleanly.
-- `supabase test db` — **PASS**, 34 files, 1,052 assertions (98 new Birrevision assertions).
+- `supabase db reset` — all 95 migrations applied cleanly.
+- `supabase test db` — **PASS**, 34 files, 1,059 assertions (105 new Birrevision assertions).
 - `npm run lint`, `npm run typecheck`, `npm run build` — clean; all three new routes emitted as dynamic.
 - `node scripts/import-birrevision-deezer.mjs` — **57 imported (54 active unique tracks), 9 skipped**, dev clips deactivated.
-- `npx playwright test --project=deep e2e/scenarios/birrevision.spec.ts` — **9 passed**: two clients receive the same scheduled clip/deadline, duplicate transitions harmless, missed realtime event recovery, host disconnection during playback and total-disconnect pause, player leave and host cancel, final-results song reveal, top back link, code-free lobby join, clip proxy authorization and fresh no-store streaming, two browser clients scheduling the same 30-second clip window.
+- `npx playwright test --project=deep e2e/scenarios/birrevision.spec.ts` — **9 passed**: two clients receive the same scheduled clip/deadline, duplicate transitions harmless, missed realtime event recovery, host disconnection during playback and total-disconnect pause, player leave and host cancel, final-results song reveal, top back link, code-free lobby join, clip resolver authorization and direct CDN playback, two browser clients scheduling the same 30-second clip window.
 - `npx playwright test --project=deep e2e/scenarios/birropoly.spec.ts` — **7 passed** (non-regression).
 - `npm run test:e2e` — **35 passed** (smoke suite).
 
